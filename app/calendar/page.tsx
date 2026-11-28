@@ -739,9 +739,11 @@ export default function CalendarPage() {
             </div>
           </div>
 
-          {/* Month navigator */}
+          {/* Month navigator. Wraps: on one line it needs about 430 px, so at
+              400 px it made the page 473 px wide and pushed Today off screen
+              (an outside tester, Nov 28, 2026). */}
           <div className="bg-surface border border-theme rounded-2xl p-4 mb-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button onClick={prevMonth}
                   className="w-9 h-9 rounded-xl border border-theme flex items-center justify-center text-sm font-bold hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
@@ -757,7 +759,7 @@ export default function CalendarPage() {
                   ›
                 </button>
               </div>
-              <div className="flex items-center gap-3 sm:gap-4">
+              <div className="ml-auto flex items-center gap-3 sm:gap-4">
                 <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1" role="group" aria-label="Calendar view">
                   {(['month', 'week'] as const).map(v => (
                     <button key={v} onClick={() => chooseView(v)} aria-pressed={view === v}
