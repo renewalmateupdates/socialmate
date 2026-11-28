@@ -27,6 +27,16 @@ function walk(dir, out = []) {
   return out
 }
 
+test("the calendar's month navigator wraps instead of widening the page", () => {
+  // On one line it needs about 430 px: at 400 px the page was 473 px wide and
+  // the Today button sat past the right edge (an outside tester, Nov 28, 2026).
+  const src = readFileSync(join(root, 'app/calendar/page.tsx'), 'utf8')
+  const nav = src.slice(src.indexOf('{/* Month navigator'))
+  const row = nav.match(/<div className="bg-surface[^"]*">\s*<div className="([^"]*)">/)
+  assert.ok(row, 'month navigator row found')
+  assert.match(row[1], /\bflex-wrap\b/)
+})
+
 test('every main column beside the sidebar can shrink to the screen', () => {
   const offenders = []
   for (const f of [...walk('app'), ...walk('components')]) {
