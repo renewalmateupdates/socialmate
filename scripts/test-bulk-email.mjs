@@ -40,8 +40,10 @@ function load(rel) {
   return mod.exports
 }
 
-const { runBulkSend, sendOrThrow, isQuotaError, QuotaError, positiveInt, BULK_EMAIL_EVENTS, BULK_BATCH_SIZE } =
-  load('lib/bulk-email.ts')
+const {
+  runBulkSend, sendOrThrow, isQuotaError, QuotaError, positiveInt, BULK_EMAIL_EVENTS, BULK_BATCH_SIZE,
+  BULK_DAILY_CAP_DEFAULT,
+} = load('lib/bulk-email.ts')
 const { sendMailOrThrow, MailError, logIfRejected } = load('lib/mail.ts')
 
 const people = (n) => Array.from({ length: n }, (_, i) => ({ email: `p${i}@example.com` }))
@@ -204,6 +206,15 @@ test('helpers', () => {
   assert.equal(positiveInt('-5', 100), 100)
   assert.equal(positiveInt('abc', 100), 100)
   assert.equal(BULK_BATCH_SIZE, 50)
+})
+
+test('a full bulk day still leaves Resend room for sign-in and app mail', () => {
+  // Resend's free plan sends 100 a UTC day, and since Nov 28, 2026 Supabase's
+  // sign-up confirmations and password resets go through it too. The default
+  // was 100, which let one bulk day block every confirmation.
+  const RESEND_FREE_DAILY = 100
+  assert.ok(Number.isInteger(BULK_DAILY_CAP_DEFAULT) && BULK_DAILY_CAP_DEFAULT > 0)
+  assert.ok(RESEND_FREE_DAILY - BULK_DAILY_CAP_DEFAULT >= 30, `leaves ${RESEND_FREE_DAILY - BULK_DAILY_CAP_DEFAULT} a day`)
 })
 
 test('every bulk route records an event the cap counts', () => {

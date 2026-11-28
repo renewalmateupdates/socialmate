@@ -568,7 +568,8 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   The day resets at midnight UTC: 7 PM Eastern in winter, 8 PM in summer.
   `BULK_EMAIL_DAILY_CAP` defaults to 100, the whole quota, so a full day of bulk
   sends still leaves nothing for app mail. Start a big send right after the
-  reset and keep it well under 100.
+  reset and keep it well under 100. (Since Nov 28 the default is 70: sign-up
+  confirmations and password resets go through Resend too.)
 
 **From: November 20, 2026: app pages were a spinner until their JavaScript ran (PRs #820 to #822)**
 
@@ -723,7 +724,29 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 28, 2026).** #786 through #854 are merged.
+**Pick up here (updated Nov 28, 2026).** #786 through #855 are merged.
+
+**Nov 28: an outside tester's two finds (Reddit, Klassy_Coder).**
+- **The calendar at 400 px (#855, checked live).** The page was 473 px wide
+  and the Today button sat past the right edge: the month navigator row
+  (arrows, a title at least 150 px wide, Month/Week, Today) needs about 430 px
+  on one line and couldn't wrap. It wraps now. After the deploy, at 400 px, the
+  page is 400 px wide and Today sits at 307 to 367 px.
+  `scripts/test-layout-columns.mjs` fails on the old row.
+- **Sign-up emails came from "Supabase Auth"**, while the welcome email came
+  from SocialMate. Supabase Auth never had custom SMTP, so it used Supabase's
+  default sender. Joshua said "Yes, switch it":
+  - **His dashboard step:** Supabase > Authentication > SMTP Settings, custom
+    SMTP through Resend (`smtp.resend.com`, port 465, user `resend`, a Resend
+    API key as the password; sender "SocialMate" at
+    `noreply@socialmate.studio`, a domain Resend already sends from). The key
+    goes straight from Resend into Supabase, never through a session.
+  - **The code side:** `BULK_EMAIL_DAILY_CAP` defaults to 70 instead of 100,
+    so a full bulk day leaves 30 of Resend's free 100 a day for sign-in and
+    app mail (`scripts/test-bulk-email.mjs`). A value set in Vercel overrides
+    the default.
+  - **Check after the switch:** a password reset email shows "SocialMate
+    <noreply@socialmate.studio>".
 
 **Nov 28: the TikTok pack (#853, #854).** Joshua: "I
 dont want to make tiktok a pro feature, but maybe somehow we can make money off
