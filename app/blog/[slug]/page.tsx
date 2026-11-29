@@ -9,6 +9,7 @@ import PublicFooter from '@/components/PublicFooter'
 import { CalendarDays, Clock, Heart, PenLine } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { POSTS } from '@/lib/blog/static-posts'
+import { isRedirectedPost } from '@/lib/blog/redirects'
 import { describePost } from '@/lib/blog/describe'
 import { htmlToBlocks, looksLikeHtml, type Inline } from '@/lib/blog/html-blocks'
 
@@ -130,6 +131,7 @@ async function getRelatedPosts(currentSlug: string, category: string): Promise<R
   const pool: Candidate[] = []
 
   for (const [slug, p] of Object.entries(POSTS)) {
+    if (isRedirectedPost(slug)) continue // never link a post that redirects
     pool.push({
       slug,
       title:    p.title,
@@ -152,6 +154,7 @@ async function getRelatedPosts(currentSlug: string, category: string): Promise<R
     } else {
       for (const row of (data ?? []) as RelatedRow[]) {
         if (POSTS[row.slug]) continue // hardcoded copy wins
+        if (isRedirectedPost(row.slug)) continue // a duplicate that redirects to its twin
         pool.push({
           slug:     row.slug,
           title:    row.title,
@@ -508,7 +511,9 @@ export async function generateStaticParams() {
     // If admin client fails (missing env vars in local dev), silently fall back to hardcoded list
   }
 
-  const allSlugs = Array.from(new Set([...hardcodedSlugs, ...dbSlugs]))
+  // A post that redirects (lib/blog/redirects.ts) is answered by next.config.ts
+  // before this page runs, so building it would only cost build time.
+  const allSlugs = Array.from(new Set([...hardcodedSlugs, ...dbSlugs])).filter(slug => !isRedirectedPost(slug))
   return allSlugs.map((slug) => ({ slug }))
 }
 

@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { POSTS } from '@/lib/blog/static-posts'
+import { isRedirectedPost } from '@/lib/blog/redirects'
 import { describePost } from '@/lib/blog/describe'
 import { buildFeed, prepareItems, type FeedItem } from '@/lib/blog/feed'
 
@@ -36,9 +37,10 @@ export async function GET() {
     category: p.category,
     date: new Date(p.date),
   }))
-  // A post in code wins over a database row with the same slug, as on the blog itself.
+  // A post in code wins over a database row with the same slug, as on the blog
+  // itself, and a post that redirects to its twin (lib/blog/redirects.ts) is left out.
   const db = (await dbItems()).filter(i => !(i.slug in POSTS))
-  const xml = buildFeed(prepareItems([...staticItems, ...db]))
+  const xml = buildFeed(prepareItems([...staticItems, ...db].filter(i => !isRedirectedPost(i.slug))))
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/rss+xml; charset=utf-8',

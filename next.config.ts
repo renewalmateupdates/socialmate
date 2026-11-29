@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { blogRedirectRules } from "./lib/blog/redirects";
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -80,6 +81,9 @@ const nextConfig: NextConfig = {
         destination: '/settings',
         permanent: false,
       },
+      // Blog posts that shared a title with another post send readers and
+      // search engines to the copy kept (lib/blog/redirects.ts).
+      ...blogRedirectRules(),
     ]
   },
 };

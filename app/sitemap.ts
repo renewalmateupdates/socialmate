@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { oldestFirst, selectAll } from '@/lib/admin-metrics'
 import { isProtectedPath } from '@/lib/protected-paths'
 import { POSTS } from '@/lib/blog/static-posts'
+import { isRedirectedPost } from '@/lib/blog/redirects'
 import { AUDIENCES } from '@/lib/audiences'
 import { BRAND } from '@/lib/site-facts'
 import manifest from '@/lib/generated/public-routes.json'
@@ -84,9 +85,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn('[sitemap] blog_posts lookup threw:', err)
   }
 
+  // A post that redirects to its twin (lib/blog/redirects.ts) is left out: a
+  // sitemap lists the pages that answer, never the ones that send elsewhere.
   const blogPosts: MetadataRoute.Sitemap = Array.from(
     new Set([...Object.keys(POSTS), ...Array.from(dbDates.keys())]),
-  ).map(slug => ({
+  ).filter(slug => !isRedirectedPost(slug)).map(slug => ({
     url: `${base}/blog/${slug}`,
     // The copy in code wins when a slug is in both, as it does on the page itself.
     lastModified: POSTS[slug] ? validDate(POSTS[slug].date) : dbDates.get(slug),

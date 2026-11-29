@@ -724,7 +724,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 29, 2026).** #786 through #861 are merged.
+**Pick up here (updated Nov 29, 2026).** #786 through #863 are merged.
 
 **Nov 29: YouTube's OAuth verification is submitted.** Joshua let Claude
 record the demo ("you can do everything") and said "Yes, submit it".
@@ -779,9 +779,18 @@ socialmatehq@gmail.com).**
 - **#862:** the footer, on every public page, now links the `/for` and `/vs`
   hubs and `/for/tiktok-creators` (29 of the 67 signups since Oct 15 landed
   there). `/tools` was already in it.
-- **Waiting on Joshua:** 8 groups of blog posts share a title (17 posts; the
-  list comes from `verify:content -- --db`). Redirecting each extra copy to its
-  twin needs no row edit, but it takes 9 posts off the site.
+- **#863 (Joshua: "Yes, redirect them"): duplicate blog titles.**
+  - 22 posts in 10 sets shared a title. 17 were in the database; the other
+    sets paired a row with a post in code, which `verify:content -- --db`
+    never compared until #863.
+  - The 12 extra copies answer with a 308 to the one kept, from
+    `lib/blog/redirects.ts` through `next.config.ts`. The blog index, the
+    sitemap (904 URLs, from 916), the feed, the related posts rail and
+    llms.txt leave them out. No row was edited or deleted.
+  - Kept: the copy Google showed in search where it had one (`schedule-tiktok-posts-free`,
+    34 impressions), else the longer, more recently updated one.
+  - `scripts/test-blog-redirects.mjs` holds each list to the filter. To undo
+    one, remove its line.
 
 **Nov 28: the app fixed for YouTube's review (#857).**
 - **The app failed three YouTube Developer Policies points (III.E.4), all fixed
@@ -907,10 +916,9 @@ is signed in as socialmatehq@gmail.com, and the OAuth verification went in on
 Nov 29 (above).
 
 **Nov 27: `verify:content -- --db` over all 650 blog posts:** 56 findings in
-50 posts, none fixed yet.
+50 posts; 47 since #863 took out the duplicate titles (Nov 29, below).
 - **Mostly not ours:** third-party tools' "unlimited", or history ("in 2021").
 - **Worth a look:**
-  - 9 pairs of posts with the same title (duplicates to a search engine);
   - five tax posts quoting 2025 figures in 2026-titled posts (bonus
     depreciation, SEP-IRA, QBI thresholds; check them against irs.gov before
     changing anything);

@@ -6,6 +6,7 @@ import BlogClientList from '@/components/BlogClientList'
 import BlogI18nStrings from '@/components/BlogI18nStrings'
 import { describePost } from '@/lib/blog/describe'
 import { POSTS } from '@/lib/blog/static-posts'
+import { isRedirectedPost } from '@/lib/blog/redirects'
 
 // Cache blog index for 24h — fetches 500 posts from Supabase; without this it was SSR on every request.
 export const revalidate = 86400
@@ -195,12 +196,13 @@ export default async function Blog() {
   // batch) named posts that were never written, so their cards linked to 404s.
   // Keep only entries whose post exists in code, the way app/sitemap.ts
   // derives its list. A slug that lives in blog_posts comes in with dbPosts.
-  const staticPosts = STATIC_POSTS.filter(p => p.slug in POSTS)
+  const staticPosts = STATIC_POSTS.filter(p => p.slug in POSTS && !isRedirectedPost(p.slug))
   const slugSet  = new Set(staticPosts.map(p => p.slug))
-  // Merge: static first, then any DB posts not already in static list
+  // Merge: static first, then any DB posts not already in static list. A post
+  // that redirects to its twin (lib/blog/redirects.ts) is left out.
   const allPosts = [
     ...staticPosts,
-    ...dbPosts.filter(p => !slugSet.has(p.slug)),
+    ...dbPosts.filter(p => !slugSet.has(p.slug) && !isRedirectedPost(p.slug)),
   ]
 
   return (
