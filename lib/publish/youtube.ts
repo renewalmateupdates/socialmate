@@ -1,5 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { youtubeDescription, youtubeTitle } from '@/lib/youtube'
+import { DEFAULT_YOUTUBE_PRIVACY, youtubeDescription, youtubeTitle, type YouTubePrivacy } from '@/lib/youtube'
 import { RetryablePublishError } from './retry'
 import { fetchVideo, firstVideo } from './video'
 
@@ -88,6 +88,8 @@ export async function publishToYouTube(
   workspaceId?: string | null,
   accountId?:   string,
   mediaUrls?:   string[],
+  /** Who can watch it, as the person picked in Compose (lib/youtube.ts). */
+  privacy:      YouTubePrivacy = DEFAULT_YOUTUBE_PRIVACY,
 ): Promise<string> {
   const videoUrl = firstVideo((mediaUrls ?? []).filter(u => typeof u === 'string' && u.startsWith('http')))
   if (!videoUrl) {
@@ -137,7 +139,9 @@ export async function publishToYouTube(
         // 22 = People & Blogs, YouTube's general-purpose category.
         categoryId:  '22',
       },
-      status: { privacyStatus: 'public' },
+      // The person's choice. YouTube's policies require offering public,
+      // unlisted and private on any upload; this was always 'public'.
+      status: { privacyStatus: privacy },
     }),
   })
   if (!startRes.ok) throw await youtubeError(startRes)

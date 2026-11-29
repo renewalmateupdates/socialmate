@@ -21,6 +21,17 @@ replies expired long ago.)
    and proposes cuts and captions (AI credits), the cut happens in the browser
    (ffmpeg.wasm, no server video bills), then schedule it. Say go to plan it properly.
 
+2. **YouTube's two reviews (Nov 28).** `YOUTUBE_SETUP.md` has the state and the
+   scripts. Three calls are Joshua's:
+   - **The unused desktop OAuth client.** Delete "youtube-engine-desktop" from
+     the Google project? It belongs to the Shorts engine that never got past
+     setup and asks for a scope the project doesn't declare. Google wants every
+     client shown in the demo video.
+   - **Individual or Gilgamesh Enterprise LLC** on the API audit form, and the
+     address to give.
+   - **The quota to ask for.** The proposal is 50,000 units a day, about 30
+     uploads.
+
 ## Decided (Nov 27, 2026)
 
 1. **TikTok Studio's Post now and Send to drafts are never refused at the

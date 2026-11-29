@@ -724,7 +724,45 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 28, 2026).** #786 through #855 are merged.
+**Pick up here (updated Nov 28, 2026).** #786 through #856 are merged.
+
+**Nov 28: YouTube's two reviews, and the app fixed for the audit.**
+- **Already done in Google's console:** checked in Joshua's Chrome, signed in
+  as socialmatehq@gmail.com.
+  - Branding and the domain were already verified, and Audience is In
+    production.
+  - The domain is verified through the URL-prefix property in Search Console.
+  - The scope justification is saved.
+- **Left for OAuth verification:** the demo video (script in
+  `YOUTUBE_SETUP.md`), then Confirm, which Joshua presses.
+- **The app failed three YouTube Developer Policies points (III.E.4), all fixed
+  in the YouTube audit PR:**
+  - Every upload went out Public. Compose now offers Public, Unlisted or
+    Private (`components/YouTubeVisibility.tsx`). It is saved in
+    `posts.metadata.youtube_privacy` and read by every publish path through
+    `publishOptionsFor` (`lib/publish/post-inputs.ts`). A recurring copy reads
+    it from its series.
+  - Channel details were never refreshed. A daily job
+    (`lib/inngest-youtube.ts`, 07:45 UTC) refreshes them every 20 days. It
+    deletes the connection, with a notification, when Google says access was
+    revoked or the channel is gone.
+  - Disconnect deleted the row from the browser and ignored errors. It now
+    goes through `/api/accounts/youtube/disconnect`, which revokes the token at
+    Google. It skips the revoke while another SocialMate account holds the same
+    channel. The confirmation says nothing changes on YouTube.
+- **Also found:** Retry and `/api/admin/rescue-partial` passed no media, so a
+  retried post went out without its picture or video. Both send the post's
+  media now.
+- **After it deploys:**
+  - Resync Inngest so `refresh-youtube-channels` registers.
+  - Check Compose's picker signed in as the admin.
+- **Waiting on Joshua:**
+  - whether to delete the unused "youtube-engine-desktop" OAuth client (the
+    video has to show every client);
+  - recording the demo;
+  - his answers for the audit form (individual or LLC, address, reviewer
+    password).
+- `scripts/test-youtube-audit.mjs` covers all of it.
 
 **Nov 28: an outside tester's two finds (Reddit, Klassy_Coder).**
 - **The calendar at 400 px (#855, checked live).** The page was 473 px wide

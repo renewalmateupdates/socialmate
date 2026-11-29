@@ -1,0 +1,53 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { parseYouTubePrivacy, youtubePrivacyOf } from '@/lib/youtube'
+import type { PublishOptions } from '@/lib/publish'
+
+/**
+ * What a saved post hands publishToAll besides its text. The scheduled
+ * publish, Retry and the admin rescue all read a post through these, so they
+ * can't drift apart (Nov 28, 2026).
+ *
+ * Retry and the rescue used to pass no media at all, so retrying a failed post
+ * sent its text without the picture or video it was written with, and a
+ * YouTube post, which needs a video, could never succeed on a retry.
+ */
+
+/** The post's attached media that can be published: links, not "Photo by" credit lines. */
+export function postMediaUrls(mediaUrls: unknown): string[] {
+  return Array.isArray(mediaUrls)
+    ? mediaUrls.filter((u): u is string => typeof u === 'string' && u.startsWith('http') && !u.startsWith('Photo by'))
+    : []
+}
+
+type PostForOptions = {
+  platforms?: string[] | null
+  metadata?: unknown
+  recurrence_parent_id?: string | null
+}
+
+/**
+ * The per-post choices for publishToAll. A repeat of a recurring post is a
+ * copy the publish job makes without the original's metadata, so its YouTube
+ * choice is read from the first post in the series.
+ */
+export async function publishOptionsFor(db: SupabaseClient, post: PostForOptions): Promise<PublishOptions> {
+  if (!Array.isArray(post.platforms) || !post.platforms.includes('youtube')) return {}
+
+  const meta = post.metadata && typeof post.metadata === 'object'
+    ? (post.metadata as Record<string, unknown>)
+    : null
+  const own = parseYouTubePrivacy(meta?.youtube_privacy)
+  if (own) return { youtubePrivacy: own }
+
+  if (post.recurrence_parent_id) {
+    const { data, error } = await db
+      .from('posts')
+      .select('metadata')
+      .eq('id', post.recurrence_parent_id)
+      .maybeSingle()
+    if (error) console.warn('[publish] series YouTube privacy lookup failed:', error.message)
+    return { youtubePrivacy: youtubePrivacyOf(data?.metadata) }
+  }
+
+  return { youtubePrivacy: youtubePrivacyOf(meta) }
+}

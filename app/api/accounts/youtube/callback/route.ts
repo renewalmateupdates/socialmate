@@ -87,7 +87,7 @@ export async function GET(request: NextRequest) {
 
   const { data: existing, error: existingError } = await supabase
     .from('connected_accounts')
-    .select('id')
+    .select('id, metadata')
     .eq('user_id', user.id)
     .eq('platform', 'youtube')
     .eq('platform_user_id', platform_user_id)
@@ -106,10 +106,17 @@ export async function GET(request: NextRequest) {
   }
 
   const scope = YOUTUBE_SCOPES.map(s => s.split('/').pop()).join(' ')
+  // When the channel details were read, for YouTube's 30-day refresh rule
+  // (lib/youtube-channel.ts). Connecting again counts as a refresh.
+  const channel_refreshed_at = new Date().toISOString()
 
   if (existing) {
     // Google only returns a refresh token on consent; keep the stored one if this exchange had none.
-    const update: Record<string, unknown> = { access_token, expires_at, account_name, profile_image_url, scope, is_active: true }
+    const priorMeta = existing.metadata && typeof existing.metadata === 'object' ? existing.metadata as Record<string, unknown> : {}
+    const update: Record<string, unknown> = {
+      access_token, expires_at, account_name, profile_image_url, scope, is_active: true,
+      metadata: { ...priorMeta, channel_refreshed_at },
+    }
     if (refresh_token) update.refresh_token = refresh_token
     const { error: updateError } = await supabase
       .from('connected_accounts')
@@ -132,6 +139,7 @@ export async function GET(request: NextRequest) {
         refresh_token,
         expires_at,
         scope,
+        metadata: { channel_refreshed_at },
       })
 
     if (dbError) {

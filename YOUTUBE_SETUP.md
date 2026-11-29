@@ -31,6 +31,41 @@ Two separate Google reviews stand between that and everyone:
   - each scope and what it's for;
   - the Limited Use statement (the API Services User Data Policy).
 
+## Where it stands (Nov 28, 2026)
+
+Checked in Joshua's Chrome, which is signed in to Google as socialmatehq@gmail.com:
+- **Branding:** "verified and is being shown to users". No logo on purpose:
+  adding one sends the branding back through verification.
+- **Domain:** socialmatehq@gmail.com is a verified owner of the URL-prefix
+  property https://socialmate.studio/ in Search Console.
+- **Audience:** External, In production.
+- **Data Access:** both scopes, and the justification below is saved.
+- **Left for OAuth verification:** the demo video link, then Verification
+  Center > Prepare for verification > Confirm. Confirm is the submit, so
+  Joshua presses it.
+- **Two OAuth clients:** "SocialMate Web" and "youtube-engine-desktop".
+  - The desktop one belongs to the Shorts engine in `C:\Users\jbost\youtube-engine`,
+    which never got past setup.
+  - It asks for `youtube.force-ssl`, which the project doesn't declare.
+  - Google wants every client in the project shown in the demo video, so
+    delete it first (the Clients page can restore it) or show it too.
+    Deleting is Joshua's call.
+
+The app was checked against the YouTube API Services Developer Policies
+(III.E.4) and fixed before the audit:
+- **Visibility choice.** Compose now offers Public, Unlisted or Private
+  (`components/YouTubeVisibility.tsx`), saved in `posts.metadata.youtube_privacy`.
+  Every upload used to go out Public.
+- **30-day refresh.** Stored channel details are refreshed every 20 days, or
+  deleted when Google says access is gone (`lib/youtube-channel.ts`, daily job
+  in `lib/inngest-youtube.ts`). They used to be stored at connect and never
+  refreshed.
+- **Disconnect.** Disconnect goes through `/api/accounts/youtube/disconnect`,
+  which revokes SocialMate's access at Google and deletes the row. Before
+  sending, it shows that nothing on YouTube changes. It used to delete the row
+  from the browser, and nothing called the route.
+- **Account deletion** removes `connected_accounts` (`lib/account-deletion.ts`).
+
 ## Who does what
 
 **Only Joshua:**
@@ -65,27 +100,39 @@ Platform.
 - **Authorized domain ownership:** socialmate.studio must be verified in Google
   Search Console by an owner of the project (socialmatehq@gmail.com).
 - **Audience:** External, publishing status "In production" (not Testing).
-- **Data Access:** the two scopes, with these justifications:
+- **Data Access:** the two scopes. The page has one justification box (1,000
+  characters); this is what's saved there (Nov 28):
 
 ```
-youtube.upload: SocialMate is a social media scheduler. When a creator schedules a video in SocialMate, we upload it to the channel they connected, at the time they picked, with the title and description they wrote. We never change or delete existing videos.
+SocialMate (https://socialmate.studio) is a social media scheduler. A creator connects their YouTube channel so SocialMate can publish the videos they schedule there.
+
+youtube.upload: when a creator schedules a video, we upload that file to the channel they connected (videos.insert) at the time they picked, titled with the first line of their post and described with the post. We never change or delete existing videos. Uploading a video needs this scope.
+
+youtube.readonly: right after a creator connects, we read their own channel's ID, title and thumbnail once (channels.list, mine=true) to show which channel is connected on the Accounts page. It is the narrowest read-only scope that returns the connected channel. We don't read their videos, comments, subscribers, playlists or analytics.
+
+Disconnect on the Accounts page deletes the stored tokens and channel details.
 ```
 
-```
-youtube.readonly: After a creator connects YouTube, we read the channel's ID, title and thumbnail once, to show which channel is connected on the Accounts page. We don't read their videos, comments or analytics.
-```
-
-- **Demo video** (unlisted on YouTube, in English):
-  1. Sign in to SocialMate and open Accounts.
-  2. Press Connect on YouTube. Google's consent screen shows the app name, and
-     the address bar shows the `client_id`. Google checks both, so keep the
-     address bar in view.
+- **Demo video** (unlisted on YouTube, in English). One recording serves both
+  reviews:
+  1. Sign in to SocialMate and open Accounts. If YouTube is already connected,
+     press Disconnect first, so the video can show a fresh connect.
+  2. Press Connect on YouTube. Google first shows its "Google hasn't verified
+     this app" screen; Google says to show it, then press Advanced and continue.
+     On the consent screen, click once in the address bar so the `client_id`
+     part of the address is readable for a few seconds, and tick both
+     permissions.
   3. Back on Accounts, the channel shows its name and thumbnail
      (`youtube.readonly`).
   4. In Compose, attach a short MP4, write the first line as the title, tick
-     YouTube and press Post now.
-  5. Open YouTube Studio and show the uploaded video (`youtube.upload`).
-  6. Press Disconnect on Accounts.
+     YouTube, pick Unlisted under "Who can watch it on YouTube", and press
+     Post now.
+  5. Open YouTube Studio and show the uploaded video (`youtube.upload`). Until
+     the audit passes YouTube locks it to Private, so say that out loud or in
+     a caption.
+  6. Back on Accounts, press Disconnect on YouTube: the confirmation says
+     nothing on YouTube changes. Confirm, then open
+     https://myaccount.google.com/permissions to show SocialMate is gone.
 - Then go to Verification Center and press Submit for verification. Google
   usually answers in a few days to a few weeks, by email to socialmatehq@gmail.com.
 
@@ -101,6 +148,27 @@ Services - Audit and Quota Extension"). It asks for:
 - screenshots or the same demo video.
 
 Passing it lifts the Private lock and is where to ask for more quota.
+
+The form has seven sections and can't be saved as a draft, so fill it in one
+sitting.
+- **Joshua's answers:**
+  - whether to apply as an individual or as Gilgamesh Enterprise LLC;
+  - the address;
+  - the reviewer login's password (`demo_password`), which he types himself.
+- **Drafted below (Nov 28):** the free-text parts.
+
+```
+What SocialMate does with the API: SocialMate (https://socialmate.studio) is a social media scheduler. A creator connects their own YouTube channel with Google sign-in and schedules videos; at the time they pick, SocialMate uploads the video with videos.insert, titled with the first line of their post, described with the post, and with the visibility they chose (Public, Unlisted or Private). Right after connecting, SocialMate reads the creator's own channel (channels.list, part=snippet, mine=true) to show which channel is connected. Nothing else is read: no videos, comments, subscribers, playlists or analytics.
+```
+
+```
+Data stored and for how long: the channel's ID, title and thumbnail link, and the OAuth tokens. A daily job reads the channel again every 20 days and saves what YouTube returns, and deletes the connection when Google reports the access was revoked or the channel no longer exists. Pressing Disconnect on the Accounts page revokes SocialMate's access at Google and deletes the tokens and channel details right away; deleting the SocialMate account deletes them too. The confirmation says this doesn't change anything on YouTube. People can also revoke access at https://myaccount.google.com/permissions.
+```
+
+- **Quota (a proposal; Joshua's call):** each upload costs 1,600 units, so the
+  default 10,000 a day is about 6 uploads for the whole app. 50,000 units a day
+  is about 30 uploads. Ask for that and explain it as scheduled uploads from
+  creators' own channels, never search or bulk reads.
 
 ## After both pass
 

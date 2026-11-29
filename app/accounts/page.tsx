@@ -16,6 +16,7 @@ import StarterDraftBuilder from '@/components/StarterDraftBuilder'
 import { isLegacyDiscordAccount } from '@/lib/discord-accounts'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 import { Building2, CheckCircle2, Plug, Rocket, Smartphone, Unlock, Zap } from 'lucide-react'
+import { YOUTUBE_DISCONNECT_NOTE } from '@/lib/youtube'
 
 // Built and working, waiting on Meta App Review (see lib/meta.ts).
 const META_PLATFORMS = ['instagram', 'facebook', 'threads']
@@ -545,8 +546,29 @@ function AccountsInner() {
         setDisconnecting(null)
         return
       }
+    } else if (platform === 'youtube') {
+      // The route also removes SocialMate's access in the person's Google
+      // Account, as YouTube's policies expect of a disconnect. This used to
+      // delete the row from here, and the route went unused (Nov 28, 2026).
+      const res = await fetch('/api/accounts/youtube/disconnect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accountId: id }),
+      })
+      if (!res.ok) {
+        showToast('Could not disconnect YouTube. Please try again.', 'error')
+        setDisconnecting(null)
+        return
+      }
     } else {
-      await supabase.from('connected_accounts').delete().eq('id', id)
+      // The error was discarded, so a failed delete still said "disconnected".
+      const { error } = await supabase.from('connected_accounts').delete().eq('id', id)
+      if (error) {
+        console.warn('[accounts] disconnect failed:', error.message)
+        showToast(`Could not disconnect ${PLATFORM_META[platform]?.label || platform}. Please try again.`, 'error')
+        setDisconnecting(null)
+        return
+      }
     }
 
     setAccounts(prev => prev.filter(a => a.id !== id))
@@ -1014,6 +1036,9 @@ function AccountsInner() {
                             {/* Owners can always reconnect (lib/platform-jail.ts), so neither
                                 "locked for 45 days" nor "cannot be undone" was true. */}
                             {`Disconnect @${account.account_name} from ${meta.label}? You can reconnect it any time.`}
+                            {account.platform === 'youtube' && (
+                              <span className="block mt-1 font-normal text-gray-600 dark:text-gray-300">{YOUTUBE_DISCONNECT_NOTE}</span>
+                            )}
                           </p>
                           <div className="flex items-center gap-2 flex-shrink-0">
                             <button onClick={() => handleDisconnect(account.id, account.platform)}

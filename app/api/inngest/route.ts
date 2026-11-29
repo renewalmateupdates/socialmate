@@ -37,6 +37,7 @@ import { tokenExpiryWarnings } from '@/lib/inngest-token-expiry'
 import { farEndDeliveryCheck } from '@/lib/inngest-delivery-check'
 import { campaignTopUp } from '@/lib/inngest-campaigns'
 import { liveAlertFire } from '@/lib/inngest-live-alerts'
+import { refreshYouTubeChannels } from '@/lib/inngest-youtube'
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
@@ -83,5 +84,6 @@ export const { GET, POST, PUT } = serve({
     farEndDeliveryCheck,
     campaignTopUp,
     liveAlertFire,
+    refreshYouTubeChannels,
   ],
 })
