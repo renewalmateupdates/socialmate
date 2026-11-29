@@ -735,6 +735,15 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   the app can open. A user-agent test describes a device, not who you are
   talking to.
 
+**From: November 29, 2026: the daily signup check (#870)**
+
+- **A diff that found a silent bug once runs every day after.** #864 and
+  #869 were found by comparing auth users with signup records by hand, weeks
+  after they started, because neither raised an error. `daily-signup-check`
+  now runs that comparison every morning and emails only when a new account
+  has no record. Replayed over 45 days, it found exactly what the hand-run
+  diffs had.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -742,7 +751,33 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 29, 2026).** #786 through #869 are merged.
+**Pick up here (updated Nov 29, 2026).** #786 through #870 are merged.
+
+**Nov 29: a daily signup check (#870).** A Reddit commenter asked whether the
+diff behind #864 would ever run again. Joshua: "Yes, build it".
+- `dailySignupCheck` (`lib/inngest-signup-check.ts`, 10:15 UTC daily) lists
+  the auth users and checks every outside account that could first sign in
+  during the 24 hours before the run, less a 2-hour grace. An email account
+  counts from when it confirmed, a Google account from when it was created.
+  Windows of runs a day apart meet exactly (`signupCheckWindow` in
+  `lib/signup-check.ts`).
+- An account with no `funnel_signup_completed` goes in an email to
+  socialmatehq@gmail.com, with a link to `/admin/users/<id>`. The email
+  splits them into two groups:
+  - "Signed in, but never recorded": #864's shape.
+  - "Never signed in at all": #869's shape, or someone who confirmed and left.
+- No email when every account was recorded. A failed read throws, so a broken
+  run shows as failed in Inngest instead of passing as a clean day.
+- **Replayed read-only over the 45 days to Nov 29**, it matches the hand-run
+  diffs exactly:
+  - Never recorded: 12 email signups and 1 Google signup.
+  - Never signed in: 5 Google signups and 1 email signup.
+  - 14 of the 45 days would have sent an email. Since #864 to #869 those
+    shapes should stop, so an email from now on points at a new door.
+- `scripts/test-signup-check.mjs` covers it. About 30 runs a month, one or two
+  steps each.
+- **After it deploys:** resync Inngest, which makes 38 functions. The first
+  run is Nov 30 at 10:15 UTC and checks accounts usable from Nov 29, 08:00 UTC.
 
 **Nov 29: Google sign-in on Android phones (#869).** `/login`'s "Continue
 with Google" tested `/Android/i` against the user agent, so every Android

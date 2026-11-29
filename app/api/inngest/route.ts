@@ -38,6 +38,7 @@ import { farEndDeliveryCheck } from '@/lib/inngest-delivery-check'
 import { campaignTopUp } from '@/lib/inngest-campaigns'
 import { liveAlertFire } from '@/lib/inngest-live-alerts'
 import { refreshYouTubeChannels } from '@/lib/inngest-youtube'
+import { dailySignupCheck } from '@/lib/inngest-signup-check'
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
@@ -85,5 +86,6 @@ export const { GET, POST, PUT } = serve({
     campaignTopUp,
     liveAlertFire,
     refreshYouTubeChannels,
+    dailySignupCheck,
   ],
 })
