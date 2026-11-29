@@ -44,3 +44,40 @@ export function unreadFromStored(raw: string | null, uid: string): number | null
     return null
   }
 }
+
+/*
+ * Pushed instead of polled (Nov 29, 2026). A Reddit commenter pointed out that
+ * a once-a-minute poll still costs a request a minute that almost always finds
+ * nothing new. The badge now listens to Supabase Realtime for this person's
+ * notification rows and polls only as a safety net.
+ *
+ * Realtime can fail without saying so where anyone looks: a subscription to a
+ * table Realtime isn't enabled for still reports SUBSCRIBED, and the refusal
+ * arrives afterwards as a `system` message. The Dashboard, Drafts and the
+ * sidebar listened to `posts` that way from March 2026 and never got an event.
+ * So the badge keeps polling every minute until Postgres itself confirms the
+ * subscription, and goes back to it on any error.
+ */
+export type UnreadMode = 'poll' | 'push'
+
+/** How often to ask the server while Realtime is not confirmed. */
+export const UNREAD_POLL_MS = 60_000
+/** How often to ask once it is: a net for a dropped socket or a missed event. */
+export const UNREAD_PUSH_POLL_MS = 15 * 60_000
+
+export function unreadPollMs(mode: UnreadMode): number {
+  return mode === 'push' ? UNREAD_PUSH_POLL_MS : UNREAD_POLL_MS
+}
+
+/**
+ * What a Realtime `system` message says about a postgres_changes
+ * subscription: 'push' once Postgres confirms it, 'poll' on an error, null for
+ * anything else.
+ */
+export function modeFromSystem(msg: unknown): UnreadMode | null {
+  if (!msg || typeof msg !== 'object') return null
+  const { status, message, extension } = msg as { status?: unknown; message?: unknown; extension?: unknown }
+  if (status === 'error') return 'poll'
+  if (status === 'ok' && (extension === 'postgres_changes' || /postgres/i.test(String(message ?? '')))) return 'push'
+  return null
+}

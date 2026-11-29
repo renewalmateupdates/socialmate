@@ -27,7 +27,46 @@ function load(rel) {
   return mod.exports
 }
 
-const { freshUnread, unreadEntry, unreadFromStored } = load('lib/unread-cache.ts')
+const {
+  freshUnread, unreadEntry, unreadFromStored,
+  modeFromSystem, unreadPollMs, UNREAD_POLL_MS, UNREAD_PUSH_POLL_MS,
+} = load('lib/unread-cache.ts')
+
+test('Realtime counts as working only once Postgres confirms the subscription', () => {
+  // What Supabase sent on Nov 29, 2026 for a table Realtime wasn't enabled for,
+  // right after the channel had reported SUBSCRIBED.
+  assert.equal(modeFromSystem({
+    extension: 'postgres_changes',
+    status: 'error',
+    message: 'Unable to subscribe to changes with given parameters. Please check Realtime is enabled for the given connect parameters: [event: *, schema: public, table: notifications, filters: [], select: nil]',
+  }), 'poll')
+  assert.equal(modeFromSystem({ extension: 'postgres_changes', status: 'ok', message: 'Subscribed to PostgreSQL' }), 'push')
+  assert.equal(modeFromSystem({ status: 'ok', message: 'Subscribed to PostgreSQL' }), 'push')
+  assert.equal(modeFromSystem({ status: 'ok', message: 'presence synced' }), null, 'an unrelated ok changes nothing')
+  for (const junk of [null, undefined, 'error', 42, {}]) assert.equal(modeFromSystem(junk), null)
+})
+
+test('the badge polls every minute until Realtime is confirmed, then every 15', () => {
+  assert.equal(UNREAD_POLL_MS, 60_000)
+  assert.equal(UNREAD_PUSH_POLL_MS, 15 * 60_000)
+  assert.equal(unreadPollMs('poll'), UNREAD_POLL_MS)
+  assert.equal(unreadPollMs('push'), UNREAD_PUSH_POLL_MS)
+})
+
+test('the badge listens to its own notification rows and falls back on any doubt', () => {
+  const src = code(read('hooks/useUnreadNotifications.ts'))
+  assert.match(src, /table: 'notifications', filter/)
+  assert.match(src, /const filter = `user_id=eq\.\$\{uid\}`/)
+  assert.match(src, /\.on\('system', \{\}/, 'reads the system message that says whether Postgres took the subscription')
+  assert.match(src, /modeFromSystem\(msg\)/)
+  assert.match(src, /String\(status\) !== 'SUBSCRIBED'\) setMode\('poll'\)/)
+  assert.match(src, /useVisiblePoll\(run, unreadPollMs\(currentMode\)\)/)
+  assert.match(src, /let mode: UnreadMode = 'poll'/, 'starts out polling every minute')
+  // A hidden tab makes no request for a pushed change; it catches up when shown.
+  assert.match(src, /document\.visibilityState !== 'visible'\) \{ missedWhileHidden = true; return \}/)
+  // One channel per tab, however many badges.
+  assert.match(src, /if \(channel && channelUid === uid\) return/)
+})
 
 test('a fresh answer from another tab is used', () => {
   const raw = unreadEntry(7, 'user-a', 1_000)
