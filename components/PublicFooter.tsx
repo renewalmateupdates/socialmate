@@ -19,14 +19,21 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Roadmap',      href: '/roadmap'  },
       { label: 'Clips Studio', href: '/clips'    },
       { label: 'Free Tools',   href: '/tools'    },
+      { label: 'Compare',      href: '/vs'       },
     ],
   },
   {
+    // The hubs (/for, /vs, /tools) are here so every public page is two
+    // clicks from every audience, comparison and tool page. Google crawls
+    // this site about ten times a day and had not fetched /for, /tools or 24
+    // /for pages by Nov 29, 2026; links from every page tell it they matter.
     heading: 'Solutions',
     links: [
+      { label: 'For TikTok Creators', href: '/for/tiktok-creators' },
       { label: 'For Streamers',      href: '/for/streamers'      },
       { label: 'For Agencies',       href: '/for/agencies'       },
       { label: 'For Small Business', href: '/for/small-business' },
+      { label: 'Who It’s For',       href: '/for'                },
       { label: 'Studio Stax',        href: '/studio-stax'        },
     ],
   },

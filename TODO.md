@@ -18,7 +18,11 @@ replies expired long ago.)
    - Vercel's `YOUTUBE_CLIENT_SECRET` is one of them. `.env.local` doesn't have
      it, so a session can't tell which.
    - Compare the last four characters the client's page shows with Vercel's
-     value.
+     value. Google's page shows no "last used" date (checked Nov 29), so the
+     comparison is the only proof.
+   - A quicker hint: Vercel's environment variables page shows when
+     `YOUTUBE_CLIENT_SECRET` was last saved. Before 11:10 PM Eastern on Nov 17
+     means the first secret; after it, most likely the second.
    - Then disable the other one on that page. Disable can be undone; delete
      it only after YouTube posts keep working.
 
