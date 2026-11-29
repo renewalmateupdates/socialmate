@@ -12,9 +12,9 @@ Two separate Google reviews stand between that and everyone:
    can sign in, so the connect button is limited to the admin and reviewer
    logins (`canConnectYouTube` in `lib/review-access.ts`).
 2. **YouTube API Services audit.** Until it passes, YouTube locks every video
-   uploaded through the project to Private. The project's quota also stays at
-   10,000 units a day, and each upload costs 1,600, so about 6 uploads a day for
-   the whole app.
+   uploaded through the project to Private. The quota doesn't wait on it:
+   since June 2026 uploads have their own allowance, 100 a day for the whole
+   app by default, and everything else shares 10,000 units a day.
 
 ## The project
 
@@ -170,10 +170,23 @@ What SocialMate does with the API: SocialMate (https://socialmate.studio) is a s
 Data stored and for how long: the channel's ID, title and thumbnail link, and the OAuth tokens. A daily job reads the channel again every 20 days and saves what YouTube returns, and deletes the connection when Google reports the access was revoked or the channel no longer exists. Pressing Disconnect on the Accounts page revokes SocialMate's access at Google and deletes the tokens and channel details right away; deleting the SocialMate account deletes them too. The confirmation says this doesn't change anything on YouTube. People can also revoke access at https://myaccount.google.com/permissions.
 ```
 
-- **Quota (a proposal; Joshua's call):** each upload costs 1,600 units, so the
-  default 10,000 a day is about 6 uploads for the whole app. 50,000 units a day
-  is about 30 uploads. Ask for that and explain it as scheduled uploads from
-  creators' own channels, never search or bulk reads.
+- **Quota: ask for no extension (decided Nov 28; Joshua left it to Claude).**
+  - Google's quota page (checked Nov 28) gives uploads their own bucket since
+    June 2026: 100 videos.insert calls a day by default. channels.list costs 1
+    of the 10,000 units everything else shares.
+  - This file used to say an upload costs 1,600 units (about 6 a day). Google
+    cut that to about 100 units in December 2025.
+  - One channel is connected today. Asking for more than the usage shows
+    invites questions, and the same form can ask for more later.
+  - Where the form asks about quota:
+
+```
+No quota extension requested at this time. SocialMate uploads a video only when a creator schedules one to their own channel (videos.insert), and reads that channel's ID, title and thumbnail when it connects and every 20 days after (channels.list). It never calls search.list or reads in bulk. The default allowance of 100 uploads a day covers expected use; we will apply again before usage gets close to it.
+```
+
+  - Revisit when uploads near 100 a day. Past the allowance, the publisher
+    says "SocialMate has used today's YouTube upload allowance. Press Retry
+    tomorrow." (`lib/publish/youtube.ts`).
 
 ## After both pass
 
