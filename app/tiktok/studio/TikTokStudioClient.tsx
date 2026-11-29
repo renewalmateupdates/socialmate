@@ -722,7 +722,7 @@ function PostSettingsPanel({
             : scheduleMode === 'schedule'
             ? "Saved now and posted to TikTok at the time you pick, with the privacy you chose."
             : scheduleMode === 'drafts'
-            ? 'It can take a few minutes to arrive in your TikTok drafts. Finish and post it in the TikTok app.'
+            ? 'It can take a few minutes to arrive in your TikTok inbox. Tap the notification there to finish and post it.'
             : 'After you post, TikTok can take a few minutes to process your video before it appears on your profile.'}
         </p>
       </div>
@@ -901,7 +901,7 @@ export default function TikTokStudioClient({ initialConnected }: {
   const [aiHashtagLoading, setAiHashtagLoading] = useState(false)
 
   // Export / upload / post state
-  const [exporting, setExporting]   = useState(false)
+  const [, setExporting]            = useState(false)
   const [uploading, setUploading]   = useState(false)
   // How much of a multi-piece upload TikTok has: a long phone upload with no
   // number on it looks stuck, and a creator who leaves the page cuts it off.
@@ -1900,7 +1900,10 @@ export default function TikTokStudioClient({ initialConnected }: {
                 : publishState === 'live'
                   ? 'TikTok confirmed the video is published.'
                 : publishState === 'drafted'
-                  ? 'Open the TikTok app on your phone. The video is in your drafts, where you can add a sound from their library, then post.'
+                  // TikTok asks apps to say this: the creator finishes the post
+                  // from the inbox notification. It also holds at most 5 of
+                  // these unposted in any 24 hours (friendlyTiktokError).
+                  ? 'Open the TikTok app on your phone and tap the notification in your inbox to finish it. You can add a sound from their library, then post. TikTok holds at most 5 unposted videos from apps in any 24 hours, so post them as you go.'
                 : publishState === 'rejected'
                   ? (publishReason
                       ? `TikTok gave this reason: ${publishReason}`

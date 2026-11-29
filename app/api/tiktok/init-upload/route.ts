@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getValidAccessToken } from '@/lib/tiktok-auth'
 import { tiktokChunkPlan } from '@/lib/tiktok-chunks'
 import { buildTikTokCaption } from '@/lib/tiktok-studio'
+import { friendlyTiktokError } from '@/lib/tiktok-scheduled'
 
 // Every failure answers with JSON and a `code`, so TikTok Studio can show it and
 // the funnel can record it. On Nov 9 a new user's Post now failed here, and the
@@ -176,7 +177,8 @@ async function initUpload(request: NextRequest) {
       }, { status: 502 })
     }
 
-    return NextResponse.json({ error: `[${errCode}] ${errMsg}`, code: errCode }, { status: 502 })
+    // In the creator's terms; the code still goes to Studio for the funnel.
+    return NextResponse.json({ error: friendlyTiktokError(errCode, errMsg, 'now'), code: errCode }, { status: 502 })
   }
 
   const { publish_id, upload_url } = initData?.data ?? {}
