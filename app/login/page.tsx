@@ -4,11 +4,24 @@ import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { isDisposableEmail } from '@/lib/disposable-email-domains'
+import { mayBeFirstPasswordSignIn } from '@/lib/new-account'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import { useI18n } from '@/contexts/I18nContext'
 import LoginSkeleton from './LoginSkeleton'
 import AuthShell from '@/components/instrument/AuthShell'
 import { Label, Input, ErrorNote, Submit } from '@/components/instrument/form'
+
+/** What the sign-in page says when app/auth/callback could not sign someone in. */
+const LINK_NOTES: Record<string, { title: string; body: string }> = {
+  'other-browser': {
+    title: 'Your account is ready.',
+    body: "That link opened in a different browser from the one you started in, so you aren't signed in here yet. Sign in below to continue.",
+  },
+  failed: {
+    title: "That link didn't sign you in.",
+    body: "It may have expired or been used already. Sign in below, and if your email still needs confirming, we'll offer to send a new link.",
+  },
+}
 
 function LoginInner() {
   const { t } = useI18n()
@@ -33,6 +46,9 @@ function LoginInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get('redirect') || '/dashboard'
+  // Set by app/auth/callback when a link could not sign the person in
+  // (failedLinkPath in lib/new-account.ts). It used to land them on a bare form.
+  const linkNote = LINK_NOTES[searchParams.get('link') ?? '']
 
   const handleGoogleLogin = async () => {
     setGoogleLoading(true)
@@ -90,7 +106,7 @@ function LoginInner() {
       if (data?.user) {
         // Check if 2FA is required
         const { data: factors } = await supabase.auth.mfa.listFactors()
-        const totpFactor = factors?.totp?.find((f: any) => f.status === 'verified')
+        const totpFactor = factors?.totp?.find(f => f.status === 'verified')
         if (totpFactor) {
           setMfaFactorId(totpFactor.id)
           setMfaRequired(true)
@@ -99,8 +115,14 @@ function LoginInner() {
         }
         // Password sign-in never reaches app/auth/callback, which is where
         // login tracking lives, so it has to be recorded here. Fire and forget:
-        // analytics must not delay or block getting into the app.
-        void fetch('/api/auth/track-login', { method: 'POST' }).catch(() => {})
+        // analytics must not delay or block getting into the app. The one
+        // exception is a brand-new account, whose first sign-in can land here
+        // when its confirmation link opened in another browser: the response
+        // carries onboarding's TikTok lead cookie, so wait for it, 2 s at most.
+        const tracked = fetch('/api/auth/track-login', { method: 'POST' }).catch(() => {})
+        if (mayBeFirstPasswordSignIn(data.user)) {
+          await Promise.race([tracked, new Promise(resolve => setTimeout(resolve, 2000))])
+        }
         router.push(redirectTo)
       }
     } catch {
@@ -217,6 +239,13 @@ function LoginInner() {
       altHref="/signup"
       altLabel={t('login.sign_up')}
     >
+      {linkNote && (
+        <div role="status" className="mb-6 rounded-xl border border-edge bg-panel px-4 py-3">
+          <p className="text-small font-medium text-ink-high">{linkNote.title}</p>
+          <p className="mt-1 text-small leading-relaxed text-ink-muted">{linkNote.body}</p>
+        </div>
+      )}
+
       <button
         onClick={handleGoogleLogin}
         disabled={googleLoading}

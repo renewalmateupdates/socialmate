@@ -11,7 +11,7 @@
  * Nobody can sign in to an email account before confirming it, so a
  * confirmation in the last 15 minutes means this is the first sign-in.
  *
- * Pure, no imports.
+ * Pure, no imports: the login page imports this file too.
  */
 export function isFirstSignIn(
   user: { created_at: string; email_confirmed_at?: string | null },
@@ -19,7 +19,88 @@ export function isFirstSignIn(
 ): boolean {
   const created = Date.parse(user.created_at)
   if (Number.isFinite(created) && now - created < 60_000) return true
+  return confirmedWithin(user, 15 * 60_000, now)
+}
+
+/**
+ * How long after confirming an email a password sign-in can still be the
+ * account's first one.
+ */
+export const FIRST_PASSWORD_SIGN_IN_WINDOW_MS = 24 * 60 * 60_000
+
+/**
+ * Whether a password sign-in could be the account's first: the account is
+ * brand new or confirmed its email in the last day. Cheap, and safe in the
+ * browser: the login page uses it to decide whether to wait for
+ * /api/auth/track-login.
+ *
+ * A first sign-in can skip app/auth/callback. Supabase keeps half of the
+ * confirmation link's exchange (the PKCE code verifier) in a cookie in the
+ * browser the signup started in. When the link opens anywhere else (the mail
+ * app's own browser, a phone after signing up on a laptop, ChatGPT's in-app
+ * browser), the callback cannot sign the person in and sends them to /login,
+ * and they sign in with their password there. From Oct 15 to Nov 29, 2026 that
+ * was 12 of 34 confirmed email signups: no signup_completed event, no welcome
+ * emails, and no saved source.
+ */
+export function mayBeFirstPasswordSignIn(
+  user: { created_at: string; email_confirmed_at?: string | null },
+  now: number = Date.now(),
+): boolean {
+  return isFirstSignIn(user, now) || confirmedWithin(user, FIRST_PASSWORD_SIGN_IN_WINDOW_MS, now)
+}
+
+/**
+ * Whether a password sign-in is the account's first: it could be
+ * (mayBeFirstPasswordSignIn) and the first sign-in's steps never ran, which
+ * user_settings.welcome_email_sent records. The flag keeps an account that
+ * did get through the callback from being welcomed twice.
+ */
+export function isFirstPasswordSignIn(
+  user: { created_at: string; email_confirmed_at?: string | null },
+  welcomeSent: boolean,
+  now: number = Date.now(),
+): boolean {
+  return !welcomeSent && mayBeFirstPasswordSignIn(user, now)
+}
+
+function confirmedWithin(
+  user: { email_confirmed_at?: string | null },
+  windowMs: number,
+  now: number,
+): boolean {
   if (!user.email_confirmed_at) return false
   const confirmed = Date.parse(user.email_confirmed_at)
-  return Number.isFinite(confirmed) && now - confirmed >= 0 && now - confirmed < 15 * 60_000
+  return Number.isFinite(confirmed) && now - confirmed >= 0 && now - confirmed < windowMs
+}
+
+/**
+ * Where app/auth/callback sends someone it could not sign in, with the reason
+ * the sign-in page shows them. It used to send everyone to a bare /login, so a
+ * person who had just confirmed their email saw a sign-in form and no word
+ * about what happened.
+ *
+ * - `other-browser`: the link carried a code, and this browser has no code
+ *   verifier for it (Supabase's `pkce_code_verifier_not_found`). Supabase only
+ *   sends a code once the link checks out, so the account is ready: signing in
+ *   here works.
+ * - `failed`: anything else, such as an expired or already used link, which
+ *   Supabase reports in `error` and `error_code`.
+ * A visit with neither a code nor an error is sent to /login as before.
+ *
+ * `redirect` is kept when it is a path on this site, so the sign-in still ends
+ * where the link was going.
+ */
+export function failedLinkPath(params: URLSearchParams, exchangeErrorCode?: string | null): string {
+  const hadCode = Boolean(params.get('code'))
+  const reported = Boolean(params.get('error') || params.get('error_code') || params.get('error_description'))
+  const out = new URLSearchParams()
+  const redirect = params.get('redirect')
+  if (redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/\\')) {
+    out.set('redirect', redirect)
+  }
+  if (hadCode) out.set('link', exchangeErrorCode === 'pkce_code_verifier_not_found' ? 'other-browser' : 'failed')
+  else if (reported) out.set('link', 'failed')
+  const query = out.toString()
+  return query ? `/login?${query}` : '/login'
 }

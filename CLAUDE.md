@@ -717,6 +717,17 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   competitor-name patterns for every sentence; building them once took the
   run from 143 s to 5 s with identical findings.
 
+**From: November 29, 2026: a third of email signups were never recorded (#864)**
+
+- **A sign-in has more than one door, and each one runs the first sign-in
+  steps.** They lived only in `/auth/callback`. A confirmation link opened in
+  another browser can't finish there, so 12 of 34 email signups came in
+  through `/login` and were never recorded or welcomed. Count the doors before
+  trusting "every new account gets X".
+- **A redirect that drops the reason leaves the person guessing.** The
+  callback sent every failure to a bare sign-in form, right after someone had
+  confirmed their email.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -724,7 +735,42 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 29, 2026).** #786 through #863 are merged.
+**Pick up here (updated Nov 29, 2026).** #786 through #864 are merged.
+
+**Nov 29: a third of email signups were never recorded (#864).**
+- **What was wrong:** the confirmation link signs someone in only in the
+  browser the signup started in, because Supabase keeps half of the exchange
+  (the PKCE code verifier) in a cookie there. Opened anywhere else (the mail
+  app's browser, ChatGPT's in-app browser, a phone after signing up on a
+  laptop), `/auth/callback` sent the person to a bare `/login`. Their password
+  sign-in there only counted the login: no `signup_completed`, no welcome
+  emails, no saved source or newsletter choice, no TikTok lead in onboarding.
+  - 12 of 34 confirmed email signups from Oct 15 to Nov 29: 4 of 7 on phones,
+    3 of 13 on desktop, 5 of the 12 from ChatGPT (3 via
+    `/for/tiktok-creators`). The retained TikTok drafts creator is one of them.
+  - So the signup counts by source undercount email signups by about a third.
+    The 12 still have their source in `user_metadata.attribution`.
+  - 6 of 54 Google signups have no signup record either. 5 of those never
+    signed in at all (Google made the account; our session never started).
+    Not looked into.
+- **The fix:**
+  - `/api/auth/track-login` runs the callback's first sign-in steps when the
+    account confirmed in the last day and was never welcomed
+    (`isFirstPasswordSignIn` in `lib/new-account.ts`, then `startNewAccount`
+    and `recordSignIn` in `lib/sign-in.ts`).
+  - The login page waits for it (2 s at most) only for such an account, so
+    onboarding's TikTok lead cookie is set before it loads.
+  - The callback sends a failed link to `/login?link=other-browser` or
+    `?link=failed`, and the page says what happened.
+  - `scripts/test-sign-in.mjs` covers it; 5 of its tests fail on the old code.
+- **Not done:**
+  - The 12 weren't backfilled (a production write) and get no late welcome
+    (the window is one day).
+  - The extra sign-in step stays until confirmation links work in any
+    browser: Supabase's email template with `token_hash`, plus a server-side
+    `/auth/confirm` route. The template change is in the Supabase dashboard.
+- **After it deploys:** the next email signup that confirms in another browser
+  should get `funnel_signup_completed` and `welcome_email_sent`.
 
 **Nov 29: YouTube's OAuth verification is submitted.** Joshua let Claude
 record the demo ("you can do everything") and said "Yes, submit it".
