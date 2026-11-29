@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { isDisposableEmail } from '@/lib/disposable-email-domains'
 import { mayBeFirstPasswordSignIn, safeRedirectPath } from '@/lib/new-account'
+import { isAndroidApp } from '@/lib/native-app'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import { useI18n } from '@/contexts/I18nContext'
 import LoginSkeleton from './LoginSkeleton'
@@ -56,10 +57,11 @@ function LoginInner() {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true)
     setError('')
-    // On Android (inside Capacitor app), use custom URI scheme so the OS
-    // intercepts the OAuth callback and routes it back into the app.
-    const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)
-    const callbackUrl = isAndroid
+    // Inside the Android app only, Google answers through the app's own link,
+    // which MainActivity turns back into /auth/callback in the app's WebView.
+    // Any other Android browser can't open that link (lib/native-app.ts).
+    const inAndroidApp = isAndroidApp(navigator.userAgent, window)
+    const callbackUrl = inAndroidApp
       ? 'studio.socialmate.app://auth/callback'
       : redirectTo && redirectTo !== '/dashboard'
         ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectTo)}`

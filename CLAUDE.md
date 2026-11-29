@@ -728,6 +728,13 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   callback sent every failure to a bare sign-in form, right after someone had
   confirmed their email.
 
+**From: November 29, 2026: Google sign-in on Android phones (#869)**
+
+- **Check for the thing you mean.** "Inside our Android app" was written as
+  "on Android", so every Android browser took the app's path, to a link only
+  the app can open. A user-agent test describes a device, not who you are
+  talking to.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -735,7 +742,30 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 29, 2026).** #786 through #868 are merged.
+**Pick up here (updated Nov 29, 2026).** #786 through #869 are merged.
+
+**Nov 29: Google sign-in on Android phones (#869).** `/login`'s "Continue
+with Google" tested `/Android/i` against the user agent, so every Android
+browser sent Google's answer to `studio.socialmate.app://auth/callback`, the
+Play test app's own link (Supabase allows it as a redirect). Without the app,
+Chrome can't open that link, so nobody signing in with Google on an Android
+phone got in. A returning person was stuck, and a new one got an account with
+no session (5 of 54 Google signups from Oct 15 to Nov 29 never signed in;
+signed-out visits aren't stored, so they aren't proven to be Android).
+`/signup` never had the branch.
+- `isAndroidApp` (`lib/native-app.ts`) asks for Capacitor's bridge
+  (`androidBridge`, `Capacitor.isNativePlatform()`) or an Android WebView
+  user agent, so only the app uses its link. `MainActivity.java` turns that
+  link back into `/auth/callback` inside the app.
+- `scripts/test-native-app.mjs` covers it; its wiring test fails on the old
+  login page.
+- Not tested on a real Android phone or in the app. Checked against the
+  local production build in the built-in browser with an Android Chrome user
+  agent (Pixel 8): Google answered at a web address, not the app's link.
+  Google signed the browser's own Google account (the admin) in silently, and
+  `http://localhost:3111` isn't an allowed redirect, so Supabase fell back to
+  the Site URL (`https://socialmate.studio/?code=…`). No account was created
+  and no session started.
 
 **Nov 29: email links that work in any browser (#866, #867).** Joshua: "Yes,
 set it up", then "Signed in, all three".
