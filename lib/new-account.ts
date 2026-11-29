@@ -75,32 +75,55 @@ function confirmedWithin(
 }
 
 /**
- * Where app/auth/callback sends someone it could not sign in, with the reason
- * the sign-in page shows them. It used to send everyone to a bare /login, so a
- * person who had just confirmed their email saw a sign-in form and no word
- * about what happened.
+ * Where app/auth/callback or app/auth/confirm sends someone a link could not
+ * sign in, with the reason the sign-in page shows them. The callback used to
+ * send everyone to a bare /login, so a person who had just confirmed their
+ * email saw a sign-in form and no word about what happened.
  *
  * - `other-browser`: the link carried a code, and this browser has no code
  *   verifier for it (Supabase's `pkce_code_verifier_not_found`). Supabase only
  *   sends a code once the link checks out, so the account is ready: signing in
  *   here works.
- * - `failed`: anything else, such as an expired or already used link, which
- *   Supabase reports in `error` and `error_code`.
- * A visit with neither a code nor an error is sent to /login as before.
+ * - `failed`: anything else, such as an expired or already used link (a code,
+ *   a token hash, or what Supabase reports in `error` and `error_code`).
+ * A visit with no link and no error is sent to /login as before.
  *
- * `redirect` is kept when it is a path on this site, so the sign-in still ends
- * where the link was going.
+ * `redirect` is kept when it is a path on this site (safeRedirectPath), so the
+ * sign-in still ends where the link was going.
  */
 export function failedLinkPath(params: URLSearchParams, exchangeErrorCode?: string | null): string {
-  const hadCode = Boolean(params.get('code'))
+  const hadLink = Boolean(params.get('code') || params.get('token_hash'))
   const reported = Boolean(params.get('error') || params.get('error_code') || params.get('error_description'))
   const out = new URLSearchParams()
-  const redirect = params.get('redirect')
-  if (redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/\\')) {
-    out.set('redirect', redirect)
-  }
-  if (hadCode) out.set('link', exchangeErrorCode === 'pkce_code_verifier_not_found' ? 'other-browser' : 'failed')
+  const redirect = safeRedirectPath(params.get('redirect'))
+  if (redirect) out.set('redirect', redirect)
+  if (hadLink) out.set('link', exchangeErrorCode === 'pkce_code_verifier_not_found' ? 'other-browser' : 'failed')
   else if (reported) out.set('link', 'failed')
   const query = out.toString()
   return query ? `/login?${query}` : '/login'
+}
+
+/**
+ * A `redirect` value that is a path on this site, or null. Redirects are built
+ * with `new URL(value, origin)`, which takes "//other.site" (and "/\other.site",
+ * and "/<tab>/other.site", since it drops tabs and newlines) as another host.
+ * The callback used to redirect to whatever `?redirect=` held, so a crafted
+ * sign-in link could send someone to another site once they were signed in.
+ */
+export function safeRedirectPath(value: string | null | undefined): string | null {
+  if (!value || value[0] !== '/' || value.startsWith('//')) return null
+  if (/[\\\u0000-\u001f\u007f]/.test(value)) return null
+  return value
+}
+
+/**
+ * The link types app/auth/confirm accepts, as Supabase's email templates send
+ * them: `email` for a signup confirmation or a magic link, `recovery` for a
+ * password reset. `signup` and `magiclink` are the older names for `email`.
+ */
+export const LINK_OTP_TYPES = ['email', 'signup', 'magiclink', 'recovery'] as const
+export type LinkOtpType = (typeof LINK_OTP_TYPES)[number]
+
+export function linkOtpType(raw: string | null | undefined): LinkOtpType | null {
+  return (LINK_OTP_TYPES as readonly string[]).includes(raw ?? '') ? (raw as LinkOtpType) : null
 }

@@ -84,9 +84,11 @@ test('wiring: /refer, /z and the sign-in step look codes up through the candidat
   const signIn = read('lib/sign-in.ts')
   assert.match(signIn, /\.in\('referral_code', candidates\)/)
   assert.match(signIn, /referral_code: {5}referrer\.referral_code \?\? refCode/)
-  const callback = read('app/auth/callback/route.ts')
-  assert.match(callback, /cookieStore\.get\(REFERRAL_COOKIE\)/)
-  assert.match(callback, /cookieStore\.delete\(REFERRAL_COOKIE\)/)
+  // Both link routes (app/auth/callback, app/auth/confirm) finish here.
+  assert.match(signIn, /cookieStore\.get\(REFERRAL_COOKIE\)/)
+  assert.match(signIn, /cookieStore\.delete\(REFERRAL_COOKIE\)/)
+  assert.match(read('app/auth/callback/route.ts'), /finishLinkSignIn\(/)
+  assert.match(read('app/auth/confirm/route.ts'), /finishLinkSignIn\(/)
 })
 
 test('no lookup anywhere uppercases a referral code, and only the helper names the cookie', () => {

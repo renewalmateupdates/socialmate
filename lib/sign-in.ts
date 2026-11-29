@@ -12,7 +12,8 @@ import {
   type Attribution,
 } from '@/lib/attribution'
 import { inngest } from '@/lib/inngest'
-import { referralCodeCandidates } from '@/lib/referral-code'
+import { REFERRAL_COOKIE, referralCodeCandidates } from '@/lib/referral-code'
+import { isFirstSignIn, safeRedirectPath } from '@/lib/new-account'
 
 /**
  * What app/auth/callback does around a sign-in, split by whether the next page
@@ -77,6 +78,56 @@ export function startNewAccount(cookieStore: SignInCookies, user: Pick<User, 'us
   for (const name of Object.values(ATTRIBUTION_COOKIES)) cookieStore.delete(name)
   cookieStore.set(ATTRIBUTION_DONE_COOKIE, '1', { path: '/', maxAge: 365 * 24 * 60 * 60, sameSite: 'lax' })
   return attribution
+}
+
+/**
+ * Everything after a link has signed someone in, for both routes a link can
+ * land on: app/auth/callback (a code: Google, or an email sent before the
+ * Nov 29, 2026 template change) and app/auth/confirm (a token hash, which
+ * works in any browser). One function, so the two cannot drift apart.
+ *
+ * Waits only for what picks the next page: the personal workspace it loads
+ * and whether onboarding is done, side by side. Everything else is
+ * recordSignIn, handed to `later` (next/server's after()), so it runs once the
+ * redirect is on its way. Cookies change before that, because they go out
+ * with the redirect. Returns the path to send the person to.
+ */
+export async function finishLinkSignIn(args: {
+  /** The request's client (anon key), already holding the new session. */
+  supabase: SupabaseClient
+  /** The service-role client. */
+  admin: SupabaseClient
+  cookieStore: SignInCookies
+  user: User
+  /** The link's ?redirect=, used for a returning person when it is a path here. */
+  redirect: string | null
+  /** next/server's after(). A parameter so tests can see what it is given. */
+  later: (task: () => Promise<void>) => void
+}): Promise<string> {
+  const { supabase, admin, cookieStore, user, later } = args
+
+  // One answer to "is this the account's first sign-in?", used by every
+  // new-account step. Not simply "created in the last minute": see
+  // lib/new-account.ts for the email signups that rule silently dropped.
+  const isNewAccount = isFirstSignIn(user)
+  const attribution = isNewAccount ? startNewAccount(cookieStore, user) : {}
+  const refCode = cookieStore.get(REFERRAL_COOKIE)?.value
+
+  const [, profileResult] = await Promise.all([
+    ensurePersonalWorkspace(admin, user.id),
+    supabase.from('profiles').select('onboarding_completed').eq('id', user.id).maybeSingle(),
+  ])
+  if (profileResult.error) console.warn('[sign-in] profile read failed:', profileResult.error.message)
+
+  if (refCode) cookieStore.delete(REFERRAL_COOKIE)
+
+  // The referral, the welcome emails and newsletter choice, the login count and
+  // the signup source: nothing the next page reads.
+  later(() => recordSignIn(admin, user, { isNewAccount, attribution, refCode }))
+
+  // Onboarding comes first for anyone who hasn't finished it.
+  if (!profileResult.data?.onboarding_completed) return '/onboarding'
+  return safeRedirectPath(args.redirect) ?? '/dashboard'
 }
 
 /**
