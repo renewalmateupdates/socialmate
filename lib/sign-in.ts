@@ -1,6 +1,16 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { recordFunnel } from '@/lib/usage'
-import { referrerHost, type Attribution } from '@/lib/attribution'
+import {
+  ATTRIBUTION_COOKIES,
+  ATTRIBUTION_DONE_COOKIE,
+  ONBOARDING_LEAD_COOKIE,
+  ONBOARDING_LEAD_MAX_AGE_SECONDS,
+  landedOnTiktok,
+  mergeAttribution,
+  readAttribution,
+  referrerHost,
+  type Attribution,
+} from '@/lib/attribution'
 import { inngest } from '@/lib/inngest'
 import { referralCodeCandidates } from '@/lib/referral-code'
 
@@ -26,12 +36,47 @@ import { referralCodeCandidates } from '@/lib/referral-code'
 type SignInUser = Pick<User, 'id' | 'email' | 'user_metadata' | 'app_metadata'>
 
 export interface SignInContext {
-  /** isFirstSignIn() (lib/new-account.ts), decided by the callback. */
+  /**
+   * Decided by the callback (isFirstSignIn) or, for a password sign-in, by
+   * /api/auth/track-login (isFirstPasswordSignIn), both in lib/new-account.ts.
+   */
   isNewAccount: boolean
   /** Where a new account came from; empty for a returning one. */
   attribution: Attribution
   /** The referral cookie the visit arrived with, if any (lib/referral-code.ts). */
   refCode?: string
+}
+
+/** The request's cookies (next/headers), as much of them as a first sign-in uses. */
+export interface SignInCookies {
+  get(name: string): { value: string } | undefined
+  set(name: string, value: string, options: { path: string; maxAge: number; sameSite: 'lax' }): unknown
+  delete(name: string): unknown
+}
+
+/**
+ * A new account's first sign-in, wherever it happens: app/auth/callback, or
+ * /api/auth/track-login when the confirmation link opened in another browser
+ * and the person signed in with their password instead (lib/new-account.ts).
+ *
+ * Works out where the account came from (this browser's cookies first, then
+ * the copy saved on the account at signup, which is all a second browser
+ * has), tells onboarding to lead with TikTok when the first landing page was
+ * about TikTok, and stops this browser recording a source again. The cookies
+ * go out with the response, so call it before after(), never inside it.
+ */
+export function startNewAccount(cookieStore: SignInCookies, user: Pick<User, 'user_metadata'>): Attribution {
+  const attribution = mergeAttribution(
+    readAttribution(name => cookieStore.get(name)?.value),
+    user.user_metadata?.attribution,
+  )
+  // The landing page is gone once these cookies are, so tell onboarding now.
+  if (landedOnTiktok(attribution.landing)) {
+    cookieStore.set(ONBOARDING_LEAD_COOKIE, 'tiktok', { path: '/', maxAge: ONBOARDING_LEAD_MAX_AGE_SECONDS, sameSite: 'lax' })
+  }
+  for (const name of Object.values(ATTRIBUTION_COOKIES)) cookieStore.delete(name)
+  cookieStore.set(ATTRIBUTION_DONE_COOKIE, '1', { path: '/', maxAge: 365 * 24 * 60 * 60, sameSite: 'lax' })
+  return attribution
 }
 
 /**

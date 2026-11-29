@@ -1,8 +1,7 @@
 export const dynamic = 'force-dynamic'
 import { createServerClient } from '@supabase/ssr'
-import { isFirstSignIn } from '@/lib/new-account'
-import { ATTRIBUTION_COOKIES, ATTRIBUTION_DONE_COOKIE, ONBOARDING_LEAD_COOKIE, ONBOARDING_LEAD_MAX_AGE_SECONDS, landedOnTiktok, mergeAttribution, readAttribution } from '@/lib/attribution'
-import { ensurePersonalWorkspace, recordSignIn } from '@/lib/sign-in'
+import { failedLinkPath, isFirstSignIn } from '@/lib/new-account'
+import { ensurePersonalWorkspace, recordSignIn, startNewAccount } from '@/lib/sign-in'
 import { REFERRAL_COOKIE } from '@/lib/referral-code'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
@@ -12,6 +11,7 @@ import type { NextRequest } from 'next/server'
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
+  let exchangeErrorCode: string | undefined
 
   if (code) {
     const cookieStore = await cookies()
@@ -31,7 +31,12 @@ export async function GET(request: NextRequest) {
     )
 
     const { data: { session }, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
-    if (exchangeError) console.warn('[auth/callback] code exchange failed:', exchangeError.message)
+    if (exchangeError) {
+      // pkce_code_verifier_not_found: the link opened in another browser than
+      // the one the signup started in (lib/new-account.ts, failedLinkPath).
+      exchangeErrorCode = exchangeError.code
+      console.warn('[auth/callback] code exchange failed:', exchangeError.code ?? '', exchangeError.message)
+    }
 
     if (session?.user) {
       const user = session.user
@@ -44,12 +49,11 @@ export async function GET(request: NextRequest) {
       // new-account step. It is not simply "created in the last minute": see
       // lib/new-account.ts for the email signups that rule silently dropped.
       const isNewAccount = isFirstSignIn(user)
-      const attribution = isNewAccount
-        ? mergeAttribution(
-            readAttribution(name => cookieStore.get(name)?.value),
-            user.user_metadata?.attribution,
-          )
-        : {}
+      // Where it came from, onboarding's TikTok lead and the attribution
+      // cookies: the same steps a first password sign-in takes
+      // (app/api/auth/track-login). Cookies go out with this response, so
+      // they change here, never in after().
+      const attribution = isNewAccount ? startNewAccount(cookieStore, user) : {}
       const refCode = cookieStore.get(REFERRAL_COOKIE)?.value
 
       // The only waits before the redirect, side by side: the personal
@@ -69,17 +73,6 @@ export async function GET(request: NextRequest) {
 
       // Cookies go out with this response, so they change here, never in after().
       if (refCode) cookieStore.delete(REFERRAL_COOKIE)
-      if (isNewAccount) {
-        // The landing page is gone once these cookies are, so tell onboarding
-        // now whether to lead with TikTok.
-        if (landedOnTiktok(attribution.landing)) {
-          cookieStore.set(ONBOARDING_LEAD_COOKIE, 'tiktok', { path: '/', maxAge: ONBOARDING_LEAD_MAX_AGE_SECONDS, sameSite: 'lax' })
-        }
-        // Clean up, and stop this browser recording a source for an account
-        // that already exists.
-        for (const name of Object.values(ATTRIBUTION_COOKIES)) cookieStore.delete(name)
-        cookieStore.set(ATTRIBUTION_DONE_COOKIE, '1', { path: '/', maxAge: 365 * 24 * 60 * 60, sameSite: 'lax' })
-      }
 
       // The referral, the welcome email and newsletter choice, the login count
       // and the signup source: nothing the next page reads.
@@ -96,5 +89,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL('/login', requestUrl.origin))
+  // No session: the sign-in page says why (lib/new-account.ts, failedLinkPath).
+  return NextResponse.redirect(new URL(failedLinkPath(requestUrl.searchParams, exchangeErrorCode), requestUrl.origin))
 }

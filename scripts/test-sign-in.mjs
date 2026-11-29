@@ -8,6 +8,10 @@
  * side, and hands the rest to after(). These tests hold the bookkeeping to what
  * the callback always did, and the callback to waiting on nothing else.
  *
+ * Since Nov 29, 2026 they also hold the other door in: a password sign-in
+ * (/api/auth/track-login) takes the same first sign-in steps when the
+ * confirmation link opened in another browser and the callback could not.
+ *
  *   node scripts/test-sign-in.mjs
  */
 import { readFileSync } from 'node:fs'
@@ -218,10 +222,138 @@ test('a failed step is logged and the rest still run', async () => {
   assert.ok(logged.some(l => l.includes('attribution write failed')))
 })
 
+// ── A first sign-in that skipped the callback (Nov 29, 2026) ─────────────────
+// The confirmation link's exchange needs a cookie from the browser the signup
+// started in. Opened anywhere else, the callback could not sign the person in,
+// sent them to a bare /login, and their password sign-in there never recorded
+// the signup or started the welcome emails: 12 of 34 confirmed email signups
+// from Oct 15 to Nov 29.
+
+const newAccount = load('lib/new-account.ts', {})
+const attributionLib = load('lib/attribution.ts', {})
+
+const NOW = Date.parse('2026-11-29T16:00:00Z')
+const minutesAgo = m => new Date(NOW - m * 60_000).toISOString()
+
+test('a password sign-in is a first sign-in only within a day of confirming, and only once', () => {
+  const { isFirstPasswordSignIn, mayBeFirstPasswordSignIn, isFirstSignIn } = newAccount
+
+  // Nov 28: confirmed 16 s after signing up, signed in with the password a minute later.
+  const nov28 = { created_at: minutesAgo(1.5), email_confirmed_at: minutesAgo(1.25) }
+  assert.equal(isFirstPasswordSignIn(nov28, false, NOW), true)
+  assert.equal(isFirstPasswordSignIn(nov28, true, NOW), false, 'the callback already welcomed it')
+
+  // Confirmed on the phone last night, signing in on the laptop today.
+  assert.equal(isFirstPasswordSignIn({ created_at: minutesAgo(20 * 60 + 2), email_confirmed_at: minutesAgo(20 * 60) }, false, NOW), true)
+  // A day and a minute: an older account that was never welcomed is not welcomed now.
+  assert.equal(isFirstPasswordSignIn({ created_at: minutesAgo(24 * 60 + 2), email_confirmed_at: minutesAgo(24 * 60 + 1) }, false, NOW), false)
+  assert.equal(isFirstPasswordSignIn({ created_at: minutesAgo(45 * 24 * 60), email_confirmed_at: minutesAgo(45 * 24 * 60) }, false, NOW), false)
+
+  // Unconfirmed, or a confirmation time from the future: no.
+  assert.equal(mayBeFirstPasswordSignIn({ created_at: minutesAgo(5), email_confirmed_at: null }, NOW), false)
+  assert.equal(mayBeFirstPasswordSignIn({ created_at: minutesAgo(300), email_confirmed_at: new Date(NOW + 60_000).toISOString() }, NOW), false)
+
+  // The callback's rule is unchanged: created under a minute ago, or confirmed in the last 15.
+  assert.equal(isFirstSignIn({ created_at: minutesAgo(0.5) }, NOW), true)
+  assert.equal(isFirstSignIn({ created_at: minutesAgo(30), email_confirmed_at: minutesAgo(14) }, NOW), true)
+  assert.equal(isFirstSignIn({ created_at: minutesAgo(30), email_confirmed_at: minutesAgo(16) }, NOW), false)
+})
+
+/** A next/headers cookie jar that records what changed. */
+function fakeJar(initial = {}) {
+  const jar = new Map(Object.entries(initial))
+  const changes = []
+  return {
+    get: name => (jar.has(name) ? { value: jar.get(name) } : undefined),
+    set: (name, value, options) => { changes.push(['set', name, value, options]); jar.set(name, value) },
+    delete: name => { changes.push(['delete', name]); jar.delete(name) },
+    changes,
+  }
+}
+
+test("a first sign-in in another browser still gets the account's source and onboarding's TikTok lead", () => {
+  const { startNewAccount } = freshSignIn().mod
+  const { ATTRIBUTION_COOKIES, ATTRIBUTION_DONE_COOKIE, ONBOARDING_LEAD_COOKIE } = attributionLib
+
+  // The second browser has no attribution cookies, only what signup saved on the account.
+  const jar = fakeJar()
+  const user = { user_metadata: { attribution: { source: 'chatgpt.com', landing: '/for/tiktok-creators' } } }
+  assert.deepEqual(startNewAccount(jar, user), { source: 'chatgpt.com', landing: '/for/tiktok-creators' })
+  const sets = jar.changes.filter(c => c[0] === 'set')
+  assert.deepEqual(sets.map(c => [c[1], c[2]]), [[ONBOARDING_LEAD_COOKIE, 'tiktok'], [ATTRIBUTION_DONE_COOKIE, '1']])
+  for (const c of sets) assert.deepEqual([c[3].path, c[3].sameSite], ['/', 'lax'])
+  assert.deepEqual(
+    jar.changes.filter(c => c[0] === 'delete').map(c => c[1]).sort(),
+    Object.values(ATTRIBUTION_COOKIES).sort(),
+  )
+
+  // The same browser: its cookies win over the saved copy, as in the callback.
+  const cookies = { [ATTRIBUTION_COOKIES.source]: 'google', [ATTRIBUTION_COOKIES.landing]: '%2Fblog%2Fbest-time-to-post' }
+  const sameBrowser = fakeJar(cookies)
+  const got = startNewAccount(sameBrowser, user)
+  assert.equal(got.source, 'google')
+  assert.equal(got.landing, '/blog/best-time-to-post')
+  assert.ok(!sameBrowser.changes.some(c => c[1] === ONBOARDING_LEAD_COOKIE), 'no TikTok lead for a blog landing')
+})
+
+test('a link the callback cannot use sends the person to /login with the reason', () => {
+  const { failedLinkPath } = newAccount
+  const q = s => new URLSearchParams(s)
+
+  assert.equal(failedLinkPath(q('code=abc'), 'pkce_code_verifier_not_found'), '/login?link=other-browser')
+  assert.equal(
+    failedLinkPath(q('code=abc&redirect=%2Ftiktok%2Fstudio'), 'pkce_code_verifier_not_found'),
+    '/login?redirect=%2Ftiktok%2Fstudio&link=other-browser',
+  )
+  assert.equal(failedLinkPath(q('code=abc'), 'bad_code_verifier'), '/login?link=failed')
+  assert.equal(failedLinkPath(q('code=abc'), undefined), '/login?link=failed', 'a code with no session and no error')
+  // An expired or used link: Supabase reports it in the query, with no code.
+  assert.equal(
+    failedLinkPath(q('error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired')),
+    '/login?link=failed',
+  )
+  assert.equal(failedLinkPath(q('')), '/login', 'a bare visit is sent to /login as before')
+
+  // Only a path on this site is passed on.
+  assert.equal(failedLinkPath(q('code=x&redirect=%2F%2Fevil.example'), 'pkce_code_verifier_not_found'), '/login?link=other-browser')
+  assert.equal(failedLinkPath(q('code=x&redirect=https%3A%2F%2Fevil.example'), 'pkce_code_verifier_not_found'), '/login?link=other-browser')
+  assert.equal(failedLinkPath(q('code=x&redirect=%2F%5Cevil.example'), 'pkce_code_verifier_not_found'), '/login?link=other-browser')
+
+  // Every reason it can give has words on the sign-in page.
+  const login = read('app/login/page.tsx')
+  assert.match(login, /'other-browser': \{\s*title:/)
+  assert.match(login, /\n {2}failed: \{\s*title:/)
+})
+
+test('wiring: a password sign-in takes the callback\'s first sign-in steps when the account needs them', () => {
+  const src = read('app/api/auth/track-login/route.ts')
+  assert.match(src, /import \{ NextResponse, after \} from 'next\/server'/)
+  assert.match(src, /import \{ recordSignIn, startNewAccount \} from '@\/lib\/sign-in'/)
+
+  // A returning account skips the read; one that may be new reads the welcome flag.
+  assert.match(src, /if \(mayBeFirstPasswordSignIn\(user\)\) \{\s*const \{ data: settings, error \} = await admin\s*\.from\('user_settings'\)\s*\.select\('welcome_email_sent'\)/)
+  assert.match(src, /else isNewAccount = isFirstPasswordSignIn\(user, settings\?\.welcome_email_sent === true\)/)
+
+  // Cookies before after(), the bookkeeping inside it, with the function the callback uses.
+  const startAt = src.indexOf('const attribution = isNewAccount ? startNewAccount(cookieStore, user) : {}')
+  const afterAt = src.indexOf('after(() => recordSignIn(admin, user, { isNewAccount, attribution }))')
+  assert.ok(startAt > 0 && afterAt > startAt)
+  assert.equal((src.slice(afterAt).match(/\bawait\b/g) ?? []).length, 0, 'nothing waits after the bookkeeping is handed off')
+
+  // One login count (lib/sign-in.ts), not a second copy here.
+  assert.doesNotMatch(src, /\.rpc\(|login_count:/)
+
+  // The login page waits for it only when the account may be brand new.
+  const login = read('app/login/page.tsx')
+  assert.match(login, /import \{ mayBeFirstPasswordSignIn \} from '@\/lib\/new-account'/)
+  assert.match(login, /const tracked = fetch\('\/api\/auth\/track-login', \{ method: 'POST' \}\)\.catch\(\(\) => \{\}\)\s*if \(mayBeFirstPasswordSignIn\(data\.user\)\) \{\s*await Promise\.race\(\[tracked, new Promise\(resolve => setTimeout\(resolve, 2000\)\)\]\)/)
+  assert.match(login, /const linkNote = LINK_NOTES\[searchParams\.get\('link'\) \?\? ''\]/)
+})
+
 test('wiring: the callback waits for the exchange and one pair of reads, then redirects', () => {
   const src = read('app/auth/callback/route.ts')
   assert.match(src, /import \{ NextResponse, after \} from 'next\/server'/)
-  assert.match(src, /import \{ ensurePersonalWorkspace, recordSignIn \} from '@\/lib\/sign-in'/)
+  assert.match(src, /import \{ ensurePersonalWorkspace, recordSignIn, startNewAccount \} from '@\/lib\/sign-in'/)
 
   const start = src.indexOf('exchangeCodeForSession(code)')
   const end = src.indexOf('return NextResponse.redirect(new URL(finalRedirect')
@@ -233,9 +365,15 @@ test('wiring: the callback waits for the exchange and one pair of reads, then re
 
   // Cookies travel with the response, and after() runs once it has gone.
   const afterAt = between.indexOf('after(() =>')
-  const cookieChanges = Array.from(between.matchAll(/cookieStore\.(set|delete)\(/g))
-  assert.ok(cookieChanges.length >= 3)
+  assert.ok(between.includes('const attribution = isNewAccount ? startNewAccount(cookieStore, user) : {}'))
+  const cookieChanges = Array.from(between.matchAll(/cookieStore\.(set|delete)\(|startNewAccount\(cookieStore/g))
+  assert.ok(cookieChanges.length >= 2)
   for (const m of cookieChanges) assert.ok(m.index < afterAt, 'a cookie changed inside or after after()')
+
+  // No session: the sign-in page is told why (failedLinkPath).
+  assert.match(src, /exchangeErrorCode = exchangeError\.code/)
+  assert.match(src, /return NextResponse\.redirect\(new URL\(failedLinkPath\(requestUrl\.searchParams, exchangeErrorCode\), requestUrl\.origin\)\)/)
+  assert.doesNotMatch(src, /new URL\('\/login', requestUrl\.origin\)/, 'no bare /login any more')
 
   // The bookkeeping lives in lib/sign-in.ts now, not in front of the redirect.
   for (const table of ['user_settings', 'referral_conversions', 'usage_events', 'workspaces']) {
