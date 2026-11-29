@@ -736,7 +736,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Left for OAuth verification:** the demo video (script in
   `YOUTUBE_SETUP.md`), then Confirm, which Joshua presses.
 - **The app failed three YouTube Developer Policies points (III.E.4), all fixed
-  in the YouTube audit PR:**
+  in #857:**
   - Every upload went out Public. Compose now offers Public, Unlisted or
     Private (`components/YouTubeVisibility.tsx`). It is saved in
     `posts.metadata.youtube_privacy` and read by every publish path through
