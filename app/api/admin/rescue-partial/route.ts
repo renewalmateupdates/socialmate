@@ -7,6 +7,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { publishToAll } from '@/lib/publish'
+import { postMediaUrls, publishOptionsFor } from '@/lib/publish/post-inputs'
 import { accountScopeFor } from '@/lib/team-workspaces'
 
 const ADMIN_EMAIL = 'socialmatehq@gmail.com'
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
 
   const { data: partialPosts, error } = await getSupabaseAdmin()
     .from('posts')
-    .select('id, user_id, content, platforms, destinations, workspace_id, platform_post_ids, scheduled_at')
+    .select('id, user_id, content, platforms, destinations, workspace_id, platform_post_ids, scheduled_at, media_urls, metadata, recurrence_parent_id')
     .eq('status', 'partial')
     .gte('scheduled_at', sinceDate.toISOString())
     .order('scheduled_at', { ascending: true })
@@ -66,7 +67,9 @@ export async function POST(req: NextRequest) {
       post.content,
       post.destinations || {},
       accountWorkspaceId,
-      {}
+      {},
+      postMediaUrls(post.media_urls),
+      await publishOptionsFor(getSupabaseAdmin(), post),
     )
 
     const newSuccesses: Record<string, string> = {}

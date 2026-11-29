@@ -25,6 +25,8 @@ import { clearToolImage, readToolImage, IMAGE_TOOL_LABELS, type ToolImageMeta } 
 import { uploadMediaFile } from '@/lib/media-upload'
 import { draftPoll } from '@/lib/compose-poll'
 import { listPlatformNames, missingConnections, platformDisplayName } from '@/lib/connected-platforms'
+import YouTubeVisibility from '@/components/YouTubeVisibility'
+import { DEFAULT_YOUTUBE_PRIVACY, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
   if (!hasPlatformIcon(id)) return <Globe size={size} className={className} strokeWidth={1.75} />
@@ -367,6 +369,9 @@ function ComposeInner() {
   const [connectedPlatforms, setConnectedPlatforms] = useState<Set<string>>(new Set())
   const [connectedAccounts, setConnectedAccounts] = useState<Record<string, ConnectedAccount[]>>({})
   const [selectedAccountIds, setSelectedAccountIds] = useState<Record<string, string>>({})
+  // Who can watch a YouTube upload. Every save sends it; the routes keep it
+  // only when YouTube is ticked (lib/youtube.ts).
+  const [youtubePrivacy, setYoutubePrivacy] = useState<YouTubePrivacy>(DEFAULT_YOUTUBE_PRIVACY)
   const [rateLimitedUntil, setRateLimitedUntil] = useState<number | null>(null)
   const [rateLimitCountdown, setRateLimitCountdown] = useState(0)
 
@@ -625,6 +630,7 @@ function ComposeInner() {
           // one more step between the person and sending it.
           setSelectedPlatforms(draft.platforms?.length > 0 ? draft.platforms : defaultSelection)
           if (draft.tags?.length > 0) setPostTags(draft.tags)
+          setYoutubePrivacy(youtubePrivacyOf((draft as { metadata?: unknown }).metadata))
           // The poll panel says "Poll data is saved with the post", and it was,
           // but a reopened draft never read it back, so the next save wrote
           // poll_data: null over it (Nov 19, 2026).
@@ -1489,6 +1495,7 @@ function ComposeInner() {
             mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
             ab_test_id: abTestId,
             ab_variant: 'a',
+            youtubePrivacy,
           }),
         }),
         fetch('/api/posts/create', {
@@ -1503,6 +1510,7 @@ function ComposeInner() {
             selectedAccountIds,
             ab_test_id: abTestId,
             ab_variant: 'b',
+            youtubePrivacy,
           }),
         }),
       ])
@@ -1571,6 +1579,7 @@ function ComposeInner() {
           recurrenceEndDate: scheduledAt && isRecurring && recurrenceEndDate ? recurrenceEndDate : undefined,
           tags: postTags.length > 0 ? postTags : undefined,
           poll_data: pollData || undefined,
+          youtubePrivacy,
         }),
       })
 
@@ -1636,6 +1645,7 @@ function ComposeInner() {
           // Attached images went nowhere: this body never carried them, so an
           // approved post published without the picture the editor added.
           mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
+          youtubePrivacy,
         }),
       })
       const data = await res.json()
@@ -1669,6 +1679,7 @@ function ComposeInner() {
           workspaceId: activeWorkspace?.id,
           tags: postTags.length > 0 ? postTags : undefined,
           poll_data: pollData || undefined,
+          youtubePrivacy,
         }),
       })
       const data = await res.json()
@@ -2280,6 +2291,14 @@ function ComposeInner() {
                     YouTube needs a video (MP4 or MOV, up to 50 MB). Add one, or the other platforms will post and YouTube will be skipped. The first line of your post becomes the video title.
                   </p>
                 </div>
+              )}
+
+              {selectedPlatforms.includes('youtube') && (
+                <YouTubeVisibility
+                  value={youtubePrivacy}
+                  onChange={setYoutubePrivacy}
+                  channelName={(connectedAccounts['youtube']?.length ?? 0) === 1 ? connectedAccounts['youtube'][0].account_name : null}
+                />
               )}
 
               {missingDestinations.length > 0 && (

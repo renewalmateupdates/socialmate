@@ -11,6 +11,17 @@ import { publishToFacebook }  from './facebook'
 import { publishToThreads }   from './threads'
 import { isRetryablePublishError } from './retry'
 import { firstVideo } from './video'
+import type { YouTubePrivacy } from '@/lib/youtube'
+
+/**
+ * Per-post choices a platform needs beyond the text and media. Build it with
+ * publishOptionsFor (lib/publish/post-inputs.ts) so every caller reads a post
+ * the same way.
+ */
+export type PublishOptions = {
+  /** Who can watch a YouTube upload: what the person picked in Compose. */
+  youtubePrivacy?: YouTubePrivacy
+}
 
 export type PublishResult = {
   platform:  string
@@ -39,7 +50,8 @@ export async function publishToAll(
   destinations:       Record<string, string> = {},
   workspaceId:        string | null = null,
   selectedAccountIds: Record<string, string> = {},
-  mediaUrls:          string[] = []
+  mediaUrls:          string[] = [],
+  options:            PublishOptions = {}
 ): Promise<PublishResult[]> {
   const media = mediaUrls.length > 0 ? mediaUrls : undefined
 
@@ -65,7 +77,7 @@ export async function publishToAll(
           postId = await publishToMastodon(userId, content, workspaceId, selectedAccountIds['mastodon'], media)
           break
         case 'youtube':
-          postId = await publishToYouTube(userId, content, workspaceId, selectedAccountIds['youtube'], media)
+          postId = await publishToYouTube(userId, content, workspaceId, selectedAccountIds['youtube'], media, options.youtubePrivacy)
           break
         case 'linkedin':
           postId = await publishToLinkedIn(userId, content, workspaceId, selectedAccountIds['linkedin'], media)

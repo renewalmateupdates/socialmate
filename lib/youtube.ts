@@ -43,6 +43,73 @@ export function isYouTubeReviewerEmail(email: string | null | undefined): boolea
   return reviewers.includes(email.trim().toLowerCase())
 }
 
+/**
+ * Who can watch an upload. YouTube's Developer Policies (III.E.4): "If an API
+ * Client supports video uploads, the Client must clearly display an option for
+ * the user to choose" public, private or unlisted. Until Nov 28, 2026 every
+ * upload went out Public with no choice, which fails the API Services audit.
+ * Compose shows the three; the choice is saved in posts.metadata.youtube_privacy.
+ */
+export const YOUTUBE_PRIVACY = ['public', 'unlisted', 'private'] as const
+export type YouTubePrivacy = (typeof YOUTUBE_PRIVACY)[number]
+export const DEFAULT_YOUTUBE_PRIVACY: YouTubePrivacy = 'public'
+
+export const YOUTUBE_PRIVACY_LABELS: Record<YouTubePrivacy, { label: string; hint: string }> = {
+  public:   { label: 'Public',   hint: 'Anyone can find and watch it' },
+  unlisted: { label: 'Unlisted', hint: 'Only people with the link' },
+  private:  { label: 'Private',  hint: 'Only you' },
+}
+
+/** A privacy value from a request, or null when it isn't one YouTube accepts. */
+export function parseYouTubePrivacy(value: unknown): YouTubePrivacy | null {
+  return typeof value === 'string' && (YOUTUBE_PRIVACY as readonly string[]).includes(value)
+    ? (value as YouTubePrivacy)
+    : null
+}
+
+/** The privacy saved with a post, or Public for posts saved before the choice existed. */
+export function youtubePrivacyOf(metadata: unknown): YouTubePrivacy {
+  const saved = metadata && typeof metadata === 'object'
+    ? (metadata as Record<string, unknown>).youtube_privacy
+    : undefined
+  return parseYouTubePrivacy(saved) ?? DEFAULT_YOUTUBE_PRIVACY
+}
+
+/**
+ * What a save route says when YouTube is ticked and the request carries a
+ * privacy value YouTube doesn't accept. No value at all means Public: that is
+ * what Compose shows selected, and what older clients and other tools sent.
+ */
+export function youtubePrivacyProblem(platforms: unknown, privacy: unknown): string | null {
+  if (!Array.isArray(platforms) || !platforms.includes('youtube')) return null
+  if (privacy === undefined || privacy === null) return null
+  return parseYouTubePrivacy(privacy) ? null : 'Pick who can watch the YouTube video: Public, Unlisted or Private.'
+}
+
+/**
+ * The metadata to write with a post: its existing keys plus the YouTube
+ * choice. Undefined when YouTube isn't one of its platforms, so the caller
+ * leaves the column out of the write entirely.
+ */
+export function metadataWithYouTubePrivacy(
+  existing: unknown,
+  platforms: unknown,
+  privacy: unknown,
+): Record<string, unknown> | undefined {
+  if (!Array.isArray(platforms) || !platforms.includes('youtube')) return undefined
+  const base = existing && typeof existing === 'object' && !Array.isArray(existing)
+    ? (existing as Record<string, unknown>)
+    : {}
+  return { ...base, youtube_privacy: parseYouTubePrivacy(privacy) ?? youtubePrivacyOf(base) }
+}
+
+/**
+ * Shown before someone disconnects YouTube. The policies ask that deleting what
+ * an app stores makes clear it doesn't touch anything on YouTube.
+ */
+export const YOUTUBE_DISCONNECT_NOTE =
+  "SocialMate deletes the channel details and sign-in it keeps and, unless another SocialMate account uses this channel, removes its access in your Google Account. Nothing changes on YouTube: your videos stay there. To delete a video, use YouTube."
+
 /** YouTube rejects titles over 100 characters and any title containing < or >. */
 export const MAX_TITLE = 100
 /** Descriptions are capped at 5,000 bytes and also refuse < and >. */

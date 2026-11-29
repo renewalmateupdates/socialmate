@@ -7,6 +7,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { publishToAll } from '@/lib/publish'
+import { postMediaUrls, publishOptionsFor } from '@/lib/publish/post-inputs'
 import { MAX_PUBLISH_ATTEMPTS, retryDelayMs } from '@/lib/publish/retry'
 import { inngest } from '@/lib/inngest'
 import { Resend } from 'resend'
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
       .eq('id', postId)
       .eq('status', 'scheduled')
       .or(`publish_claimed_at.is.null,publish_claimed_at.lt.${staleBefore}`)
-      .select('id, user_id, content, platforms, destinations, status, published_at, workspace_id, media_urls, scheduled_at, metadata, platform_post_ids')
+      .select('id, user_id, content, platforms, destinations, status, published_at, workspace_id, media_urls, scheduled_at, metadata, platform_post_ids, recurrence_parent_id')
 
     if (claimError) {
       console.error('[PUBLISH-CLAIM] claim query failed:', claimError.message)
@@ -116,13 +117,14 @@ export async function POST(request: NextRequest) {
     const { ownerId: accountOwnerId, accountWorkspaceId } =
       await accountScopeFor(getSupabaseAdmin(), post.workspace_id, userId)
 
-    // Build media URLs — filter out attribution strings (Unsplash credit lines, not image URLs)
-    const rawMediaUrls: string[] = Array.isArray(post.media_urls) ? post.media_urls : []
-    const imageMediaUrls = rawMediaUrls.filter((u: string) => u.startsWith('http') && !u.startsWith('Photo by'))
+    // Media URLs without attribution strings (Unsplash credit lines), and the
+    // post's own choices such as YouTube's visibility (lib/publish/post-inputs.ts).
+    const imageMediaUrls = postMediaUrls(post.media_urls)
+    const publishOptions = await publishOptionsFor(getSupabaseAdmin(), post)
 
     // Actually publish to platforms
     const destinations = post.destinations || {}
-    const results = await publishToAll(accountOwnerId, post.platforms, post.content, destinations, accountWorkspaceId, {}, imageMediaUrls)
+    const results = await publishToAll(accountOwnerId, post.platforms, post.content, destinations, accountWorkspaceId, {}, imageMediaUrls, publishOptions)
     const allFailed  = results.every(r => !r.success)
     const someFailed = results.some(r => !r.success)
 
@@ -380,7 +382,7 @@ export async function POST(request: NextRequest) {
 
     const { data: post, error } = await supabase
       .from('posts')
-      .select('id, user_id, content, platforms, destinations, status, published_at, workspace_id, media_urls')
+      .select('id, user_id, content, platforms, destinations, status, published_at, workspace_id, media_urls, metadata, recurrence_parent_id')
       .eq('id', postId)
       .eq('user_id', userId)
       .single()
@@ -396,11 +398,11 @@ export async function POST(request: NextRequest) {
     const { ownerId: accountOwnerId, accountWorkspaceId } =
       await accountScopeFor(getSupabaseAdmin(), post.workspace_id, userId)
 
-    const rawMediaUrls2: string[] = Array.isArray(post.media_urls) ? post.media_urls : []
-    const imageMediaUrls2 = rawMediaUrls2.filter((u: string) => u.startsWith('http') && !u.startsWith('Photo by'))
+    const imageMediaUrls2 = postMediaUrls(post.media_urls)
+    const publishOptions2 = await publishOptionsFor(getSupabaseAdmin(), post)
 
     const destinations = post.destinations || {}
-    const results = await publishToAll(accountOwnerId, post.platforms, post.content, destinations, accountWorkspaceId, {}, imageMediaUrls2)
+    const results = await publishToAll(accountOwnerId, post.platforms, post.content, destinations, accountWorkspaceId, {}, imageMediaUrls2, publishOptions2)
     const allFailed  = results.every(r => !r.success)
     const someFailed = results.some(r => !r.success)
 

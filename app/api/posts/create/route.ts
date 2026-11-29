@@ -19,6 +19,7 @@ import { recordFunnel } from '@/lib/usage'
 import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
 import { canCreatePosts, canManagePost, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
+import { metadataWithYouTubePrivacy, youtubePrivacyOf, youtubePrivacyProblem } from '@/lib/youtube'
 
 
 export async function POST(request: NextRequest) {
@@ -50,10 +51,17 @@ export async function POST(request: NextRequest) {
       isRecurring, recurrenceRule, recurrenceEndDate,
       ab_test_id, ab_variant,
       tags, poll_data,
+      youtubePrivacy,
     } = body
 
     if (!content?.trim()) return NextResponse.json({ error: 'Content is required' }, { status: 400 })
     if (!platforms?.length) return NextResponse.json({ error: 'Select at least one platform' }, { status: 400 })
+
+    // Who can watch the YouTube upload, as picked in Compose. Saved with the
+    // post so the scheduled upload, a Retry and a recurring copy all use it.
+    const privacyProblem = youtubePrivacyProblem(platforms, youtubePrivacy)
+    if (privacyProblem) return NextResponse.json({ error: privacyProblem }, { status: 400 })
+    const youtubeMetadata = metadataWithYouTubePrivacy(null, platforms, youtubePrivacy)
 
     // Resolve workspace using admin client to bypass RLS
     let resolvedWorkspaceId = realWorkspaceId(workspaceId)
@@ -198,6 +206,7 @@ export async function POST(request: NextRequest) {
           ab_variant:           ab_variant || null,
           tags:                 Array.isArray(tags) && tags.length > 0 ? tags : null,
           poll_data:            poll_data || null,
+          ...(youtubeMetadata && { metadata: youtubeMetadata }),
         })
         .select()
         .single()
@@ -342,7 +351,10 @@ export async function POST(request: NextRequest) {
     // ── POST NOW PATH ───────────────────────────────────────────
     // Publish to platforms first, then insert with the correct final status.
     // This eliminates the "insert as draft → update to published" race condition.
-    const results    = await publishToAll(access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, selectedAccountIds || {}, mediaUrls || [])
+    const results    = await publishToAll(
+      access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, selectedAccountIds || {}, mediaUrls || [],
+      youtubeMetadata ? { youtubePrivacy: youtubePrivacyOf(youtubeMetadata) } : {},
+    )
     const allFailed  = results.every(r => !r.success)
     const someFailed = results.some(r => !r.success)
     const finalStatus = allFailed ? 'failed' : someFailed ? 'partial' : 'published'
@@ -370,6 +382,7 @@ export async function POST(request: NextRequest) {
         tags:         Array.isArray(tags) && tags.length > 0 ? tags : null,
         poll_data:    poll_data || null,
         platform_errors: Object.keys(platformErrors).length > 0 ? platformErrors : null,
+        ...(youtubeMetadata && { metadata: youtubeMetadata }),
       })
       .select('id')
       .single()

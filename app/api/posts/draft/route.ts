@@ -8,6 +8,7 @@ import { postLimitFor, postsUsedThisMonth, postLimitReachedBody, countsAgainstQu
 import { resolveWorkspacePlan } from '@/lib/plan'
 import { recordFunnel } from '@/lib/usage'
 import { canCreatePosts, canManagePost, realWorkspaceId, resolveWorkspaceAccess } from '@/lib/team-workspaces'
+import { metadataWithYouTubePrivacy, youtubePrivacyProblem } from '@/lib/youtube'
 
 
 export async function POST(request: NextRequest) {
@@ -43,6 +44,11 @@ export async function POST(request: NextRequest) {
 
     if (!content?.trim()) return NextResponse.json({ error: 'Content is required' }, { status: 400 })
 
+    // YouTube's visibility travels with the draft, so it reopens as picked and
+    // an approved post uploads with it (lib/youtube.ts).
+    const privacyProblem = youtubePrivacyProblem(platforms, body.youtubePrivacy)
+    if (privacyProblem) return NextResponse.json({ error: privacyProblem }, { status: 400 })
+
     if (postId) {
       const updateData: Record<string, unknown> = {
         content,
@@ -64,7 +70,7 @@ export async function POST(request: NextRequest) {
       const admin = getSupabaseAdmin()
       const { data: existing, error: lookupErr } = await admin
         .from('posts')
-        .select('id, user_id, workspace_id')
+        .select('id, user_id, workspace_id, metadata')
         .eq('id', postId)
         .maybeSingle()
       if (lookupErr) console.warn('[draft] post lookup failed:', lookupErr.message)
@@ -73,6 +79,9 @@ export async function POST(request: NextRequest) {
       if (!isAuthor && !(await canManagePost(admin, user, existing))) {
         return NextResponse.json({ error: 'You can’t edit this draft.' }, { status: 403 })
       }
+      // Merged into what the row already holds, never written over it.
+      const youtubeMetadata = metadataWithYouTubePrivacy(existing.metadata, platforms, body.youtubePrivacy)
+      if (youtubeMetadata) updateData.metadata = youtubeMetadata
       const { data: updated, error } = await (isAuthor ? supabase : admin)
         .from('posts')
         .update(updateData)
@@ -198,6 +207,8 @@ export async function POST(request: NextRequest) {
       tags:         Array.isArray(tags) && tags.length > 0 ? tags : null,
       poll_data:    poll_data || null,
     }
+    const youtubeMetadata = metadataWithYouTubePrivacy(null, platforms, body.youtubePrivacy)
+    if (youtubeMetadata) insertPayload.metadata = youtubeMetadata
     if (insertStatus === 'pending_approval') {
       insertPayload.approval_status = 'pending'
       if (scheduledAt) insertPayload.scheduled_at = scheduledAt

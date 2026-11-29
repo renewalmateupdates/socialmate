@@ -7,6 +7,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { publishToAll } from '@/lib/publish'
+import { postMediaUrls, publishOptionsFor } from '@/lib/publish/post-inputs'
 import { accountScopeFor, canManagePost } from '@/lib/team-workspaces'
 
 export async function POST(
@@ -28,7 +29,7 @@ export async function POST(
   // Fetch the post
   const { data: post, error: fetchError } = await getSupabaseAdmin()
     .from('posts')
-    .select('id, user_id, platforms, platform_post_ids, content, scheduled_at, destinations, workspace_id')
+    .select('id, user_id, platforms, platform_post_ids, content, scheduled_at, destinations, workspace_id, media_urls, metadata, recurrence_parent_id')
     .eq('id', id)
     .single()
 
@@ -57,14 +58,17 @@ export async function POST(
 
   const destinations: Record<string, string> = post.destinations ?? {}
 
-  // Retry only the failed platforms
+  // Retry only the failed platforms, with the post's media and choices. This
+  // passed no media, so a retry sent the text without its picture or video.
   const results = await publishToAll(
     accountOwnerId,
     failedPlatforms,
     post.content,
     destinations,
     accountWorkspaceId,
-    {}
+    {},
+    postMediaUrls(post.media_urls),
+    await publishOptionsFor(getSupabaseAdmin(), post),
   )
 
   // Merge new successes into existing platform_post_ids
