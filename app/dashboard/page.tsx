@@ -411,17 +411,27 @@ function DashboardInner() {
     }
     init()
 
-    // Realtime: re-fetch stats whenever any post changes status
+    // Realtime: re-fetch stats whenever any post changes status. This never
+    // fired until Realtime was enabled for posts (Nov 29, 2026; see
+    // scripts/audit-realtime.mjs). A publish run or a bulk move updates many
+    // rows at once, so it re-fetches once per burst.
+    let reload: ReturnType<typeof setTimeout> | undefined
     const channel = supabase
       .channel('dashboard-posts')
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'posts' },
-        () => { if (currentUserId) loadPosts(currentUserId) }
+        () => {
+          clearTimeout(reload)
+          reload = setTimeout(() => { if (currentUserId) loadPosts(currentUserId) }, 1000)
+        }
       )
       .subscribe()
 
-    return () => { supabase.removeChannel(channel) }
+    return () => {
+      clearTimeout(reload)
+      supabase.removeChannel(channel)
+    }
   }, [router])
 
   if (loading) {

@@ -542,17 +542,24 @@ function SidebarContent({
       fetchCount(uid)
     })
 
+    // Never fired until Realtime was enabled for posts (Nov 29, 2026; see
+    // scripts/audit-realtime.mjs). A bulk import inserts many rows at once, so
+    // it recounts once per burst.
+    let burst: ReturnType<typeof setTimeout> | undefined
+    const recount = () => {
+      clearTimeout(burst)
+      burst = setTimeout(() => { if (uid) fetchCount(uid) }, 1000)
+    }
     const channel = supabase
       .channel('sidebar-scheduled')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'posts' },
-        () => { if (uid) fetchCount(uid) }
-      )
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' },
-        () => { if (uid) fetchCount(uid) }
-      )
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'posts' }, recount)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, recount)
       .subscribe()
 
-    return () => { supabase.removeChannel(channel) }
+    return () => {
+      clearTimeout(burst)
+      supabase.removeChannel(channel)
+    }
   }, [])
 
   // The three fetches below run in both copies of the sidebar and again on
