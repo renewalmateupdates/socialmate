@@ -83,28 +83,52 @@ async function callTiktok(fetchImpl: typeof fetch, url: string, token: string, b
   }
 }
 
-/** What to tell the creator, in their terms rather than TikTok's error codes. */
-export function friendlyTiktokError(code: string, message: string): string {
+/**
+ * What to tell the creator, in their terms rather than TikTok's error codes.
+ *
+ * `when` is how the video was going out: `scheduled` (this file's sender, at
+ * the time the creator picked) or `now` (TikTok Studio's Post now and Send to
+ * drafts, through /api/tiktok/init-upload). Only the next step differs.
+ *
+ * Studio showed TikTok's raw text until Nov 29, 2026. For a creator with 5
+ * drafts waiting that was "[spam_risk_too_many_pending_share]
+ * spam_risk_too_many_pending_share", and they pressed Send to drafts 5 more
+ * times in 4 minutes.
+ */
+export function friendlyTiktokError(code: string, message: string, when: 'scheduled' | 'now' = 'scheduled'): string {
+  const again = when === 'scheduled' ? 'schedule this one again' : 'try again'
   switch (code) {
     case 'unaudited_client_can_only_post_to_private_accounts':
       return 'TikTok will not let SocialMate post publicly yet, because our content sharing audit with TikTok is still pending.'
     case 'privacy_level_option_mismatch':
-      return 'The audience you picked is no longer available on your TikTok account.'
+      return when === 'scheduled'
+        ? 'The audience you picked is no longer available on your TikTok account.'
+        : 'The audience you picked is no longer available on your TikTok account. Pick another one and try again.'
     case 'spam_risk_too_many_pending_share':
-      return 'TikTok allows at most 5 videos waiting in your drafts in a day. Post or delete some drafts in the TikTok app, then schedule this one again.'
+      // TikTok's limit for uploads a creator still has to post: "at most 5
+      // pending shares within any 24-hour period" (Content Posting API,
+      // Upload, error codes, read Nov 29, 2026).
+      return `TikTok allows at most 5 videos from apps waiting for you to post them in any 24 hours, and this account has reached that. Open the TikTok app, post the ones waiting in your inbox, then ${again}.`
     case 'spam_risk_too_many_posts':
-      return 'Your TikTok account hit the daily limit for posts from apps. Schedule this one again for tomorrow.'
+      return when === 'scheduled'
+        ? 'Your TikTok account hit the daily limit for posts from apps. Schedule this one again for tomorrow.'
+        : 'Your TikTok account hit the daily limit for posts from apps. Try again tomorrow, or post it in the TikTok app.'
     case 'spam_risk_user_banned_from_posting':
       return 'TikTok is not allowing this account to post right now. Check the TikTok app for a notice.'
+    case 'rate_limit_exceeded':
+      // "Each user access_token is limited to 6 requests per minute."
+      return `TikTok allows 6 tries a minute for each account. Wait a minute, then ${again}.`
     case 'access_token_invalid':
     case 'scope_not_authorized':
-      return 'Your TikTok connection has expired or is missing a permission. Reconnect TikTok on the Accounts page, then schedule this one again.'
+      return `Your TikTok connection has expired or is missing a permission. Reconnect TikTok on the Accounts page, then ${again}.`
     case 'url_ownership_unverified':
       return 'TikTok could not fetch the video from SocialMate. That is a problem on our side, not with your video.'
     case 'no_video':
       return 'The video for this post is missing, so there was nothing to send to TikTok.'
     default:
-      return message ? `TikTok refused the post: ${message}` : `TikTok refused the post (${code}).`
+      // TikTok sometimes repeats the code as its message; say it once.
+      if (!message || message === code) return `TikTok refused the post (${code}).`
+      return `TikTok refused the post: ${message}`
   }
 }
 

@@ -735,7 +735,22 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 29, 2026).** #786 through #864 are merged.
+**Pick up here (updated Nov 29, 2026).** #786 through #865 are merged.
+
+**Nov 29: TikTok's 5-drafts limit, said plainly (#865).** The TikTok
+creator who sends videos to TikTok drafts from a phone hit TikTok's limit on
+Nov 29: "at most 5 pending shares within any 24-hour period" (videos from
+apps they haven't posted yet). Studio showed
+`[spam_risk_too_many_pending_share] spam_risk_too_many_pending_share`, and
+they pressed Send to drafts 5 more times in 4 minutes.
+- `/api/tiktok/init-upload` now answers with
+  `friendlyTiktokError(code, message, 'now')` (`lib/tiktok-scheduled.ts`):
+  it names the limit and says to post the videos waiting in the TikTok inbox.
+  TikTok's 6-a-minute rate limit got words too. Scheduled sends keep theirs.
+- Studio's drafts hint and done screen say to tap the notification in the
+  TikTok inbox (TikTok asks apps to tell creators that) and name the limit.
+- `scripts/test-tiktok-errors.mjs` covers it; 4 of its 5 tests fail on the
+  old code.
 
 **Nov 29: a third of email signups were never recorded (#864).**
 - **What was wrong:** the confirmation link signs someone in only in the
