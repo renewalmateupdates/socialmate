@@ -9,8 +9,10 @@
  * unaudited API project to Private until the project passes the YouTube API
  * Services audit.
  *
- * Quota: videos.insert costs 1,600 of the project's 10,000 daily units, so the
- * whole app can upload about 6 videos a day until the audit raises the quota.
+ * Quota (Google's quota page, checked Nov 28, 2026): since June 2026 uploads
+ * have their own bucket, 100 videos.insert calls a day by default for the whole
+ * app. Everything else (channels.list costs 1) shares 10,000 units a day. An
+ * upload used to cost 1,600 of those units, about 6 a day.
  *
  * Env:
  *   YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET   the OAuth client in that project

@@ -31,10 +31,6 @@ replies expired long ago.)
    and proposes cuts and captions (AI credits), the cut happens in the browser
    (ffmpeg.wasm, no server video bills), then schedule it. Say go to plan it properly.
 
-2. **YouTube's two reviews (Nov 28).** `YOUTUBE_SETUP.md` has the state and the
-   scripts. One call is Joshua's: **the quota to ask for** on the API audit
-   form. The proposal is 50,000 units a day, about 30 uploads.
-
 ## Decided (Nov 28, 2026)
 
 1. **The unused desktop OAuth client is deleted.** Asked whether to delete
@@ -49,6 +45,15 @@ replies expired long ago.)
    apply as Gilgamesh Enterprise LLC or as himself, Joshua said "Just me", even
    though the Terms and Privacy pages name the LLC as the operator. He types his
    address into the form himself; it never goes in this public repo.
+3. **No YouTube quota extension for now.** Asked how much daily quota the API
+   audit form should request, Joshua said "let you decide idk".
+   - Google's quota page (checked Nov 28) gives uploads their own bucket since
+     June 2026, 100 a day by default.
+   - The 50,000-unit proposal rested on an upload costing 1,600 units, which
+     Google cut to about 100 in December 2025.
+   - With one channel connected, the form asks for nothing extra
+     (`YOUTUBE_SETUP.md` has the wording). Ask again, on the same form, when
+     uploads near 100 a day.
 
 ## Decided (Nov 27, 2026)
 

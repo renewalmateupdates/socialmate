@@ -14,8 +14,8 @@ import { fetchVideo, firstVideo } from './video'
  * video.
  *
  * Until the Google project passes the YouTube API Services audit, YouTube
- * itself locks uploads to Private. Each upload costs 1,600 of the project's
- * 10,000 daily quota units.
+ * itself locks uploads to Private. Uploads draw on their own daily allowance,
+ * 100 a day for the whole app by default (see lib/youtube.ts).
  */
 
 type YtAccount = {

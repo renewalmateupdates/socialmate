@@ -777,8 +777,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Waiting on Joshua:**
   - recording the demo;
   - the audit form: he applies as an individual ("Just me", Nov 28) and types
-    his address and the reviewer password himself; the quota is still his
-    call;
+    his address and the reviewer password himself. It asks for no extra
+    quota: uploads get 100 a day by default since June 2026, and the old
+    "1,600 units an upload" math was a year out of date (`TODO.md`);
   - which of SocialMate Web's two client secrets Vercel uses (`TODO.md`).
 - `scripts/test-youtube-audit.mjs` covers all of it.
 
@@ -857,7 +858,7 @@ now says where the Meta review stands and who does what:
 
 The new `YOUTUBE_SETUP.md` covers Google's OAuth verification (branding,
 scope justifications, a demo video script) and the YouTube API Services audit
-(lifts the Private lock and the roughly 6 uploads a day quota). It's the same
+(lifts the Private lock; uploads already get 100 a day, see Nov 28). It's the same
 split: his Google sign-in as socialmatehq@gmail.com, Claude fills the forms.
 The admin account has one published post on each of Instagram, Facebook,
 Threads and YouTube (Nov 17-18), so every permission has had a real call.
