@@ -3,11 +3,12 @@
  * to the person's YouTube channel through the YouTube Data API (videos.insert).
  *
  * Google project "socialmate-youtube-engine" (owner socialmatehq@gmail.com).
- * Until Google verifies the app, only its test users can sign in, so the
- * connect button is limited the same way as Meta's (see canConnectYouTube in
- * lib/review-access.ts). Separately, YouTube locks videos uploaded through an
- * unaudited API project to Private until the project passes the YouTube API
- * Services audit.
+ * Until Google verifies the app (submitted Nov 29, 2026), the connect button
+ * is limited the same way as Meta's (see canConnectYouTube in
+ * lib/review-access.ts). YouTube's docs say an unaudited API project's uploads
+ * are locked to Private; this project's aren't (checked Nov 29, 2026), so an
+ * upload goes out with the visibility picked in Compose. YOUTUBE_SETUP.md
+ * covers both reviews.
  *
  * Quota (Google's quota page, checked Nov 28, 2026): since June 2026 uploads
  * have their own bucket, 100 videos.insert calls a day by default for the whole
