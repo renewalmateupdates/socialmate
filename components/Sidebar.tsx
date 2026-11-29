@@ -542,9 +542,7 @@ function SidebarContent({
       fetchCount(uid)
     })
 
-    // Never fired until Realtime was enabled for posts (Nov 29, 2026; see
-    // scripts/audit-realtime.mjs). A bulk import inserts many rows at once, so
-    // it recounts once per burst.
+    // A bulk import inserts many rows at once, so it recounts once per burst.
     let burst: ReturnType<typeof setTimeout> | undefined
     const recount = () => {
       clearTimeout(burst)
