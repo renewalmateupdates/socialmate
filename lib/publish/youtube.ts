@@ -13,9 +13,9 @@ import { fetchVideo, firstVideo } from './video'
  * worked. YouTube has no text-only posts through the API: every post needs a
  * video.
  *
- * Until the Google project passes the YouTube API Services audit, YouTube
- * itself locks uploads to Private. Uploads draw on their own daily allowance,
- * 100 a day for the whole app by default (see lib/youtube.ts).
+ * The video goes out with the visibility picked in Compose: YouTube isn't
+ * locking this project's uploads to Private (see lib/youtube.ts). Uploads draw
+ * on their own daily allowance, 100 a day for the whole app by default.
  */
 
 type YtAccount = {

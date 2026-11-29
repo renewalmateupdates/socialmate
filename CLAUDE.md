@@ -134,7 +134,7 @@ These have burned us before — always apply:
 ## Platforms
 
 **Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use, $0.01/tweet), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 — personal profile, `w_member_social` scope)
-**Built, waiting on the platform's review (Nov 17, 2026, PRs #805 to #809):** Instagram, Facebook Pages and Threads (Meta App Review) and YouTube (Google verification; uploads stay Private until its API audit). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` / `YOUTUBE_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` / `YOUTUBE_CONNECT_OPEN` are set; steps in `META_SETUP.md`. Not a public claim yet.
+**Built, waiting on the platform's review (Nov 17, 2026, PRs #805 to #809):** Instagram, Facebook Pages and Threads (Meta App Review) and YouTube (Google's OAuth verification, submitted Nov 29, 2026). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` / `YOUTUBE_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` / `YOUTUBE_CONNECT_OPEN` are set; steps in `META_SETUP.md`. Not a public claim yet.
 **Not available:** Pinterest (built, application declined), Reddit (application declined; no connect or publish code exists)
 **Roadmap ideas:** Tumblr, Pixelfed, LinkedIn Company Pages
 
@@ -724,17 +724,39 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 28, 2026).** #786 through #857 are merged.
+**Pick up here (updated Nov 29, 2026).** #786 through #861 are merged.
 
-**Nov 28: YouTube's two reviews, and the app fixed for the audit.**
-- **Already done in Google's console:** checked in Joshua's Chrome, signed in
-  as socialmatehq@gmail.com.
-  - Branding and the domain were already verified, and Audience is In
-    production.
-  - The domain is verified through the URL-prefix property in Search Console.
-  - The scope justification is saved.
-- **Left for OAuth verification:** the demo video (script in
-  `YOUTUBE_SETUP.md`), then Confirm, which Joshua presses.
+**Nov 29: YouTube's OAuth verification is submitted.** Joshua let Claude
+record the demo ("you can do everything") and said "Yes, submit it".
+- **The demo:** https://youtu.be/MAVVnZ5Xp9g (2:34, Unlisted on the SocialMate
+  channel), recorded in his Chrome and cut with captions. The other Google
+  accounts on the account chooser and the Linked apps list are blurred. A copy
+  is in his `Videos\SocialMate demo` folder.
+- **Submitted at 13:40 UTC.**
+  - The Data Access justification was rewritten first: it said the channel is
+    read "once", which stopped being true with #857's refresh.
+  - Confirm opens a questionnaire: four questions, all answered No, and two
+    acknowledgments (`YOUTUBE_SETUP.md` lists them).
+  - The Verification Center now says the data access is under review. Google's
+    first email to socialmatehq@gmail.com comes within 3 to 5 days, and the
+    review can take 4 to 6 weeks.
+- **YouTube isn't locking our uploads to Private.**
+  - The docs and two code comments said every API upload stays Private until
+    the API audit passes.
+  - The demo's test upload, picked Unlisted, is Unlisted, and the Nov 18
+    upload is still public (oEmbed answers 200 for both).
+  - So the audit unlocks nothing we use. It's on hold until an upload comes
+    back Private, uploads near 100 a day, or YouTube asks for it.
+  - OAuth verification is the only gate. The steps for opening YouTube are at
+    the end of `YOUTUBE_SETUP.md`, and opening it is Joshua's call.
+- **The admin's YouTube was reconnected** for the demo (Nov 29, 11:07 UTC).
+  - The refresh job counts 20 days from the new row, so its first real run on
+    it is Dec 20 at 07:45 UTC.
+  - That run should stamp a new `metadata.channel_refreshed_at`.
+- **Still Joshua's:** which of SocialMate Web's two client secrets Vercel uses
+  (`TODO.md`).
+
+**Nov 28: the app fixed for YouTube's review (#857).**
 - **The app failed three YouTube Developer Policies points (III.E.4), all fixed
   in #857:**
   - Every upload went out Public. Compose now offers Public, Unlisted or
@@ -760,27 +782,18 @@ Collected verbatim from the "Rules that follow" in each dated entry of
     (Public first, "uploads to SocialMate"), and Unlisted takes the choice.
   - `/api/posts/create` refuses an unknown visibility with a 400 before
     anything is written, and `/privacy` shows the Nov 28 text.
-  - The only YouTube connection is the admin's (made Nov 18, 04:23 UTC), so
-    the job's first real refresh is Dec 8 at 07:45 UTC. That run should stamp
-    `metadata.channel_refreshed_at` on it. The demo's reconnect makes a new
-    row, which moves the date to 20 days after the recording.
-- **`npm test` failed on main after #857** (one finding):
-  - The job's "stale" notification names YouTube, and `verify:content` reads
-    "SocialMate ... YouTube connection" as calling YouTube live.
-  - The docs PR after #857 accepts it in `scripts/verify-content-allow.json`;
-    it reaches only accounts with YouTube connected.
-  - #857's last run had reported 48 of 48 with the same text, and the cause
-    wasn't found. So run `npm test` on main after merging.
+- **`npm test` failed on main after #857** with one `verify:content` finding:
+  the refresh job's "stale" notification names YouTube. #858 accepts it in
+  `scripts/verify-content-allow.json` (it reaches only accounts with YouTube
+  connected). #857's own run had passed with the same text and the cause
+  wasn't found, so run `npm test` on main after merging.
 - **The unused "youtube-engine-desktop" OAuth client is deleted** (Joshua:
-  "Yes, delete it"), so the demo only has to show "SocialMate Web". The
+  "Yes, delete it"), so the demo only had to show "SocialMate Web". The
   Clients page can restore it until Dec 28.
-- **Waiting on Joshua:**
-  - recording the demo;
-  - the audit form: he applies as an individual ("Just me", Nov 28) and types
-    his address and the reviewer password himself. It asks for no extra
-    quota: uploads get 100 a day by default since June 2026, and the old
-    "1,600 units an upload" math was a year out of date (`TODO.md`);
-  - which of SocialMate Web's two client secrets Vercel uses (`TODO.md`).
+- **The audit form, when it's needed:** he applies as an individual ("Just
+  me", Nov 28) and types his address and the reviewer password himself. It
+  asks for no extra quota: uploads get 100 a day by default since June 2026,
+  and the old "1,600 units an upload" math was a year out of date (`TODO.md`).
 - `scripts/test-youtube-audit.mjs` covers all of it.
 
 **Nov 28: an outside tester's two finds (Reddit, Klassy_Coder).**
@@ -858,12 +871,13 @@ now says where the Meta review stands and who does what:
 
 The new `YOUTUBE_SETUP.md` covers Google's OAuth verification (branding,
 scope justifications, a demo video script) and the YouTube API Services audit
-(lifts the Private lock; uploads already get 100 a day, see Nov 28). It's the same
+(on hold since Nov 29: it gates neither uploads nor today's quota). It's the same
 split: his Google sign-in as socialmatehq@gmail.com, Claude fills the forms.
 The admin account has one published post on each of Instagram, Facebook,
 Threads and YouTube (Nov 17-18), so every permission has had a real call.
-**Waiting on Joshua's sign-ins** (Meta for Developers, and Google as
-socialmatehq@gmail.com in Chrome).
+**Waiting on Joshua's sign-in to Meta for Developers.** Google is done: Chrome
+is signed in as socialmatehq@gmail.com, and the OAuth verification went in on
+Nov 29 (above).
 
 **Nov 27: `verify:content -- --db` over all 650 blog posts:** 56 findings in
 50 posts, none fixed yet.
