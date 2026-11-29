@@ -724,7 +724,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 28, 2026).** #786 through #856 are merged.
+**Pick up here (updated Nov 28, 2026).** #786 through #857 are merged.
 
 **Nov 28: YouTube's two reviews, and the app fixed for the audit.**
 - **Already done in Google's console:** checked in Joshua's Chrome, signed in
@@ -753,15 +753,32 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Also found:** Retry and `/api/admin/rescue-partial` passed no media, so a
   retried post went out without its picture or video. Both send the post's
   media now.
-- **After it deploys:**
-  - Resync Inngest so `refresh-youtube-channels` registers.
-  - Check Compose's picker signed in as the admin.
+- **Checked live after #857 deployed (Nov 28, 03:52 UTC):**
+  - Inngest took the sync ("Successfully registered") and the app serves 37
+    functions, up from 36.
+  - Signed in as the admin, ticking YouTube in Compose shows the picker
+    (Public first, "uploads to SocialMate"), and Unlisted takes the choice.
+  - `/api/posts/create` refuses an unknown visibility with a 400 before
+    anything is written, and `/privacy` shows the Nov 28 text.
+  - The only YouTube connection is the admin's (made Nov 18, 04:23 UTC), so
+    the job's first real refresh is Dec 8 at 07:45 UTC. That run should stamp
+    `metadata.channel_refreshed_at` on it. The demo's reconnect makes a new
+    row, which moves the date to 20 days after the recording.
+- **`npm test` failed on main after #857** (one finding):
+  - The job's "stale" notification names YouTube, and `verify:content` reads
+    "SocialMate ... YouTube connection" as calling YouTube live.
+  - The docs PR after #857 accepts it in `scripts/verify-content-allow.json`;
+    it reaches only accounts with YouTube connected.
+  - #857's last run had reported 48 of 48 with the same text, and the cause
+    wasn't found. So run `npm test` on main after merging.
+- **The unused "youtube-engine-desktop" OAuth client is deleted** (Joshua:
+  "Yes, delete it"), so the demo only has to show "SocialMate Web". The
+  Clients page can restore it until Dec 28.
 - **Waiting on Joshua:**
-  - whether to delete the unused "youtube-engine-desktop" OAuth client (the
-    video has to show every client);
   - recording the demo;
   - his answers for the audit form (individual or LLC, address, reviewer
-    password).
+    password, quota);
+  - which of SocialMate Web's two client secrets Vercel uses (`TODO.md`).
 - `scripts/test-youtube-audit.mjs` covers all of it.
 
 **Nov 28: an outside tester's two finds (Reddit, Klassy_Coder).**

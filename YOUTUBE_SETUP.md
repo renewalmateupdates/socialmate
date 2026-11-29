@@ -43,13 +43,17 @@ Checked in Joshua's Chrome, which is signed in to Google as socialmatehq@gmail.c
 - **Left for OAuth verification:** the demo video link, then Verification
   Center > Prepare for verification > Confirm. Confirm is the submit, so
   Joshua presses it.
-- **Two OAuth clients:** "SocialMate Web" and "youtube-engine-desktop".
-  - The desktop one belongs to the Shorts engine in `C:\Users\jbost\youtube-engine`,
-    which never got past setup.
-  - It asks for `youtube.force-ssl`, which the project doesn't declare.
-  - Google wants every client in the project shown in the demo video, so
-    delete it first (the Clients page can restore it) or show it too.
-    Deleting is Joshua's call.
+- **One OAuth client:** "SocialMate Web". Google wants every client in the
+  project shown in the demo video, so this one is all it needs.
+  - "youtube-engine-desktop" was deleted Nov 28 with Joshua's yes. It belonged
+    to the Shorts engine in `C:\Users\jbost\youtube-engine`, which never got
+    past setup, and asked for `youtube.force-ssl`, which the project doesn't
+    declare.
+  - The Clients page ("Restore deleted OAuth clients") can bring it back until
+    Dec 28.
+- **Two client secrets on SocialMate Web,** both made Nov 17 and both enabled.
+  Google warns that's a risk. Disable the one Vercel doesn't use (`TODO.md`,
+  "Needs Joshua").
 
 The app was checked against the YouTube API Services Developer Policies
 (III.E.4) and fixed before the audit:

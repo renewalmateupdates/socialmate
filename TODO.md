@@ -12,6 +12,16 @@ gone. The November update email finished Nov 18; Resend's Receiving tab no
 longer needs a look, because Resend keeps mail only 30 days and the Aug 30
 replies expired long ago.)
 
+1. **Two client secrets on the YouTube login client (Nov 28).** Google flags
+   "SocialMate Web" (Google Auth Platform > Clients) for having two enabled
+   secrets. Both were made Nov 17, at 10:33 PM and 11:10 PM Eastern.
+   - Vercel's `YOUTUBE_CLIENT_SECRET` is one of them. `.env.local` doesn't have
+     it, so a session can't tell which.
+   - Compare the last four characters the client's page shows with Vercel's
+     value.
+   - Then disable the other one on that page. Disable can be undone; delete
+     it only after YouTube posts keep working.
+
 ## Waiting on a decision
 
 1. **An AI video editor of our own (Vyra-style).** Joshua wants SocialMate to be the
@@ -22,15 +32,22 @@ replies expired long ago.)
    (ffmpeg.wasm, no server video bills), then schedule it. Say go to plan it properly.
 
 2. **YouTube's two reviews (Nov 28).** `YOUTUBE_SETUP.md` has the state and the
-   scripts. Three calls are Joshua's:
-   - **The unused desktop OAuth client.** Delete "youtube-engine-desktop" from
-     the Google project? It belongs to the Shorts engine that never got past
-     setup and asks for a scope the project doesn't declare. Google wants every
-     client shown in the demo video.
+   scripts. Two calls are Joshua's:
    - **Individual or Gilgamesh Enterprise LLC** on the API audit form, and the
      address to give.
    - **The quota to ask for.** The proposal is 50,000 units a day, about 30
      uploads.
+
+## Decided (Nov 28, 2026)
+
+1. **The unused desktop OAuth client is deleted.** Asked whether to delete
+   "youtube-engine-desktop" from the Google project, Joshua said "Yes, delete
+   it". It belonged to the Shorts engine in `C:\Users\jbost\youtube-engine`,
+   which never got past setup, and asked for a scope the project doesn't
+   declare. Google wants every client in the project shown in the demo video,
+   so now only "SocialMate Web" needs showing. The Clients page ("Restore
+   deleted OAuth clients") can bring it back until Dec 28; after that, reviving
+   the Shorts engine needs a new desktop client.
 
 ## Decided (Nov 27, 2026)
 
