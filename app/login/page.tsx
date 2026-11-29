@@ -219,7 +219,7 @@ function LoginInner() {
           <p className="font-mono text-eyebrow uppercase text-ink-muted">Sent to</p>
           <p className="mt-2 font-mono text-mono text-ink-high">{email}</p>
           <p className="mt-5 text-small leading-relaxed text-ink-muted">
-            Open the link on this device and you&apos;ll be signed in. No password needed.
+            Open the link on any device and you&apos;ll be signed in. No password needed.
             If it hasn&apos;t arrived in a few minutes, check your spam folder.
           </p>
         </div>
