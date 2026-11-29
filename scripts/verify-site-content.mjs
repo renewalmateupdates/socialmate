@@ -385,7 +385,12 @@ async function loadBlogPosts() {
 }
 
 function checkBlogPosts(posts, resolve) {
-  const titles = new Map()
+  // Seeded with the posts in code: two of the ten title clashes found Nov 29
+  // were a database row against a post in code, which this check never saw.
+  // A row with a code post's slug is never shown (the code copy wins), so it
+  // is not a second page with that title.
+  const { POSTS } = loadTs(join(root, 'lib/blog/static-posts.ts'))
+  const titles = new Map(Object.entries(POSTS).map(([slug, p]) => [p.title.trim().toLowerCase(), `lib/blog/static-posts.ts: ${slug}`]))
   for (const post of posts) {
     const file = `blog_posts/${post.slug}`
     const text = [post.title, post.excerpt || '', post.content || ''].join('\n\n')
@@ -400,7 +405,10 @@ function checkBlogPosts(posts, resolve) {
     // when excerpt is empty, same as the RSS feed always did.
     if ((post.content || '').trim().length < 600) add('blog', file, `thin post: ${(post.content || '').trim().length} characters`)
     const key = (post.title || '').trim().toLowerCase()
-    if (key) { if (titles.has(key)) add('blog', file, `same title as blog_posts/${titles.get(key)}`); else titles.set(key, post.slug) }
+    if (key && !(post.slug in POSTS)) {
+      if (titles.has(key)) add('blog', file, `same title as ${titles.get(key).startsWith('lib/') ? '' : 'blog_posts/'}${titles.get(key)}`)
+      else titles.set(key, post.slug)
+    }
   }
 }
 
@@ -536,7 +544,14 @@ const publicRoutes = checkManifest()
 checkRobots(publicRoutes)
 checkLlms(resolve)
 checkMetadataDefined(publicRoutes)
-if (posts) { checkBlogPosts(posts, resolve); notes.push(`blog_posts: ${posts.length} posts checked`) }
+if (posts) {
+  // A post that redirects to its twin (lib/blog/redirects.ts) is never shown,
+  // so its copy is no claim and its title no duplicate.
+  const { isRedirectedPost } = loadTs(join(root, 'lib/blog/redirects.ts'))
+  const shown = posts.filter(p => !isRedirectedPost(p.slug))
+  checkBlogPosts(shown, resolve)
+  notes.push(`blog_posts: ${shown.length} posts checked, ${posts.length - shown.length} redirect`)
+}
 const origin = value('--crawl')
 if (origin) await crawl(origin.replace(/\/$/, ''), resolve)
 
