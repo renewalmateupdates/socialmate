@@ -754,7 +754,34 @@ record the demo ("you can do everything") and said "Yes, submit it".
     it is Dec 20 at 07:45 UTC.
   - That run should stamp a new `metadata.channel_refreshed_at`.
 - **Still Joshua's:** which of SocialMate Web's two client secrets Vercel uses
-  (`TODO.md`).
+  (`TODO.md`). Google's Clients page shows no "last used" date, so it can't
+  tell us.
+
+**Nov 29: what Search Console says (read in Joshua's Chrome as
+socialmatehq@gmail.com).**
+- **Page indexing:** 698 indexed, 367 not.
+  - 250 of the 367 are Google's own choice. 147 were discovered and never
+    crawled: 108 blog posts, 24 `/for` pages and the `/for` hub, the `/tools`
+    hub and five tools, and 3 `/vs` pages. 103 were crawled and not indexed,
+    62 of them blog posts and 10 of them `/for` pages, `/for/tiktok-creators`
+    included.
+  - The rest is expected or stale. 29 app pages are blocked by robots.txt, 7
+    redirect to sign-in, and 3 are noindex. 68 "alternate" URLs are mostly the
+    phantom blog posts that answer 404 since Oct 15.
+  - Of the eight 404s, `/vs/discord-bots`, `/vs/creatorstudio` and
+    `/vs/tiktok-scheduler` are live again (Google last fetched them June to
+    July). The rest are removed pages that nothing links to: Enki, two old
+    posts and `/soma/projects`.
+- **Crawl stats (90 days):** 953 requests, about 10 a day. 74% were JS and CSS
+  for rendering, and 2% went to discovering new URLs. Host status is clean,
+  with a 159 ms average. So the limit is how much Google wants to crawl the
+  site, not errors.
+- **#862:** the footer, on every public page, now links the `/for` and `/vs`
+  hubs and `/for/tiktok-creators` (29 of the 67 signups since Oct 15 landed
+  there). `/tools` was already in it.
+- **Waiting on Joshua:** 8 groups of blog posts share a title (17 posts; the
+  list comes from `verify:content -- --db`). Redirecting each extra copy to its
+  twin needs no row edit, but it takes 9 posts off the site.
 
 **Nov 28: the app fixed for YouTube's review (#857).**
 - **The app failed three YouTube Developer Policies points (III.E.4), all fixed
