@@ -776,8 +776,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   Clients page can restore it until Dec 28.
 - **Waiting on Joshua:**
   - recording the demo;
-  - his answers for the audit form (individual or LLC, address, reviewer
-    password, quota);
+  - the audit form: he applies as an individual ("Just me", Nov 28) and types
+    his address and the reviewer password himself; the quota is still his
+    call;
   - which of SocialMate Web's two client secrets Vercel uses (`TODO.md`).
 - `scripts/test-youtube-audit.mjs` covers all of it.
 
