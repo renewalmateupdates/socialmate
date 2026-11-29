@@ -141,7 +141,7 @@ export function signupCheckEmail(result: SignupCheckResult, appUrl: string): { s
   const row = (f: SignupCheckFinding) =>
     `<li>${esc(f.provider)} account, usable since ${esc(utc(f.usableAt))}: <a href="${esc(appUrl)}/admin/users/${esc(f.id)}">open it</a></li>`
   const parts: string[] = [
-    `<p>Yesterday's signup check found ${flagged} of the ${result.checked} new account${result.checked === 1 ? '' : 's'} with no signup record.</p>`,
+    `<p>The daily signup check found ${flagged} of the ${result.checked} new account${result.checked === 1 ? '' : 's'} with no signup record.</p>`,
   ]
   if (result.notRecorded.length > 0) {
     parts.push(
