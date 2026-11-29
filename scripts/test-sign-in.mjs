@@ -345,39 +345,146 @@ test('wiring: a password sign-in takes the callback\'s first sign-in steps when 
 
   // The login page waits for it only when the account may be brand new.
   const login = read('app/login/page.tsx')
-  assert.match(login, /import \{ mayBeFirstPasswordSignIn \} from '@\/lib\/new-account'/)
+  assert.match(login, /import \{ mayBeFirstPasswordSignIn, safeRedirectPath \} from '@\/lib\/new-account'/)
   assert.match(login, /const tracked = fetch\('\/api\/auth\/track-login', \{ method: 'POST' \}\)\.catch\(\(\) => \{\}\)\s*if \(mayBeFirstPasswordSignIn\(data\.user\)\) \{\s*await Promise\.race\(\[tracked, new Promise\(resolve => setTimeout\(resolve, 2000\)\)\]\)/)
   assert.match(login, /const linkNote = LINK_NOTES\[searchParams\.get\('link'\) \?\? ''\]/)
 })
 
-test('wiring: the callback waits for the exchange and one pair of reads, then redirects', () => {
+// ── Email links that work in any browser (Nov 29, 2026) ──────────────────────
+// Supabase's email templates send a token hash to app/auth/confirm, which
+// checks it on the server, so the link no longer depends on the browser the
+// signup started in. Both link routes finish with finishLinkSignIn.
+
+/** A user as Supabase returns it, signed up `minutes` ago and confirmed just after. */
+function linkUser({ minutes = 0.5, metadata = {} } = {}) {
+  return {
+    id: 'u9',
+    email: 'pat@example.com',
+    created_at: new Date(Date.now() - minutes * 60_000).toISOString(),
+    email_confirmed_at: new Date(Date.now() - minutes * 60_000 + 10_000).toISOString(),
+    user_metadata: metadata,
+    app_metadata: { provider: 'email' },
+  }
+}
+
+/** Runs finishLinkSignIn with fakes, recording the order of cookie changes and the after() hand-off. */
+async function finish({ user, onboarded, redirect = null, cookies = {} }) {
+  const { mod, sent } = freshSignIn()
+  const db = fakeAdmin({
+    'profiles.select': { data: { onboarding_completed: onboarded }, error: null },
+    'workspaces.select': { data: { id: 'w1' }, error: null },
+  })
+  const events = []
+  const jar = fakeJar(cookies)
+  const origSet = jar.set, origDelete = jar.delete
+  jar.set = (...a) => { events.push(`set ${a[0]}`); return origSet(...a) }
+  jar.delete = n => { events.push(`delete ${n}`); return origDelete(n) }
+  const tasks = []
+  const next = await mod.finishLinkSignIn({
+    supabase: db.admin, admin: db.admin, cookieStore: jar, user, redirect,
+    later: task => { events.push('later'); tasks.push(task) },
+  })
+  return { next, events, tasks, db, sent, jar }
+}
+
+test('a new account that finishes a link goes to onboarding with its source, and the bookkeeping waits', async () => {
+  const { REFERRAL_COOKIE } = load('lib/referral-code.ts', {})
+  const { ONBOARDING_LEAD_COOKIE } = attributionLib
+  const user = linkUser({ metadata: { attribution: { source: 'chatgpt.com', landing: '/for/tiktok-creators' } } })
+  const r = await finish({ user, onboarded: false, redirect: '/compose', cookies: { [REFERRAL_COOKIE]: 'pat10' } })
+
+  assert.equal(r.next, '/onboarding', 'onboarding first, whatever the link said')
+  // Before the hand-off: the two reads, and every cookie change.
+  assert.deepEqual(r.db.kinds(), ['workspaces.select', 'profiles.select'])
+  const laterAt = r.events.indexOf('later')
+  assert.equal(laterAt, r.events.length - 1, 'after() is handed the bookkeeping last')
+  assert.ok(r.events.includes(`set ${ONBOARDING_LEAD_COOKIE}`))
+  assert.ok(r.events.includes(`delete ${REFERRAL_COOKIE}`))
+
+  // The bookkeeping itself: the referral, the signup and welcome, the login count.
+  assert.equal(r.tasks.length, 1)
+  await r.tasks[0]()
+  const kinds = r.db.kinds().slice(2)
+  assert.ok(kinds.includes('usage_events.insert'), 'signup_completed recorded')
+  assert.ok(kinds.includes('rpc:increment_login_count'))
+  assert.equal(r.sent.length, 1, 'the welcome emails start')
+})
+
+test('a returning person who finished onboarding goes where the link said, if it is a path here', async () => {
+  const user = linkUser({ minutes: 60 * 24 * 30 })
+  let r = await finish({ user, onboarded: true, redirect: '/tiktok/studio' })
+  assert.equal(r.next, '/tiktok/studio')
+  assert.ok(!r.events.some(e => e.startsWith('set ')), 'no first sign-in cookies for a returning account')
+  await r.tasks[0]()
+  assert.deepEqual(r.db.kinds().slice(2), ['rpc:increment_login_count'])
+  assert.equal(r.sent.length, 0)
+
+  for (const redirect of ['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', null, '']) {
+    r = await finish({ user, onboarded: true, redirect })
+    assert.equal(r.next, '/dashboard', JSON.stringify(redirect))
+  }
+})
+
+test('only a path on this site is a redirect, and only Supabase\'s email link types are accepted', () => {
+  const { safeRedirectPath, linkOtpType, failedLinkPath } = newAccount
+  assert.equal(safeRedirectPath('/compose?draft=1'), '/compose?draft=1')
+  for (const bad of ['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', '/\n/evil.example', 'compose', '', null, undefined]) {
+    assert.equal(safeRedirectPath(bad), null, JSON.stringify(bad))
+  }
+
+  for (const ok of ['email', 'signup', 'magiclink', 'recovery']) assert.equal(linkOtpType(ok), ok)
+  for (const bad of ['invite', 'email_change', 'sms', '', null]) assert.equal(linkOtpType(bad), null, String(bad))
+
+  // A token hash that didn't sign anyone in reads as a failed link.
+  assert.equal(failedLinkPath(new URLSearchParams('token_hash=abc&type=email')), '/login?link=failed')
+  assert.equal(failedLinkPath(new URLSearchParams('token_hash=abc&type=nonsense')), '/login?link=failed')
+})
+
+test('wiring: the confirm route checks the token on the server and finishes like the callback', () => {
+  const src = read('app/auth/confirm/route.ts')
+  assert.match(src, /import \{ NextResponse, after \} from 'next\/server'/)
+  assert.match(src, /import \{ failedLinkPath, linkOtpType \} from '@\/lib\/new-account'/)
+  assert.match(src, /const type = linkOtpType\(requestUrl\.searchParams\.get\('type'\)\)/)
+  assert.match(src, /await supabase\.auth\.verifyOtp\(\{ type, token_hash: tokenHash \}\)/)
+  assert.match(src, /const user = data\.session \? data\.user : null/)
+  assert.match(src, /if \(type === 'recovery'\) return NextResponse\.redirect\(new URL\('\/reset-password', requestUrl\.origin\)\)/)
+  assert.match(src, /await finishLinkSignIn\(\{\s*supabase,\s*admin,\s*cookieStore,\s*user,\s*redirect: requestUrl\.searchParams\.get\('redirect'\),\s*later: after,\s*\}\)/)
+  assert.match(src, /return NextResponse\.redirect\(new URL\(failedLinkPath\(requestUrl\.searchParams\), requestUrl\.origin\)\)/)
+  // Every wait: the cookie store, the token check and the finish.
+  assert.equal((src.match(/\bawait\b/g) ?? []).length, 3)
+  for (const table of ['user_settings', 'referral_conversions', 'usage_events', 'workspaces', 'profiles']) {
+    assert.doesNotMatch(src, new RegExp(`from\\('${table}'\\)`), table)
+  }
+})
+
+test('wiring: the callback waits for the exchange and the shared finish, then redirects', () => {
   const src = read('app/auth/callback/route.ts')
   assert.match(src, /import \{ NextResponse, after \} from 'next\/server'/)
-  assert.match(src, /import \{ ensurePersonalWorkspace, recordSignIn, startNewAccount \} from '@\/lib\/sign-in'/)
+  assert.match(src, /import \{ finishLinkSignIn \} from '@\/lib\/sign-in'/)
 
   const start = src.indexOf('exchangeCodeForSession(code)')
-  const end = src.indexOf('return NextResponse.redirect(new URL(finalRedirect')
+  const end = src.indexOf('return NextResponse.redirect(new URL(next, requestUrl.origin))')
   assert.ok(start > 0 && end > start)
   const between = src.slice(start, end)
-  assert.equal((between.match(/\bawait\b/g) ?? []).length, 1, 'the only wait is the Promise.all')
-  assert.match(between, /await Promise\.all\(\[\s*ensurePersonalWorkspace\(adminSupabase, user\.id\),\s*supabase\s*\.from\('profiles'\)/)
-  assert.match(between, /after\(\(\) => recordSignIn\(adminSupabase, user, \{ isNewAccount, attribution, refCode \}\)\)/)
-
-  // Cookies travel with the response, and after() runs once it has gone.
-  const afterAt = between.indexOf('after(() =>')
-  assert.ok(between.includes('const attribution = isNewAccount ? startNewAccount(cookieStore, user) : {}'))
-  const cookieChanges = Array.from(between.matchAll(/cookieStore\.(set|delete)\(|startNewAccount\(cookieStore/g))
-  assert.ok(cookieChanges.length >= 2)
-  for (const m of cookieChanges) assert.ok(m.index < afterAt, 'a cookie changed inside or after after()')
+  assert.equal((between.match(/\bawait\b/g) ?? []).length, 1, 'the only wait after the exchange is the shared finish')
+  assert.match(between, /await finishLinkSignIn\(\{\s*supabase,\s*admin,\s*cookieStore,\s*user: session\.user,\s*redirect: requestUrl\.searchParams\.get\('redirect'\),\s*later: after,\s*\}\)/)
 
   // No session: the sign-in page is told why (failedLinkPath).
   assert.match(src, /exchangeErrorCode = exchangeError\.code/)
   assert.match(src, /return NextResponse\.redirect\(new URL\(failedLinkPath\(requestUrl\.searchParams, exchangeErrorCode\), requestUrl\.origin\)\)/)
   assert.doesNotMatch(src, /new URL\('\/login', requestUrl\.origin\)/, 'no bare /login any more')
 
-  // The bookkeeping lives in lib/sign-in.ts now, not in front of the redirect.
-  for (const table of ['user_settings', 'referral_conversions', 'usage_events', 'workspaces']) {
+  // The bookkeeping lives in lib/sign-in.ts, not in front of the redirect.
+  for (const table of ['user_settings', 'referral_conversions', 'usage_events', 'workspaces', 'profiles']) {
     assert.doesNotMatch(src, new RegExp(`from\\('${table}'\\)`), table)
   }
   assert.doesNotMatch(src, /increment_login_count|inngest|recordFunnel/)
+
+  // The shared finish: two reads side by side, cookies before after(), never a raw redirect.
+  const lib = read('lib/sign-in.ts')
+  const fn = lib.slice(lib.indexOf('export async function finishLinkSignIn'), lib.indexOf('export async function ensurePersonalWorkspace'))
+  assert.equal((fn.match(/\bawait\b/g) ?? []).length, 1, 'one wait: the Promise.all')
+  assert.match(fn, /await Promise\.all\(\[\s*ensurePersonalWorkspace\(admin, user\.id\),\s*supabase\.from\('profiles'\)/)
+  assert.match(fn, /later\(\(\) => recordSignIn\(admin, user, \{ isNewAccount, attribution, refCode \}\)\)/)
+  assert.match(fn, /return safeRedirectPath\(args\.redirect\) \?\? '\/dashboard'/)
 })

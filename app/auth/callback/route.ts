@@ -1,13 +1,15 @@
 export const dynamic = 'force-dynamic'
 import { createServerClient } from '@supabase/ssr'
-import { failedLinkPath, isFirstSignIn } from '@/lib/new-account'
-import { ensurePersonalWorkspace, recordSignIn, startNewAccount } from '@/lib/sign-in'
-import { REFERRAL_COOKIE } from '@/lib/referral-code'
+import { failedLinkPath } from '@/lib/new-account'
+import { finishLinkSignIn } from '@/lib/sign-in'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextResponse, after } from 'next/server'
 import type { NextRequest } from 'next/server'
 
+// Where a link with a code lands: Google sign-in, and email links sent before
+// the Nov 29, 2026 template change. Email links now go to app/auth/confirm,
+// which works in any browser. Both finish with finishLinkSignIn (lib/sign-in.ts).
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
@@ -39,53 +41,22 @@ export async function GET(request: NextRequest) {
     }
 
     if (session?.user) {
-      const user = session.user
-      const adminSupabase = createClient(
+      const admin = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.SUPABASE_SERVICE_ROLE_KEY!
       )
-
-      // One answer to "is this the account's first sign-in?", used by every
-      // new-account step. It is not simply "created in the last minute": see
-      // lib/new-account.ts for the email signups that rule silently dropped.
-      const isNewAccount = isFirstSignIn(user)
-      // Where it came from, onboarding's TikTok lead and the attribution
-      // cookies: the same steps a first password sign-in takes
-      // (app/api/auth/track-login). Cookies go out with this response, so
-      // they change here, never in after().
-      const attribution = isNewAccount ? startNewAccount(cookieStore, user) : {}
-      const refCode = cookieStore.get(REFERRAL_COOKIE)?.value
-
-      // The only waits before the redirect, side by side: the personal
-      // workspace the next page loads, and whether onboarding is done, which
-      // picks that page. Everything else is in recordSignIn, after the redirect
-      // (lib/sign-in.ts says why: the callback took 1.31 s at p75).
-      const [, profileResult] = await Promise.all([
-        ensurePersonalWorkspace(adminSupabase, user.id),
-        supabase
-          .from('profiles')
-          .select('onboarding_completed')
-          .eq('id', user.id)
-          .maybeSingle(),
-      ])
-      if (profileResult.error) console.warn('[auth/callback] profile read failed:', profileResult.error.message)
-      const profile = profileResult.data
-
-      // Cookies go out with this response, so they change here, never in after().
-      if (refCode) cookieStore.delete(REFERRAL_COOKIE)
-
-      // The referral, the welcome email and newsletter choice, the login count
-      // and the signup source: nothing the next page reads.
-      after(() => recordSignIn(adminSupabase, user, { isNewAccount, attribution, refCode }))
-
-      // Read the ?redirect= param passed through from the login page (Google OAuth path)
-      const redirectParam = requestUrl.searchParams.get('redirect')
-      const defaultRedirect = profile?.onboarding_completed ? '/dashboard' : '/onboarding'
-      // Only use redirectParam for authenticated pages — skip onboarding redirect check
-      const finalRedirect = !profile?.onboarding_completed
-        ? '/onboarding'
-        : (redirectParam || defaultRedirect)
-      return NextResponse.redirect(new URL(finalRedirect, requestUrl.origin))
+      // The first sign-in's cookies, the two reads that pick the next page and
+      // the bookkeeping in after(). ?redirect= comes from the login page's
+      // Google sign-in, and is used only when it is a path on this site.
+      const next = await finishLinkSignIn({
+        supabase,
+        admin,
+        cookieStore,
+        user: session.user,
+        redirect: requestUrl.searchParams.get('redirect'),
+        later: after,
+      })
+      return NextResponse.redirect(new URL(next, requestUrl.origin))
     }
   }
 

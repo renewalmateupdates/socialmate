@@ -4,14 +4,14 @@ import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { isDisposableEmail } from '@/lib/disposable-email-domains'
-import { mayBeFirstPasswordSignIn } from '@/lib/new-account'
+import { mayBeFirstPasswordSignIn, safeRedirectPath } from '@/lib/new-account'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import { useI18n } from '@/contexts/I18nContext'
 import LoginSkeleton from './LoginSkeleton'
 import AuthShell from '@/components/instrument/AuthShell'
 import { Label, Input, ErrorNote, Submit } from '@/components/instrument/form'
 
-/** What the sign-in page says when app/auth/callback could not sign someone in. */
+/** What the sign-in page says when a sign-in link (app/auth/callback or app/auth/confirm) didn't work. */
 const LINK_NOTES: Record<string, { title: string; body: string }> = {
   'other-browser': {
     title: 'Your account is ready.',
@@ -45,9 +45,12 @@ function LoginInner() {
 
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('redirect') || '/dashboard'
-  // Set by app/auth/callback when a link could not sign the person in
-  // (failedLinkPath in lib/new-account.ts). It used to land them on a bare form.
+  // Only a path on this site: ?redirect=https://other.site used to send a
+  // freshly signed-in person there (safeRedirectPath, lib/new-account.ts).
+  const redirectTo = safeRedirectPath(searchParams.get('redirect')) ?? '/dashboard'
+  // Set by app/auth/callback or app/auth/confirm when a link could not sign the
+  // person in (failedLinkPath in lib/new-account.ts). It used to land them on a
+  // bare form.
   const linkNote = LINK_NOTES[searchParams.get('link') ?? '']
 
   const handleGoogleLogin = async () => {
