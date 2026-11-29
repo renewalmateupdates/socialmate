@@ -768,16 +768,21 @@ diff behind #864 would ever run again. Joshua: "Yes, build it".
   - "Never signed in at all": #869's shape, or someone who confirmed and left.
 - No email when every account was recorded. A failed read throws, so a broken
   run shows as failed in Inngest instead of passing as a clean day.
-- **Replayed read-only over the 45 days to Nov 29**, it matches the hand-run
-  diffs exactly:
-  - Never recorded: 12 email signups and 1 Google signup.
+- **Replayed read-only over the 45 days to Nov 29**, it flags the same 18
+  accounts the hand-run diffs found (12 email, 6 Google):
+  - Never recorded: 11 email signups and 1 Google signup.
   - Never signed in: 5 Google signups and 1 email signup.
-  - 14 of the 45 days would have sent an email. Since #864 to #869 those
+  - 13 of the 45 days would have sent an email. Since #864 to #869 those
     shapes should stop, so an email from now on points at a new door.
+  - A replay on this PC has to leave out the Meta reviewer login by hand.
+    `META_REVIEWER_EMAILS` is only set in Vercel, so `isInternalEmail` can't
+    see it locally, and the first replay counted that login as a 12th email
+    signup. Production leaves it out.
 - `scripts/test-signup-check.mjs` covers it. About 30 runs a month, one or two
   steps each.
-- **After it deploys:** resync Inngest, which makes 38 functions. The first
-  run is Nov 30 at 10:15 UTC and checks accounts usable from Nov 29, 08:00 UTC.
+- **Live since Nov 29, 20:08 UTC:** production serves 38 functions, and after
+  a sync Inngest lists `daily-signup-check`. The first run is Nov 30 at 10:15
+  UTC and checks accounts usable from Nov 29, 08:00 UTC.
 
 **Nov 29: Google sign-in on Android phones (#869).** `/login`'s "Continue
 with Google" tested `/Android/i` against the user agent, so every Android
