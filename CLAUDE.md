@@ -735,32 +735,44 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 29, 2026).** #786 through #866 are merged.
+**Pick up here (updated Nov 29, 2026).** #786 through #867 are merged.
 
-**Nov 29: email links that work in any browser (#866).** Joshua: "Yes, set
-it up".
+**Nov 29: email links that work in any browser (#866, #867).** Joshua: "Yes,
+set it up", then "Signed in, all three".
 - `/auth/confirm` checks a token hash on the server (`verifyOtp`), so a
   signup confirmation, magic link or password reset signs the person in on
   whatever browser opens it. It finishes with `finishLinkSignIn`
   (`lib/sign-in.ts`), the same function `/auth/callback` now uses, so the two
   cannot drift apart. A reset goes on to `/reset-password` with the session.
-- **It needs Supabase's email templates to send the new link** (Authentication
-  > Emails), in place of `{{ .ConfirmationURL }}`:
-  - Confirm signup and Magic Link:
+- **Supabase's email templates send the new link** (Authentication > Emails),
+  in place of `{{ .ConfirmationURL }}`. Switched by Claude in Joshua's Chrome
+  on Nov 29 at about 15:50 UTC, and each one read back from Supabase after a
+  reload. All three were Supabase's default text, and only the href changed:
+  - Confirm sign up and Magic link or OTP:
     `https://socialmate.studio/auth/confirm?token_hash={{ .TokenHash }}&type=email`
-  - Reset Password:
+  - Reset password:
     `https://socialmate.studio/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
-  - **Status: not switched yet.** Supabase was signed out in Joshua's Chrome
-    on Nov 29; signing in is his. Until the switch, emails keep the old link,
-    which still works through `/auth/callback` and the #864 fallback.
+  - Change email address and Invite user keep `{{ .ConfirmationURL }}`:
+    `/auth/confirm` doesn't take those types. Emails sent before the switch
+    still work through `/auth/callback` and the #864 fallback.
+  - The Supabase dashboard is signed in only in one of Joshua's two Chrome
+    windows ("Browser 2" in Claude in Chrome on Nov 29).
+- #867: the login page's magic-link screen said "Open the link on this
+  device"; any device works now.
+- **Still on the built-in email service:** the Emails page says so ("not
+  meant to be used for production apps"), so the custom SMTP switch from
+  Nov 28 (Resend, sender `noreply@socialmate.studio`) hasn't happened. It is
+  Joshua's step, since the Resend key must go straight into Supabase.
 - Also fixed: the callback and the login page sent a signed-in person to
   whatever `?redirect=` held, another site included. `safeRedirectPath`
   (`lib/new-account.ts`) allows only paths on this site.
 - Checked locally against production auth with one-time links for the
   internal Google-review login (Supabase's admin `generate_link`, which sends
   no email).
-- **After the switch:** the next email signup should land in onboarding
-  signed in, with `funnel_signup_completed`, wherever it opened the link.
+- **To check:** the next email signup should land in onboarding signed in,
+  with `funnel_signup_completed`, wherever it opened the link. Not tested
+  with a real email: the built-in service has a low hourly limit that real
+  signups need.
 
 **Nov 29: TikTok's 5-drafts limit, said plainly (#865).** The TikTok
 creator who sends videos to TikTok drafts from a phone hit TikTok's limit on
@@ -806,8 +818,8 @@ they pressed Send to drafts 5 more times in 4 minutes.
 - **Not done:**
   - The 12 weren't backfilled (a production write) and get no late welcome
     (the window is one day).
-  - The extra sign-in step stays until the email templates send the
-    `/auth/confirm` link (#866, above).
+  - The extra sign-in step is gone for emails sent after the Nov 29 template
+    switch (#866, above).
 - **After it deploys:** the next email signup that confirms in another browser
   should get `funnel_signup_completed` and `welcome_email_sent`.
 
