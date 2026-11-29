@@ -42,8 +42,15 @@ export function positiveInt(raw: string | undefined, fallback: number): number {
  */
 export const BULK_BATCH_SIZE = 50
 
-/** Bulk sends allowed per rolling 24 hours, leaving the rest of Resend's quota for app mail. */
-export const BULK_DAILY_CAP = positiveInt(process.env.BULK_EMAIL_DAILY_CAP, 100)
+/**
+ * Bulk sends allowed per rolling 24 hours, leaving the rest of Resend's quota
+ * (100 a UTC day on the free plan) for app mail. The default was 100, the whole
+ * quota. Since Nov 28, 2026 Supabase sends sign-up confirmations and password
+ * resets through Resend too (custom SMTP), so a full bulk day would block
+ * people signing up. 70 leaves 30 a day for sign-in and app mail.
+ */
+export const BULK_DAILY_CAP_DEFAULT = 70
+export const BULK_DAILY_CAP = positiveInt(process.env.BULK_EMAIL_DAILY_CAP, BULK_DAILY_CAP_DEFAULT)
 
 export class QuotaError extends Error {
   constructor(message: string) {
