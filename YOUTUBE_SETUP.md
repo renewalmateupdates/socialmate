@@ -156,8 +156,9 @@ Passing it lifts the Private lock and is where to ask for more quota.
 The form has seven sections and can't be saved as a draft, so fill it in one
 sitting.
 - **Joshua's answers:**
-  - whether to apply as an individual or as Gilgamesh Enterprise LLC;
-  - the address;
+  - he applies as an individual, not as Gilgamesh Enterprise LLC (decided
+    Nov 28: "Just me");
+  - his address, which he types himself;
   - the reviewer login's password (`demo_password`), which he types himself.
 - **Drafted below (Nov 28):** the free-text parts.
 

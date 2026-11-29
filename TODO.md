@@ -32,11 +32,8 @@ replies expired long ago.)
    (ffmpeg.wasm, no server video bills), then schedule it. Say go to plan it properly.
 
 2. **YouTube's two reviews (Nov 28).** `YOUTUBE_SETUP.md` has the state and the
-   scripts. Two calls are Joshua's:
-   - **Individual or Gilgamesh Enterprise LLC** on the API audit form, and the
-     address to give.
-   - **The quota to ask for.** The proposal is 50,000 units a day, about 30
-     uploads.
+   scripts. One call is Joshua's: **the quota to ask for** on the API audit
+   form. The proposal is 50,000 units a day, about 30 uploads.
 
 ## Decided (Nov 28, 2026)
 
@@ -48,6 +45,10 @@ replies expired long ago.)
    so now only "SocialMate Web" needs showing. The Clients page ("Restore
    deleted OAuth clients") can bring it back until Dec 28; after that, reviving
    the Shorts engine needs a new desktop client.
+2. **The YouTube API audit form goes in as an individual.** Asked whether to
+   apply as Gilgamesh Enterprise LLC or as himself, Joshua said "Just me", even
+   though the Terms and Privacy pages name the LLC as the operator. He types his
+   address into the form himself; it never goes in this public repo.
 
 ## Decided (Nov 27, 2026)
 
