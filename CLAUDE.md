@@ -735,7 +735,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 29, 2026).** #786 through #867 are merged.
+**Pick up here (updated Nov 29, 2026).** #786 through #868 are merged.
 
 **Nov 29: email links that work in any browser (#866, #867).** Joshua: "Yes,
 set it up", then "Signed in, all three".
@@ -759,10 +759,19 @@ set it up", then "Signed in, all three".
     windows ("Browser 2" in Claude in Chrome on Nov 29).
 - #867: the login page's magic-link screen said "Open the link on this
   device"; any device works now.
-- **Still on the built-in email service:** the Emails page says so ("not
-  meant to be used for production apps"), so the custom SMTP switch from
-  Nov 28 (Resend, sender `noreply@socialmate.studio`) hasn't happened. It is
-  Joshua's step, since the Resend key must go straight into Supabase.
+- **Supabase Auth sends through Resend since Nov 29, about 16:05 UTC**
+  (the Nov 28 switch, below). Claude filled Resend's new-key form and
+  Supabase's SMTP form in Joshua's Chrome. Joshua created the key, which is
+  named "Supabase Auth SMTP", has sending access and is limited to
+  socialmate.studio, and pasted it into Supabase himself. Supabase's
+  "built-in email service" warning is gone, and its email limit is 30 an hour.
+  - **Checked end to end:** a password reset requested for the internal
+    Google-review login (`/auth/v1/recover`, as `/forgot-password` sends it)
+    returned 200. Resend's log shows it Delivered from
+    `"SocialMate" <noreply@socialmate.studio>`, and its button carries the
+    `/auth/confirm?token_hash=…&type=recovery` link, not `/auth/v1/verify`.
+  - Auth email now counts toward Resend's free 100 a day, which is why
+    `BULK_EMAIL_DAILY_CAP` defaults to 70.
 - Also fixed: the callback and the login page sent a signed-in person to
   whatever `?redirect=` held, another site included. `safeRedirectPath`
   (`lib/new-account.ts`) allows only paths on this site.
@@ -938,8 +947,9 @@ socialmatehq@gmail.com).**
   `scripts/test-layout-columns.mjs` fails on the old row.
 - **Sign-up emails came from "Supabase Auth"**, while the welcome email came
   from SocialMate. Supabase Auth never had custom SMTP, so it used Supabase's
-  default sender. Joshua said "Yes, switch it":
-  - **His dashboard step:** Supabase > Authentication > SMTP Settings, custom
+  default sender. Joshua said "Yes, switch it". **Done Nov 29** (see the #866
+  entry above), and a test reset email arrived from SocialMate:
+  - **The setting:** Supabase > Authentication > Emails > SMTP Settings, custom
     SMTP through Resend (`smtp.resend.com`, port 465, user `resend`, a Resend
     API key as the password; sender "SocialMate" at
     `noreply@socialmate.studio`, a domain Resend already sends from). The key
@@ -948,8 +958,8 @@ socialmatehq@gmail.com).**
     so a full bulk day leaves 30 of Resend's free 100 a day for sign-in and
     app mail (`scripts/test-bulk-email.mjs`). A value set in Vercel overrides
     the default.
-  - **Check after the switch:** a password reset email shows "SocialMate
-    <noreply@socialmate.studio>".
+  - **Checked Nov 29:** a password reset email shows "SocialMate
+    <noreply@socialmate.studio>" in Resend's log, Delivered.
 
 **Nov 28: the TikTok pack (#853, #854).** Joshua: "I
 dont want to make tiktok a pro feature, but maybe somehow we can make money off
