@@ -10,7 +10,7 @@ import { CalendarDays, Clock, Heart, PenLine } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { POSTS } from '@/lib/blog/static-posts'
 import { isRedirectedPost } from '@/lib/blog/redirects'
-import { describePost } from '@/lib/blog/describe'
+import { describePost, describeForSearch } from '@/lib/blog/describe'
 import { htmlToBlocks, looksLikeHtml, type Inline } from '@/lib/blog/html-blocks'
 import { linesToBlocks } from '@/lib/blog/markdown-lines'
 
@@ -258,17 +258,17 @@ export async function generateMetadata(
   }
   return {
     title: `${post.title} — SocialMate Blog`,
-    description: describePost(post),
+    description: describeForSearch(post),
     openGraph: {
       title:       post.title,
-      description: describePost(post),
+      description: describeForSearch(post),
       url:         `https://socialmate.studio/blog/${slug}`,
       images:      [{ url: '/og-image.png', width: 1270, height: 760, alt: post.title }],
     },
     twitter: {
       card:        'summary_large_image',
       title:       post.title,
-      description: describePost(post),
+      description: describeForSearch(post),
       images:      ['/og-image.png'],
     },
     alternates: {
@@ -543,7 +543,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.title,
-    description: describePost(post),
+    description: describeForSearch(post),
     author: {
       '@type': 'Person',
       name: (post as { author?: string }).author || 'SocialMate Team',

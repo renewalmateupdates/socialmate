@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 export const metadata: Metadata = {
   title: 'Changelog — SocialMate',
   description: 'Every update, improvement, and fix — tracked publicly. See what we\'ve shipped at SocialMate.',
+  alternates: { canonical: 'https://socialmate.studio/changelog' },
 }
 
 type BadgeType = 'New' | 'Improved' | 'Fixed'
