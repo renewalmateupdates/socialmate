@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Canva (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Canva (2026)',
     description: "Canva Pro is $15/mo for a design tool with bolt-on scheduling. SocialMate is $8/mo for a full Creator OS — Discord, Telegram, Bluesky, SOMA, 15 AI tools.",
     url:         'https://socialmate.studio/vs/canva',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/canva' },
 }

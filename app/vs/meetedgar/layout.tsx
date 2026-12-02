@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs MeetEdgar (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs MeetEdgar (2026)',
     description: 'MeetEdgar charges $29.99/month and skips Bluesky, Discord, Telegram, and Mastodon. SocialMate does evergreen recycling free on 6 platforms (X needs Pro).',
     url:         'https://socialmate.studio/vs/meetedgar',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/meetedgar' },
 }

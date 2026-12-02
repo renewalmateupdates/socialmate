@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Crowdfire (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Crowdfire (2026)',
     description: 'Crowdfire free plan caps at 10 posts/month across 1 account. SocialMate is free forever with 250 posts a month, 6 platforms (X needs Pro), and 15+ AI tools.',
     url:         'https://socialmate.studio/vs/crowdfire',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/crowdfire' },
 }

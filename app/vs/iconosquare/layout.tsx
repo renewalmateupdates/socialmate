@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Iconosquare (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Iconosquare (2026)',
     description: 'Iconosquare is an analytics-first platform starting at $49/month with no free plan. SocialMate is free forever with built-in scheduling, AI tools, and 6 platforms (X needs Pro).',
     url:         'https://socialmate.studio/vs/iconosquare',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/iconosquare' },
 }

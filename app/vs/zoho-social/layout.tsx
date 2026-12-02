@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Zoho Social (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Zoho Social (2026)',
     description: 'Zoho Social is a Zoho ecosystem add-on with no free plan. SocialMate is free forever — no Zoho required, no trial countdown, 6 platforms included (X needs Pro).',
     url:         'https://socialmate.studio/vs/zoho-social',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/zoho-social' },
 }

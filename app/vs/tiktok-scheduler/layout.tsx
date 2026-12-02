@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs TikTok Native Scheduler (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs TikTok Scheduler (2026)',
     description: "TikTok native scheduler = TikTok only. SocialMate = TikTok + 6 more platforms + 15 AI tools. Free.",
     url:         'https://socialmate.studio/vs/tiktok-scheduler',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/tiktok-scheduler' },
 }

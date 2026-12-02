@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/first-30-days-social-media' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       'The no-BS creator launchpad. How to start, what to post, and how to actually stick with it. From a bootstrapped founder who built a platform for people exactly like you.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

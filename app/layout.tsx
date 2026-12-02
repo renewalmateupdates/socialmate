@@ -1,4 +1,5 @@
 import { AI_TOOLS, BRAND, FEATURES, LIVE_PLATFORM_NAMES, PLANS, SENTENCES, listWords } from '@/lib/site-facts'
+import { OG_IMAGES } from '@/lib/og-image'
 import type { Metadata, Viewport } from 'next'
 import { fontVars } from './fonts'
 import './globals.css'
@@ -57,13 +58,13 @@ export const metadata: Metadata = {
     siteName: 'SocialMate',
     title: 'SocialMate: Free Social Media Scheduler',
     description: SHORT_DESCRIPTION,
-    images: [{ url: '/og-image.png', width: 1270, height: 760, alt: 'SocialMate. Post everywhere. All at once.' }],
+    images: OG_IMAGES,
   },
   twitter: {
     card: 'summary_large_image',
     title: 'SocialMate: Free Social Media Scheduler',
     description: SHORT_DESCRIPTION,
-    images: ['/og-image.png'],
+    images: [OG_IMAGES[0].url],
     creator: BRAND.xHandle,
   },
   robots: {

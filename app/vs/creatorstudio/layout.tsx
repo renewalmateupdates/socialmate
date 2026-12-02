@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Meta Creator Studio (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Meta Creator Studio (2026)',
     description: "Creator Studio = Instagram + Facebook only. SocialMate = 7 platforms (6 free), 15+ AI tools, Discord/TikTok/Bluesky.",
     url:         'https://socialmate.studio/vs/creatorstudio',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/creatorstudio' },
 }

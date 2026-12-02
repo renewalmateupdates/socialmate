@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Kontentino (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Kontentino (2026)',
     description: "Kontentino: $99/mo+ enterprise tool, no Discord/Telegram/Bluesky. SocialMate Agency: $29/mo — 7 platforms, 15 AI tools, SOMA, client workspaces included.",
     url:         'https://socialmate.studio/vs/kontentino',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/kontentino' },
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Unum (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Unum (2026)',
     description: "Unum: $8/mo, Instagram/TikTok/X only, no SOMA or AI content system. SocialMate: free on 6 of 7 platforms, 15 AI tools, SOMA on Pro, full Creator OS.",
     url:         'https://socialmate.studio/vs/unum',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/unum' },
 }

@@ -11,6 +11,7 @@ import {
   Sprout, Swords, Trophy, Wrench,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Everyone — 56+ Competitor Comparisons (2026)',
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Every Competitor (2026)',
     description: 'Honest, detailed comparisons: SocialMate vs Buffer, Hootsuite, Taplio, Shield App, Canva, PostPickr, SocialOomph, eClincher, and 51+ more. See who wins on price, platforms, and features.',
     url:         'https://socialmate.studio/vs',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs' },
 }

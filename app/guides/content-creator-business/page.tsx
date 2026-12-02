@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/content-creator-business' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       'Everything they charge $500 business courses for — organized for creators. Taxes, contracts, pricing, deals, and when to build a team. Written by a solo founder who had to figure this out the hard way.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

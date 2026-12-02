@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/ai-tools-for-creators-2026' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       "The creator's unfair advantage is AI — if you know how to use it. The full 2026 stack: ideation, writing, visuals, video, scheduling, analytics, and the human thing no model can replace.",
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

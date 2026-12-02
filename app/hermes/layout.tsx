@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ADDONS, usd } from '@/lib/site-facts'
+import { OG_IMAGES } from '@/lib/og-image'
 
 // /hermes had no metadata of its own, so search results showed the home page
 // title for it. The signed-in HERMES screens below it share this layout; they
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'HERMES: Cold Outreach by Email, Bluesky and Mastodon',
     url: 'https://socialmate.studio/hermes',
+    images: OG_IMAGES,
   },
 }
 

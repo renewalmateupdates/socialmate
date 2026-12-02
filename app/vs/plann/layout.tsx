@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Plann (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Plann (2026)',
     description: "Plann is built for Instagram feeds. SocialMate is a full Creator OS: Discord, Telegram, Bluesky, TikTok and 15 AI tools from $0, and SOMA on Pro.",
     url:         'https://socialmate.studio/vs/plann',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/plann' },
 }

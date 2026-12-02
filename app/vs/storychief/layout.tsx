@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs StoryChief (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs StoryChief (2026)',
     description: 'StoryChief is $99/month for content marketing. SocialMate covers 7 platforms including Discord and Telegram, all free except X.',
     url:         'https://socialmate.studio/vs/storychief',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/storychief' },
 }

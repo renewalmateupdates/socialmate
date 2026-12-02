@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs TweetHunter (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs TweetHunter (2026)',
     description: 'TweetHunter is $49/month for X/Twitter alone. SocialMate covers 7 platforms including X and LinkedIn; X is on Pro and the other 6 are free.',
     url:         'https://socialmate.studio/vs/tweethunter',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/tweethunter' },
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs PostBeyond (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs PostBeyond (2026)',
     description: 'PostBeyond is enterprise employee advocacy at $1,000+/month. SocialMate is free for creators and small teams on 6 platforms (X needs Pro), with AI tools built in.',
     url:         'https://socialmate.studio/vs/post-beyond',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/post-beyond' },
 }

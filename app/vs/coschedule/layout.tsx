@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs CoSchedule (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs CoSchedule (2026)',
     description: 'CoSchedule free plan has no auto-publishing. SocialMate auto-publishes on free — no per-user pricing, no editorial calendar bloat.',
     url:         'https://socialmate.studio/vs/coschedule',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/coschedule' },
 }

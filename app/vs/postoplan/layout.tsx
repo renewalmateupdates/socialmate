@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Postoplan (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Postoplan (2026)',
     description: 'Postoplan is $19/month with no Discord, Telegram, or Bluesky. SocialMate covers all 7 platforms with AI built in, 6 of them free.',
     url:         'https://socialmate.studio/vs/postoplan',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/postoplan' },
 }

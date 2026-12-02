@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/creator-monetization' },
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
     description:
       'The real monetization stack for creators. Tip jars, fan subs, digital products, brand deals, affiliate income — stacked to $5K/month. No gatekeeping. Free.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 
