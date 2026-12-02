@@ -16,7 +16,6 @@
     { "rule": "unavailable-platform", "file": "lib/tools/char-count.ts", "reason": "The character counter explicitly marks Threads and Instagram inSocialMate:false; that is the tool telling the user they are not supported, not a claim that they are." },
     { "rule": "unavailable-platform", "file": "lib/blog/static-posts.ts", "contains": "alongside Instagram or LinkedIn", "reason": "Says SocialMate is worth using for its own platforms alongside a reader's existing Instagram use, not that SocialMate posts to Instagram." },
     { "rule": "unavailable-platform", "file": "blog_posts/tiktok-scheduling-api-explained", "contains": "as reliable as scheduling Instagram posts", "dbOnly": true, "reason": "An analogy to posting generally, not a claim that SocialMate posts to Instagram." },
-    { "rule": "mailbox", "contains": "VAPID_SUBJECT", "reason": "mailto: in the Web Push protocol's required VAPID subject field, never shown to a user." },
     { "rule": "metadata", "file": "app/guides/page.tsx", "reason": "Deliberate: the hub has no canonical of its own so each guide page is never read as a duplicate of it (see the comment in app/guides/layout.tsx)." },
 
     { "rule": "affiliate-rate", "file": "app/faq/page.tsx", "contains": "SM-Give is SocialMate", "reason": "SM-Give's share of each subscription, not a partner commission rate." },

@@ -57,7 +57,8 @@ function SettingsInner() {
   const { t: tSettings } = useI18n()
 
   // Push notification support
-  const { isSupported: pushSupported, permission: pushPermission, isSubscribed: pushSubscribed, isLoading: pushLoading, subscribe: pushSubscribe, unsubscribe: pushUnsubscribe } = usePushNotifications()
+  const { isSupported: pushSupported, permission: pushPermission, isSubscribed: pushSubscribed, isLoading: pushLoading, error: pushError, subscribe: pushSubscribe, unsubscribe: pushUnsubscribe, sendTest: pushSendTest } = usePushNotifications()
+  const [pushTest, setPushTest] = useState<{ busy: boolean; ok: boolean; text: string } | null>(null)
 
   // Tabs depend on plan — computed inside component
   const TABS = plan === 'free' ? FREE_TABS : ALL_TABS
@@ -1082,18 +1083,27 @@ function SettingsInner() {
                       {pushSubscribed ? tSettings('app_settings.notifications_tab.push_off') : tSettings('app_settings.notifications_tab.push_on')}
                     </button>
                   </div>
+                  {pushError && (
+                    <p role="alert" className="text-xs text-red-600 dark:text-red-400">{pushError}</p>
+                  )}
                   {pushSubscribed && (
                     <div className="pt-4 border-t border-theme">
                       <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3">{tSettings('app_settings.notifications_tab.test_push')}</p>
-                      <button
-                        onClick={async () => {
-                          try {
-                            await fetch('/api/notifications/test', { method: 'POST' })
-                          } catch {}
-                        }}
-                        className="px-4 py-2 border border-gray-200 dark:border-gray-600 text-xs font-bold rounded-xl hover:border-gray-400 transition-all">
-                        {tSettings('app_settings.notifications_tab.send_test')}
-                      </button>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          onClick={async () => {
+                            setPushTest({ busy: true, ok: false, text: '' })
+                            const outcome = await pushSendTest()
+                            setPushTest({ busy: false, ok: outcome.ok, text: outcome.text })
+                          }}
+                          disabled={pushTest?.busy}
+                          className="px-4 py-2 border border-gray-200 dark:border-gray-600 text-xs font-bold rounded-xl hover:border-gray-400 transition-all disabled:opacity-50">
+                          {tSettings('app_settings.notifications_tab.send_test')}
+                        </button>
+                        {pushTest && !pushTest.busy && (
+                          <p role="status" className={`min-w-0 text-xs ${pushTest.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{pushTest.text}</p>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>

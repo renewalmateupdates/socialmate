@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { MAX_PUSH_DEVICES } from '@/lib/web-push-send'
+
+const isText = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
@@ -27,14 +30,36 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const body = await request.json()
-  const { subscription } = body
+  const input = await request.json().catch(() => null)
+  const subscription = input?.subscription
 
-  if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
+  // A push endpoint is an https address on the browser maker's push service, and the
+  // two keys are short base64 strings. Anything else is not a browser subscription.
+  if (
+    !isText(subscription?.endpoint, 2048) || !subscription.endpoint.startsWith('https://') ||
+    !isText(subscription?.keys?.p256dh, 256) || !isText(subscription?.keys?.auth, 256)
+  ) {
     return NextResponse.json({ error: 'Invalid subscription object' }, { status: 400 })
   }
 
-  const { error } = await getSupabaseAdmin()
+  // One row per device, and a limit on how many a person can keep. Sends read at most
+  // MAX_PUSH_DEVICES rows, so a row past the limit would never get a message.
+  const db = getSupabaseAdmin()
+  const { data: existing, error: readError } = await db
+    .from('push_subscriptions')
+    .select('endpoint')
+    .eq('user_id', user.id)
+    .limit(MAX_PUSH_DEVICES + 1)
+  if (readError) {
+    console.error('Push subscribe: device count failed:', readError.message)
+    return NextResponse.json({ error: 'Failed to save subscription' }, { status: 500 })
+  }
+  const otherDevices = (existing ?? []).filter(r => r.endpoint !== subscription.endpoint).length
+  if (otherDevices >= MAX_PUSH_DEVICES) {
+    return NextResponse.json({ error: 'Too many devices' }, { status: 409 })
+  }
+
+  const { error } = await db
     .from('push_subscriptions')
     .upsert(
       {
@@ -47,7 +72,7 @@ export async function POST(request: NextRequest) {
     )
 
   if (error) {
-    console.error('Push subscribe error:', error)
+    console.error('Push subscribe error:', error.message)
     return NextResponse.json({ error: 'Failed to save subscription' }, { status: 500 })
   }
 

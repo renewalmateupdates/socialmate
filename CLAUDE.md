@@ -784,6 +784,17 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   reader by asking whether any word went missing (a seeded fuzz test and a
   dry run over every production row), not only whether it throws.
 
+**From: December 2, 2026: browser push, fixed before its first user (#877)**
+
+- **`.maybeSingle()` on a table with one row per device (or per session, or per
+  workspace) is a bug waiting for the second row.** `/api/notifications/send`
+  failed with "multiple rows" for anyone with push on in two browsers. Before
+  choosing a read, ask what the table's unique key is.
+- **A success state set before the server answers is a lie the screen tells.**
+  Settings said "Active" while the account held nothing, because the hook never
+  looked at the answer to `/subscribe`. Set the state from the answer, and undo
+  the browser's half when the server's half failed.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -791,7 +802,37 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #876 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #877 are merged.
+
+**Dec 2: browser push, fixed before its first user (#877).** `push_subscriptions`
+has never held a row, so push had never run for a real person (the August
+index fix made a subscribe possible; nobody has turned it on since). Reading
+why found four bugs waiting for the first one who tried:
+- **Two browsers broke push for both.** `/api/notifications/send` and `/test`
+  read the subscription with `.maybeSingle()`; the table has one row per
+  device, so a second browser made that read fail with "multiple rows".
+- **Settings said "Active" when nothing was saved.** The hook ignored the
+  answer to `/subscribe`, and the Send test button threw its answer away, so a
+  working push and a broken one looked the same.
+- **Turning push off in one browser deleted every device's row.**
+- **The permission request came after an `await`,** which Safari and Firefox
+  ignore. It is now the first thing the click does.
+- **The fix:** `lib/web-push-send.ts` (`deliverPush`: at most 10 rows, devices
+  the push service calls gone deleted for that user only, every database error
+  logged, no endpoint ever logged), `lib/web-push-server.ts` (`vapidSender()`:
+  missing keys answer "Push is not configured"; the VAPID subject now defaults
+  to the support address, not an `@socialmate.studio` one), `lib/push-messages.ts`
+  (what Settings says), the four `/api/notifications` routes, the hook and the
+  Settings tab. `/unsubscribe` takes `{ endpoint }` (none still means all, for
+  pages opened before the deploy); `/subscribe` checks the subscription and
+  keeps 10 devices per account (409 past that). `sendTest()` saves this
+  browser again, once, when the account holds none.
+- **Tested:** `scripts/test-push.mjs`, 20 tests, 5 of them fail on the old
+  routes, hook and Settings. **Not tested: a real subscription.** It needs
+  Chrome or Firefox: Settings > Notifications > Turn on > Send test, then
+  `push_subscriptions` should hold one row. The built-in browser can't (no
+  push service). The admin's feedback push (`app/api/feedback/route.ts`) has
+  its own loop and was not touched.
 
 **Dec 2: 371 of 702 blog pages printed their own markup (#876).** Found by
 crawling the sitemap logged out and reading each page's text, not its status

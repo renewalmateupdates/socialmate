@@ -27,13 +27,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { error } = await getSupabaseAdmin()
+  // Turning push off in one browser removes that browser's row. A page that sends no
+  // endpoint (one opened before this change) still removes every device, as it always did.
+  const input = await request.json().catch(() => null)
+  const endpoint = typeof input?.endpoint === 'string' && input.endpoint ? input.endpoint : null
+
+  let removal = getSupabaseAdmin()
     .from('push_subscriptions')
     .delete()
     .eq('user_id', user.id)
+  if (endpoint) removal = removal.eq('endpoint', endpoint)
+  const { error } = await removal
 
   if (error) {
-    console.error('Push unsubscribe error:', error)
+    console.error('Push unsubscribe error:', error.message)
     return NextResponse.json({ error: 'Failed to remove subscription' }, { status: 500 })
   }
 
