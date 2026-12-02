@@ -3,9 +3,9 @@
  * Tests for scripts/crawl-site.mjs (no network: the crawl runs against a fake site).
  *
  * The crawl reads every sitemap URL the way a visitor does. These check what it reads
- * (title, canonical, description, headings, visible text), what it calls wrong, and that
- * it stays a polite, read-only visitor: GET only, an honest user agent, a few pages at
- * a time.
+ * (title, canonical, description, headings, visible text, structured data and share
+ * tags), what it calls wrong, and that it stays a polite, read-only visitor: GET only, an
+ * honest user agent, a few pages at a time.
  *
  *   node scripts/test-crawl-site.mjs
  */
@@ -15,8 +15,9 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  USER_AGENT, SMELLS, KNOWN_ON_PURPOSE, DESCRIPTION_MIN, DESCRIPTION_MAX,
-  decodeEntities, visibleText, readPage, sitemapLocs, rewriteToBase, summarize, crawl,
+  USER_AGENT, SMELLS, SCHEMA_PROBLEMS, KNOWN_ON_PURPOSE, DESCRIPTION_MIN, DESCRIPTION_MAX,
+  decodeEntities, visibleText, isoTime, metaContent, readStructured, readPage, sitemapLocs, rewriteToBase,
+  summarize, crawl, checkShareImages,
 } from './crawl-site.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -87,6 +88,83 @@ test('every "reads wrong" pattern fires on its example and stays quiet on a near
   }
 })
 
+// ── Structured data and share tags ───────────────────────────────────────────
+
+const ld = block => `<script type="application/ld+json">${typeof block === 'string' ? block : JSON.stringify(block)}</script>`
+const article = (o = {}) => ({ '@context': 'https://schema.org', '@type': 'Article', headline: 'A headline', description: 'A description.', datePublished: '2026-03-01', ...o })
+const faq = (...pairs) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: pairs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) })
+const NOW = Date.parse('2026-12-02T12:00:00Z')
+const structured = (...blocks) => readStructured(page({ head: blocks.map(ld).join('') }), { now: NOW })
+
+// Each problem, with a block that has it and a near miss that does not.
+const SCHEMA_EXAMPLES = {
+  'json-ld-unparseable': ['{"@type": "Article",}', article()],
+  'article-no-headline': [article({ headline: '  ' }), article()],
+  'article-no-description': [article({ description: '' }), article()],
+  'article-no-date': [article({ datePublished: undefined }), article()],
+  'article-date-unreadable': [article({ datePublished: 'Mar 1, 2026' }), article({ datePublished: '2026-03-01T12:30:00.000Z' })],
+  'article-date-in-future': [article({ datePublished: '2026-12-05' }), article({ datePublished: '2026-12-03T10:00:00Z' })],
+  'faq-no-questions': [{ '@type': 'FAQPage', mainEntity: [] }, faq(['What?', 'This.'])],
+  'faq-blank-question': [faq(['', 'This.']), faq(['What?', 'This.'])],
+  'faq-blank-answer': [faq(['What?', '  ']), faq(['What?', 'This.'])],
+  'faq-markdown': [faq(['What?', 'See **this** now']), faq(['What is <t:1700000000>?', 'It shows <t:1700000000:R> in Discord.'])],
+}
+
+test('every structured-data problem fires alone on its example and stays quiet on a near miss', () => {
+  assert.deepEqual(Object.keys(SCHEMA_EXAMPLES).sort(), SCHEMA_PROBLEMS.slice().sort(), 'a new problem needs an example here')
+  for (const [name, [bad, fine]] of Object.entries(SCHEMA_EXAMPLES)) {
+    assert.deepEqual(structured(bad).schema, [name], `${name} should fire, and only it`)
+    assert.deepEqual(structured(fine).schema, [], `${name} should not fire on a near miss`)
+  }
+})
+
+test('an Article inside a @graph or typed BlogPosting is held to the same fields; a FAQ answer can be a list', () => {
+  assert.deepEqual(structured({ '@context': 'https://schema.org', '@graph': [article({ datePublished: undefined })] }).schema, ['article-no-date'])
+  assert.deepEqual(structured(article({ '@type': 'BlogPosting', description: '' })).schema, ['article-no-description'])
+  assert.deepEqual(structured({ '@type': 'FAQPage', mainEntity: { '@type': 'Question', name: 'What?', acceptedAnswer: [{ '@type': 'Answer', text: 'This.' }] } }).schema, [])
+  assert.deepEqual(structured({ '@type': 'WebPage', name: 'No date is asked of a page that is not an article' }).schema, [])
+})
+
+test('several problems on one page come out in the order the list names them, not the order they were found', () => {
+  const r = structured('{', article({ headline: '', datePublished: 'soon' }), faq(['', '']))
+  assert.deepEqual(r.schema, SCHEMA_PROBLEMS.filter(p => ['json-ld-unparseable', 'article-no-headline', 'article-date-unreadable', 'faq-blank-question', 'faq-blank-answer'].includes(p)))
+})
+
+test('a page lists the types its structured data declares, whether in one block, a list or a @graph', () => {
+  const r = structured(article(), faq(['What?', 'This.']), { '@context': 'https://schema.org', '@graph': [{ '@type': 'BreadcrumbList' }, { '@type': ['WebPage', 'CollectionPage'] }] })
+  assert.equal(r.jsonLd, 3)
+  assert.deepEqual(r.schemaTypes, ['Article', 'BreadcrumbList', 'CollectionPage', 'FAQPage', 'WebPage'])
+  assert.deepEqual(r.schema, [])
+  assert.deepEqual(readStructured(page()), { jsonLd: 0, schemaTypes: [], schema: [] }, 'no block at all')
+  assert.equal(structured('{ not json').jsonLd, 1, 'a block that does not parse is still a block')
+})
+
+test('a date is readable only when it is ISO 8601 and a real day', () => {
+  assert.equal(isoTime('2026-03-01'), Date.UTC(2026, 2, 1))
+  assert.equal(isoTime(' 2026-03-01T12:30:00.000Z '), Date.UTC(2026, 2, 1, 12, 30))
+  assert.equal(isoTime('2026-03-01T12:30:00+02:00'), Date.UTC(2026, 2, 1, 10, 30))
+  // Date.parse alone takes "Mar 1, 2026" and rolls "2026-02-30" over to March.
+  for (const bad of ['Mar 1, 2026', '2026-02-30', '2026-13-01', '2026-3-1', '2026-03-01T25:00:00Z', '', '2026', null, undefined, 20260301]) {
+    assert.ok(Number.isNaN(isoTime(bad)), `${String(bad)} is not a date`)
+  }
+})
+
+test('share tags are read in either attribute order, and a sub-property is not taken for the image', () => {
+  const head = [
+    '<meta property="og:image:width" content="1270"/>',
+    '<meta content="https://socialmate.studio/og-image.png" property="og:image"/>',
+    `<meta name='twitter:image' content='https://socialmate.studio/t.png'>`,
+  ].join('')
+  const r = readPage(page({ head }))
+  assert.equal(r.ogImage, 'https://socialmate.studio/og-image.png')
+  assert.equal(r.twitterImage, 'https://socialmate.studio/t.png')
+  const bare = readPage(page({ head: '<meta property="og:image:width" content="1270"/><meta property="og:title" content="x"/>' }))
+  assert.equal(bare.ogImage, '', 'a width is not an image')
+  assert.equal(bare.twitterImage, '')
+  assert.equal(metaContent('<meta property="og:image" content="https://x.test/a.png?a=1&amp;b=2"/>', 'og:image'), 'https://x.test/a.png?a=1&b=2')
+  assert.equal(metaContent('<meta property="og:image"/>', 'og:image'), '', 'a tag with no content')
+})
+
 test('the sitemap is read with its entities decoded, and moved onto the origin being crawled', () => {
   assert.deepEqual(sitemapLocs('<urlset><url><loc>https://socialmate.studio/a?x=1&amp;y=2</loc></url><url><loc> https://socialmate.studio/b </loc></url></urlset>'),
     ['https://socialmate.studio/a?x=1&y=2', 'https://socialmate.studio/b'])
@@ -96,7 +174,9 @@ test('the sitemap is read with its entities decoded, and moved onto the origin b
 
 const rec = (path, o = {}) => ({
   url: `https://socialmate.studio${path}`, status: 200, ms: 200, title: `Title ${path}`, titleCount: 1,
-  canonical: `https://socialmate.studio${path}`, noindex: false, descLen: 120, h1: 1, textLen: 2000, smells: [], ...o,
+  canonical: `https://socialmate.studio${path}`, noindex: false, descLen: 120, h1: 1, textLen: 2000, smells: [],
+  ogImage: 'https://socialmate.studio/og-image.png', twitterImage: 'https://socialmate.studio/og-image.png',
+  jsonLd: 3, schemaTypes: ['Organization'], schema: [], ...o,
 })
 const paths = list => list.map(r => new URL(r.url).pathname)
 
@@ -152,12 +232,29 @@ test('a local build is held to the production canonical, not to its own address'
   assert.deepEqual(paths(s.canonicalDiffers), ['/b', '/c'])
 })
 
+test('pages with no JSON-LD, a broken block or no share image are listed, and the types are counted', () => {
+  const s = summarize([
+    rec('/ok', { schemaTypes: ['Article', 'Organization'] }),
+    rec('/bare', { jsonLd: 0, schemaTypes: [] }),
+    rec('/broken', { schema: ['article-no-date'], schemaTypes: ['Article'] }),
+    rec('/no-og', { ogImage: '' }),
+    rec('/no-twitter', { twitterImage: '' }),
+    { url: 'https://socialmate.studio/gone', status: 404, ms: 50 },
+  ])
+  assert.deepEqual(paths(s.noJsonLd), ['/bare'])
+  assert.deepEqual(paths(s.schemaBroken), ['/broken'])
+  assert.deepEqual(paths(s.noOgImage), ['/no-og'])
+  assert.deepEqual(paths(s.noTwitterImage), ['/no-twitter'])
+  assert.deepEqual(s.schemaTypeCounts, [['Organization', 3], ['Article', 2]], 'most common first; a page that did not answer is not counted')
+})
+
 // ── The crawl, against a fake site ────────────────────────────────────────────
 
 const res = (status, body = '', headers = {}) => ({
   status,
   headers: { get: name => headers[name.toLowerCase()] ?? null },
   text: async () => body,
+  arrayBuffer: async () => new TextEncoder().encode(body).buffer,
 })
 const html = (body, headers = {}) => res(200, body, { 'content-type': 'text/html; charset=utf-8', ...headers })
 
@@ -230,6 +327,89 @@ test('--limit stops after the first URLs, and a sitemap that cannot be read stop
   const site = fakeSite({ '/sitemap.xml': res(200, urlset('/a', '/b', '/c')), '/a': html(page()), '/b': html(page()), '/c': html(page()) })
   assert.equal((await crawl('https://socialmate.studio', { fetchFn: site.fetchFn, pauseMs: 0, limit: 2 })).length, 2)
   await assert.rejects(crawl('https://socialmate.studio', { fetchFn: fakeSite({ '/sitemap.xml': res(500) }).fetchFn, pauseMs: 0 }), /sitemap\.xml answered 500/)
+})
+
+test("the crawl records each page's share tags and structured data", async () => {
+  const shared = '<meta property="og:image" content="https://socialmate.studio/og-image.png"/><meta name="twitter:image" content="https://socialmate.studio/og-image.png"/>'
+  const site = fakeSite({
+    '/sitemap.xml': res(200, urlset('/post', '/plain')),
+    '/post': html(page({ head: shared + ld(article({ datePublished: undefined })) })),
+    '/plain': html(page()),
+  })
+  const r = await crawl('https://socialmate.studio', { fetchFn: site.fetchFn, pauseMs: 0 })
+  assert.equal(r[0].ogImage, 'https://socialmate.studio/og-image.png')
+  assert.equal(r[0].twitterImage, 'https://socialmate.studio/og-image.png')
+  assert.deepEqual(r[0].schema, ['article-no-date'])
+  assert.deepEqual(r[0].schemaTypes, ['Article'])
+  assert.equal(r[1].ogImage, '')
+  assert.equal(r[1].jsonLd, 0)
+  const s = summarize(r)
+  assert.deepEqual(paths(s.noOgImage), ['/plain'])
+  assert.deepEqual(paths(s.noJsonLd), ['/plain'])
+  assert.deepEqual(paths(s.schemaBroken), ['/post'])
+})
+
+const png = (body = 'PNGDATA') => res(200, body, { 'content-type': 'image/png' })
+
+test('each distinct share image is asked for once, and one that does not answer as an image is reported', async () => {
+  const site = fakeSite({
+    '/og-image.png': png(),
+    '/missing.png': res(404),
+    '/page.png': html('<html>not an image</html>'),
+    '/empty.png': png(''),
+    '/boom.png': new Error('socket hang up'),
+    '/untyped.png': res(200, 'DATA'),
+  })
+  const both = address => ({ ogImage: address, twitterImage: address })
+  const results = [
+    rec('/a', both('https://socialmate.studio/og-image.png')),
+    rec('/b', both('https://socialmate.studio/og-image.png')),
+    rec('/c', { ogImage: 'https://socialmate.studio/missing.png', twitterImage: 'https://socialmate.studio/og-image.png' }),
+    rec('/d', both('https://socialmate.studio/page.png')),
+    rec('/e', both('https://socialmate.studio/empty.png')),
+    rec('/f', both('https://socialmate.studio/boom.png')),
+    rec('/g', both('https://socialmate.studio/untyped.png')),
+    rec('/h', both('')),
+    { url: 'https://socialmate.studio/gone', status: 404, ms: 5 },
+  ]
+  const { checked, skipped } = await checkShareImages(results, 'https://socialmate.studio', { fetchFn: site.fetchFn })
+  const by = Object.fromEntries(checked.map(i => [new URL(i.address).pathname, i]))
+  assert.equal(skipped, 0)
+  assert.equal(site.calls.length, 6, 'one request for each distinct image, none for a page with no image')
+  assert.equal(by['/og-image.png'].problem, '')
+  assert.equal(by['/og-image.png'].bytes, 7)
+  assert.equal(by['/og-image.png'].pages, 3, 'counted by pages, not by tags')
+  assert.equal(by['/missing.png'].problem, 'answered 404')
+  assert.match(by['/page.png'].problem, /answered 200 as text\/html.*not an image/)
+  assert.match(by['/empty.png'].problem, /empty file/)
+  assert.match(by['/boom.png'].problem, /no answer: socket hang up/)
+  assert.match(by['/untyped.png'].problem, /no content type/)
+  assert.ok(site.calls.every(c => c.init.method === undefined), 'GET only')
+  assert.ok(site.calls.every(c => c.init.headers['user-agent'] === USER_AGENT), 'an honest user agent')
+})
+
+test("this site's own image is asked for on the origin being crawled, another host's as written, and no more than the limit", async () => {
+  const site = fakeSite({ '/og-image.png': png(), '/local.png': png(), '/cdn.png': png(), '/1.png': png(), '/2.png': png(), '/3.png': png() })
+  const results = [
+    rec('/a', { ogImage: 'https://socialmate.studio/og-image.png', twitterImage: 'http://localhost:3000/local.png' }),
+    rec('/b', { ogImage: 'https://cdn.example.com/cdn.png', twitterImage: 'https://cdn.example.com/cdn.png' }),
+  ]
+  const own = await checkShareImages(results, 'http://localhost:3111', { fetchFn: site.fetchFn })
+  assert.deepEqual(site.calls.map(c => c.url), ['http://localhost:3111/og-image.png', 'http://localhost:3111/local.png', 'https://cdn.example.com/cdn.png'])
+  assert.deepEqual(own.checked.map(i => i.problem), ['', '', ''])
+
+  const many = ['1', '2', '3'].map(n => rec(`/p${n}`, { ogImage: `https://socialmate.studio/${n}.png`, twitterImage: `https://socialmate.studio/${n}.png` }))
+  const capped = await checkShareImages(many, 'https://socialmate.studio', { fetchFn: fakeSite({ '/1.png': png(), '/2.png': png(), '/3.png': png() }).fetchFn, max: 2 })
+  assert.equal(capped.checked.length, 2)
+  assert.equal(capped.skipped, 1)
+})
+
+test('an image address that is not a full web address is reported without a request', async () => {
+  const site = fakeSite({ '/og-image.png': png() })
+  const { checked } = await checkShareImages([rec('/a', { ogImage: '/og-image.png', twitterImage: '/og-image.png' })], 'https://socialmate.studio', { fetchFn: site.fetchFn })
+  assert.equal(checked.length, 1)
+  assert.equal(checked[0].problem, 'not a full web address')
+  assert.equal(site.calls.length, 0)
 })
 
 test('the script never sends anything but a GET, and exits 1 on a page that does not answer 200 and 2 when it cannot start', () => {
