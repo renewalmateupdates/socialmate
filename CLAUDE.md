@@ -227,7 +227,7 @@ claiming otherwise. Enterprise seats are the single exception.
 | Upsert target audit | `python scripts/audit-dead-features.py` |
 | Realtime audit | `node scripts/audit-realtime.mjs` (probes with the public key, as the browser does; exits 1 when a table the code listens to isn't served) |
 | Blog reader check | `node scripts/check-blog-render.mjs` (read-only, needs the service-role key in `.env.local`; reads every `blog_posts` row through the post page's two readers and exits 1 on a row that would still show markup or lose a word. Run it after inserting blog rows, before anyone visits the page) |
-| Logged-out site crawl | `node scripts/crawl-site.mjs` (read-only, GET only, five at a time, 2 to 3 minutes for the sitemap's ~900 URLs). Reads each page the way a visitor and a search engine do: title, canonical, noindex, meta description length, `<h1>` count, visible text for markup showing through (`**`, `###`, `[x](/y)`, escaped tags, `{{ }}`, retired prices). Exits 1 when a sitemap URL doesn't answer 200; the rest is a list to read. `--base http://localhost:3000` crawls a local `npm start`, `--json file` keeps the records, `--limit n` stops early. Run it after anything that changes what many pages print (the blog, `/for`, `/vs`, pricing copy) and before calling a content source checked |
+| Logged-out site crawl | `node scripts/crawl-site.mjs` (read-only, GET only, five at a time, 2 to 3 minutes for the sitemap's ~900 URLs). Reads each page the way a visitor and a search engine do: title, canonical, noindex, meta description length, `<h1>` count, visible text for markup showing through (`**`, `###`, `[x](/y)`, escaped tags, `{{ }}`, retired prices), then what a search engine and a link preview read: every JSON-LD block parses, an Article has its headline, description and an ISO date that is a real day, a FAQPage has its questions and answers, `og:image` and `twitter:image` are there and each distinct image answers 200 as an image. Exits 1 when a sitemap URL doesn't answer 200; the rest is a list to read. `--base http://localhost:3000` crawls a local `npm start`, `--json file` keeps the records, `--limit n` stops early. Run it after anything that changes what many pages print (the blog, `/for`, `/vs`, pricing copy) and before calling a content source checked |
 | Site claims check | `npm run verify:content` (about 5 s, no network; `npm test` runs it and fails on any open finding or stale allow entry). Fix the copy, or add an entry with its reason to `scripts/verify-content-allow.json`. `-- --db` also reads `blog_posts` |
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
@@ -811,7 +811,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   before it.** `signup_viewed` is sent from an effect in the page, so a blank
   first screen cost visits the funnel never recorded.
 
-**From: December 2, 2026: structured data and share tags (#881, #882)**
+**From: December 2, 2026: structured data and share tags (#881, #882, #883)**
 
 - **A page can parse, render and answer 200 and still tell the outside world
   nothing.** Every Article block lacked a date and 167 pages lacked a share
@@ -826,6 +826,11 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   (the Oct 15 sweep edited 126 rows and left no trace), so a `dateModified`
   taken from it would be wrong for exactly the posts that were corrected. Check
   how a field is written before handing it to a search engine.
+- **A one-off read that found something is a check waiting to be written.** The
+  JSON-LD and `og:` reads were scratch scripts nobody would run again. They are
+  part of the crawl now (#883), with an example and a near miss for each rule, so
+  the next page that loses its date or its image shows up in a report and not in
+  a link preview.
 
 ## Pending / In Progress
 
@@ -834,7 +839,50 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #882 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #883 are merged.
+
+**Dec 2: the crawl reads structured data and share tags (#883).** #881 and #882
+were found by a one-off read of every page's JSON-LD and `og:` tags, and nothing
+would have found the next one. `scripts/crawl-site.mjs` now reads them on every
+page it visits, so the check is `node scripts/crawl-site.mjs` and not a script
+someone has to remember.
+- **Structured data** (`SCHEMA_PROBLEMS`): a JSON-LD block that does not parse
+  (an engine drops the whole block); an Article, BlogPosting or NewsArticle with
+  no headline, no description, no date, a date that is not ISO 8601 or not a
+  real day (`Date.parse` alone takes "Mar 1, 2026" and rolls "2026-02-30" over to
+  March), or a date more than a day ahead; a FAQPage with no questions, a blank
+  question or answer, or markdown showing through (`**`, `](`, `###`). Text that
+  only looks like markup, such as Discord's `<t:123>` on
+  `/tools/discord-timestamp`, is not flagged.
+- **Share tags:** a page with no `og:image` or no `twitter:image`, then one GET
+  for each distinct image address (at most 20) to see that it answers 200 as an
+  image with a body. A link preview treats a 404 image like a missing tag. This
+  site's own address is asked on the origin being crawled, so a local build
+  checks its own file.
+- **The report** prints the pages with no JSON-LD, the pages with a problem and
+  which, the structured-data types by page count (a type dropping to zero shows
+  there), the pages without each share tag and the image check. Exit codes are
+  unchanged: 1 only for a sitemap URL that does not answer 200, because the rest
+  are leads.
+- **Tested:** `scripts/test-crawl-site.mjs`, 26 tests, an example and a near miss
+  for every structured-data problem (a new one needs an example, as with the
+  text patterns). A scratch copy of the crawler was broken 12 ways (a date that
+  is not a day accepted, a display date accepted, no future check, a width
+  taken for the image, a web page passing as an image, an image counted twice, a
+  FAQ never checked, a block that fails to parse ignored, a request that sends a
+  method, and others) and the tests caught every one.
+- **First live run (Dec 2, 14:50 UTC, after #882 deployed):** 904 of 904 answered
+  200. No page lacked JSON-LD, `og:image` or `twitter:image`, and no block had a
+  problem. Types by page: Organization, SoftwareApplication and WebSite 904 each,
+  Article 702, FAQPage 146, WebApplication 8, WebPage 2, CollectionPage 1,
+  DefinedTermSet 1. The one share image (`/og-image.png`, 214 KB) is named by
+  all 904 pages. Left in its output, on purpose or as leads: `/guides` (no
+  canonical, on purpose), `/privacy` and `/terms` (descriptions of 63 and 58
+  characters), 35 descriptions over 200, and `/signup` under the thin-text line.
+  The report is written to the scratchpad with `--json`, not committed.
+- **Not checked:** BreadcrumbList (no page has one: the blog posts could, and
+  it is a small PR if a result for them is wanted) and a page's own `twitter`
+  title and description (see #882's last bullet).
 
 **Dec 2: 167 pages were shared as a bare link, with no picture (#882).** The same
 read of the tags on all 904 sitemap pages found 167 with no `og:image`: every
@@ -864,10 +912,12 @@ dozen others.
   `twitter` title and description, so an X card for `/vs/buffer` reads "SocialMate:
   Free Social Media Scheduler", not the comparison's own title. A follow-up if
   it matters.
-- **After it deploys:** read the tags again (`og:image` on every page), then
-  `node scripts/indexnow-submit.mjs`. Facebook and LinkedIn cache a link's
-  preview for days, so a link someone already shared may keep showing no image
-  until their debuggers are asked again (Joshua's accounts).
+- **Live after it deployed (Dec 2, 14:50 UTC):** the crawl above read 904 of 904
+  pages with an `og:image` and a `twitter:image`, all naming one file that
+  answers 200 as a 214 KB PNG. IndexNow took all 904 URLs (200). Facebook and
+  LinkedIn cache a link's preview for days, so a link someone already shared may
+  keep showing no image until their debuggers are asked again (Joshua's
+  accounts).
 
 **Dec 2: no blog post told a search engine when it was published (#881).** Found
 by a one-off read of the structured data on all 904 sitemap pages: every
@@ -895,9 +945,9 @@ missing from all 702 Article blocks.
 - **The same read also found:** 167 pages with no `og:image` (every `/vs` page,
   31 `/for` pages, 14 guides, the tools). A page that sets its own `openGraph`
   replaces the root layout's whole object, image included. That is #882, above.
-- **After it deploys:** the blog pages are static from the build, so the deploy
-  regenerates all 702. Read the structured data again, then
-  `node scripts/indexnow-submit.mjs`.
+- **Live after it deployed (Dec 2):** the extended crawl (#883) found all 702
+  Article blocks with a headline, a description and a real ISO date, none ahead
+  of today, and no JSON-LD problem on any of the 904 pages.
 
 **Dec 2: /signup sent a blank screen until its JavaScript ran (#880).** The one
 page of the 904 that the logged-out crawl flagged with no `<h1>` and about 30
@@ -927,8 +977,10 @@ characters of text.
   page (`app/signup/page.tsx`), so it fires after hydration and a visitor who
   left before the form appeared never showed in the funnel. Speed Insights Plus
   ends Dec 19, so compare `/signup`'s mobile numbers before then.
-- **After it deploys:** `node scripts/crawl-site.mjs` should drop `/signup` from
-  its thin-text and `<h1>` lists.
+- **Live after it deployed (Dec 2):** `/signup` has left the crawl's `<h1>` list
+  (all 904 pages have one). It is still on the thin-text list, at 112 characters
+  (about 30 before): the form arrives with the JavaScript, so a short server page
+  is expected there.
 
 **Dec 2: the crawl that found #876 and #878 is a script now (#879).**
 `scripts/crawl-site.mjs` (Commands table above) reads every sitemap URL logged
