@@ -773,7 +773,24 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #874 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #875 are merged.
+
+**Dec 1: the health check stops crying wolf (#875).** `/api/admin/health` has
+answered `ok: false` and `brokenCount: 1` on every call since Pinterest declined
+SocialMate, because Pinterest's row asks for two keys that will never be set. A
+check that is always red gets read past, so a real missing key (Stripe, Resend,
+the Gemini key) would have looked like the usual line.
+- The check list and the reading of it moved to `lib/health-checks.ts`
+  (`evaluateChecks`). A feature named in `DECLINED_PLATFORM_NAMES`
+  (`lib/site-facts.ts`: Pinterest, Reddit) is still listed, with an `expected`
+  note and no `breaks`, and is not counted. **`ok: true` and `brokenCount: 0`
+  is the healthy answer now; anything else is real.**
+- If Pinterest ever approves SocialMate, take it off that list and its two keys
+  alarm again by themselves. The match is on the row's name, so a renamed row
+  alarms instead of hiding.
+- Still presence only (never a value) and the Gemini probe is untouched.
+  `scripts/test-health-checks.mjs` has 9 tests; its wiring test fails on the
+  old route.
 
 **Dec 1: the daily signup check also checks what the first sign-in leaves
 behind (#874).** u/Total-Reasonable asked on Nov 29 for "downstream effects
