@@ -11,6 +11,7 @@ import { notFound } from 'next/navigation'
 import { POSTS } from '@/lib/blog/static-posts'
 import { isRedirectedPost } from '@/lib/blog/redirects'
 import { describePost, describeForSearch } from '@/lib/blog/describe'
+import { postPublishedISO } from '@/lib/blog/dates'
 import { htmlToBlocks, looksLikeHtml, type Inline } from '@/lib/blog/html-blocks'
 import { linesToBlocks } from '@/lib/blog/markdown-lines'
 
@@ -39,6 +40,9 @@ function dbPostToPost(db: DbPost) {
     title:    db.title,
     category: db.category || 'Studio Stax',
     date:     dateStr,
+    // The ISO timestamp the date above was made from, for the Article schema and
+    // Open Graph (lib/blog/dates.ts).
+    published: db.published_at,
     readTime: `${readMins} min read`,
     // Falls back the same way the meta description and the index card already
     // do (lib/blog/describe.ts). Without this, the 60 rows with no excerpt
@@ -256,14 +260,17 @@ export async function generateMetadata(
     if (!lookup?.failed) notFound()
     return { title: 'SocialMate Blog', robots: { index: false, follow: true } }
   }
+  const published = postPublishedISO(post)
   return {
     title: `${post.title} — SocialMate Blog`,
     description: describeForSearch(post),
     openGraph: {
+      type:        'article',
       title:       post.title,
       description: describeForSearch(post),
       url:         `https://socialmate.studio/blog/${slug}`,
       images:      [{ url: '/og-image.png', width: 1270, height: 760, alt: post.title }],
+      ...(published ? { publishedTime: published } : {}),
     },
     twitter: {
       card:        'summary_large_image',
@@ -538,12 +545,14 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
   const otherPosts = await getRelatedPosts(slug, post.category)
   const relatedTool = relatedToolFor({ slug, title: post.title })
+  const published = postPublishedISO(post)
 
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.title,
     description: describeForSearch(post),
+    ...(published ? { datePublished: published } : {}),
     author: {
       '@type': 'Person',
       name: (post as { author?: string }).author || 'SocialMate Team',
