@@ -3,11 +3,11 @@
  * of the post itself. 56 rows in `blog_posts` have no excerpt, so their pages went
  * out with no description at all and search engines wrote their own.
  *
- * `describeForSearch` is the version a search result and a share card see. Eight
+ * `describeForSearch` is the version a search result and a share card see. 24
  * posts keep a one-line tagline as their excerpt ("Stop guessing what content
  * works. Test it."), which suits a blog card and says too little in a result
- * (Dec 2, 2026: eight pages with a description under 50 characters), so there
- * the tagline carries on into the post's own opening.
+ * (Dec 2, 2026: 22 pages measured a description under 70 characters, eight of
+ * them under 50), so there the tagline carries on into the post's own opening.
  */
 
 import { blocksToText, htmlToBlocks, looksLikeHtml } from './html-blocks'

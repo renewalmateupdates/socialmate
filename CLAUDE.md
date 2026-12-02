@@ -802,7 +802,31 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #877 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #878 are merged.
+
+**Dec 2: 24 blog pages went to search with a tagline as their description
+(#878).** Found by the same logged-out crawl as #876, which also read each
+page's `<meta name="description">` and canonical.
+- **What was wrong:** 24 posts keep a one-line tagline as their excerpt ("Stop
+  guessing what content works. Test it."). It suits a blog card, but it was also
+  the page's meta description, Open Graph and Twitter text and the Article
+  schema's description, so 22 pages measured under 70 characters (eight under
+  50) and Google wrote its own.
+- **The fix:** `describeForSearch` (`lib/blog/describe.ts`) uses an excerpt of
+  70 characters or more as written, and carries a shorter one on into the
+  post's opening paragraph, ending on a full sentence inside 155 characters when
+  one is long enough. The post page uses it for all four; the blog cards and
+  the feed keep `describePost`, so the tagline still reads as written there.
+  `/changelog` had no canonical and has one now.
+- **Checked:** a read-only dry run over all 650 rows: 24 descriptions change,
+  none is empty or carries markup, and the 173 rows whose excerpt is over 156
+  characters (used as written; a result truncates them) are untouched. No row
+  was edited. `scripts/test-blog-html.mjs` has 2 new tests, and both fail on the
+  old code.
+- **Left on purpose:** `/guides` is the only other page with no canonical; its
+  layout says why (a guide that doesn't set its own would inherit the hub's).
+- **After it deploys:** the pages are SSG, so the deploy regenerates them. Read
+  a few `<meta name="description">` values, then `node scripts/indexnow-submit.mjs`.
 
 **Dec 2: browser push, fixed before its first user (#877).** `push_subscriptions`
 has never held a row, so push had never run for a real person (the August

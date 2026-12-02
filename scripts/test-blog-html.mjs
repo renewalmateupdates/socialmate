@@ -132,8 +132,8 @@ test('a post stored as HTML gets a description without tags', () => {
   assert.equal(describePost({ excerpt: null, content: 'A line-format post opens with a sentence long enough to count.' }), 'A line-format post opens with a sentence long enough to count.')
 })
 
-// Eight posts keep a one-line tagline as their excerpt, so their pages went to search with a
-// description under 50 characters ("Stop guessing what content works. Test it.").
+// 24 posts keep a one-line tagline as their excerpt, so their pages went to search with a
+// description under 70 characters, eight of them under 50 ("Stop guessing what content works. Test it.").
 test('a tagline excerpt carries on into the opening of the post in the meta description', () => {
   const body = 'A/B testing is how you stop guessing. Post two versions of the same idea and let your audience pick the winner over a week.\n\nA second paragraph.'
   const tagline = 'Stop guessing what content works. Test it.'
