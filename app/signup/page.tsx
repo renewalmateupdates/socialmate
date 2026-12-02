@@ -12,6 +12,7 @@ import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import { useI18n } from '@/contexts/I18nContext'
 import AuthShell from '@/components/instrument/AuthShell'
 import { Label, Input, ErrorNote, Submit } from '@/components/instrument/form'
+import SignupSkeleton from './SignupSkeleton'
 
 const PERKS = [
   '7 live platforms (X needs Pro), more coming',
@@ -404,7 +405,11 @@ function SignupForm() {
 
 export default function Signup() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-void" />}>
+    // The fallback matters: SignupForm uses useSearchParams(), which opts this page
+    // out of static prerendering, so the fallback is the HTML the server sends. An
+    // empty one meant a blank dark screen until the JS bundle hydrated, with no
+    // heading for a visitor or a crawler. See SignupSkeleton.
+    <Suspense fallback={<SignupSkeleton />}>
       <SignupForm />
     </Suspense>
   )
