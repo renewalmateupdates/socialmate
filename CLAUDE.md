@@ -227,6 +227,7 @@ claiming otherwise. Enterprise seats are the single exception.
 | Upsert target audit | `python scripts/audit-dead-features.py` |
 | Realtime audit | `node scripts/audit-realtime.mjs` (probes with the public key, as the browser does; exits 1 when a table the code listens to isn't served) |
 | Blog reader check | `node scripts/check-blog-render.mjs` (read-only, needs the service-role key in `.env.local`; reads every `blog_posts` row through the post page's two readers and exits 1 on a row that would still show markup or lose a word. Run it after inserting blog rows, before anyone visits the page) |
+| Logged-out site crawl | `node scripts/crawl-site.mjs` (read-only, GET only, five at a time, 2 to 3 minutes for the sitemap's ~900 URLs). Reads each page the way a visitor and a search engine do: title, canonical, noindex, meta description length, `<h1>` count, visible text for markup showing through (`**`, `###`, `[x](/y)`, escaped tags, `{{ }}`, retired prices). Exits 1 when a sitemap URL doesn't answer 200; the rest is a list to read. `--base http://localhost:3000` crawls a local `npm start`, `--json file` keeps the records, `--limit n` stops early. Run it after anything that changes what many pages print (the blog, `/for`, `/vs`, pricing copy) and before calling a content source checked |
 | Site claims check | `npm run verify:content` (about 5 s, no network; `npm test` runs it and fails on any open finding or stale allow entry). Fix the copy, or add an entry with its reason to `scripts/verify-content-allow.json`. `-- --db` also reads `blog_posts` |
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
@@ -802,7 +803,28 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #878 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #879 are merged.
+
+**Dec 2: the crawl that found #876 and #878 is a script now (#879).**
+`scripts/crawl-site.mjs` (Commands table above) reads every sitemap URL logged
+out, five at a time and GET only, and lists what looks wrong: a URL that doesn't
+answer 200 (the only thing that fails its exit code), a missing or different
+canonical, noindex, a short or long meta description, an `<h1>` count that isn't 1,
+thin text, slow pages, duplicate titles, and visible text that shows markup or a
+retired price. `KNOWN_ON_PURPOSE` names the five pages that match a pattern on
+purpose (the "Under $5/Month" post and its blog card, three syntax examples).
+- **First run on the live site after #878 deployed:** 904 of 904 answered 200,
+  nothing reads wrong, `/changelog` has its canonical, and none of the 24
+  tagline posts is under 70 characters.
+- **Still in its output:** `/guides` (no canonical, on purpose), `/privacy` and
+  `/terms` (descriptions of 63 and 58 characters), 35 pages whose description is
+  over 200 characters (mostly `/for` pages; a result cuts them off), and
+  `/signup`, whose HTML has no `<h1>` and almost no text (its Suspense fallback
+  was an empty div, where `/login` ships a real skeleton).
+- **Tested:** `scripts/test-crawl-site.mjs`, 15 tests against a fake site. Each
+  pattern fires on an example and stays quiet on a near miss, the crawl sends
+  only GETs with the honest user agent, never more than the set number at once,
+  and a redirect, an error and a feed are each recorded as what they are.
 
 **Dec 2: 24 blog pages went to search with a tagline as their description
 (#878).** Found by the same logged-out crawl as #876, which also read each
