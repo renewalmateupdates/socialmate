@@ -37,7 +37,7 @@ function load(rel) {
 }
 
 const { looksLikeHtml, htmlToBlocks, blocksToText, inlineText, safeHref, decodeEntities } = load('lib/blog/html-blocks.ts')
-const { describePost } = load('lib/blog/describe.ts')
+const { describePost, describeForSearch, DESCRIPTION_MIN, DESCRIPTION_MAX } = load('lib/blog/describe.ts')
 
 const text = nodes => inlineText(nodes)
 
@@ -130,6 +130,36 @@ test('a post stored as HTML gets a description without tags', () => {
   assert.equal(description, 'SocialMate schedules posts to seven platforms, and the free plan covers six of them.')
   assert.equal(describePost({ excerpt: 'Own excerpt', content: '<p>ignored</p>' }), 'Own excerpt')
   assert.equal(describePost({ excerpt: null, content: 'A line-format post opens with a sentence long enough to count.' }), 'A line-format post opens with a sentence long enough to count.')
+})
+
+// Eight posts keep a one-line tagline as their excerpt, so their pages went to search with a
+// description under 50 characters ("Stop guessing what content works. Test it.").
+test('a tagline excerpt carries on into the opening of the post in the meta description', () => {
+  const body = 'A/B testing is how you stop guessing. Post two versions of the same idea and let your audience pick the winner over a week.\n\nA second paragraph.'
+  const tagline = 'Stop guessing what content works. Test it.'
+  const d = describeForSearch({ excerpt: tagline, content: body })
+  assert.ok(d.startsWith(`${tagline} A/B testing is how you stop guessing.`), d)
+  assert.ok(d.length >= DESCRIPTION_MIN && d.length <= DESCRIPTION_MAX + 1, `${d.length} characters`)
+
+  // a tagline with no full stop gets one, so the opening does not run on from it
+  assert.ok(describeForSearch({ excerpt: 'Credits explained simply', content: 'Credits are what AI tools spend. Each tool lists its cost before you run it.' }).startsWith('Credits explained simply. Credits are what AI tools spend.'))
+  // an opening that starts with the tagline is not said twice
+  const twice = describeForSearch({ excerpt: 'SOMA runs your calendar', content: 'SOMA runs your calendar so posts go out on time, whether you are online or not.' })
+  assert.equal(twice.split('SOMA runs your calendar').length - 1, 1, twice)
+  // a post with no content keeps its tagline; one with no excerpt is described as before
+  assert.equal(describeForSearch({ excerpt: tagline, content: '' }), tagline)
+  assert.equal(describeForSearch({ excerpt: null, content: 'A line-format post opens with a sentence long enough to count.' }), describePost({ excerpt: null, content: 'A line-format post opens with a sentence long enough to count.' }))
+  // an excerpt that is long enough is left alone, however long
+  const long = 'x'.repeat(DESCRIPTION_MIN) + ' and then some more words to be sure it is over the limit by a good way, well past one hundred and fifty five characters in all.'
+  assert.equal(describeForSearch({ excerpt: long, content: 'ignored' }), long)
+})
+
+test('blog cards and the feed keep the excerpt as written; only the page\'s metadata uses the longer description', () => {
+  const page = read('app/blog/[slug]/page.tsx')
+  assert.equal((page.match(/describeForSearch\(post\)/g) ?? []).length, 4, 'metadata, Open Graph, Twitter and the Article schema')
+  assert.match(page, /excerpt:  db\.excerpt \|\| describePost\(db\)/)
+  assert.match(read('app/blog/(index)/page.tsx'), /describePost\(d\)/)
+  assert.match(read('app/blog/feed.xml/route.ts'), /describePost\(/)
 })
 
 test('the post page draws HTML posts from blocks and never inserts their HTML', () => {
