@@ -51,12 +51,11 @@ export function unreadFromStored(raw: string | null, uid: string): number | null
  * nothing new. The badge now listens to Supabase Realtime for this person's
  * notification rows and polls only as a safety net.
  *
- * Realtime can fail without saying so where anyone looks: a subscription to a
- * table Realtime isn't enabled for still reports SUBSCRIBED, and the refusal
- * arrives afterwards as a `system` message. The Dashboard, Drafts and the
- * sidebar listened to `posts` that way from March 2026 and never got an event.
- * So the badge keeps polling every minute until Postgres itself confirms the
- * subscription, and goes back to it on any error.
+ * Realtime can fail without saying so where anyone looks: a refused
+ * subscription still reports SUBSCRIBED, and the refusal arrives afterwards as
+ * a `system` message. So the badge keeps polling every minute until Postgres
+ * itself confirms the subscription ("Subscribed to PostgreSQL"), and goes back
+ * to it on any error.
  */
 export type UnreadMode = 'poll' | 'push'
 

@@ -225,7 +225,7 @@ claiming otherwise. Enterprise seats are the single exception.
 | Script tests | `npm test` (runs every `scripts/test-*.mjs`, no network); `python scripts/test-audit-schema-drift.py` for the audit script |
 | Schema drift audit | `python scripts/audit-schema-drift.py` (needs production read keys in `.env.local`) |
 | Upsert target audit | `python scripts/audit-dead-features.py` |
-| Realtime audit | `node scripts/audit-realtime.mjs` (needs production read keys; exits 1 when a table the code listens to isn't enabled for Realtime) |
+| Realtime audit | `node scripts/audit-realtime.mjs` (probes with the public key, as the browser does; exits 1 when a table the code listens to isn't served) |
 | Site claims check | `npm run verify:content` (about 5 s, no network; `npm test` runs it and fails on any open finding or stale allow entry). Fix the copy, or add an entry with its reason to `scripts/verify-content-allow.json`. `-- --db` also reads `blog_posts` |
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
@@ -745,15 +745,17 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   has no record. Replayed over 45 days, it found exactly what the hand-run
   diffs had.
 
-**From: November 29, 2026: Realtime that never fired (#872)**
+**From: November 29, 2026: a Realtime probe that was wrong (#872)**
 
-- **A Realtime subscription to a table Realtime isn't enabled for says
-  SUBSCRIBED, and then nothing ever arrives.** Supabase refuses it a moment
-  later in a `system` message that no listener read. The Dashboard, Drafts and
-  the sidebar's scheduled count subscribed to `posts` from March and April 2026
-  and never got one event, and the Drafts page's 30-second refresh hid it.
-  `scripts/audit-realtime.mjs` probes every table the code listens to. Run it
-  with the other two audits.
+- **Probe with the key the browser uses.** A service-role subscription to
+  `posts` and `notifications` came back "Unable to subscribe to changes ...
+  Please check Realtime is enabled", so a session told Joshua three live
+  features had never worked and handed him SQL. Postgres answered 42710
+  (already a member of the publication), and the public key subscribed to both
+  at once. `scripts/audit-realtime.mjs` probes with the public key.
+- **A refused Realtime subscription still says SUBSCRIBED.** The refusal comes
+  a moment later as a `system` message. Wait for "Subscribed to PostgreSQL"
+  before trusting a channel, as the unread badge does.
 
 ## Pending / In Progress
 
@@ -764,16 +766,14 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 
 **Pick up here (updated Nov 29, 2026).** #786 through #872 are merged.
 
-**Nov 29: the unread badge over Realtime, and Realtime that never fired
-(#872).** u/Total-Reasonable on Reddit said polling the bell every minute is
-the wrong fix and to push it over Supabase Realtime; the reply said we would.
-- **Realtime was enabled for no table.** A probe with the service-role key
-  (subscribing writes nothing) gets SUBSCRIBED, then "Unable to subscribe to
-  changes ... Please check Realtime is enabled", for both `posts` and
-  `notifications`. So these have never received an event since they shipped:
-  - the Dashboard's stats refresh (Apr 3);
-  - the Drafts page's live post status (Mar 18);
-  - the sidebar's scheduled count (Apr 4).
+**Nov 29: the unread badge over Realtime (#872).** u/Total-Reasonable on
+Reddit said polling the bell every minute is the wrong fix and to push it over
+Supabase Realtime; the reply said we would.
+- Realtime is on for `posts` and `notifications`. The public key gets
+  "Subscribed to PostgreSQL" for both, and Joshua's SQL to add them answered
+  42710, already members. A first probe with the service-role key was refused
+  for both and wrongly read as three live features (the Dashboard, Drafts and
+  the sidebar count) never having worked.
 - `hooks/useUnreadNotifications.ts` now keeps one Realtime channel per tab on
   the person's own `notifications` rows (INSERT and UPDATE, filtered by
   `user_id`).
@@ -781,21 +781,16 @@ the wrong fix and to push it over Supabase Realtime; the reply said we would.
     it is shown.
   - It polls every minute until Postgres confirms the subscription (the
     `system` message, `modeFromSystem` in `lib/unread-cache.ts`), then every
-    15 minutes. Any error puts it back on every minute, so until the SQL runs
-    it behaves exactly as before.
-- The Dashboard and sidebar listeners refresh once per burst (1 s), since they
-  start firing once `posts` is enabled.
+    15 minutes. Any error puts it back on every minute.
+- The Dashboard and sidebar `posts` listeners refresh once per burst (1 s):
+  a bulk move or import changes many rows at once.
 - `scripts/audit-realtime.mjs` (new) lists every table a `postgres_changes`
-  listener names and probes each one; it exits 1 when one isn't enabled.
-  `scripts/test-audit-realtime.mjs` holds the listened tables to
+  listener names and probes each one with the public key; it exits 1 when one
+  isn't served. `scripts/test-audit-realtime.mjs` holds the listened tables to
   `notifications` and `posts`.
-- **Waiting on Joshua's SQL** (Supabase SQL editor):
-  `alter publication supabase_realtime add table public.notifications, public.posts;`
-  Then:
-  - `node scripts/audit-realtime.mjs` should say `enabled` for both.
-  - Walk the Dashboard, Drafts and the sidebar count while a post publishes.
-    Those listeners never ran before, so this is their first real test.
-  - Check the badge stops asking `/api/notifications/count` every minute.
+- **After it deploys:** press Send test notification in Settings and watch
+  the bell's count change within a second. The badge should then stop asking
+  `/api/notifications/count` every minute.
 
 **Nov 29: a daily signup check (#870).** A Reddit commenter asked whether the
 diff behind #864 would ever run again. Joshua: "Yes, build it".

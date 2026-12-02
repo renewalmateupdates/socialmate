@@ -3,15 +3,17 @@
  * Which tables the code listens to over Supabase Realtime, and whether
  * Realtime is enabled for each (Nov 29, 2026).
  *
- * A postgres_changes subscription to a table that isn't in the
- * supabase_realtime publication still reports SUBSCRIBED. The refusal arrives
- * afterwards as a `system` message that nothing listened for, and no change
- * ever comes. The Dashboard, Drafts and the sidebar's scheduled count listened
- * to `posts` that way from March and April 2026 and never got an event.
+ * A postgres_changes subscription to a table Realtime won't serve still
+ * reports SUBSCRIBED. The refusal arrives afterwards as a `system` message
+ * that nothing listens for, and no change ever comes.
  *
- * Probes each table with the service-role key. Subscribing writes nothing.
- * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local.
- * Exits 1 when a table the code listens to isn't enabled.
+ * Probes each table with the public key, the way the browser connects.
+ * Subscribing writes nothing. Not the service-role key: on Nov 29, 2026 it was
+ * refused ("Unable to subscribe to changes ... Please check Realtime is
+ * enabled") for posts and notifications, which were both enabled, and the
+ * public key subscribed to both at once.
+ * Needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in
+ * .env.local. Exits 1 when a table the code listens to isn't served.
  *
  *   node scripts/audit-realtime.mjs
  */
@@ -98,12 +100,12 @@ async function main() {
       .filter(l => /^[A-Z0-9_]+=/.test(l))
       .map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).replace(/^["']|["']$/g, '')] }),
   )
-  if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    console.error('needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local')
+  if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    console.error('needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local')
     process.exit(2)
   }
   const { createClient } = createRequire(join(root, 'package.json'))('@supabase/supabase-js')
-  const newClient = () => createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY)
+  const newClient = () => createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
 
   const listeners = realtimeListeners()
   const off = []

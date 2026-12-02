@@ -411,10 +411,8 @@ function DashboardInner() {
     }
     init()
 
-    // Realtime: re-fetch stats whenever any post changes status. This never
-    // fired until Realtime was enabled for posts (Nov 29, 2026; see
-    // scripts/audit-realtime.mjs). A publish run or a bulk move updates many
-    // rows at once, so it re-fetches once per burst.
+    // Realtime: re-fetch stats whenever any post changes status. A publish run
+    // or a bulk move updates many rows at once, so it re-fetches once per burst.
     let reload: ReturnType<typeof setTimeout> | undefined
     const channel = supabase
       .channel('dashboard-posts')

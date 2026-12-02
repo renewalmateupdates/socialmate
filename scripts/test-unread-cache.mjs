@@ -33,8 +33,8 @@ const {
 } = load('lib/unread-cache.ts')
 
 test('Realtime counts as working only once Postgres confirms the subscription', () => {
-  // What Supabase sent on Nov 29, 2026 for a table Realtime wasn't enabled for,
-  // right after the channel had reported SUBSCRIBED.
+  // The refusal Supabase sends after a channel has reported SUBSCRIBED (seen
+  // Nov 29, 2026), and the confirmation it sends when Postgres takes it.
   assert.equal(modeFromSystem({
     extension: 'postgres_changes',
     status: 'error',
