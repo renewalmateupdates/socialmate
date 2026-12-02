@@ -757,6 +757,15 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   a moment later as a `system` message. Wait for "Subscribed to PostgreSQL"
   before trusting a channel, as the unread badge does.
 
+**From: December 1, 2026: #872's correction was not on main for two days (#873)**
+
+- **A commit pushed after a PR merges is not on main.** #872 merged at 21:45
+  UTC on Nov 29 without its second commit, the one that said Realtime was on
+  and probed with the public key. For two days main's CLAUDE.md told sessions
+  three live features had never worked, and `scripts/audit-realtime.mjs` would
+  have exited 1 for two healthy tables. After merging, `git log
+  origin/main..origin/<branch>` must print nothing.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -764,7 +773,44 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Nov 29, 2026).** #786 through #872 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #874 are merged.
+
+**Dec 1: the daily signup check also checks what the first sign-in leaves
+behind (#874).** u/Total-Reasonable asked on Nov 29 for "downstream effects
+(welcome email sent, source saved)", and the reply said those go in next.
+- Three rules on accounts whose signup was recorded (`missingSteps` in
+  `lib/signup-check.ts`). They join the email as a third group, "Recorded, but
+  a later first sign-in step left nothing behind":
+  - **welcome:** `user_settings.welcome_email_sent` is not true.
+  - **source:** the signup event carries a `utm_source` or `referrer_host`, but
+    `user_settings` has no `signup_source`, `signup_medium`, `signup_campaign`
+    or `signup_referrer`. A direct visitor has nothing to save, so none is
+    flagged.
+  - **newsletter:** the signup form's box was unticked
+    (`user_metadata.newsletter_opted_in === false`) and `iris_opt_in` is not
+    false. Only that direction: someone who ticked it and turned it off later
+    is safe. It is the urgent one, because the next bulk email would reach a
+    person who said no (the Nov 16 batch reached 15).
+- **It reads the rows the code writes, not whether an email arrived.**
+  `welcome_email_sent` is set just before the sequence is queued, and Resend
+  reports a refused send without throwing, so a refused Day 0 email leaves the
+  flag set. Proving delivery would mean asking Resend, which this does not do.
+- **Replayed read-only through the real module, one run a day for the 45 days
+  to Dec 1:** 91 accounts checked, 73 recorded, and 0 of the 73 flagged by the
+  new rules (every event that named a source had one saved, and no one who
+  unticked the newsletter box was still on the list). The old rules flag the
+  same 18 accounts as the Nov 29 replay, and 13 of the 45 days would have sent
+  an email, none of them for the new rules. So an email from now on means
+  something changed, not a backlog.
+- **First live read of #864, #866, #867 and #869 (Dec 2, 04:15 UTC):** the 7
+  outside accounts created since Nov 29 (5 Google, 2 email) were all
+  confirmed, signed in and recorded, each with its landing page on the event.
+  The Nov 30 run would have checked 3 of them and the Dec 1 run 1, with no
+  email due; the other 3 are for the Dec 2 run. Not shown: whether an Android
+  phone got in, or whether any email signup confirmed in another browser.
+- `scripts/test-signup-check.mjs` has 11 tests, and 6 fail on the old code. No
+  Inngest resync is needed: same function id and cron, only the handler body
+  changed.
 
 **Nov 29: the unread badge over Realtime (#872).** u/Total-Reasonable on
 Reddit said polling the bell every minute is the wrong fix and to push it over
@@ -788,9 +834,15 @@ Supabase Realtime; the reply said we would.
   listener names and probes each one with the public key; it exits 1 when one
   isn't served. `scripts/test-audit-realtime.mjs` holds the listened tables to
   `notifications` and `posts`.
-- **After it deploys:** press Send test notification in Settings and watch
-  the bell's count change within a second. The badge should then stop asking
-  `/api/notifications/count` every minute.
+- **Checked live Nov 29, about 9:50 PM ET** (built-in browser, signed in as the
+  admin on /dashboard, tab visible): zero `/api/notifications/count` requests
+  in 70 s, so the badge is in push mode (a poll would have fired). Settings'
+  "Send test notification" only sends a web push and writes no notifications
+  row, so it cannot test Realtime. The event path, a new row refreshing the
+  badge within about a second, gets its first test from the next real
+  notification, such as a scheduled post publishing.
+- **#872 merged without its second commit.** The correction above (Realtime was
+  on; probe with the public key) reached main as #873 on Dec 1, two days late.
 
 **Nov 29: a daily signup check (#870).** A Reddit commenter asked whether the
 diff behind #864 would ever run again. Joshua: "Yes, build it".
