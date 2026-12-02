@@ -818,7 +818,37 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #880 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #881 are merged.
+
+**Dec 2: no blog post told a search engine when it was published (#881).** Found
+by a one-off read of the structured data on all 904 sitemap pages: every
+JSON-LD block parsed, and the Article, FAQPage and BreadcrumbList blocks were
+checked for the fields a search or answer engine uses. `datePublished` was
+missing from all 702 Article blocks.
+- **What was wrong:** the post page's Article schema (headline, description,
+  author, publisher, `mainEntityOfPage`) and its Open Graph carried no date at
+  all, so an engine had to guess a post's age from its page text. The date was
+  on the page the whole time (`post.date`, and `published_at` for database rows).
+- **The fix:** `lib/blog/dates.ts` (`postPublishedISO`, `isoDateFromDisplay`)
+  turns the database timestamp, or a static post's "Mar 1, 2026", into ISO. The
+  page adds `datePublished` to the schema and `og:type=article` with
+  `article:published_time` to Open Graph. Static posts get a date, database
+  posts the full timestamp.
+- **No `dateModified`, on purpose:** `blog_posts.updated_at` exists but nothing
+  keeps it. The Oct 15 accuracy sweep edited 126 rows and neither of its days is
+  among the days the column shows edits on, so it would call a corrected post
+  "modified" on the wrong day. Add one when something records real edits.
+- **Checked:** all 650 rows have a parseable, past `published_at` (Mar 3 to Nov
+  27, 2026). A local production build shows `datePublished`, `og:type` and
+  `article:published_time` on a static post and two database posts.
+  `scripts/test-blog-dates.mjs` has 6 tests, and its wiring test fails on the old
+  page; every post kept in code must have a date it can read.
+- **The same read also found:** 167 pages with no `og:image` (every `/vs` page,
+  31 `/for` pages, 14 guides, the tools). A page that sets its own `openGraph`
+  replaces the root layout's whole object, image included. That is its own PR.
+- **After it deploys:** the blog pages are static from the build, so the deploy
+  regenerates all 702. Read the structured data again, then
+  `node scripts/indexnow-submit.mjs`.
 
 **Dec 2: /signup sent a blank screen until its JavaScript ran (#880).** The one
 page of the 904 that the logged-out crawl flagged with no `<h1>` and about 30
