@@ -3,6 +3,7 @@ import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import { audienceHub } from '@/lib/audiences'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/for'
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     title: 'Who SocialMate Is For',
     description: 'A guide for each kind of creator, community and business that schedules posts with SocialMate.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

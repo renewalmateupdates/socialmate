@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Gain (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Gain (2026)',
     description: "Gain: $99/mo+ for client approvals, no Discord/Telegram/Bluesky, no AI content. SocialMate Agency: $29/mo — full approval workflows + 7 platforms + SOMA.",
     url:         'https://socialmate.studio/vs/gain-app',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/gain-app' },
 }

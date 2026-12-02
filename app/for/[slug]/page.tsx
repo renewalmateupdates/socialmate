@@ -10,6 +10,7 @@ import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument
 import { AUDIENCES, audienceFor, type FeatureIcon } from '@/lib/audiences'
 import { PLAN_POST_LIMITS, scheduleWindowLabel } from '@/lib/post-limits'
 import { accountsPerPlatformFor } from '@/lib/plan'
+import { OG_IMAGES } from '@/lib/og-image'
 
 // Audience pages from lib/audiences.ts. The hand-built pages in app/for/<name>/
 // win over this route; only slugs listed in AUDIENCES render here, anything
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: a.title,
     description: a.description,
-    openGraph: { title: a.title, description: a.description, url },
+    openGraph: { title: a.title, description: a.description, url, images: OG_IMAGES },
     twitter: { card: 'summary_large_image', title: a.title, description: a.description },
     alternates: { canonical: url },
   }

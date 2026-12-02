@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { FREE_TOOLS } from '@/lib/tools/catalog'
 import PublicLayout from '@/components/PublicLayout'
 import { Section, Eyebrow, Display, Body } from '@/components/instrument/primitives'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/tools'
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     title: 'Free Social Media Tools',
     description: 'Character counter, thread splitter, quote cards, image resizer, UTM builder, LinkedIn formatter, Discord timestamps and a Bluesky custom domain helper. Free, no signup.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

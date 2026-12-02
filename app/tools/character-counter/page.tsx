@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import CharacterCounter from './CharacterCounter'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/tools/character-counter'
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     title: 'Social Media Character Counter',
     description: 'One post, every platform\'s limit, counted the way each platform counts. Free.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

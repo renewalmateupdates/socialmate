@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/vibe-coding-with-ai' },
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
     description:
       'Ship real software with no CS degree. The workflow, the tools, the mindset. From a solo founder who built a live SaaS at night while working a deli job.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

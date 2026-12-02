@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import BlueskyDomain from './BlueskyDomain'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/tools/bluesky-custom-domain'
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     title: 'Bluesky Custom Domain Helper',
     description: 'The exact DNS record for your Bluesky handle, and a check that it is live. Free.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

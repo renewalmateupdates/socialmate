@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/side-hustle-to-full-time-creator' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       "The unfiltered guide to going full-time as a creator — written by someone still in the middle of that journey. No fantasy, no fluff. Just the real numbers and the real roadmap.",
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

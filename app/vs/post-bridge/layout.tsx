@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Post Bridge (2026): Free Plan vs $39/Month',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Post Bridge (2026)',
     description: 'Post Bridge starts at $39/month with no free plan. SocialMate starts free, Pro is $8.',
     url:         'https://socialmate.studio/vs/post-bridge',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/post-bridge' },
 }

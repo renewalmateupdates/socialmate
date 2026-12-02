@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Nuelink (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Nuelink (2026)',
     description: 'Nuelink has a clean interface but zero free plan. SocialMate gives you the same core scheduling features plus AI tools for $0.',
     url:         'https://socialmate.studio/vs/nuelink',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/nuelink' },
 }

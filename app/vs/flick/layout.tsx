@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Flick (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title: 'SocialMate vs Flick (2026)',
     description: "Flick is £14/month (~$18) with a 14-day trial only. SocialMate is free forever — TikTok, Bluesky, Discord, Telegram, 15+ AI tools, all included.",
     url: 'https://socialmate.studio/vs/flick',
+    images: OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/flick' },
 }

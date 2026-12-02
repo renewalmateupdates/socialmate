@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/email-list-building' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       'The audience you own forever. Build an email list from nothing — lead magnets, welcome sequences, free tools, and how to turn subscribers into customers.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

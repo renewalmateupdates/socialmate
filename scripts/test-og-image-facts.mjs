@@ -28,6 +28,9 @@ test('the PNG is the size every page declares for it', () => {
   // IHDR: width and height are the big-endian ints at bytes 16 and 20.
   assert.equal(png.readUInt32BE(16), OG_WIDTH)
   assert.equal(png.readUInt32BE(20), OG_HEIGHT)
-  const layout = readFileSync(join(root, 'app', 'layout.tsx'), 'utf8')
-  assert.match(layout, new RegExp(`url: '/og-image.png', width: ${OG_WIDTH}, height: ${OG_HEIGHT}`))
+  // lib/og-image.ts is the one place that names the image and its size; the root layout
+  // and the pages that set their own openGraph take it from there (scripts/test-og-images.mjs
+  // requires an image on each).
+  const declared = readFileSync(join(root, 'lib', 'og-image.ts'), 'utf8')
+  assert.match(declared, new RegExp(`url: '/og-image.png', width: ${OG_WIDTH}, height: ${OG_HEIGHT}`))
 })

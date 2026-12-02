@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Khoros (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Khoros (2026)',
     description: 'Khoros is enterprise-only at $500+/month. SocialMate covers 7 platforms with 15+ AI tools, and 6 of the platforms are free.',
     url:         'https://socialmate.studio/vs/khoros',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/khoros' },
 }

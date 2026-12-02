@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/seo-for-beginners' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       'Get found on Google without paying anyone $3,000 a month. Keyword research, Search Console, on-page basics, and a blog strategy that pays off for years.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

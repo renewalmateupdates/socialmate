@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/build-your-brand-from-zero' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       'The no-BS personal brand playbook from a bootstrapped solo founder. Find your niche, tell your story, and build something people remember — with zero budget.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

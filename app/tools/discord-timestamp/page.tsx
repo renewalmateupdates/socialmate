@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import DiscordTimestamp from './DiscordTimestampLoader'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/tools/discord-timestamp'
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     title: 'Discord Timestamp Generator',
     description: 'Discord timestamp codes that show in each reader’s own time zone, with a preview of every format. Free.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

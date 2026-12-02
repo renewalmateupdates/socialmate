@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs SocialRails (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs SocialRails (2026)',
     description: '$29/month minimum for a tool that still skips Discord and Telegram. SocialMate is free forever with more platforms and more tools.',
     url:         'https://socialmate.studio/vs/socialrails',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/socialrails' },
 }
