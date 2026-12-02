@@ -135,7 +135,7 @@ test('a post stored as HTML gets a description without tags', () => {
 test('the post page draws HTML posts from blocks and never inserts their HTML', () => {
   const page = read('app/blog/[slug]/page.tsx')
   assert.match(page, /from '@\/lib\/blog\/html-blocks'/)
-  assert.match(page, /looksLikeHtml\(content\) \? renderHtml\(content\) : renderLines\(content\)/)
+  assert.match(page, /looksLikeHtml\(content\) \? renderHtml\(content\) : renderLines\(content, title\)/)
   const inserts = page.match(/dangerouslySetInnerHTML/g) ?? []
   assert.equal(inserts.length, 1, 'only the JSON-LD script may use dangerouslySetInnerHTML')
   assert.match(page, /<script type="application\/ld\+json" dangerouslySetInnerHTML=\{\{ __html: JSON\.stringify\(articleSchema\) \}\} \/>/)

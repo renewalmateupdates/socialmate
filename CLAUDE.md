@@ -226,6 +226,7 @@ claiming otherwise. Enterprise seats are the single exception.
 | Schema drift audit | `python scripts/audit-schema-drift.py` (needs production read keys in `.env.local`) |
 | Upsert target audit | `python scripts/audit-dead-features.py` |
 | Realtime audit | `node scripts/audit-realtime.mjs` (probes with the public key, as the browser does; exits 1 when a table the code listens to isn't served) |
+| Blog reader check | `node scripts/check-blog-render.mjs` (read-only, needs the service-role key in `.env.local`; reads every `blog_posts` row through the post page's two readers and exits 1 on a row that would still show markup or lose a word. Run it after inserting blog rows, before anyone visits the page) |
 | Site claims check | `npm run verify:content` (about 5 s, no network; `npm test` runs it and fails on any open finding or stale allow entry). Fix the copy, or add an entry with its reason to `scripts/verify-content-allow.json`. `-- --db` also reads `blog_posts` |
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
@@ -766,6 +767,23 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   have exited 1 for two healthy tables. After merging, `git log
   origin/main..origin/<branch>` must print nothing.
 
+**From: December 2, 2026: the blog printed its own markup on 371 of 702 pages (#876)**
+
+- **Fixing one content source is not checking the others.** #844 found 200
+  posts printing HTML tags and said to open one page from each content source.
+  The 450 line-format rows and the posts kept in code were never opened, and
+  they went on printing `**bold**`, `###` and `[links](/x)`. Check a reader
+  against every row it will be given, not against the one that was reported.
+  `node scripts/check-blog-render.mjs` does that for `blog_posts`: run it
+  after inserting rows.
+- **A crawl of status codes and claims cannot see how a page reads.** Both
+  blog bugs answered 200 and passed every audit. Read the visible text of a
+  page and look for markup characters (`**`, `###`, `](`, `|---`).
+- **A reader that knows three shapes drops the fourth in silence.** Text
+  written by a model or pasted from an editor uses the whole syntax. Test a
+  reader by asking whether any word went missing (a seeded fuzz test and a
+  dry run over every production row), not only whether it throws.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -773,7 +791,40 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #875 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #876 are merged.
+
+**Dec 2: 371 of 702 blog pages printed their own markup (#876).** Found by
+crawling the sitemap logged out and reading each page's text, not its status
+code. Nothing errored: the pages showed `**Label.** text`, `### Step 1`,
+`[label](/path)` and tables drawn in pipes to every reader and crawler.
+- **What was wrong:** the post page's line reader knew three shapes (a `## `
+  heading, a line bold from end to end, a `- ` bullet). 450 of the 650
+  `blog_posts` rows and every post kept in code are written as lines, and 371
+  of the 702 blog pages used something else (counts overlap): a bold label
+  opening a line (248), bold inside a bullet (106) or a numbered line (82),
+  `### ` headings (51), tables (17), code spans (20), italics (18), and the
+  `**[Start free](/signup)**` call to action that ends many posts, a bold line
+  that held a link. #844 fixed the other 200 rows (stored as HTML) on Nov 27;
+  this was the content source it never opened.
+- **The fix:** `lib/blog/markdown-lines.ts` (`linesToBlocks`, `parseInline`)
+  reads a body line by line into the same block shapes `html-blocks.ts` uses,
+  and the page draws them with its own elements (`renderLines`, with
+  `renderQuote` and `renderTable` shared with `renderHtml`). Nothing is
+  inserted as HTML. A link keeps only a site path, an http(s) address or a
+  mailto address; any other scheme (`javascript:`, `data:`) stays text. A
+  first-line `# Title` is dropped only when it repeats the post's title.
+  Bullets stay one block per line on purpose, so the mid-post call-to-action
+  placement in `renderContent` works as before.
+- **Checked:** `scripts/check-blog-render.mjs` (new, read-only) reads all 650
+  rows through the page's two readers (450 as lines, 200 as HTML): none shows
+  markup and no word is lost. A local production build holds 500 pages with
+  `<strong>`, 78 `<h3>` and 26 `<table>`, and three posts were read in the
+  browser. `scripts/test-blog-markdown.mjs` has 22 tests (two seeded fuzz
+  tests, the posts kept in code as a corpus, and a page-wiring test that
+  fails on the old page).
+- **No row was edited.** The pages are ISR with a day's cache, so the fix
+  reaches readers as each page regenerates; `/api/admin/revalidate` and
+  IndexNow bring it forward.
 
 **Dec 1: the health check stops crying wolf (#875).** `/api/admin/health` has
 answered `ok: false` and `brokenCount: 1` on every call since Pinterest declined

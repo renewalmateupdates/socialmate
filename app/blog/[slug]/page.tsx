@@ -12,6 +12,7 @@ import { POSTS } from '@/lib/blog/static-posts'
 import { isRedirectedPost } from '@/lib/blog/redirects'
 import { describePost } from '@/lib/blog/describe'
 import { htmlToBlocks, looksLikeHtml, type Inline } from '@/lib/blog/html-blocks'
+import { linesToBlocks } from '@/lib/blog/markdown-lines'
 
 // Revalidate every 24h — blog posts rarely change; shorter TTL caused hourly ISR cache misses
 // that hit the origin server, causing 3s+ FCP for international visitors on each cache expiry.
@@ -299,32 +300,6 @@ const INTERNAL_LINKS: [RegExp, string][] = [
   [/\bsocialmate\.studio\b/i, '/'],
 ]
 
-// [label](/path) or [label](https://…). The renderer used to print these as
-// raw text: 34 static posts ended with a visible "[Start free](/signup)".
-const MD_LINK = /\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g
-
-function linkifyText(text: string): React.ReactNode {
-  if (!text.includes('](')) return autoLink(text)
-  const parts: React.ReactNode[] = []
-  let last = 0
-  let k = 0
-  for (const m of Array.from(text.matchAll(MD_LINK))) {
-    const at = m.index ?? 0
-    if (at > last) parts.push(<Fragment key={k++}>{autoLink(text.slice(last, at))}</Fragment>)
-    const external = m[2].startsWith('https://')
-    parts.push(
-      <a key={k++} href={m[2]} className="text-amber-400 hover:underline font-medium"
-        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-        {m[1]}
-      </a>
-    )
-    last = at + m[0].length
-  }
-  if (last === 0) return autoLink(text)
-  if (last < text.length) parts.push(<Fragment key={k++}>{autoLink(text.slice(last))}</Fragment>)
-  return <>{parts}</>
-}
-
 function autoLink(text: string): React.ReactNode {
   let remaining = text
   const parts: React.ReactNode[] = []
@@ -367,42 +342,58 @@ function autoLink(text: string): React.ReactNode {
   return parts.length === 1 && typeof parts[0] === 'string' ? parts[0] : <>{parts}</>
 }
 
-function renderLines(content: string): React.ReactNode[] {
-  const lines = content.trim().split('\n')
-  const elements: React.ReactNode[] = []
-  let key = 0
-
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (!trimmed) {
-      elements.push(<div key={key++} className="h-2" />)
-    } else if (trimmed.startsWith('## ')) {
-      elements.push(
-        <h2 key={key++} className="text-xl font-extrabold tracking-tight mt-8 mb-3 text-gray-100">
-          {trimmed.slice(3)}
-        </h2>
-      )
-    } else if (trimmed.startsWith('**') && trimmed.endsWith('**')) {
-      elements.push(
-        <p key={key++} className="text-sm font-bold text-gray-100 mt-4 mb-1">
-          {trimmed.slice(2, -2)}
-        </p>
-      )
-    } else if (trimmed.startsWith('- ')) {
-      elements.push(
-        <li key={key++} className="text-sm text-gray-400 leading-relaxed ml-4 list-disc">
-          {linkifyText(trimmed.slice(2))}
-        </li>
-      )
-    } else {
-      elements.push(
-        <p key={key++} className="text-sm text-gray-400 leading-relaxed">
-          {linkifyText(trimmed)}
-        </p>
-      )
+// Posts written as lines (450 of the 650 rows, and every post kept in code).
+// lib/blog/markdown-lines.ts reads each line into a block; this draws them with
+// the page's own elements, the same ones the HTML posts use below. Until Dec 2,
+// 2026 only `## `, a line bold from end to end and `- ` were understood, so
+// 371 of 702 blog pages printed `**Label.** text`, `### Step 1`, link markup
+// and pipe tables as text. Nothing here inserts post text as HTML.
+function renderLines(content: string, title?: string): React.ReactNode[] {
+  return linesToBlocks(content, title).map((b, i) => {
+    switch (b.kind) {
+      case 'spacer':
+        return <div key={i} className="h-2" />
+      case 'rule':
+        return <hr key={i} className="border-gray-800 my-4" />
+      case 'h2':
+        return <h2 key={i} className="text-xl font-extrabold tracking-tight mt-8 mb-3 text-gray-100">{renderInlines(b.children, true)}</h2>
+      case 'h3':
+        return <h3 key={i} className="text-base font-bold tracking-tight mt-6 mb-2 text-gray-100">{renderInlines(b.children, true)}</h3>
+      case 'label':
+        return <p key={i} className="text-sm font-bold text-gray-100 mt-4 mb-1">{renderInlines(b.children, true)}</p>
+      case 'quote':
+        return renderQuote(i, b.children)
+      case 'li':
+        return <li key={i} className="text-sm text-gray-400 leading-relaxed ml-4 list-disc">{renderInlines(b.children)}</li>
+      case 'table':
+        return renderTable(i, b.head, b.rows)
+      default:
+        return <p key={i} className="text-sm text-gray-400 leading-relaxed">{renderInlines(b.children)}</p>
     }
-  }
-  return elements
+  })
+}
+
+function renderQuote(key: number, children: Inline[]): React.ReactNode {
+  return <blockquote key={key} className="border-l-2 border-amber-500/60 pl-4 my-4 text-sm text-gray-300 italic leading-relaxed">{renderInlines(children)}</blockquote>
+}
+
+function renderTable(key: number, head: Inline[][], rows: Inline[][][]): React.ReactNode {
+  return (
+    <div key={key} className="overflow-x-auto mb-4">
+      <table className="w-full text-sm border-collapse">
+        {head.length > 0 && (
+          <thead>
+            <tr>{head.map((cell, j) => <th key={j} className="text-left font-semibold text-gray-100 border-b border-gray-700 py-2 pr-4 align-bottom">{renderInlines(cell, true)}</th>)}</tr>
+          </thead>
+        )}
+        <tbody>
+          {rows.map((row, r) => (
+            <tr key={r}>{row.map((cell, j) => <td key={j} className="text-gray-400 border-b border-gray-800 py-2 pr-4 align-top">{renderInlines(cell)}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
 }
 
 const LINK_CLASS = 'text-amber-400 hover:underline font-medium'
@@ -442,7 +433,7 @@ function renderHtml(content: string): React.ReactNode[] {
       case 'p':
         return <p key={i} className="text-sm text-gray-400 leading-relaxed mb-3">{renderInlines(b.children)}</p>
       case 'quote':
-        return <blockquote key={i} className="border-l-2 border-amber-500/60 pl-4 my-4 text-sm text-gray-300 italic leading-relaxed">{renderInlines(b.children)}</blockquote>
+        return renderQuote(i, b.children)
       case 'ul':
       case 'ol': {
         const List = b.kind
@@ -453,30 +444,15 @@ function renderHtml(content: string): React.ReactNode[] {
         )
       }
       case 'table':
-        return (
-          <div key={i} className="overflow-x-auto mb-4">
-            <table className="w-full text-sm border-collapse">
-              {b.head.length > 0 && (
-                <thead>
-                  <tr>{b.head.map((cell, j) => <th key={j} className="text-left font-semibold text-gray-100 border-b border-gray-700 py-2 pr-4 align-bottom">{renderInlines(cell, true)}</th>)}</tr>
-                </thead>
-              )}
-              <tbody>
-                {b.rows.map((row, r) => (
-                  <tr key={r}>{row.map((cell, j) => <td key={j} className="text-gray-400 border-b border-gray-800 py-2 pr-4 align-top">{renderInlines(cell)}</td>)}</tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )
+        return renderTable(i, b.head, b.rows)
       default:
         return null
     }
   })
 }
 
-function renderContent(content: string, slug?: string) {
-  const elements = looksLikeHtml(content) ? renderHtml(content) : renderLines(content)
+function renderContent(content: string, slug?: string, title?: string) {
+  const elements = looksLikeHtml(content) ? renderHtml(content) : renderLines(content, title)
   // Drop the CTA roughly a third of the way in, snapped to the nearest
   // heading so it never lands mid-sentence. Below a certain length there is no
   // sensible midpoint, so short posts keep the footer CTA only.
@@ -629,7 +605,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         </div>
 
         <div className="space-y-2 mb-16">
-          {renderContent(post.content, slug)}
+          {renderContent(post.content, slug, post.title)}
         </div>
 
         {relatedTool && <BlogToolCard slug={slug} tool={relatedTool} />}
