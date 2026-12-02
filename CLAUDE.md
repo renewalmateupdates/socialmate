@@ -796,6 +796,21 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   looked at the answer to `/subscribe`. Set the state from the answer, and undo
   the browser's half when the server's half failed.
 
+**From: December 2, 2026: /signup's first screen was an empty div (#880)**
+
+- **A fix that names a pattern is not done until the whole app has been searched
+  for it.** `/login` ships a real skeleton for `useSearchParams()`; `/signup`,
+  which every new visitor loads cold, kept an empty `<div>` as its Suspense
+  fallback. The test that came with the fix bans the pattern in every
+  `page.tsx`, so the next page cannot repeat it.
+- **A page that works once hydrated says nothing about the HTML that came
+  first.** A browser that has finished loading shows a working form. Only the
+  server's response, or a copy of it with the scripts removed, shows what a slow
+  phone paints while the bundle downloads.
+- **An event that fires after hydration cannot count the visitors who left
+  before it.** `signup_viewed` is sent from an effect in the page, so a blank
+  first screen cost visits the funnel never recorded.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -803,7 +818,38 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #879 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #880 are merged.
+
+**Dec 2: /signup sent a blank screen until its JavaScript ran (#880).** The one
+page of the 904 that the logged-out crawl flagged with no `<h1>` and about 30
+characters of text.
+- **What was wrong:** `/signup` reads `useSearchParams()` (the `redirect`, `from`
+  and `ref` it carries), so Next does not prerender it, and its Suspense
+  fallback is the HTML the server sends. The fallback was an empty dark `<div>`,
+  so a phone painted nothing until the whole bundle had hydrated. It is the
+  Nov 20 rule again (a skeleton with no text is not a paint): `/login` already
+  had its skeleton, `/signup` never did.
+- **The fix:** `app/signup/SignupSkeleton.tsx` is the page's real first screen:
+  the same shell as `AuthShell` (outer grid, heading style, "Sign in" link), the
+  real "Create your account" heading and sub line, and quiet placeholders where
+  the form goes. `page.tsx` uses it as the Suspense fallback and `loading.tsx`
+  as the route-transition skeleton, so the two cannot drift apart.
+- **Checked on a local production build:** the prerendered HTML carries the
+  `<h1>`; the page hydrated into the form with no layout shift (CLS 0, first
+  paint 312 ms on a fast desktop); a typed email survived hydration; and
+  pressing Create account with the Terms box unticked shows its message with no
+  network call, so no account was made. A copy of the server HTML with its
+  scripts removed shows the heading, the sub line and the field placeholders.
+- **Tested:** `scripts/test-signup-first-paint.mjs`, 4 tests, 3 fail on the old
+  files: the fallback carries the form's own headline, the skeleton uses
+  `AuthShell`'s classes, and no `app/**/page.tsx` may hand the server an empty
+  Suspense fallback.
+- **Not measured:** a real phone. `signup_viewed` is sent from an effect in the
+  page (`app/signup/page.tsx`), so it fires after hydration and a visitor who
+  left before the form appeared never showed in the funnel. Speed Insights Plus
+  ends Dec 19, so compare `/signup`'s mobile numbers before then.
+- **After it deploys:** `node scripts/crawl-site.mjs` should drop `/signup` from
+  its thin-text and `<h1>` lists.
 
 **Dec 2: the crawl that found #876 and #878 is a script now (#879).**
 `scripts/crawl-site.mjs` (Commands table above) reads every sitemap URL logged
@@ -817,10 +863,9 @@ purpose (the "Under $5/Month" post and its blog card, three syntax examples).
   nothing reads wrong, `/changelog` has its canonical, and none of the 24
   tagline posts is under 70 characters.
 - **Still in its output:** `/guides` (no canonical, on purpose), `/privacy` and
-  `/terms` (descriptions of 63 and 58 characters), 35 pages whose description is
-  over 200 characters (mostly `/for` pages; a result cuts them off), and
-  `/signup`, whose HTML has no `<h1>` and almost no text (its Suspense fallback
-  was an empty div, where `/login` ships a real skeleton).
+  `/terms` (descriptions of 63 and 58 characters) and 35 pages whose description
+  is over 200 characters (mostly `/for` pages; a result cuts them off).
+  `/signup`, whose HTML had no `<h1>` and almost no text, is #880 above.
 - **Tested:** `scripts/test-crawl-site.mjs`, 15 tests against a fake site. Each
   pattern fires on an example and stays quiet on a near miss, the crawl sends
   only GETs with the honest user agent, never more than the set number at once,
