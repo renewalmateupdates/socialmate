@@ -12,6 +12,13 @@
  * canonical, robots tag, meta description, <h1> count and visible text, and lists what
  * looks wrong.
  *
+ * It also reads what a page's text does not show: the structured data a search or answer
+ * engine uses (every JSON-LD block must parse, an Article needs its headline, description
+ * and a real ISO date, a FAQPage its questions and answers) and the tags a link preview
+ * uses (og:image and twitter:image, then one request for each distinct image to see that
+ * it answers as an image). #881 and #882 came from reading these by hand: all 702 blog
+ * Articles had no date and 167 pages were shared as a bare link, and every one answered 200.
+ *
  * Read-only and polite: GET requests only, five at a time with a short pause, an honest
  * user agent. About 900 pages take two or three minutes, most from Vercel's cache.
  *
@@ -21,10 +28,10 @@
  *   node scripts/crawl-site.mjs --limit 50                    # only the first 50 sitemap URLs
  *
  * Exit code: 1 when a sitemap URL does not answer 200 (a phantom page), 2 when the
- * sitemap cannot be read, else 0. Everything else is a lead to read, not a verdict: the
- * "reads wrong" list is a set of patterns, and KNOWN_ON_PURPOSE names the few pages
- * that match one on purpose (a title that says "Under $5/Month", a post that shows
- * Discord's **bold** syntax as an example).
+ * sitemap cannot be read, else 0. Everything else is a lead to read, not a verdict (the
+ * structured-data and share-image lists included): the "reads wrong" list is a set of
+ * patterns, and KNOWN_ON_PURPOSE names the few pages that match one on purpose (a title
+ * that says "Under $5/Month", a post that shows Discord's **bold** syntax as an example).
  */
 import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -88,6 +95,116 @@ export const KNOWN_ON_PURPOSE = {
   'markdown-bold /blog/discord-announcement-scheduling-bots': "shows Discord's **bold** syntax as an example",
 }
 
+// ── Structured data and share tags ───────────────────────────────────────────
+
+/** What a page's JSON-LD can be wrong about, in the order the crawl lists them. Each has an example in the tests. */
+export const SCHEMA_PROBLEMS = [
+  'json-ld-unparseable',
+  'article-no-headline',
+  'article-no-description',
+  'article-no-date',
+  'article-date-unreadable',
+  'article-date-in-future',
+  'faq-no-questions',
+  'faq-blank-question',
+  'faq-blank-answer',
+  'faq-markdown',
+]
+
+const ARTICLE_TYPES = new Set(['Article', 'BlogPosting', 'NewsArticle', 'TechArticle'])
+/** A date more than a day ahead is a typo or a draft, not a clock that is a few hours off. */
+const FUTURE_SLACK_MS = 24 * 60 * 60 * 1000
+/** Markdown showing through in a FAQ: the same three patterns the page text is held to. Text such as Discord's <t:123> is not markdown. */
+const MARKDOWN = SMELLS.filter(([name]) => name.startsWith('markdown-'))
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/
+
+/**
+ * Milliseconds for an ISO 8601 date, or date and time, that is a real day on the calendar;
+ * NaN for anything else ("Mar 1, 2026", "2026-02-30", a number). Date.parse alone takes the
+ * first two and rolls the third over to March, and a search engine wants ISO 8601.
+ */
+export function isoTime(value) {
+  const text = typeof value === 'string' ? value.trim() : ''
+  const m = ISO_DATE.exec(text)
+  if (!m) return NaN
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])]
+  const real = new Date(Date.UTC(year, month - 1, day))
+  if (real.getUTCFullYear() !== year || real.getUTCMonth() !== month - 1 || real.getUTCDate() !== day) return NaN
+  return Date.parse(text)
+}
+
+/** The `content` of the first <meta> whose property or name is `key` ("og:image"), decoded; empty when there is none. */
+export function metaContent(html, key) {
+  for (const [tag] of html.matchAll(/<meta\s[^>]*>/gi)) {
+    const named = /\b(?:property|name)=(?:"([^"]*)"|'([^']*)')/i.exec(tag)
+    if ((named?.[1] ?? named?.[2] ?? '').toLowerCase() !== key) continue
+    const content = /\bcontent=(?:"([^"]*)"|'([^']*)')/i.exec(tag)
+    return decodeEntities((content?.[1] ?? content?.[2] ?? '').trim())
+  }
+  return ''
+}
+
+/** A page's JSON-LD blocks, parsed. `unparseable` counts the ones that are not valid JSON, which an engine drops whole. */
+export function jsonLdBlocks(html) {
+  const blocks = []
+  let unparseable = 0
+  for (const m of html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { blocks.push(JSON.parse(m[1])) } catch { unparseable++ }
+  }
+  return { blocks, unparseable }
+}
+
+/** Every object in the blocks: a block is one object, a list of them, or a @graph. */
+function schemaNodes(blocks) {
+  const nodes = []
+  const add = n => {
+    if (Array.isArray(n)) n.forEach(add)
+    else if (n && typeof n === 'object') { nodes.push(n); add(n['@graph']) }
+  }
+  blocks.forEach(add)
+  return nodes
+}
+
+const typesOf = node => [].concat(node['@type'] ?? []).map(String)
+const isBlank = v => typeof v !== 'string' || !v.trim()
+const isMissing = v => v === undefined || v === null || v === ''
+
+/** What a search or answer engine reads from a page's JSON-LD. `now` is for tests. */
+export function readStructured(html, { now = Date.now() } = {}) {
+  const { blocks, unparseable } = jsonLdBlocks(html)
+  const nodes = schemaNodes(blocks)
+  const found = new Set(unparseable ? ['json-ld-unparseable'] : [])
+  for (const node of nodes) {
+    const types = typesOf(node)
+    if (types.some(t => ARTICLE_TYPES.has(t))) {
+      if (isBlank(node.headline)) found.add('article-no-headline')
+      if (isBlank(node.description)) found.add('article-no-description')
+      if (isMissing(node.datePublished)) found.add('article-no-date')
+      else {
+        const t = isoTime(node.datePublished)
+        if (Number.isNaN(t)) found.add('article-date-unreadable')
+        else if (t > now + FUTURE_SLACK_MS) found.add('article-date-in-future')
+      }
+    }
+    if (types.includes('FAQPage')) {
+      const questions = [].concat(node.mainEntity ?? []).filter(q => q && typeof q === 'object')
+      if (!questions.length) found.add('faq-no-questions')
+      for (const q of questions) {
+        const answer = [].concat(q.acceptedAnswer ?? [])[0]?.text
+        if (isBlank(q.name)) found.add('faq-blank-question')
+        if (isBlank(answer)) found.add('faq-blank-answer')
+        const said = [q.name, answer].filter(v => typeof v === 'string').join(' ')
+        if (MARKDOWN.some(([, re]) => re.test(said))) found.add('faq-markdown')
+      }
+    }
+  }
+  return {
+    jsonLd: blocks.length + unparseable,
+    schemaTypes: Array.from(new Set(nodes.flatMap(typesOf))).sort(),
+    schema: SCHEMA_PROBLEMS.filter(p => found.has(p)),
+  }
+}
+
 /** What one page looks like to a crawler. `xRobotsTag` is the response header of that name. */
 export function readPage(html, { xRobotsTag = '' } = {}) {
   const titles = Array.from(html.matchAll(/<title[^>]*>([\s\S]*?)<\/title>/gi), m => decodeEntities(m[1].trim()))
@@ -106,6 +223,9 @@ export function readPage(html, { xRobotsTag = '' } = {}) {
     h1: (html.match(/<h1[\s>]/gi) ?? []).length,
     textLen: text.length,
     smells: SMELLS.filter(([, re]) => re.test(text)).map(([name]) => name),
+    ogImage: metaContent(html, 'og:image'),
+    twitterImage: metaContent(html, 'twitter:image'),
+    ...readStructured(html),
   }
 }
 
@@ -178,6 +298,50 @@ export async function crawl(base, { fetchFn = fetch, limit = Infinity, concurren
   return results
 }
 
+async function askForImage(url, fetchFn) {
+  const abort = new AbortController()
+  const clock = setTimeout(() => abort.abort(), TIMEOUT_MS)
+  try {
+    // A preview follows a redirect, so this does too: what matters is what finally answers.
+    const r = await fetchFn(url, { headers: { 'user-agent': USER_AGENT, accept: 'image/*' }, signal: abort.signal })
+    const type = r.headers.get('content-type') ?? ''
+    const bytes = r.status === 200 ? (await r.arrayBuffer()).byteLength : 0
+    const problem = r.status !== 200 ? `answered ${r.status}`
+      : !/^image\//i.test(type) ? `answered 200 as ${type || 'no content type'}, not an image`
+      : bytes === 0 ? 'answered 200 with an empty file'
+      : ''
+    return { status: r.status, type, bytes, problem }
+  } catch (e) {
+    return { status: 0, type: '', bytes: 0, problem: `no answer: ${String(e?.message ?? e).slice(0, 60)}` }
+  } finally {
+    clearTimeout(clock)
+  }
+}
+
+/**
+ * Asks once for each distinct share image the pages name (og:image and twitter:image), at most `max`.
+ * A page whose preview image answers 404, or answers with a web page, is shared as a bare link
+ * just like one with no tag. This site's own address is asked on `base`, so a local build checks its own file.
+ */
+export async function checkShareImages(results, base, { fetchFn = fetch, max = 20 } = {}) {
+  const named = new Map()
+  for (const r of results) {
+    for (const address of new Set([r.ogImage, r.twitterImage])) {
+      if (address) named.set(address, (named.get(address) ?? 0) + 1)
+    }
+  }
+  const mine = new Set([new URL(SITE).origin, new URL(base).origin])
+  const all = Array.from(named)
+  const checked = []
+  for (const [address, pages] of all.slice(0, max)) {
+    let url
+    try { url = new URL(address) } catch { checked.push({ address, pages, status: 0, type: '', bytes: 0, problem: 'not a full web address' }); continue }
+    const ours = mine.has(url.origin) || /^(localhost|127\.0\.0\.1)$/.test(url.hostname)
+    checked.push({ address, pages, ...await askForImage(ours ? rewriteToBase(address, base) : address, fetchFn) })
+  }
+  return { checked, skipped: Math.max(0, all.length - max) }
+}
+
 /** Sorts the records into the lists worth reading. */
 export function summarize(results) {
   const pathOf = r => new URL(r.url).pathname
@@ -187,6 +351,8 @@ export function summarize(results) {
   const pages = results.filter(r => r.status === 200 && r.title !== undefined)
   const titleCounts = new Map()
   for (const r of pages) titleCounts.set(r.title, (titleCounts.get(r.title) ?? 0) + 1)
+  const typeCounts = new Map()
+  for (const r of pages) for (const type of r.schemaTypes) typeCounts.set(type, (typeCounts.get(type) ?? 0) + 1)
   const smelly = pages.filter(r => r.smells.length)
   const known = [], unknown = []
   for (const r of smelly) {
@@ -206,6 +372,11 @@ export function summarize(results) {
     longDescription: pages.filter(r => r.descLen > DESCRIPTION_MAX),
     h1NotOne: pages.filter(r => r.h1 !== 1),
     thin: pages.filter(r => r.textLen < THIN_TEXT),
+    noJsonLd: pages.filter(r => r.jsonLd === 0),
+    schemaBroken: pages.filter(r => r.schema.length),
+    schemaTypeCounts: Array.from(typeCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+    noOgImage: pages.filter(r => !r.ogImage),
+    noTwitterImage: pages.filter(r => !r.twitterImage),
     slow: results.filter(r => r.status === 200 && r.ms > SLOW_MS),
     duplicateTitles: Array.from(titleCounts).filter(([t, n]) => t && n > 1).sort((a, b) => b[1] - a[1]),
     readsWrong: unknown,
@@ -262,6 +433,17 @@ async function main() {
   show(`meta description over ${DESCRIPTION_MAX} characters`, s.longDescription, 3, r => `| ${r.descLen}`)
   show('<h1> count is not 1', s.h1NotOne, 8, r => `| ${r.h1}`)
   show(`thin (under ${THIN_TEXT} characters of visible text)`, s.thin, 8, r => `| ${r.textLen}`)
+  show('no JSON-LD block at all', s.noJsonLd)
+  show('structured data with a problem', s.schemaBroken, 10, r => `| ${r.schema.join(', ')}`)
+  console.log('structured data types, by pages:', s.schemaTypeCounts.map(([type, n]) => `${type} ${n}`).join(', ') || 'none')
+  show('no og:image (a link shares as a bare link)', s.noOgImage)
+  show('no twitter:image', s.noTwitterImage)
+  const images = await checkShareImages(results, base)
+  const brokenImages = images.checked.filter(i => i.problem)
+  console.log(`share images: ${images.checked.length} distinct${images.skipped ? `, ${images.skipped} more not asked for` : ''}; ${brokenImages.length} do not answer as an image`)
+  for (const i of images.checked.slice(0, 10)) {
+    console.log('   ', i.problem ? `PROBLEM ${i.problem}` : `ok ${i.type}, ${Math.round(i.bytes / 1024)} KB`, '|', i.address, `| named by ${i.pages} pages`)
+  }
   show(`slow (over ${SLOW_MS / 1000} s)`, s.slow, 5, r => `| ${r.ms} ms`)
   console.log(`duplicate titles across pages: ${s.duplicateTitles.length}`)
   for (const [t, n] of s.duplicateTitles.slice(0, 8)) console.log('   ', n, t.slice(0, 80))
