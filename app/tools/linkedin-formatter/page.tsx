@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import LinkedInFormatter from './LinkedInFormatter'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/tools/linkedin-formatter'
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     title: 'LinkedIn Text Formatter',
     description: 'Bold, italic and lists for LinkedIn posts, with a preview of the “see more” fold. Free.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

@@ -811,6 +811,22 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   before it.** `signup_viewed` is sent from an effect in the page, so a blank
   first screen cost visits the funnel never recorded.
 
+**From: December 2, 2026: structured data and share tags (#881, #882)**
+
+- **A page can parse, render and answer 200 and still tell the outside world
+  nothing.** Every Article block lacked a date and 167 pages lacked a share
+  image, and no check of status codes, titles or claims had a reason to look.
+  Read what a crawler and a link preview read: the JSON-LD (parsed, then checked
+  for the fields an engine uses) and the `og:` tags.
+- **Next.js replaces a nested metadata object, it does not merge it.** A page
+  that sets `openGraph` loses everything the layout put there, the image
+  included. Name the whole object, or import the shared piece (`OG_IMAGES`).
+- **Don't publish a column for a meaning nothing maintains.**
+  `blog_posts.updated_at` looks like a modified date, but no trigger keeps it
+  (the Oct 15 sweep edited 126 rows and left no trace), so a `dateModified`
+  taken from it would be wrong for exactly the posts that were corrected. Check
+  how a field is written before handing it to a search engine.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -818,7 +834,40 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #881 are merged.
+**Pick up here (updated Dec 2, 2026).** #786 through #882 are merged.
+
+**Dec 2: 167 pages were shared as a bare link, with no picture (#882).** The same
+read of the tags on all 904 sitemap pages found 167 with no `og:image`: every
+`/vs` comparison (100), 31 `/for` pages, 14 guides, the free tools and about a
+dozen others.
+- **What was wrong:** Next.js replaces a page's whole `openGraph` object instead
+  of merging it into the layout's. The root layout names the share card, and
+  these pages set only a title, a description and a URL, so the image was
+  dropped. Shared on LinkedIn, Facebook, Discord, Slack or iMessage, each was a
+  bare link. X was spared: the layout's separate `twitter` image is inherited.
+  Every page answered 200 and nothing errored, which is why no crawl of status
+  codes or claims had seen it.
+- **The fix:** `lib/og-image.ts` (`OG_IMAGES`) is the one place that names the
+  card and its size. The root layout takes it from there, and the other 139
+  files that set their own `openGraph` got `images: OG_IMAGES`, added with the
+  TypeScript parser by position (nothing was left for a person).
+- **Held by a test:** `scripts/test-og-images.mjs` parses every `.ts` and `.tsx`
+  file under `app/` and fails on an `openGraph` object with no `images` (a
+  spread is not an image); on the old `app/` it fails and lists 139 files.
+  `scripts/test-og-image-facts.mjs` now reads the card's size from
+  `lib/og-image.ts`. A new page that sets `openGraph` takes
+  `import { OG_IMAGES } from '@/lib/og-image'` and `images: OG_IMAGES`.
+- **Checked:** a local production build, every sitemap page: 904 of 904 answer
+  200, none lacks `og:image` or `twitter:image` (167 lacked the first).
+  `npx tsc --noEmit` is clean and `npm test` passes.
+- **Not changed:** a page that sets only `openGraph` still inherits the layout's
+  `twitter` title and description, so an X card for `/vs/buffer` reads "SocialMate:
+  Free Social Media Scheduler", not the comparison's own title. A follow-up if
+  it matters.
+- **After it deploys:** read the tags again (`og:image` on every page), then
+  `node scripts/indexnow-submit.mjs`. Facebook and LinkedIn cache a link's
+  preview for days, so a link someone already shared may keep showing no image
+  until their debuggers are asked again (Joshua's accounts).
 
 **Dec 2: no blog post told a search engine when it was published (#881).** Found
 by a one-off read of the structured data on all 904 sitemap pages: every
@@ -845,7 +894,7 @@ missing from all 702 Article blocks.
   page; every post kept in code must have a date it can read.
 - **The same read also found:** 167 pages with no `og:image` (every `/vs` page,
   31 `/for` pages, 14 guides, the tools). A page that sets its own `openGraph`
-  replaces the root layout's whole object, image included. That is its own PR.
+  replaces the root layout's whole object, image included. That is #882, above.
 - **After it deploys:** the blog pages are static from the build, so the deploy
   regenerates all 702. Read the structured data again, then
   `node scripts/indexnow-submit.mjs`.

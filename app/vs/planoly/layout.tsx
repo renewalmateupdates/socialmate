@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Planoly (2026): Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Planoly (2026)',
     description: 'Planoly plans your Instagram grid. SocialMate posts to 7 other platforms, 6 of them free; Pro $8 adds X.',
     url:         'https://socialmate.studio/vs/planoly',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/planoly' },
 }

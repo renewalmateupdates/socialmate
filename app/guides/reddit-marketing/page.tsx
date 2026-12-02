@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/reddit-marketing' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       'The real Reddit marketing playbook: building karma, finding the right subreddits, posting without getting flagged, and writing posts that don\'t sound like AI wrote them.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

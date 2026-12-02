@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs AuthoredUp (2026): LinkedIn Scheduling Compared',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs AuthoredUp (2026)',
     description: 'AuthoredUp is $19.95/month for one LinkedIn profile. SocialMate is free to start, Pro $8.',
     url:         'https://socialmate.studio/vs/authoredup',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/authoredup' },
 }

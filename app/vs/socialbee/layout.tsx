@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs SocialBee (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs SocialBee (2026)',
     description: 'SocialBee charges $29/month with no free plan. Its best feature — content categories — is paywalled. SocialMate is free forever.',
     url:         'https://socialmate.studio/vs/socialbee',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/socialbee' },
 }

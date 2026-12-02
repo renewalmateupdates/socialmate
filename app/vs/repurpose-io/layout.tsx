@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Repurpose.io (2026): Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Repurpose.io (2026)',
     description: 'Different jobs: Repurpose.io re-posts your videos; SocialMate schedules new posts to 7 platforms, 6 of them free.',
     url:         'https://socialmate.studio/vs/repurpose-io',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/repurpose-io' },
 }

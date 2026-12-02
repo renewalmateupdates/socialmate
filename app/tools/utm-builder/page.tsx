@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import UtmBuilder from './UtmBuilder'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/tools/utm-builder'
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     title: 'UTM Link Builder for Social Media',
     description: 'Tagged links for every platform you post to, in one go. Free.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs OpusClip (2026): Clipping Tool vs Scheduler',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs OpusClip (2026)',
     description: 'OpusClip makes clips. SocialMate schedules every kind of post, free to start.',
     url:         'https://socialmate.studio/vs/opus-clip',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/opus-clip' },
 }

@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import ThreadSplitter from './ThreadSplitter'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/tools/thread-splitter'
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     title: 'Free Thread Splitter for X, Bluesky and Mastodon',
     description: 'Turn long text into a numbered thread that fits, counted the way each platform counts. Free, no signup.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/local-business-website' },
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       "The complete no-BS playbook for building, pricing, and selling local business websites. Tech stack, SEO basics, getting clients, and the handoff.",
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

@@ -5,6 +5,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/starting-a-business' },
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
     description:
       "Real talk from a bootstrapped solo founder who builds software at night. Everything they charge $500 courses for — free.",
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

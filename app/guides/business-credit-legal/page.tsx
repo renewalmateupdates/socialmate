@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/business-credit-legal' },
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
     description:
       'DUNS numbers, PAYDEX scores, Net-30 accounts, tax breaks, LLC vs S-Corp. Everything they charge $500 courses for — free.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

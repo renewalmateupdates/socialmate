@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import QuoteCard from './QuoteCard'
+import { OG_IMAGES } from '@/lib/og-image'
 
 const URL = 'https://socialmate.studio/tools/quote-card'
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     title: 'Free Quote Card Maker',
     description: 'A quote, your name, three clean styles, every platform size. Free, made in your browser.',
     url: URL,
+    images: OG_IMAGES,
   },
   alternates: { canonical: URL },
 }

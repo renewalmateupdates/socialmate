@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs FeedHive (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs FeedHive (2026)',
     description: 'FeedHive charges $19/month with AI features but misses Discord, Telegram, Bluesky, and TikTok. SocialMate covers 7 platforms (6 free, X on Pro) with 15+ AI tools — starting free.',
     url:         'https://socialmate.studio/vs/feedhive',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/feedhive' },
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Vista Social (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title: 'SocialMate vs Vista Social (2026)',
     description: "Vista Social starts at $39/month — no free plan, just a 15-day trial. SocialMate is free forever, includes TikTok, Discord, Telegram, Mastodon, and 15+ AI tools.",
     url: 'https://socialmate.studio/vs/vista-social',
+    images: OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/vista-social' },
 }

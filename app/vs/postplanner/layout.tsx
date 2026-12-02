@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Post Planner (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Post Planner (2026)',
     description: "Post Planner's free plan limits you to 10 posts/month — barely enough to stay active. SocialMate is free forever with 250 posts a month.",
     url:         'https://socialmate.studio/vs/postplanner',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/postplanner' },
 }

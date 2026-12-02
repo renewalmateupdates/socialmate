@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Substack (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Substack (2026)',
     description: "Substack publishes newsletters. SocialMate schedules social posts across 7 platforms with AI tools and analytics. They solve different problems — use both together.",
     url:         'https://socialmate.studio/vs/substack',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/substack' },
 }

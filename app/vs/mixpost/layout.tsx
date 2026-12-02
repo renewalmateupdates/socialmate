@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Mixpost (2026): Self-Hosted vs Hosted',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Mixpost (2026)',
     description: 'Own the software with Mixpost, or start free on SocialMate with no server to run.',
     url:         'https://socialmate.studio/vs/mixpost',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/mixpost' },
 }

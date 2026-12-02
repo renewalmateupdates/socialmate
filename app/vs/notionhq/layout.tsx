@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Notion (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Notion (2026)',
     description: "Notion = productivity & docs. SocialMate = social media scheduler. 7 platforms (6 free), 15+ AI tools.",
     url:         'https://socialmate.studio/vs/notionhq',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/notionhq' },
 }

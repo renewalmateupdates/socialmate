@@ -4,6 +4,7 @@ import PublicLayout from '@/components/PublicLayout'
 import GuideEmailCapture from '@/components/GuideEmailCapture'
 import GuidePdfCard from '@/components/GuidePdfCard'
 import GuidePDFDownload from '@/components/GuidePDFDownload'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/marketing-zero-budget' },
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
     description:
       'The no-ad-budget playbook: organic content, community seeding, platform flywheels, and how to grow without spending a dollar on ads.',
     type: 'article',
+    images: OG_IMAGES,
   },
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Brandwatch (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Brandwatch (2026)',
     description: "Brandwatch starts at $1,000+/month. SocialMate includes competitor tracking, scheduling, and AI tools — free to start.",
     url:         'https://socialmate.studio/vs/brandwatch',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/brandwatch' },
 }

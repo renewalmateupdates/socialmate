@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Supergrow (2026): LinkedIn Plus 6 Platforms',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Supergrow (2026)',
     description: 'LinkedIn-only at $39/month, or 7 platforms with 6 of them free.',
     url:         'https://socialmate.studio/vs/supergrow',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/supergrow' },
 }

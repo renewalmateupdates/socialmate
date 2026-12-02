@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Taplio (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs Taplio (2026)',
     description: 'Taplio is $39/month for LinkedIn alone. SocialMate covers 7 platforms including LinkedIn, all free except X.',
     url:         'https://socialmate.studio/vs/taplio',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/taplio' },
 }

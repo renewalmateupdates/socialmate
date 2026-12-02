@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs MissingLettr (2026) — Full Comparison',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title:       'SocialMate vs MissingLettr (2026)',
     description: 'MissingLettr charges $19/month with no free plan. Its drip campaign feature is clever but paywalled. SocialMate is free forever.',
     url:         'https://socialmate.studio/vs/missinglettr',
+    images:      OG_IMAGES,
   },
   alternates: { canonical: 'https://socialmate.studio/vs/missinglettr' },
 }
