@@ -862,6 +862,17 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   couldn't see Vercel and wrote "unchecked". Check the live answer
   (`/api/accounts/review-access`) before telling anyone a login works.
 
+**From: December 3, 2026: "Continue with Google" did nothing anyone could see (#890)**
+
+- **A refusal shows where the press was made.** /signup refused Google until the
+  Terms box was ticked, and said so above "Create account", below a phone's
+  first screen. People pressed it 5 to 8 times in a row, and one gave up.
+- **A tap that passes the check disables the button.** So several
+  `signup_started` taps in a row by one account are refused presses: that is
+  how it was found, and `needs_terms: true` marks them now.
+- **A signed-in visitor on a sign-up page goes on.** Every "Start free" button
+  points at /signup, and people already signed in got the form again.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -869,7 +880,16 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #888 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #890 are merged.
+
+**Dec 3, evening: the sign-up page's Google button (#890).** Found reading the
+day's 8 outside signups (the most in two weeks, all recorded and signed in).
+Since late September 16 accounts had pressed Google 3+ times in a row on
+/signup while signed in. A refused press now shows the message and the Terms
+box under the button, and signed-in visitors go to the dashboard (or a safe
+`?redirect=`). Signed-out refusals only reach GA4. Later: see whether
+`needs_terms` presses are followed by a sign-up, and whether to drop the box
+for Google ("By continuing you agree"), which is Joshua's call.
 
 **Dec 2: Google's first email about the YouTube verification (#886).** It came
 Nov 30 (3:39 PM Eastern, signed by google.com) and asks for a reply from
