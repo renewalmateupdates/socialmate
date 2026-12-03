@@ -114,6 +114,8 @@ export default function AuthShell({
             <div className="mt-9">{children}</div>
           </div>
         </main>
+        {/* Keeps the cookie bar off the form until it is answered. */}
+        <div aria-hidden="true" className="cookie-room" />
       </div>
 
       <AuthAside note={asideNote} />

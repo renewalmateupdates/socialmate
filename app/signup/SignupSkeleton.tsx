@@ -57,6 +57,7 @@ export default function SignupSkeleton() {
             </div>
           </div>
         </main>
+        <div aria-hidden="true" className="cookie-room" />
       </div>
 
       {/* Aside placeholder: keeps the split from collapsing on first paint. */}

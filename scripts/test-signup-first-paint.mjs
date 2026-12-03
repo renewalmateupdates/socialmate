@@ -64,3 +64,28 @@ test('no page hands the server an empty Suspense fallback', () => {
     .map(f => relative(root, f).replace(/\\/g, '/'))
   assert.deepEqual(offenders, [], 'a fallback with no text is what the server sends for a page that reads useSearchParams')
 })
+
+// The cookie bar was client-only, so on a slow phone it popped in about 2.5 s
+// after the first paint, as the largest thing on /signup and /login, over the
+// sign-up button (measured Dec 3, 2026).
+test('the cookie bar comes with the page, hidden for anyone who answered', () => {
+  const widgets = read('components/LazyClientComponents.tsx')
+  assert.match(widgets, /import CookieBanner from '@\/components\/CookieBanner'/)
+  assert.doesNotMatch(widgets, /dynamic\(\(\) => import\('@\/components\/CookieBanner'\)/)
+  const banner = read('components/CookieBanner.tsx')
+  assert.match(banner, /useState\(false\)/, 'the server render shows it')
+  assert.match(banner, /<div data-nosnippet className="cookie-banner /)
+  assert.match(read('app/layout.tsx'), /localStorage\.getItem\('cookie_consent'\)\)\{h\.setAttribute\('data-cookie-consent'/)
+  assert.match(read('app/globals.css'), /html\[data-cookie-consent\] \.cookie-banner,\s*html\[data-cookie-consent\] \.cookie-room \{ display: none; \}/)
+})
+
+test('the screens with buttons at the bottom leave the bar room', () => {
+  for (const file of [
+    'components/instrument/AuthShell.tsx',
+    'app/signup/SignupSkeleton.tsx',
+    'app/login/LoginSkeleton.tsx',
+    'app/onboarding/OnboardingClient.tsx',
+  ]) {
+    assert.match(read(file), /<div aria-hidden="true" className="cookie-room" \/>/, file)
+  }
+})

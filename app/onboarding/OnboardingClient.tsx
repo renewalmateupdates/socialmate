@@ -1335,6 +1335,9 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       </div>
       </>)}
 
+      {/* Keeps the cookie bar off the buttons until it is answered. */}
+      <div aria-hidden="true" className="cookie-room" />
+
       {toast && (
         <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }}
           className={`fixed right-6 z-50 px-5 py-3 rounded-2xl text-sm font-semibold shadow-lg ${
