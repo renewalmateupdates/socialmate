@@ -36,7 +36,7 @@ Two separate Google reviews stand between that and everyone:
   - each scope and what it's for;
   - the Limited Use statement (the API Services User Data Policy).
 
-## Where it stands (Dec 2, 2026)
+## Where it stands (Dec 3, 2026)
 
 - **Google's first email came Nov 30** (3:39 PM Eastern, "[Action Needed] Your
   Google APIs Verification Request", signed by google.com). It asks for a reply
@@ -55,8 +55,14 @@ Two separate Google reviews stand between that and everyone:
     login on request.
   - **Not applicable:** the AI/ML restrictions (Workspace and Photos data),
     data portability, and CASA (both scopes are sensitive).
-  - **Not sent yet.** The reply below needs the reviewer login's password,
-    which only Joshua types. Update this line when it goes.
+  - **Reply sent Dec 2, 11:26 PM Eastern, without the password.** The draft
+    left `PASTE_PASSWORD_HERE` for Joshua to type over, and it went out as
+    written. A short follow-up with the password comes next. No answer from
+    Google yet (checked Dec 3).
+  - **The review login couldn't have connected YouTube.**
+    `YOUTUBE_REVIEWER_EMAILS` did not exist in Vercel (only the Meta list did).
+    Added Dec 3, Production, with the review login; it applies from the next
+    production deployment.
 - **Submitted for OAuth verification** on Nov 29 at 13:40 UTC, with Joshua's
   "Yes, submit it". The Verification Center says "Your app's data access is
   under review". Google's Trust and Safety team writes to
@@ -110,27 +116,28 @@ The app was checked against the YouTube API Services Developer Policies
   from the browser, and nothing called the route.
 - **Account deletion** removes `connected_accounts` (`lib/account-deletion.ts`).
 
-## The reply to Google's first email (drafted Dec 2, not sent)
+## The reply to Google's first email (sent Dec 2, follow-up pending)
 
-Send it from socialmatehq@gmail.com as a Reply to the Nov 30 email. Never press
-the suggested one-tap replies Gmail shows under the message: "I am no longer
+Sent from socialmatehq@gmail.com as a Reply to the Nov 30 email. The text below
+is what went, Password line and all. Don't send it again. Never press the
+suggested one-tap replies Gmail shows under the message: "I am no longer
 interested" could end the review, and a bare "Yes, I confirm" gives Google
 neither the credentials nor the steps it asks for.
 
-Before sending:
-- Check that the login in the draft is in `YOUTUBE_REVIEWER_EMAILS` (Vercel; a
-  redeploy applies a change), or `canConnectYouTube` hides the Connect button
-  from it. Then sign in as it in a private window: Accounts shows Connect on
-  the YouTube card, and Compose offers YouTube.
-- Check https://socialmate.studio/privacy shows "Last updated: December 2,
-  2026" and the Data Transfer sentence, because the reply points at it.
-- Type the password in place of `PASTE_PASSWORD_HERE`. After Google approves,
-  change that password.
+The follow-up is a few sentences on the same thread: the password was missing,
+the sign-in address, email and password, and that the rest of the reply stands.
+It is built on Joshua's PC with the password typed at a hidden prompt, so no
+draft with a blank in it ever exists. Before it goes:
+- The deployment after the `YOUTUBE_REVIEWER_EMAILS` change is live.
+- The review login signs in and `/api/accounts/review-access` answers
+  `youtube: true` for it.
+- The password never goes into this repo, a chat or a file. After Google
+  approves, change it.
 
 ```
 Hello Google verification team,
 
-I have completed the audit you asked for on project socialmate-youtube-engine (project number 976460126505). SocialMate (https://socialmate.studio) meets each item on your checklist. The only change since we submitted on Nov 29 is one clarifying sentence in our privacy policy, described under Data transfer below. How the app uses YouTube data has not changed.
+I have completed the audit you asked for on project socialmate-youtube-engine (project number 976460126505). SocialMate (https://socialmate.studio) meets each item on your checklist. Since we submitted on Nov 29, the one change that bears on this review is a clarifying sentence in our privacy policy, described under Data transfer below. How the app uses YouTube data has not changed.
 
 Scopes: only youtube.readonly and youtube.upload. youtube.readonly reads the connected channel's ID, title and thumbnail so the Accounts page shows which channel is connected. youtube.upload uploads the videos a creator scheduled, with the visibility they chose. The justification on the Data Access page is unchanged. The app is External and In production.
 
@@ -140,7 +147,7 @@ Test login and how to reach the integration
 Sign in at https://socialmate.studio/login
 Email: googlereview@socialmate.studio
 Password: PASTE_PASSWORD_HERE
-This is an ordinary confirmed account with no two-step verification, CAPTCHA or paywall. Until verification completes, YouTube connect is limited to this login and our own admin account.
+This is an ordinary confirmed account with no two-step verification, CAPTCHA or paywall. Until verification completes, YouTube connect is limited to review logins like this one and our own admin account.
 1. After signing in, open Accounts (https://socialmate.studio/accounts) and press Connect on the YouTube card.
 2. On Google's screens, use any Google account that has a YouTube channel. While verification is pending, Google shows "Google hasn't verified this app": press Advanced, continue, and accept both permissions.
 3. Back on Accounts, the channel's name appears.
@@ -149,7 +156,7 @@ This is an ordinary confirmed account with no two-step verification, CAPTCHA or 
 
 Privacy policy: https://socialmate.studio/privacy, section 5 ("YouTube (Google)") and sections 9, 11 and 13
 - Data access and use: both scopes and what each is for. YouTube data is used only to show the connected channel and publish the videos the user scheduled. It is not sold, not used for advertising or to train AI models, and no person at SocialMate reads it except to fix a problem the user reports.
-- Data transfer: not transferred to anyone else, other than the hosting providers the policy lists, which store and process it for us (for example Supabase, on AWS in the United States). It is used with Google only to read the channel details and upload the scheduled videos. This is the sentence added today, December 2, 2026. It describes what the app already did.
+- Data transfer: not transferred to anyone else, other than the hosting providers the policy lists, which store and process it for us (for example Supabase, on AWS in the United States). It is used with Google only to read the channel details and upload the scheduled videos. This sentence was added on December 2, 2026. It describes what the app already did.
 - Data protection (section 9): row level security on all tables, OAuth tokens encrypted at rest, TLS 1.2 or higher in transit, and restricted access to production systems.
 - Retention and deletion: channel details are refreshed at least every 30 days and deleted when Google reports that access was removed. Tokens and channel details are deleted when the user disconnects YouTube or deletes their account.
 - Limited Use: the policy states that SocialMate's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.
@@ -164,12 +171,12 @@ Founder, Gilgamesh Enterprise LLC (SocialMate)
 socialmatehq@gmail.com
 ```
 
-Every line was checked on Dec 2 against the code, the policy and the demo video
-(its captions show the consent screen, the channel appearing, the upload in
-YouTube Studio, Disconnect and the empty Linked apps list). Nothing about how
-the app uses YouTube data changed after the Nov 29 submission: the one commit
-that touched the YouTube code since then changed two comments. To use another
-login, change the Email line.
+The statements about the code, the policy and the demo video were checked on
+Dec 2 (its captions show the consent screen, the channel appearing, the upload
+in YouTube Studio, Disconnect and the empty Linked apps list). The one about who
+can connect was not: it became true only with the Dec 3 variable above. Nothing
+about how the app uses YouTube data changed after the Nov 29 submission: the one
+commit that touched the YouTube code since then changed two comments.
 
 ## Who does what
 
@@ -304,7 +311,8 @@ Uploads don't wait on the audit (above), so OAuth verification is the gate.
 Opening YouTube to everyone is Joshua's call:
 - Set `YOUTUBE_CONNECT_OPEN=true` and `NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN=true` in
   Vercel, then redeploy.
-- Remove the reviewer logins from `YOUTUBE_REVIEWER_EMAILS`.
+- Remove the reviewer logins from `YOUTUBE_REVIEWER_EMAILS`, and change the
+  review login's password (it was emailed to Google).
 - YouTube moves from `SOON_PLATFORMS` to live in `lib/site-facts.ts`; update
   the pages that count platforms in the same PR.
 - Email ClipTalk that Shorts are live: their creator toolkit lists SocialMate,
