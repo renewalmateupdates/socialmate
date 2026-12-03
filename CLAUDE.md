@@ -850,6 +850,18 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   on 149. The crawl now compares a page's X card, link preview and `og:url`
   with the home page's and with its own canonical.
 
+**From: December 3, 2026: Google's reply went out with the blank still in it**
+
+- **Never leave a sendable message with a blank to fill.** The staged reply had
+  `PASTE_PASSWORD_HERE` for Joshua to type over, and it was sent as written.
+  When only they can supply something, have a script they run build the
+  finished message.
+- **A gate that reads an env var is open only if the variable exists.** The docs
+  said the review login "must be in `YOUTUBE_REVIEWER_EMAILS`", the submission
+  offered reviewer logins, and the variable had never been created. A session
+  couldn't see Vercel and wrote "unchecked". Check the live answer
+  (`/api/accounts/review-access`) before telling anyone a login works.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -857,7 +869,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #886 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #887 are merged.
 
 **Dec 2: Google's first email about the YouTube verification (#886).** It came
 Nov 30 (3:39 PM Eastern, signed by google.com) and asks for a reply from
@@ -872,11 +884,18 @@ checklist that evening (the list and the reply are in `YOUTUBE_SETUP.md`).
   sentence added in #886, live that evening, and a test holds it), and the submission had no test
   credentials or steps to reach the integration (it had only offered a
   reviewer login on request).
-- **Not sent yet.** The reply is drafted in `YOUTUBE_SETUP.md`. It goes from
-  Joshua's Gmail with the reviewer login's password, which only he types, and
-  never through Gmail's suggested one-tap replies (one withdraws the request).
-  The login must be in `YOUTUBE_REVIEWER_EMAILS` (Vercel) to see the Connect
-  button; a session can't read Vercel, so that is unchecked.
+- **Sent Dec 2, 11:26 PM Eastern, without the password:** the draft had a
+  `PASTE_PASSWORD_HERE` line for Joshua to type over, and it went out as
+  written. A follow-up carries the password, from a script that builds the
+  finished message on his PC. Never press Gmail's suggested one-tap replies
+  (one withdraws the request). No answer from Google as of Dec 3.
+- **The review login couldn't have connected YouTube:**
+  `YOUTUBE_REVIEWER_EMAILS` did not exist in Vercel, though the Nov 29
+  submission had offered reviewer logins. Added Dec 3 (Production).
+- **Vercel from a session:** it is signed in on Joshua's other Chrome window
+  (another email than Gmail's). Adding a variable saves at once; revealing a
+  value or pressing Redeploy asks for an emailed code, which is his, so a
+  merge to main is how a change gets deployed.
 - **A wording limit:** the policy's "OAuth tokens ... are stored encrypted at
   rest" holds because the database's storage is encrypted (Supabase, on AWS).
   The code does no separate encryption of token columns, so don't write copy

@@ -12,31 +12,25 @@ gone. The November update email finished Nov 18; Resend's Receiving tab no
 longer needs a look, because Resend keeps mail only 30 days and the Aug 30
 replies expired long ago.)
 
-1. **Reply to Google's YouTube verification email (came Nov 30, not sent
-   yet).** Google's team wants a reply from socialmatehq@gmail.com before the
-   review goes on. It checks working test credentials and the steps to reach
-   YouTube in the app, which the Nov 29 submission only offered on request. The
-   reply is drafted in `YOUTUBE_SETUP.md` ("The reply to Google's first
-   email").
-   - Check the reviewer login in the draft is in `YOUTUBE_REVIEWER_EMAILS`
-     (Vercel; a redeploy applies a change), then sign in as it in a private
-     window: Accounts shows Connect on the YouTube card.
-   - Paste the draft into Gmail's Reply and type the password in. Don't press
+1. **Send Google the missing password for the YouTube review.** The reply went
+   Dec 2 with a blank where the password belongs (`YOUTUBE_SETUP.md`, "The
+   reply to Google's first email").
+   - Run the password command a session gives you. It builds the short
+     follow-up with the password and copies it.
+   - Paste it into a reply on the same Gmail thread and send. Don't press
      Gmail's suggested one-tap replies; one of them withdraws the request.
    - After Google approves, change that login's password.
 2. **Two client secrets on the YouTube login client (Nov 28).** Google flags
    "SocialMate Web" (Google Auth Platform > Clients) for having two enabled
    secrets. Both were made Nov 17, at 10:33 PM and 11:10 PM Eastern.
-   - Vercel's `YOUTUBE_CLIENT_SECRET` is one of them. `.env.local` doesn't have
-     it, so a session can't tell which.
-   - Compare the last four characters the client's page shows with Vercel's
-     value. Google's page shows no "last used" date (checked Nov 29), so the
-     comparison is the only proof.
-   - A quicker hint: Vercel's environment variables page shows when
-     `YOUTUBE_CLIENT_SECRET` was last saved. Before 11:10 PM Eastern on Nov 17
-     means the first secret; after it, most likely the second.
-   - Then disable the other one on that page. Disable can be undone; delete
-     it only after YouTube posts keep working.
+   - Vercel's `YOUTUBE_CLIENT_SECRET` was last saved Nov 17 at 11:12 PM Eastern
+     (checked Dec 3), two minutes after the second secret was made, so it is
+     most likely the second. The first (10:33 PM) is then the unused one.
+   - Not proven: comparing the last four characters the client's page shows with
+     Vercel's value is. Google's page shows no "last used" date.
+   - After Google approves is the safest time. Disable the first one on that
+     page; Disable can be undone. Delete it only after YouTube posts keep
+     working. A session can do this in your Chrome on your yes.
 
 ## Waiting on a decision
 
