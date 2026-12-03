@@ -8,6 +8,7 @@ import { track, trackOnce } from '@/lib/analytics'
 import { isDisposableEmail } from '@/lib/disposable-email-domains'
 import { suggestEmailFix, inboxLinkFor } from '@/lib/email-help'
 import { readBrowserAttribution } from '@/lib/attribution-client'
+import { safeRedirectPath } from '@/lib/new-account'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import { useI18n } from '@/contexts/I18nContext'
 import AuthShell from '@/components/instrument/AuthShell'
@@ -40,6 +41,31 @@ function SignupPerks() {
   )
 }
 
+/** Required. A real checkbox so keyboard and screen readers get the right thing. */
+function TosCheckbox({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
+  const { t } = useI18n()
+  return (
+    <label className="flex cursor-pointer items-start gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={e => onChange(e.target.checked)}
+        className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-edge bg-void accent-[var(--color-amber)]"
+      />
+      <span className="text-small leading-relaxed text-ink-muted">
+        {t('signup.tos_i_agree')}{' '}
+        <Link href="/terms" className="underline transition-colors hover:text-ink-high" onClick={e => e.stopPropagation()}>
+          {t('signup.tos_terms')}
+        </Link>
+        {' '}{t('signup.and')}{' '}
+        <Link href="/privacy" className="underline transition-colors hover:text-ink-high" onClick={e => e.stopPropagation()}>
+          {t('signup.privacy')}
+        </Link>
+      </span>
+    </label>
+  )
+}
+
 function SignupForm() {
   const { t } = useI18n()
   const [email, setEmail] = useState('')
@@ -52,6 +78,10 @@ function SignupForm() {
   const [done, setDone] = useState(false)
   const [tosAccepted, setTosAccepted] = useState(false)
   const [newsletterOptIn, setNewsletterOptIn] = useState(true)
+  // A Google press with the box unticked says so under that button. It used to
+  // say so above "Create account", below the fold on a phone, so people pressed
+  // it again and again and saw nothing happen (Dec 3, 2026).
+  const [googleNeedsTos, setGoogleNeedsTos] = useState(false)
   // "Did you mean gmail.com?" One signup in five typed by email never
   // confirmed, and one of them had typed gmaip.com: that confirmation could
   // never arrive. Submit is held once per address; pressing again keeps it.
@@ -82,9 +112,21 @@ function SignupForm() {
   // Arrival. Anonymous, so GA4 only.
   useEffect(() => { track('signup_viewed'); trackOnce('signup_viewed') }, [])
 
+  // Someone already signed in has nothing to sign up for. "Start free" buttons
+  // all land here, and a signed-in visitor got this form again.
+  useEffect(() => {
+    let left = false
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (error && error.name !== 'AuthSessionMissingError') console.warn('[signup] session check failed:', error.message)
+      if (!left && data.user) router.replace(safeRedirectPath(redirectTo) ?? '/dashboard')
+    })
+    return () => { left = true }
+  }, [router, redirectTo])
+
   const handleGoogleSignup = async () => {
-    track('signup_started', { method: 'google' })
-    if (!tosAccepted) { setError('Accept the Terms and Privacy Policy to continue.'); return }
+    track('signup_started', { method: 'google', ...(!tosAccepted && { needs_terms: true }) })
+    if (!tosAccepted) { setGoogleNeedsTos(true); return }
+    setGoogleNeedsTos(false)
     setGoogleLoading(true)
     setError('')
     const callbackUrl = redirectTo
@@ -261,6 +303,13 @@ function SignupForm() {
         Continue with Google
       </button>
 
+      {googleNeedsTos && (
+        <div className="mt-3 space-y-3">
+          {!tosAccepted && <ErrorNote>Tick the box below, then press Continue with Google again.</ErrorNote>}
+          <TosCheckbox checked={tosAccepted} onChange={setTosAccepted} />
+        </div>
+      )}
+
       <div className="my-7 flex items-center gap-4">
         <span className="h-px flex-1 bg-edge" />
         <span className="font-mono text-eyebrow uppercase text-ink-faint">{t('signup.divider') || 'or'}</span>
@@ -353,25 +402,7 @@ function SignupForm() {
           />
         </div>
 
-        {/* Required. A real checkbox so keyboard and screen readers get the right thing. */}
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={tosAccepted}
-            onChange={e => setTosAccepted(e.target.checked)}
-            className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-edge bg-void accent-[var(--color-amber)]"
-          />
-          <span className="text-small leading-relaxed text-ink-muted">
-            {t('signup.tos_i_agree')}{' '}
-            <Link href="/terms" className="underline transition-colors hover:text-ink-high" onClick={e => e.stopPropagation()}>
-              {t('signup.tos_terms')}
-            </Link>
-            {' '}{t('signup.and')}{' '}
-            <Link href="/privacy" className="underline transition-colors hover:text-ink-high" onClick={e => e.stopPropagation()}>
-              {t('signup.privacy')}
-            </Link>
-          </span>
-        </label>
+        <TosCheckbox checked={tosAccepted} onChange={setTosAccepted} />
 
         <label className="flex cursor-pointer items-start gap-3">
           <input
