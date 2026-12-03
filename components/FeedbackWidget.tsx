@@ -24,8 +24,9 @@ export default function FeedbackWidget() {
   const [failed, setFailed]     = useState(false)
   const pathname = usePathname()
   // On a phone the trigger sits on top of the right edge of the primary
-  // button on these two pages. Wider screens have room for both.
-  const onAuthPage = pathname === '/login' || pathname === '/signup'
+  // button on these pages, and on setup it covered the connect form's button.
+  // Wider screens have room for both.
+  const onAuthPage = pathname === '/login' || pathname === '/signup' || pathname === '/onboarding'
   // Compose pins its Post bar to the bottom of the screen, full width below
   // the desktop layout, where this button would cover its right-hand button.
   const onCompose = pathname === '/compose'

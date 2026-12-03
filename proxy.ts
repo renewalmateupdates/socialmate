@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 // list is shared with the sitemap so the two cannot disagree.
 import { isProtectedPath } from '@/lib/protected-paths'
 import { REFERRAL_COOKIE, REFERRAL_COOKIE_MAX_AGE_SECONDS, referralCodeFromUrl } from '@/lib/referral-code'
+import { SETUP_RETURN_COOKIE, setupReturnPath } from '@/lib/setup-state'
 
 // Attach the referral capture (?ref=CODE, or the /refer/CODE landing page) to
 // a response. Runs on every route: referral links land on public marketing
@@ -76,6 +77,17 @@ export async function proxy(request: NextRequest) {
     // page they actually asked for. See the CLAUDE.md gotcha.
     loginUrl.searchParams.set('redirect', pathname)
     return NextResponse.redirect(loginUrl)
+  }
+
+  // A connect that setup started comes back to /accounts like every other one;
+  // send it back into setup before the accounts page is even downloaded.
+  const backToSetup = setupReturnPath(pathname, request.nextUrl.searchParams, request.cookies.get(SETUP_RETURN_COOKIE)?.value)
+  if (backToSetup) {
+    const redirect = NextResponse.redirect(new URL(backToSetup, request.url))
+    // Keep any session cookies Supabase just refreshed.
+    supabaseResponse.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie))
+    redirect.cookies.delete(SETUP_RETURN_COOKIE)
+    return redirect
   }
 
   return captureRefCode(request, supabaseResponse)

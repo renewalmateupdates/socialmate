@@ -127,3 +127,18 @@ export type LinkOtpType = (typeof LINK_OTP_TYPES)[number]
 export function linkOtpType(raw: string | null | undefined): LinkOtpType | null {
   return (LINK_OTP_TYPES as readonly string[]).includes(raw ?? '') ? (raw as LinkOtpType) : null
 }
+
+/**
+ * Set when someone unticks the newsletter box on /signup and presses "Continue
+ * with Google". The form's choice cannot ride along through Google, so a Google
+ * sign-up that said no was subscribed anyway. finishLinkSignIn (lib/sign-in.ts)
+ * reads it and records the no.
+ */
+export const NEWSLETTER_NO_COOKIE = 'sm_newsletter_no'
+
+/** Client only: keep the box's "no" for 30 minutes, or forget an earlier one. */
+export function setNewsletterNoCookie(saidNo: boolean): void {
+  document.cookie = saidNo
+    ? `${NEWSLETTER_NO_COOKIE}=1; path=/; max-age=1800; samesite=lax`
+    : `${NEWSLETTER_NO_COOKIE}=; path=/; max-age=0; samesite=lax`
+}

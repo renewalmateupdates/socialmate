@@ -425,6 +425,33 @@ test('a returning person who finished onboarding goes where the link said, if it
   }
 })
 
+test('a "no" to the newsletter pressed before Google is recorded before setup opens', async () => {
+  const { NEWSLETTER_NO_COOKIE } = newAccount
+  const user = linkUser()
+  const r = await finish({ user, onboarded: false, cookies: { [NEWSLETTER_NO_COOKIE]: '1' } })
+
+  // Written with the two reads, before the redirect: setup shows the box next.
+  assert.deepEqual(r.db.kinds(), ['workspaces.select', 'profiles.select', 'user_settings.upsert'])
+  assert.deepEqual(r.db.row(2), { user_id: user.id, iris_opt_in: false })
+  assert.deepEqual(r.db.opts(2), { onConflict: 'user_id' })
+  assert.ok(r.events.includes(`delete ${NEWSLETTER_NO_COOKIE}`), 'spent once')
+  assert.equal(r.events.indexOf('later'), r.events.length - 1)
+
+  // No cookie, no write: a "yes" or silence is left as it is.
+  const quiet = await finish({ user, onboarded: false })
+  assert.ok(!quiet.db.kinds().includes('user_settings.upsert'))
+})
+
+test('wiring: /signup carries the box past Google, and the email form forgets an old "no"', () => {
+  const page = read('app/signup/page.tsx')
+  const google = page.slice(page.indexOf('const handleGoogleSignup'), page.indexOf('const passwordStrength'))
+  const terms = google.indexOf('if (!tosAccepted)')
+  const carry = google.indexOf('setNewsletterNoCookie(!newsletterOptIn)')
+  assert.ok(terms > -1 && carry > terms && carry < google.indexOf('signInWithOAuth('))
+  const email = page.slice(page.indexOf('const handleSignup'), page.indexOf('supabase.auth.signUp('))
+  assert.match(email, /setNewsletterNoCookie\(false\)/)
+})
+
 test('only a path on this site is a redirect, and only Supabase\'s email link types are accepted', () => {
   const { safeRedirectPath, linkOtpType, failedLinkPath } = newAccount
   assert.equal(safeRedirectPath('/compose?draft=1'), '/compose?draft=1')

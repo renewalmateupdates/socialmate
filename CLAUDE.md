@@ -873,6 +873,17 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A signed-in visitor on a sign-up page goes on.** Every "Start free" button
   points at /signup, and people already signed in got the form again.
 
+**From: December 3, 2026: setup lost its place at the consent screen (#891)**
+
+- **What only lives in the page is gone once the person leaves it.** Setup
+  opened each consent screen in a new tab and kept its step in React state.
+  Finishing in the other tab restarted setup, and a TikTok signup who had added
+  a video never posted. Leave in the same tab, save the place, and bring the
+  callback back (`lib/setup-state.ts`, `proxy.ts`).
+- **A pre-ticked box overrides an earlier "no" unless it starts from the saved
+  answer.** Setup's newsletter box did, and a Google sign-up's unticked box was
+  never saved at all.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -880,7 +891,27 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #890 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #891 are merged.
+
+**Dec 3, night: setup survives the trip to a consent screen (#891).** Joshua
+asked for the sign-up path to work on every screen size.
+- Setup connects in the same tab now. It saves its step, answers and draft
+  post (`sm_setup_v1`, 24 h) and sets `sm_setup_return`; `proxy.ts` sends that
+  one callback from /accounts back into setup. A refused connect lands on step 3
+  with the reason (`lib/connect-errors.ts`). Discord still picks its channel on
+  /accounts, then comes back.
+- Setup's pre-ticked newsletter box no longer turns a "no" into a yes, and a
+  Google sign-up's unticked box is saved (`sm_newsletter_no` cookie).
+  **Accounts that unticked before this and are still on the list need Joshua's
+  yes to switch off, before the weekly send on Sunday Dec 6, 20:00 UTC.**
+- X, TikTok and Threads marks take the text color (they were invisible on white
+  buttons and light cards). Setup's date and time stack on narrow phones.
+- Walked on a local mock (no production data): phone dark and light, tablet,
+  desktop. `scripts/test-setup-flow.mjs` holds it.
+- Next: posts that can't go out (Telegram or Discord with no channel, X on
+  Free), then sign-in polish (/login for a signed-in visitor, a notice in
+  in-app browsers, the cookie banner covering the Terms box on first visit),
+  then the Speed Insights list before Plus ends Dec 19.
 
 **Dec 3, evening: the sign-up page's Google button (#890).** Found reading the
 day's 8 outside signups (the most in two weeks, all recorded and signed in).

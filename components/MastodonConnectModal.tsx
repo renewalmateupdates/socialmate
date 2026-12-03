@@ -7,9 +7,11 @@ import PlatformIcon from '@/components/landing/PlatformIcon'
 interface MastodonConnectModalProps {
   onClose: () => void
   workspaceId?: string | null
+  /** Called right before the page leaves for the instance's sign-in. */
+  onLeaving?: () => void
 }
 
-export default function MastodonConnectModal({ onClose, workspaceId }: MastodonConnectModalProps) {
+export default function MastodonConnectModal({ onClose, workspaceId, onLeaving }: MastodonConnectModalProps) {
   const [instance, setInstance] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -35,6 +37,7 @@ export default function MastodonConnectModal({ onClose, workspaceId }: MastodonC
     } else {
       document.cookie = `pending_workspace_id=; path=/; max-age=0`
     }
+    onLeaving?.()
     window.location.href = `/api/accounts/mastodon/connect?instance=${encodeURIComponent(cleaned)}`
   }
 
