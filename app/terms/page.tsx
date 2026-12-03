@@ -3,11 +3,18 @@ import Link from 'next/link'
 import PublicNav from '@/components/PublicNav'
 import PublicFooter from '@/components/PublicFooter'
 import { AlertTriangle } from 'lucide-react'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/terms' },
   title: 'Terms of Service — SocialMate',
   description: 'The terms and conditions governing your use of SocialMate.',
+  openGraph: {
+    title: 'Terms of Service — SocialMate',
+    description: 'The terms and conditions governing your use of SocialMate.',
+    url: 'https://socialmate.studio/terms',
+    images: OG_IMAGES,
+  },
 }
 
 export default function TermsOfService() {

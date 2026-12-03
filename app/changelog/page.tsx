@@ -1,9 +1,16 @@
 import { Metadata } from 'next'
 import PublicLayout from '@/components/PublicLayout'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'Changelog — SocialMate',
   description: 'Every update, improvement, and fix — tracked publicly. See what we\'ve shipped at SocialMate.',
+  openGraph: {
+    title: 'SocialMate Changelog',
+    description: 'Every update, improvement, and fix — tracked publicly. See what we\'ve shipped at SocialMate.',
+    url: 'https://socialmate.studio/changelog',
+    images: OG_IMAGES,
+  },
   alternates: { canonical: 'https://socialmate.studio/changelog' },
 }
 

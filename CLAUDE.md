@@ -227,7 +227,7 @@ claiming otherwise. Enterprise seats are the single exception.
 | Upsert target audit | `python scripts/audit-dead-features.py` |
 | Realtime audit | `node scripts/audit-realtime.mjs` (probes with the public key, as the browser does; exits 1 when a table the code listens to isn't served) |
 | Blog reader check | `node scripts/check-blog-render.mjs` (read-only, needs the service-role key in `.env.local`; reads every `blog_posts` row through the post page's two readers and exits 1 on a row that would still show markup or lose a word. Run it after inserting blog rows, before anyone visits the page) |
-| Logged-out site crawl | `node scripts/crawl-site.mjs` (read-only, GET only, five at a time, 2 to 3 minutes for the sitemap's ~900 URLs). Reads each page the way a visitor and a search engine do: title, canonical, noindex, meta description length, `<h1>` count, visible text for markup showing through (`**`, `###`, `[x](/y)`, escaped tags, `{{ }}`, retired prices), then what a search engine and a link preview read: every JSON-LD block parses, an Article has its headline, description and an ISO date that is a real day, a FAQPage has its questions and answers, `og:image` and `twitter:image` are there and each distinct image answers 200 as an image. Exits 1 when a sitemap URL doesn't answer 200; the rest is a list to read. `--base http://localhost:3000` crawls a local `npm start`, `--json file` keeps the records, `--limit n` stops early. Run it after anything that changes what many pages print (the blog, `/for`, `/vs`, pricing copy) and before calling a content source checked |
+| Logged-out site crawl | `node scripts/crawl-site.mjs` (read-only, GET only, five at a time, 2 to 3 minutes for the sitemap's ~900 URLs). Reads each page the way a visitor and a search engine do: title, canonical, noindex, meta description length, `<h1>` count, visible text for markup showing through (`**`, `###`, `[x](/y)`, escaped tags, `{{ }}`, retired prices), then what a search engine and a link preview read: every JSON-LD block parses, an Article has its headline, description and an ISO date that is a real day, a FAQPage has its questions and answers, `og:image` and `twitter:image` are there and each distinct image answers 200 as an image, and a page's X card, link preview and `og:url` belong to the page and not to the home page. Exits 1 when a sitemap URL doesn't answer 200; the rest is a list to read. `--base http://localhost:3000` crawls a local `npm start`, `--json file` keeps the records, `--limit n` stops early. Run it after anything that changes what many pages print (the blog, `/for`, `/vs`, pricing copy) and before calling a content source checked |
 | Site claims check | `npm run verify:content` (about 5 s, no network; `npm test` runs it and fails on any open finding or stale allow entry). Fix the copy, or add an entry with its reason to `scripts/verify-content-allow.json`. `-- --db` also reads `blog_posts` |
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
@@ -832,6 +832,24 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   the next page that loses its date or its image shows up in a report and not in
   a link preview.
 
+**From: December 3, 2026: share text and address (#884)**
+
+- **A default set in a layout speaks for every page that says nothing.** The
+  root layout's `twitter` title and description were inherited by every page
+  that set `openGraph` and no `twitter`, so 138 pages shared on X under the home
+  page's words. Its `openGraph.url` named the home page, so 11 public pages told
+  Facebook they were the home page. Name in a layout only what is true of every
+  page below it.
+- **Next fills a missing twitter title and description from the page's own
+  `openGraph`, but only when none is set.** Leave them out of the layout and each
+  page's card says its own words. The layout's `openGraph` text stays: it is the
+  fallback for the home page and its locale pages, whose meta description is the
+  hero line and makes a poor card.
+- **Checking that a tag exists is not checking what it says.** #882 confirmed an
+  image on every page; the title, description and address beside it were wrong
+  on 149. The crawl now compares a page's X card, link preview and `og:url`
+  with the home page's and with its own canonical.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -839,7 +857,62 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 2, 2026).** #786 through #883 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #884 are merged.
+
+**Dec 3: X cards carried the home page's words, and 11 public pages shared as
+the home page (#884).** Found by reading the share tags of all 904 sitemap pages
+(live, Dec 3, 00:24 UTC), after #882 had checked only that the image was there.
+- **What was wrong:** the root layout's `twitter` block named a title and a
+  description. Next fills a missing twitter title and description from the
+  page's own `openGraph`, but only when the merged `twitter` object has none, so
+  every page that set `openGraph` and no `twitter` inherited the layout's. 138
+  pages (100 `/vs` comparisons, 14 guides, 9 tools, 15 others) shared on X as
+  "SocialMate: Free Social Media Scheduler" under their own picture, with the
+  home page's description (22 more differ only because they set a shorter X
+  description of their own, on purpose). Separately, 11 public pages set a
+  title and a canonical but no `openGraph`: /about, /faq, /changelog,
+  /integrations, /soma, /studio-stax, /guides, /privacy, /terms, /signup and
+  /meta/data-deletion. Their link preview was the home page's title and
+  description, and `og:url` named the home page (Facebook counts a share at
+  that address and may show that page's card).
+- **The fix:** the layout's `twitter` block keeps the card type, the share image
+  and the creator, and names no title or description. Each of the 11 pages has
+  its own `openGraph` (title, description, url, `OG_IMAGES`); `/guides` and
+  `/soma` use `url: './'` (the address of whichever page is shared) because
+  routes under them inherit the layout. The layout's `openGraph` title,
+  description and url stay as the fallback for the home page and its locale
+  pages, whose canonical is the English home page; the home page's own meta
+  description is the hero line, which makes a poor card.
+- **Held by tests:** `scripts/test-og-images.mjs` fails when the layout's
+  `twitter` block names a title or a description. The crawl now reads
+  `og:title`, `og:description`, `og:url`, `twitter:title` and
+  `twitter:description` and lists three things: a page whose X title or
+  description is the home page's while its own `og:` text is not, a page whose
+  `og:title` is the home page's though it has its own `<title>`, and an
+  `og:url` that names another path than the page's canonical (compared by path,
+  so a local build works). Exit codes are unchanged. `scripts/test-crawl-site.mjs`
+  has 3 new tests; a scratch copy of the crawler was broken 12 ways and the old
+  layout was run against the guard, and every one was caught.
+- **Before and after, in the crawl's own terms:** the first 200 sitemap URLs on
+  the live site, Dec 3 (before the deploy): 137 pages whose X card said the home
+  page's words, 11 link previews that were the home page's, 10 `og:url`s naming
+  another page. A local production build with the fix, all 904 pages: every one
+  answers 200, all three lists are empty, none lacks an `og:image` or
+  `twitter:image`, no structured-data problem.
+- **Checked:** a local dev server on 14 pages (the 11, `/vs/buffer`,
+  `/tools/character-counter`, `/`, `/de` and a guide): the X title and
+  description equal the page's own `og:` text, `og:url` is the page's address,
+  the home page and `/de` are unchanged, and a guide keeps its own text.
+  `npx tsc --noEmit`, eslint on the touched files (0 errors), `npm test` (60 of
+  60) and `npm run build` pass.
+- **After it deploys:** `node scripts/crawl-site.mjs` should print 0 for all
+  three lists. Facebook and LinkedIn cache a card for days, so a link already
+  shared keeps its old card until its owner re-scrapes it (Facebook's Sharing
+  Debugger, LinkedIn's Post Inspector). IndexNow is not needed: no page text
+  changed, only share tags.
+- **Left on purpose:** the home page and its locale pages share the layout's
+  text. `/privacy` and `/terms` still have meta descriptions of 63 and 58
+  characters, and 35 pages' descriptions run over 200.
 
 **Dec 2: the crawl reads structured data and share tags (#883).** #881 and #882
 were found by a one-off read of every page's JSON-LD and `og:` tags, and nothing
@@ -881,8 +954,8 @@ someone has to remember.
   characters), 35 descriptions over 200, and `/signup` under the thin-text line.
   The report is written to the scratchpad with `--json`, not committed.
 - **Not checked:** BreadcrumbList (no page has one: the blog posts could, and
-  it is a small PR if a result for them is wanted) and a page's own `twitter`
-  title and description (see #882's last bullet).
+  it is a small PR if a result for them is wanted). A page's share text and
+  `og:url` are read since #884.
 
 **Dec 2: 167 pages were shared as a bare link, with no picture (#882).** The same
 read of the tags on all 904 sitemap pages found 167 with no `og:image`: every
@@ -908,10 +981,10 @@ dozen others.
 - **Checked:** a local production build, every sitemap page: 904 of 904 answer
   200, none lacks `og:image` or `twitter:image` (167 lacked the first).
   `npx tsc --noEmit` is clean and `npm test` passes.
-- **Not changed:** a page that sets only `openGraph` still inherits the layout's
-  `twitter` title and description, so an X card for `/vs/buffer` reads "SocialMate:
-  Free Social Media Scheduler", not the comparison's own title. A follow-up if
-  it matters.
+- **Fixed in #884:** a page that sets only `openGraph` inherited the layout's
+  `twitter` title and description, so an X card for `/vs/buffer` read "SocialMate:
+  Free Social Media Scheduler", not the comparison's own title (see the Dec 3
+  entry).
 - **Live after it deployed (Dec 2, 14:50 UTC):** the crawl above read 904 of 904
   pages with an `og:image` and a `twitter:image`, all naming one file that
   answers 200 as a 214 KB PNG. IndexNow took all 904 URLs (200). Facebook and

@@ -18,6 +18,9 @@
  * uses (og:image and twitter:image, then one request for each distinct image to see that
  * it answers as an image). #881 and #882 came from reading these by hand: all 702 blog
  * Articles had no date and 167 pages were shared as a bare link, and every one answered 200.
+ * The same tags are read for their text and address: #884 found 138 pages whose card on X
+ * carried the layout's title under their own picture, and 11 public pages that shared as
+ * the home page (its title, its description and its address).
  *
  * Read-only and polite: GET requests only, five at a time with a short pause, an honest
  * user agent. About 900 pages take two or three minutes, most from Vercel's cache.
@@ -225,6 +228,11 @@ export function readPage(html, { xRobotsTag = '' } = {}) {
     smells: SMELLS.filter(([, re]) => re.test(text)).map(([name]) => name),
     ogImage: metaContent(html, 'og:image'),
     twitterImage: metaContent(html, 'twitter:image'),
+    ogTitle: metaContent(html, 'og:title'),
+    ogDescription: metaContent(html, 'og:description'),
+    ogUrl: metaContent(html, 'og:url'),
+    twitterTitle: metaContent(html, 'twitter:title'),
+    twitterDescription: metaContent(html, 'twitter:description'),
     ...readStructured(html),
   }
 }
@@ -353,6 +361,12 @@ export function summarize(results) {
   for (const r of pages) titleCounts.set(r.title, (titleCounts.get(r.title) ?? 0) + 1)
   const typeCounts = new Map()
   for (const r of pages) for (const type of r.schemaTypes) typeCounts.set(type, (typeCounts.get(type) ?? 0) + 1)
+  // A layout hands every page that says nothing of its own the home page's share text, so
+  // the home page's text is what to look for on a page that has text of its own.
+  const home = pages.find(r => pathOf(r) === '/')
+  const leaksHome = (r, x, og) => Boolean(home && home[x] && r[x] === home[x] && r[og] && r[og] !== home[x])
+  // Paths, not whole addresses: a local build's og:url names its own origin, its canonical the live one.
+  const addressPath = u => { try { return norm(new URL(u).pathname) } catch { return norm(u) } }
   const smelly = pages.filter(r => r.smells.length)
   const known = [], unknown = []
   for (const r of smelly) {
@@ -377,6 +391,12 @@ export function summarize(results) {
     schemaTypeCounts: Array.from(typeCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
     noOgImage: pages.filter(r => !r.ogImage),
     noTwitterImage: pages.filter(r => !r.twitterImage),
+    // The card on X says the home page's words (title or description) over a page that has its own.
+    xCardLeaks: pages.filter(r => leaksHome(r, 'twitterTitle', 'ogTitle') || leaksHome(r, 'twitterDescription', 'ogDescription')),
+    // The link preview is the home page's, though the page has a title of its own.
+    shareCardGeneric: pages.filter(r => home && r.ogTitle && r.ogTitle === home.ogTitle && r.title && r.title !== home.title),
+    // og:url names another page: Facebook counts the share there and may show that page's card.
+    ogUrlElsewhere: pages.filter(r => r.ogUrl && r.canonical && addressPath(r.ogUrl) !== addressPath(r.canonical)),
     slow: results.filter(r => r.status === 200 && r.ms > SLOW_MS),
     duplicateTitles: Array.from(titleCounts).filter(([t, n]) => t && n > 1).sort((a, b) => b[1] - a[1]),
     readsWrong: unknown,
@@ -438,6 +458,9 @@ async function main() {
   console.log('structured data types, by pages:', s.schemaTypeCounts.map(([type, n]) => `${type} ${n}`).join(', ') || 'none')
   show('no og:image (a link shares as a bare link)', s.noOgImage)
   show('no twitter:image', s.noTwitterImage)
+  show("X card says the home page's words over a page with its own", s.xCardLeaks, 8, r => `| X: ${r.twitterTitle.slice(0, 50)}`)
+  show("link preview is the home page's, though the page has its own title", s.shareCardGeneric, 8)
+  show("og:url is another page's address", s.ogUrlElsewhere, 8, r => `| og:url ${r.ogUrl}`)
   const images = await checkShareImages(results, base)
   const brokenImages = images.checked.filter(i => i.problem)
   console.log(`share images: ${images.checked.length} distinct${images.skipped ? `, ${images.skipped} more not asked for` : ''}; ${brokenImages.length} do not answer as an image`)
