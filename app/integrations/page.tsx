@@ -3,11 +3,18 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicNav from '@/components/PublicNav'
 import PublicFooter from '@/components/PublicFooter'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/integrations' },
   title: 'Integrations & Webhooks — SocialMate',
   description: 'Connect SocialMate to Zapier, Make, n8n, or any custom automation with outbound webhooks.',
+  openGraph: {
+    title: 'Integrations & Webhooks — SocialMate',
+    description: 'Connect SocialMate to Zapier, Make, n8n, or any custom automation with outbound webhooks.',
+    url: 'https://socialmate.studio/integrations',
+    images: OG_IMAGES,
+  },
 }
 
 export default function IntegrationsPage() {

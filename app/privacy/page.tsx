@@ -2,11 +2,18 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
 import Link from 'next/link'
 import PublicNav from '@/components/PublicNav'
 import PublicFooter from '@/components/PublicFooter'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/privacy' },
   title: 'Privacy Policy — SocialMate',
   description: 'How SocialMate collects, uses, and protects your personal data.',
+  openGraph: {
+    title: 'Privacy Policy — SocialMate',
+    description: 'How SocialMate collects, uses, and protects your personal data.',
+    url: 'https://socialmate.studio/privacy',
+    images: OG_IMAGES,
+  },
 }
 
 export default function PrivacyPolicy() {

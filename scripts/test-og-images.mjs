@@ -9,6 +9,12 @@
  * Discord, Slack or iMessage they were bare links. A read of the page tags on all
  * 904 sitemap pages (Dec 2, 2026) found it; nothing errored, every page answered 200.
  *
+ * The same read found the same shape on X: the layout's `twitter` block carried a title
+ * and a description, which every page that set only `openGraph` inherited, so 138 pages
+ * (100 /vs comparisons, 14 guides, the tools) shared on X as "SocialMate: Free Social Media
+ * Scheduler" under their own picture. Next fills a missing twitter title and description
+ * from the page's own openGraph, but only when the merged `twitter` object has none.
+ *
  *   node scripts/test-og-images.mjs
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
@@ -43,6 +49,20 @@ function openGraphWithoutImages(source, fileName = 'file.tsx') {
   return missing
 }
 
+// The property names of every `twitter: { ... }` object literal in this source, one list each.
+function twitterBlocks(source, fileName = 'file.tsx') {
+  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, fileName.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  const blocks = []
+  const visit = node => {
+    if (ts.isPropertyAssignment(node) && node.name.getText(sf) === 'twitter' && ts.isObjectLiteralExpression(node.initializer)) {
+      blocks.push(node.initializer.properties.map(p => (p.name ? p.name.getText(sf) : null)))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return blocks
+}
+
 test('the scanner sees an openGraph with no image and leaves the rest alone', () => {
   assert.equal(openGraphWithoutImages(`export const metadata = { openGraph: { title: 'x', url: 'y' } }`), 1)
   assert.equal(openGraphWithoutImages(`export const metadata = {\n  openGraph: {\n    title: 'x',\n    images: OG_IMAGES,\n  },\n}`), 0)
@@ -72,4 +92,16 @@ test('the share image exists, and the layout uses the shared declaration', () =>
   assert.match(layout, /import \{ OG_IMAGES \} from '@\/lib\/og-image'/)
   assert.match(layout, /images: OG_IMAGES,/)
   assert.ok(!layout.includes("url: '/og-image.png'"), 'the layout does not keep its own copy of the declaration')
+})
+
+test("the layout's twitter block names no title or description, so each page's openGraph text reaches X", () => {
+  assert.deepEqual(twitterBlocks(`const m = { twitter: { card: 'x', title: 'y' }, openGraph: { title: 'y' } }`), [['card', 'title']])
+  assert.deepEqual(twitterBlocks(`const m = { openGraph: { title: 'y' } }`), [])
+  assert.deepEqual(twitterBlocks(`const s = "twitter: { title: 'y' }" // twitter: { title: 'z' }`), [], 'a string or comment is not a property')
+  const blocks = twitterBlocks(read('app/layout.tsx'), 'app/layout.tsx')
+  assert.equal(blocks.length, 1, 'the layout has one twitter block')
+  const names = blocks[0]
+  assert.ok(!names.includes('title') && !names.includes('description'),
+    'a title or description here is inherited by every page that sets only openGraph (138 pages shared on X under the home page\'s words); Next fills them from the page when they are missing')
+  assert.ok(names.includes('card') && names.includes('images'), 'the card type and the share image stay')
 })

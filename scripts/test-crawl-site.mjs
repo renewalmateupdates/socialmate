@@ -165,6 +165,21 @@ test('share tags are read in either attribute order, and a sub-property is not t
   assert.equal(metaContent('<meta property="og:image"/>', 'og:image'), '', 'a tag with no content')
 })
 
+test("a page's share text and address are read from its tags, in either attribute order", () => {
+  const head = [
+    '<meta property="og:title" content="Buffer &amp; us"/>',
+    '<meta content="One line" property="og:description"/>',
+    '<meta property="og:url" content="https://socialmate.studio/vs/buffer"/>',
+    `<meta name='twitter:title' content='X title'>`,
+    '<meta name="twitter:description" content="X line"/>',
+  ].join('')
+  const r = readPage(page({ head }))
+  assert.deepEqual([r.ogTitle, r.ogDescription, r.ogUrl, r.twitterTitle, r.twitterDescription],
+    ['Buffer & us', 'One line', 'https://socialmate.studio/vs/buffer', 'X title', 'X line'])
+  const bare = readPage(page())
+  assert.deepEqual([bare.ogTitle, bare.ogDescription, bare.ogUrl, bare.twitterTitle, bare.twitterDescription], ['', '', '', '', ''])
+})
+
 test('the sitemap is read with its entities decoded, and moved onto the origin being crawled', () => {
   assert.deepEqual(sitemapLocs('<urlset><url><loc>https://socialmate.studio/a?x=1&amp;y=2</loc></url><url><loc> https://socialmate.studio/b </loc></url></urlset>'),
     ['https://socialmate.studio/a?x=1&y=2', 'https://socialmate.studio/b'])
@@ -176,6 +191,8 @@ const rec = (path, o = {}) => ({
   url: `https://socialmate.studio${path}`, status: 200, ms: 200, title: `Title ${path}`, titleCount: 1,
   canonical: `https://socialmate.studio${path}`, noindex: false, descLen: 120, h1: 1, textLen: 2000, smells: [],
   ogImage: 'https://socialmate.studio/og-image.png', twitterImage: 'https://socialmate.studio/og-image.png',
+  ogTitle: `Card ${path}`, ogDescription: `Text ${path}`, ogUrl: `https://socialmate.studio${path}`,
+  twitterTitle: `Card ${path}`, twitterDescription: `Text ${path}`,
   jsonLd: 3, schemaTypes: ['Organization'], schema: [], ...o,
 })
 const paths = list => list.map(r => new URL(r.url).pathname)
@@ -246,6 +263,32 @@ test('pages with no JSON-LD, a broken block or no share image are listed, and th
   assert.deepEqual(paths(s.noOgImage), ['/no-og'])
   assert.deepEqual(paths(s.noTwitterImage), ['/no-twitter'])
   assert.deepEqual(s.schemaTypeCounts, [['Organization', 3], ['Article', 2]], 'most common first; a page that did not answer is not counted')
+})
+
+test("a page shared under the home page's words or address is listed, and a page with its own is not", () => {
+  const generic = { ogTitle: 'Home card', twitterTitle: 'Home card', ogDescription: 'Home text', twitterDescription: 'Home text' }
+  const s = summarize([
+    rec('/', { title: 'Home page', ...generic, ogUrl: 'https://socialmate.studio' }),
+    rec('/fine'),
+    rec('/x-title', { twitterTitle: 'Home card' }),
+    rec('/x-text', { twitterDescription: 'Home text' }),
+    rec('/x-shorter', { twitterDescription: 'Text /x-shorter, cut for X' }),
+    rec('/generic', { ...generic }),
+    rec('/de', { title: 'Home page', ...generic, canonical: 'https://socialmate.studio', ogUrl: 'https://socialmate.studio' }),
+    rec('/wrong-url', { ogUrl: 'https://socialmate.studio' }),
+    rec('/other-origin', { ogUrl: 'http://localhost:3000/other-origin' }),
+    rec('/no-url', { ogUrl: '' }),
+    rec('/slash', { ogUrl: 'https://socialmate.studio/slash/' }),
+    { url: 'https://socialmate.studio/gone', status: 404, ms: 50 },
+  ])
+  assert.deepEqual(paths(s.xCardLeaks), ['/x-title', '/x-text'], 'the home words on X over a page with its own; shorter text of its own is fine')
+  assert.deepEqual(paths(s.shareCardGeneric), ['/generic'], 'the home title over a page with its own; a translation of the home page is the home page')
+  assert.deepEqual(paths(s.ogUrlElsewhere), ['/wrong-url'], 'compared by path: another origin, a trailing slash or no og:url is not another page')
+})
+
+test('with no home page in the crawl there is nothing to compare a share card to', () => {
+  const s = summarize([rec('/a', { twitterTitle: 'Same everywhere', ogTitle: 'Card /a' }), rec('/b', { twitterTitle: 'Same everywhere', ogTitle: 'Card /b' })])
+  assert.deepEqual([s.xCardLeaks, s.shareCardGeneric], [[], []])
 })
 
 // ── The crawl, against a fake site ────────────────────────────────────────────

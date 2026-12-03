@@ -3,6 +3,7 @@ import PublicLayout from '@/components/PublicLayout'
 import Link from 'next/link'
 import ListingViewTracker from './ListingViewTracker'
 import { LISTING_QUERY_STATUSES, isPublicListing } from '@/lib/studio-stax'
+import { OG_IMAGES } from '@/lib/og-image'
 import { ArrowRight, Crown, Eye, Flame, Heart, Medal, Sprout, Star, TrendingUp } from 'lucide-react'
 
 const CATEGORIES = [
@@ -39,6 +40,12 @@ export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/studio-stax' },
   title: 'Studio Stax — SocialMate',
   description: 'Founder-approved tools for creators, builders, and communities. Ranked by generosity, not budget.',
+  openGraph: {
+    title: 'Studio Stax — SocialMate',
+    description: 'Founder-approved tools for creators, builders, and communities. Ranked by generosity, not budget.',
+    url: 'https://socialmate.studio/studio-stax',
+    images: OG_IMAGES,
+  },
 }
 
 export const revalidate = 60

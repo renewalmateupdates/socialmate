@@ -2,11 +2,18 @@ import Link from 'next/link'
 import PublicNav from '@/components/PublicNav'
 import PublicFooter from '@/components/PublicFooter'
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
+import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/meta/data-deletion' },
   title: 'Instagram, Facebook and Threads Data Deletion — SocialMate',
   description: 'How to delete the Instagram, Facebook and Threads data SocialMate stores, and the status of a deletion request.',
+  openGraph: {
+    title: 'Instagram, Facebook and Threads Data Deletion — SocialMate',
+    description: 'How to delete the Instagram, Facebook and Threads data SocialMate stores, and the status of a deletion request.',
+    url: 'https://socialmate.studio/meta/data-deletion',
+    images: OG_IMAGES,
+  },
 }
 
 // The page Meta links to from a data deletion request (the `url` returned by

@@ -62,8 +62,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SocialMate: Free Social Media Scheduler',
-    description: SHORT_DESCRIPTION,
+    // No title or description here, on purpose. Next fills both from the page's own
+    // openGraph, but only when the merged twitter object has none. A title set here
+    // was inherited by every page that sets just openGraph, so a /vs or /tools page
+    // shared on X read "SocialMate: Free Social Media Scheduler" under its own picture.
     images: [OG_IMAGES[0].url],
     creator: BRAND.xHandle,
   },
