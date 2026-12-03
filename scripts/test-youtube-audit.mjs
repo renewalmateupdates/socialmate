@@ -324,4 +324,7 @@ test('the privacy policy says what the app now does', () => {
   assert.match(page, /\(Public, Unlisted or Private\)/)
   assert.match(page, /at least every 30 days/)
   assert.match(page, /doesn&apos;t change or delete anything on YouTube/)
+  // Google's verification checklist asks for Data Transfer by name: to whom YouTube data goes, and why.
+  assert.match(page, /We do not transfer YouTube data to anyone else/)
+  assert.match(page, /only to read your channel details and upload the videos you schedule/)
 })
