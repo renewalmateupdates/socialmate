@@ -869,7 +869,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #887 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #888 are merged.
 
 **Dec 2: Google's first email about the YouTube verification (#886).** It came
 Nov 30 (3:39 PM Eastern, signed by google.com) and asks for a reply from
@@ -886,12 +886,16 @@ checklist that evening (the list and the reply are in `YOUTUBE_SETUP.md`).
   reviewer login on request).
 - **Sent Dec 2, 11:26 PM Eastern, without the password:** the draft had a
   `PASTE_PASSWORD_HERE` line for Joshua to type over, and it went out as
-  written. A follow-up carries the password, from a script that builds the
-  finished message on his PC. Never press Gmail's suggested one-tap replies
-  (one withdraws the request). No answer from Google as of Dec 3.
+  written.
+- **The password went Dec 3, 8:04 AM Eastern**, in a follow-up on the same
+  thread that a script on his PC built. Waiting for Google: watch
+  socialmatehq@gmail.com, never press Gmail's suggested one-tap replies (one
+  withdraws the request), and change the review login's password after they
+  approve.
 - **The review login couldn't have connected YouTube:**
   `YOUTUBE_REVIEWER_EMAILS` did not exist in Vercel, though the Nov 29
-  submission had offered reviewer logins. Added Dec 3 (Production).
+  submission had offered reviewer logins. Added Dec 3 (Production) and live
+  that morning: the site then showed the login the Connect button.
 - **Vercel from a session:** it is signed in on Joshua's other Chrome window
   (another email than Gmail's). Adding a variable saves at once; revealing a
   value or pressing Redeploy asks for an emailed code, which is his, so a

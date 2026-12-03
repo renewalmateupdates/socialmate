@@ -57,12 +57,13 @@ Two separate Google reviews stand between that and everyone:
     data portability, and CASA (both scopes are sensitive).
   - **Reply sent Dec 2, 11:26 PM Eastern, without the password.** The draft
     left `PASTE_PASSWORD_HERE` for Joshua to type over, and it went out as
-    written. A short follow-up with the password comes next. No answer from
-    Google yet (checked Dec 3).
+    written.
   - **The review login couldn't have connected YouTube.**
     `YOUTUBE_REVIEWER_EMAILS` did not exist in Vercel (only the Meta list did).
-    Added Dec 3, Production, with the review login; it applies from the next
-    production deployment.
+    Added Dec 3 (Production) and deployed that morning; the live site then
+    showed the login the Connect button.
+  - **Password sent Dec 3, 8:04 AM Eastern,** in a follow-up on the same
+    thread. Waiting for Google.
 - **Submitted for OAuth verification** on Nov 29 at 13:40 UTC, with Joshua's
   "Yes, submit it". The Verification Center says "Your app's data access is
   under review". Google's Trust and Safety team writes to
@@ -116,7 +117,7 @@ The app was checked against the YouTube API Services Developer Policies
   from the browser, and nothing called the route.
 - **Account deletion** removes `connected_accounts` (`lib/account-deletion.ts`).
 
-## The reply to Google's first email (sent Dec 2, follow-up pending)
+## The reply to Google's first email (sent Dec 2, password Dec 3)
 
 Sent from socialmatehq@gmail.com as a Reply to the Nov 30 email. The text below
 is what went, Password line and all. Don't send it again. Never press the
@@ -124,15 +125,12 @@ suggested one-tap replies Gmail shows under the message: "I am no longer
 interested" could end the review, and a bare "Yes, I confirm" gives Google
 neither the credentials nor the steps it asks for.
 
-The follow-up is a few sentences on the same thread: the password was missing,
-the sign-in address, email and password, and that the rest of the reply stands.
-It is built on Joshua's PC with the password typed at a hidden prompt, so no
-draft with a blank in it ever exists. Before it goes:
-- The deployment after the `YOUTUBE_REVIEWER_EMAILS` change is live.
-- The review login signs in and `/api/accounts/review-access` answers
-  `youtube: true` for it.
-- The password never goes into this repo, a chat or a file. After Google
-  approves, change it.
+The follow-up (Dec 3, same thread) says the password was missing, gives the
+sign-in address, email and password, and says the rest of the reply stands. A
+script on Joshua's PC set the password from a hidden prompt, signed in with it,
+checked that `/api/accounts/review-access` answered `youtube: true`, and copied
+the finished message, so no draft with a blank in it existed. The password isn't
+in this repo. After Google approves, change it.
 
 ```
 Hello Google verification team,
