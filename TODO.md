@@ -12,22 +12,21 @@ gone. The November update email finished Nov 18; Resend's Receiving tab no
 longer needs a look, because Resend keeps mail only 30 days and the Aug 30
 replies expired long ago.)
 
-1. **Send Google the missing password for the YouTube review.** The reply went
-   Dec 2 with a blank where the password belongs (`YOUTUBE_SETUP.md`, "The
-   reply to Google's first email").
-   - Run the password command a session gives you. It builds the short
-     follow-up with the password and copies it.
-   - Paste it into a reply on the same Gmail thread and send. Don't press
-     Gmail's suggested one-tap replies; one of them withdraws the request.
-   - After Google approves, change that login's password.
+1. **YouTube review: waiting on Google.** The reply went Dec 2 and the test
+   login's password Dec 3 (`YOUTUBE_SETUP.md`).
+   - Watch socialmatehq@gmail.com for their next email. Don't press Gmail's
+     suggested one-tap replies; one of them withdraws the request.
+   - After Google approves, change the review login's password (it was emailed
+     to them).
 2. **Two client secrets on the YouTube login client (Nov 28).** Google flags
    "SocialMate Web" (Google Auth Platform > Clients) for having two enabled
    secrets. Both were made Nov 17, at 10:33 PM and 11:10 PM Eastern.
    - Vercel's `YOUTUBE_CLIENT_SECRET` was last saved Nov 17 at 11:12 PM Eastern
      (checked Dec 3), two minutes after the second secret was made, so it is
      most likely the second. The first (10:33 PM) is then the unused one.
-   - Not proven: comparing the last four characters the client's page shows with
-     Vercel's value is. Google's page shows no "last used" date.
+   - That is a strong hint, not proof. For proof, compare the last four
+     characters on the client's page with Vercel's value. Google's page shows
+     no "last used" date.
    - After Google approves is the safest time. Disable the first one on that
      page; Disable can be undone. Delete it only after YouTube posts keep
      working. A session can do this in your Chrome on your yes.
