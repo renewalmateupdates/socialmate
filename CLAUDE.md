@@ -857,7 +857,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #884 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #885 are merged.
 
 **Dec 3: X cards carried the home page's words, and 11 public pages shared as
 the home page (#884).** Found by reading the share tags of all 904 sitemap pages
@@ -905,11 +905,19 @@ the home page (#884).** Found by reading the share tags of all 904 sitemap pages
   the home page and `/de` are unchanged, and a guide keeps its own text.
   `npx tsc --noEmit`, eslint on the touched files (0 errors), `npm test` (60 of
   60) and `npm run build` pass.
-- **After it deploys:** `node scripts/crawl-site.mjs` should print 0 for all
-  three lists. Facebook and LinkedIn cache a card for days, so a link already
-  shared keeps its old card until its owner re-scrapes it (Facebook's Sharing
-  Debugger, LinkedIn's Post Inspector). IndexNow is not needed: no page text
-  changed, only share tags.
+- **Live after it deployed (Dec 3, about 00:45 UTC, within three minutes of the
+  merge):** `/vs/buffer`, `/about`, `/guides`, `/soma` and
+  `/tools/character-counter` each say their own words on X and in the link
+  preview, with `og:url` at the page's own address; `/` and `/de` are
+  unchanged. The full crawl read 904 of 904 answering 200 and printed 0 for all
+  three lists (X cards with the home page's words, link previews that were the
+  home page's, an `og:url` naming another page), 0 pages without `og:image` or
+  `twitter:image`, 0 structured-data problems, 0 slow pages and 0 duplicate
+  titles.
+- **Still Joshua's:** Facebook and LinkedIn cache a card for days, so a link
+  already shared keeps its old card until its owner re-scrapes it (Facebook's
+  Sharing Debugger, LinkedIn's Post Inspector). IndexNow is not needed: no page
+  text changed, only share tags.
 - **Left on purpose:** the home page and its locale pages share the layout's
   text. `/privacy` and `/terms` still have meta descriptions of 63 and 58
   characters, and 35 pages' descriptions run over 200.
@@ -953,9 +961,12 @@ someone has to remember.
   canonical, on purpose), `/privacy` and `/terms` (descriptions of 63 and 58
   characters), 35 descriptions over 200, and `/signup` under the thin-text line.
   The report is written to the scratchpad with `--json`, not committed.
-- **Not checked:** BreadcrumbList (no page has one: the blog posts could, and
-  it is a small PR if a result for them is wanted). A page's share text and
-  `og:url` are read since #884.
+- **Not checked:** BreadcrumbList. Two pages carry one, nested under their
+  WebPage as `breadcrumb` (`/glossary`, `/grants`), which the by-type count
+  above never shows (it counts top-level types only). Blog posts have none, and
+  their visible trail is "Blog → category" with the category a label, not a
+  link, so markup would describe a trail the page does not show; add one only
+  with a real trail. A page's share text and `og:url` are read since #884.
 
 **Dec 2: 167 pages were shared as a bare link, with no picture (#882).** The same
 read of the tags on all 904 sitemap pages found 167 with no `og:image`: every
