@@ -11,6 +11,11 @@ import { starterDraft, starterDraftCount, buildDraft, starterVariantCount, type 
 import StarterDraftBuilder from '@/components/StarterDraftBuilder'
 import { clearToolDraft, readToolDraft, TOOL_LABELS, type ToolId } from '@/lib/tool-draft'
 import { markActivated } from '@/lib/activation'
+import { connectErrorMessage } from '@/lib/connect-errors'
+import {
+  SETUP_RETURN_PARAMS, clearSetupReturnCookie, clearStoredSetup, parseSetupSnapshot,
+  readStoredSetup, setSetupReturnCookie, writeStoredSetup,
+} from '@/lib/setup-state'
 import {
   CalendarDays, Check, FileText, Globe, Hand, Lightbulb, Link2,
   Mailbox, PartyPopper, PenLine, Rocket, Smartphone, TrendingUp, Users,
@@ -94,6 +99,14 @@ const OAUTH_ROUTES: Record<string, string> = {
   twitter:  '/api/accounts/twitter/connect',
 }
 
+// What happens when they press Connect, said before they press it.
+function connectHint(p: { id: string; label: string; connect: ConnectKind }): string {
+  if (p.id === 'discord')  return "Takes you to Discord to add SocialMate to your server. Pick a channel and you're back here."
+  if (p.id === 'mastodon') return 'Takes you to your server to say yes, then brings you straight back'
+  if (p.connect === 'modal') return 'Opens right here, so you stay on this page'
+  return `Takes you to ${p.label} to say yes, then brings you straight back`
+}
+
 // Send people straight to the thing they need rather than making them find it.
 // "Needs an app password" is only useful if you also say where app passwords
 // live, and that page is four levels into Bluesky's settings.
@@ -122,6 +135,14 @@ const STEPS = [
 // a topic and return a generic template with a one-click Skip; nobody who got
 // there saved a post. The drafts live in lib/starter-post.ts.
 
+// Local date and time from the pickers to an instant. Built from parts, which
+// avoids the Safari/Firefox disagreement over bare "YYYY-MM-DD HH:MM".
+function localTime(date: string, time: string): Date {
+  const [y, mo, d] = date.split('-').map(Number)
+  const [hh, mm]   = time.split(':').map(Number)
+  return new Date(y, (mo ?? 1) - 1, d ?? 1, hh ?? 9, mm ?? 0)
+}
+
 // Default the picker to tomorrow at 09:00 local. Far enough away to feel
 // deliberate, close enough that they see it happen.
 function defaultSchedule(): { date: string; time: string } {
@@ -130,23 +151,60 @@ function defaultSchedule(): { date: string; time: string } {
   return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: '09:00' }
 }
 
-export default function OnboardingInner({ initialReferralCode, leadWithTiktok }: {
+export default function OnboardingInner({ initialReferralCode, leadWithTiktok, returning }: {
   initialReferralCode: string | null
   leadWithTiktok: boolean
+  /** The address says this person is coming back into setup part-way. */
+  returning: boolean
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
 
   const [user, setUser] = useState<any>(null)
   const [step, setStep] = useState(1)
+  // A spinner instead of step 1 while someone is put back where they were.
+  const [restoring, setRestoring] = useState(returning)
+  // True until that is settled, so the passing step 1 is not counted as a visit.
+  // Declared before the tracking effects so it runs first.
+  const resumingRef = useRef(false)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (readStoredSetup() || ['connected', 'connect_error', 'upgraded'].some(key => params.has(key))) {
+      resumingRef.current = true
+      setRestoring(true)
+    }
+  }, [])
   // Where people fall out of the flow. Fires on every step change, so the
   // shape of the drop-off is visible rather than just the endpoints.
-  useEffect(() => { track('onboarding_step', { step }) }, [step])
+  useEffect(() => { if (!resumingRef.current) track('onboarding_step', { step }) }, [step])
   // Declared in FUNNEL_EVENTS since the funnel shipped but never fired anywhere,
   // so the top of onboarding had no denominator.
-  useEffect(() => { track('onboarding_started') }, [])
+  useEffect(() => { if (!resumingRef.current) track('onboarding_started') }, [])
+  // Each step starts at the top. Phones kept the last step's scroll position,
+  // which left the next heading above the screen.
+  const shownStep = useRef(1)
+  useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    window.scrollTo(0, 0)
+  }, [step])
+  // True once the saved place has been read, so defaults never overwrite it.
+  const [ready, setReady] = useState(false)
+  // Why the last connect did not happen, shown on the connect step.
+  const [connectError, setConnectError] = useState<string | null>(null)
+  // The browser is on its way to a consent screen; one tap is enough.
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    // Coming back with the browser's back button can restore this page as it was.
+    const back = () => setLeaving(false)
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  }, [])
   const [displayName, setDisplayName] = useState('')
   const [irisOptIn, setIrisOptIn] = useState(true)
+  // Whether the person pressed the newsletter box here. Without a press, a "no"
+  // already on record is never written over.
+  const irisTouched = useRef(false)
   const [selectedPlatform, setSelectedPlatform] = useState('')
   const [starterPost, setStarterPost] = useState('')
   const [draftIndex, setDraftIndex] = useState(0)
@@ -214,6 +272,24 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
+  // The starter post is shown whole, not cut off inside a five-line box.
+  const starterRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    const el = starterRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [starterPost, step, restoring])
+  // Keep the place, so a reload, a dropped tab or a consent screen that comes
+  // back as a fresh page does not restart setup (lib/setup-state.ts).
+  useEffect(() => {
+    if (!ready || !user || step > 4) return
+    writeStoredSetup({
+      userId: user.id, savedAt: Date.now(), step, name: displayName, goal: onboardingGoal,
+      irisOptIn, irisTouched: irisTouched.current, platform: selectedPlatform,
+      connected: connectionDetected, quickMode, post: starterPost, date: scheduleDate, time: scheduleTime,
+    })
+  }, [ready, user, step, displayName, onboardingGoal, irisOptIn, selectedPlatform, connectionDetected, quickMode, starterPost, scheduleDate, scheduleTime])
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const checkConnectionRef = useRef<(() => Promise<boolean>) | null>(null)
 
@@ -222,50 +298,144 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
     setTimeout(() => setToast(null), 4000)
   }
 
+  const initStarted = useRef(false)
   useEffect(() => {
+    // Once. The return params are stripped below with replaceState, which Next
+    // also reports to useSearchParams, so this must never run a second time.
+    if (initStarted.current) return
+    initStarted.current = true
+
     const init = async () => {
+      const params = new URLSearchParams(window.location.search)
+      const upgraded = params.get('upgraded') === 'true'
+      const returnedWith = LIVE_PLATFORMS.find(p => p.id === params.get('connected'))?.id
+      const returnedError = params.get('connect_error')
+
       const { data: { user: authUser } } = await supabase.auth.getUser()
-      if (!authUser) { router.push('/login'); return }
-      setUser(authUser)
-      setDisplayName(authUser.email?.split('@')[0] || '')
+      if (!authUser) { router.push('/login?redirect=/onboarding'); return }
 
-      const { data: settings } = await supabase
+      const { data: settings, error: settingsError } = await supabase
         .from('user_settings')
-        .select('plan')
+        .select('plan, onboarding_completed, iris_opt_in, display_name')
         .eq('user_id', authUser.id)
-        .single()
+        .maybeSingle()
+      if (settingsError) console.warn('[onboarding] settings read failed:', settingsError.message)
 
+      const finished = settings?.onboarding_completed === true
+      // Setup is already done: Stripe's cancel link, an old email or the back
+      // button can still land here, and running it again overwrites choices.
+      if (finished && !upgraded) {
+        clearStoredSetup()
+        clearSetupReturnCookie()
+        // Only leave once the dashboard will keep them, or the two loop.
+        if (await markActivated(authUser.id)) {
+          setRestoring(true)
+          router.replace('/dashboard')
+          return
+        }
+      }
+
+      const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>
+      const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+      const knownName = text(settings?.display_name) || text(meta.full_name) || text(meta.name) || authUser.email?.split('@')[0] || ''
+      // A "no" given on the signup form or since shows here as an empty box.
+      const newsletterBefore = meta.newsletter_opted_in !== false && settings?.iris_opt_in !== false
+      const saved = parseSetupSnapshot(readStoredSetup(), authUser.id, Date.now())
+
+      setUser(authUser)
+      setDisplayName(saved?.name || knownName)
+      irisTouched.current = saved?.irisTouched ?? false
+      setIrisOptIn(saved?.irisTouched ? saved.irisOptIn : newsletterBefore)
       if (settings?.plan && settings.plan !== 'free') {
         // Was `as 'pro' | 'agency'`, which is false for an annual subscriber —
         // the runtime value is 'pro_annual'. Nothing downstream depended on it,
         // but the cast invited the next reader to compare it against 'pro'.
         setUpgradedPlan(normalizePlan(settings.plan))
       }
-
-      const upgraded = searchParams.get('upgraded')
-      const stepParam = searchParams.get('step')
-      if (upgraded === 'true' && stepParam) {
-        setUpgradedPlan('pro')
-        setStep(parseInt(stepParam))
+      if (saved) {
+        setOnboardingGoal(saved.goal)
+        setSelectedPlatform(saved.platform)
+        setConnectionDetected(saved.connected)
+        setQuickMode(saved.quickMode)
+        if (saved.post) {
+          lastGenerated.current = saved.post
+          setStarterPost(saved.post)
+          const fromTool = readToolDraft()
+          if (fromTool && fromTool.text === saved.post) setToolDraftFrom(fromTool.tool)
+        }
+        // A saved time that has passed would send the post at once.
+        if (saved.date && saved.time && localTime(saved.date, saved.time).getTime() > Date.now()) {
+          setScheduleDate(saved.date)
+          setScheduleTime(saved.time)
+        }
       }
+
+      let resumed = false
+      if (upgraded) {
+        const stepParam = Number(params.get('step'))
+        // Setup saved before checkout opened; saving again would write defaults over it.
+        if (finished) setHasFinished(true)
+        setUpgradedPlan('pro')
+        setStep(stepParam >= 1 && stepParam <= 5 ? stepParam : 5)
+        resumed = true
+      } else if (returnedWith) {
+        // Discord comes by way of /accounts (a channel is picked there), which
+        // has already recorded the connect.
+        if (returnedWith !== 'discord') track('connect_succeeded', { platform: returnedWith })
+        void markActivated(authUser.id)
+        setSelectedPlatform(returnedWith)
+        setConnectionDetected(true)
+        setStep(saved?.quickMode ? 5 : 4)
+        resumed = true
+      } else if (returnedError) {
+        const [prefix, ...reason] = returnedError.split('_')
+        const platform = LIVE_PLATFORMS.find(p => p.id === prefix)?.id || saved?.platform || ''
+        track('connect_failed', { platform: platform || 'unknown', reason: reason.join('_') || returnedError })
+        setSelectedPlatform(platform)
+        setConnectionDetected(false)
+        setConnectError(connectErrorMessage(returnedError, {
+          until: params.get('until'), limit: params.get('limit'), plan: params.get('plan'),
+        }))
+        setStep(platform ? 3 : 2)
+        resumed = true
+      } else if (saved) {
+        setStep(saved.step === 3 && !saved.platform ? 2 : saved.step)
+        resumed = saved.step > 1
+      }
+
+      // Read once. Left in the address, a reload would replay them.
+      if (params.has('connected') || returnedError) {
+        const url = new URL(window.location.href)
+        SETUP_RETURN_PARAMS.forEach(key => url.searchParams.delete(key))
+        window.history.replaceState(null, '', url.pathname + url.search)
+        clearSetupReturnCookie()
+      }
+
+      const heldBack = resumingRef.current
+      resumingRef.current = false
+      if (heldBack && !resumed) {
+        track('onboarding_started')
+        track('onboarding_step', { step: 1 })
+      }
+      setRestoring(false)
+      setReady(true)
     }
-    init()
-  }, [router, searchParams])
+
+    init().catch(err => {
+      console.error('[onboarding] could not start:', err)
+      resumingRef.current = false
+      setRestoring(false)
+    })
+  }, [router])
 
   // Poll for connected account while on step 3.
   //
-  // This used to give up after 90 seconds, which is shorter than the task takes.
-  // Connecting means leaving for another tab, finding your platform among seven,
-  // and completing OAuth - and for Bluesky, generating an app password on a
-  // different service entirely. Three minutes is normal. People were coming back
-  // having genuinely connected, to a tab that had stopped listening and offered
-  // no way to say so, where the widest button on screen was "Skip for now".
-  //
-  // 38 of 72 accounts finished onboarding; 12 ever connected anything.
-  //
-  // Three changes: the window is long enough to finish in, returning to the tab
-  // re-checks immediately (which is the actual moment of truth), and there is a
-  // manual check for when both of those somehow miss.
+  // This used to give up after 90 seconds, which is shorter than the task takes
+  // (Bluesky means making an app password on another site first). 38 of 72
+  // accounts finished onboarding; 12 ever connected anything. So the window is
+  // long, coming back to the tab re-checks at once, and there is a manual check.
+  // A consent screen now comes back through proxy.ts instead; this catches a
+  // connect made another way (a form here, another tab, the back button).
   useEffect(() => {
     if (step !== 3 || !selectedPlatform) return
     let stopped = false
@@ -354,22 +524,26 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
     if (hasFinished) return
     setHasFinished(true)
     setSaving(true)
+    clearStoredSetup()
+    clearSetupReturnCookie()
     track('onboarding_completed', {
       platform: selectedPlatform || 'none',
       connected: !!connectionDetected,
     })
 
-    const { data: currentSettings } = await supabase
+    const { data: currentSettings, error: readError } = await supabase
       .from('user_settings')
-      .select('onboarding_completed, ai_credits_remaining, earned_credits')
+      .select('onboarding_completed, ai_credits_remaining, earned_credits, iris_opt_in')
       .eq('user_id', user.id)
-      .single()
+      .maybeSingle()
+    if (readError) console.warn('[onboarding] settings read failed:', readError.message)
 
-    await supabase.from('profiles').update({
+    const { error: profileErr } = await supabase.from('profiles').update({
       full_name: displayName,
       display_name: displayName,
       onboarding_completed: true,
     }).eq('id', user.id)
+    if (profileErr) console.warn('[onboarding] profile update failed:', profileErr.message)
 
     const platforms = (selectedPlatform && connectionDetected) ? [selectedPlatform] : []
     // TikTok takes video, and the scheduler has no text path for it, so a text
@@ -389,8 +563,13 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
       display_name: displayName,
       default_platforms: platforms,
       onboarding_completed: true,
-      iris_opt_in: irisOptIn,
       ...(onboardingGoal ? { onboarding_goal: onboardingGoal } : {}),
+    }
+    // The newsletter box is written only when it was pressed here, or nothing is
+    // on record yet. Writing its value every time turned a "no" given on the
+    // signup form back into a yes.
+    if (irisTouched.current || currentSettings?.iris_opt_in == null) {
+      upsertPayload.iris_opt_in = irisOptIn
     }
 
     if (!currentSettings?.onboarding_completed) {
@@ -440,11 +619,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
     if (!content) {
       setSaveResult({ kind: 'none' })
     } else {
-      // Local date+time from the picker -> instant. Constructing from parts
-      // avoids the Safari/Firefox disagreement over bare "YYYY-MM-DD HH:MM".
-      const [y, mo, d] = scheduleDate.split('-').map(Number)
-      const [hh, mm]   = scheduleTime.split(':').map(Number)
-      const when = new Date(y, (mo ?? 1) - 1, d ?? 1, hh ?? 9, mm ?? 0)
+      const when = localTime(scheduleDate, scheduleTime)
       const valid = !Number.isNaN(when.getTime())
 
       const connected = textPlatforms.length > 0
@@ -519,21 +694,23 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
   // Start the connect for whatever they picked, from here.
   //
-  // The form platforms open inline. The OAuth ones have to leave for a consent
-  // screen - that part is unavoidable - but they open in a new tab so this page
-  // survives, and the existing poll picks the connection up on return. What
-  // does not happen any more is dumping someone on /accounts to re-find their
-  // platform among seven cards with no memory of what they just chose.
+  // The form platforms open inline. The rest leave for a consent screen, in this
+  // tab: a new one left people on the wrong copy of setup (lib/setup-state.ts).
+  // The place is already saved, and the cookie brings the connect back here.
   const startConnect = () => {
-    if (!platformData) return
+    if (!platformData || leaving) return
     track('connect_clicked', { platform: platformData.id })
+    setConnectError(null)
 
     if (platformData.connect === 'modal') { setInlineModal(platformData.id); return }
 
     const href = platformData.connect === 'invite'
       ? '/api/accounts/discord/bot-connect'
       : OAUTH_ROUTES[platformData.id]
-    if (href) window.open(href, '_blank', 'noopener,noreferrer')
+    if (!href) return
+    setSetupReturnCookie(platformData.id)
+    setLeaving(true)
+    window.location.assign(href)
   }
 
   // A form modal reporting success is a connection we know about immediately,
@@ -568,11 +745,14 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
           <span className="font-bold text-base tracking-tight">SocialMate</span>
         </div>
         <div className="flex items-center gap-4">
-          <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold">Step {step} of {STEPS.length}</span>
+          {!restoring && <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold">Step {step} of {STEPS.length}</span>}
           <button
             onClick={async () => {
               track('onboarding_skipped', { step })
-              if (user) await supabase.from('profiles').update({ onboarding_completed: true }).eq('id', user.id)
+              setReady(false)
+              clearStoredSetup()
+              clearSetupReturnCookie()
+              await markActivated(user?.id)
               router.push('/dashboard')
             }}
             className="text-xs text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white transition-colors font-semibold">
@@ -586,12 +766,18 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
         <div className="bg-gradient-to-r from-amber-400 to-amber-500 h-1 transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
       </div>
 
+      {restoring ? (
+        <div className="flex-1 flex items-center justify-center py-16">
+          <div role="status" aria-label="Loading your setup"
+            className="w-8 h-8 border-2 border-black/20 border-t-black dark:border-white/20 dark:border-t-white rounded-full animate-spin" />
+        </div>
+      ) : (<>
       {/* Step pills */}
       <div className="flex items-center justify-center gap-1 py-4 overflow-x-auto px-4">
         {STEPS.map((s, i) => (
           <div key={s.id} className="flex items-center gap-1 flex-shrink-0">
             <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-              step === s.id ? 'bg-black text-white' :
+              step === s.id ? 'bg-black text-white dark:bg-white dark:text-black' :
               step > s.id  ? 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400' :
                              'text-gray-300 dark:text-gray-600'
             }`}>
@@ -610,7 +796,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
           {/* ── STEP 1 — WELCOME ── */}
           {step === 1 && (
-            <div className="bg-surface border border-theme rounded-3xl p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
+            <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
               {referralCode && (
                 <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-4 py-3 mb-6 flex items-center gap-3">
                   <PartyPopper size={20} strokeWidth={1.75} className="text-emerald-600" />
@@ -632,7 +818,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                   onChange={e => setDisplayName(e.target.value)}
                   placeholder="Your name or brand..."
                   onKeyDown={e => e.key === 'Enter' && displayName.trim() && setStep(2)}
-                  className="w-full px-4 py-3 text-lg font-semibold text-center border border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 rounded-2xl focus:outline-none focus:border-black transition-all"
+                  className="w-full px-4 py-3 text-lg font-semibold text-center border border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 rounded-2xl focus:outline-none focus:border-black dark:focus:border-white transition-all"
                   autoFocus
                 />
               </div>
@@ -679,7 +865,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
               {/* Compact IRIS opt-in */}
               <button
                 type="button"
-                onClick={() => setIrisOptIn(v => !v)}
+                aria-pressed={irisOptIn}
+                onClick={() => { irisTouched.current = true; setIrisOptIn(v => !v) }}
                 className="w-full flex items-center gap-3 px-4 py-3 mb-5 rounded-2xl border border-gray-200 dark:border-gray-700 text-left hover:border-gray-300 dark:hover:border-gray-600 transition-all">
                 <div className={`w-4 h-4 flex-shrink-0 rounded border-2 flex items-center justify-center transition-all ${irisOptIn ? 'bg-amber-500 border-amber-500' : 'border-gray-300 dark:border-gray-600'}`}>
                   {irisOptIn && <Check size={10} strokeWidth={3} className="text-white" />}
@@ -691,14 +878,14 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
               <button
                 onClick={() => displayName.trim() ? setStep(2) : showToast('Enter your name to continue')}
-                className="w-full py-3.5 bg-black text-white text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150">
+                className="w-full py-3.5 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150">
                 Let's go →
               </button>
 
               <button
                 onClick={() => {
                   setQuickMode(true)
-                  setDisplayName(user?.email?.split('@')[0] || 'Friend')
+                  if (!displayName.trim()) setDisplayName(user?.email?.split('@')[0] || 'Friend')
                   setStep(2)
                 }}
                 className="w-full mt-3 py-2.5 text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors font-semibold">
@@ -709,7 +896,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
           {/* ── STEP 2 — PICK PLATFORM ── */}
           {step === 2 && (
-            <div className="bg-surface border border-theme rounded-3xl p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
+            <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
               <div className="text-center mb-8">
                 <Smartphone className="w-12 h-12 mx-auto mb-4" strokeWidth={1.5} />
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">Which platform do you mainly post on?</h2>
@@ -731,7 +918,11 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                     {group.items.map(p => (
                       <button
                         key={p.id}
-                        onClick={() => { setSelectedPlatform(p.id); setStep(3) }}
+                        onClick={() => {
+                          setSelectedPlatform(p.id)
+                          setConnectError(null); setCheckMissed(false); setPollExpired(false)
+                          setStep(3)
+                        }}
                         className="w-full flex items-center gap-4 p-4 rounded-2xl border-2 border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500 text-left transition-all group">
                         <PlatformGlyph id={p.id} size={22} className="flex-shrink-0" />
                         <div className="flex-1 min-w-0">
@@ -765,7 +956,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
           {/* ── STEP 3 — CONNECT ── */}
           {step === 3 && (
-            <div className="bg-surface border border-theme rounded-3xl p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
+            <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
               <div className="text-center mb-8">
                 <div className="mb-4 flex justify-center">{selectedPlatform ? <PlatformGlyph id={selectedPlatform} size={44} /> : <Link2 size={44} strokeWidth={1.5} />}</div>
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">
@@ -774,16 +965,24 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                 {connectionDetected ? (
                   <p className="text-green-600 dark:text-green-400 font-bold text-sm inline-flex items-center gap-1"><Check size={14} strokeWidth={2.5} /> Account connected — moving you along…</p>
                 ) : (
-                  <p className="text-gray-400 dark:text-gray-500 text-sm">Keep this tab open and come back when done.</p>
+                  <p className="text-gray-400 dark:text-gray-500 text-sm">
+                    {platformData?.connect === 'modal' ? 'Connect it right here.' : "You'll come right back here after."}
+                  </p>
                 )}
               </div>
 
               {connectionDetected ? (
                 <div className="flex justify-center py-4">
-                  <div className="w-6 h-6 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+                  <div className="w-6 h-6 border-2 border-black/20 border-t-black dark:border-white/20 dark:border-t-white rounded-full animate-spin" />
                 </div>
               ) : (
                 <>
+                  {connectError && (
+                    <div role="alert" className="mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900">
+                      <p className="text-xs font-bold text-red-700 dark:text-red-300">{connectError}</p>
+                      <p className="text-xs text-red-600 dark:text-red-400 mt-1">Try again, pick another platform, or skip for now.</p>
+                    </div>
+                  )}
                   {/* What this platform needs, said before they click, with a
                       direct link to go get it. Previously this step sent people
                       to /accounts in a new tab with no indication of which of
@@ -808,13 +1007,14 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
                   <button
                     onClick={startConnect}
-                    className="flex items-center justify-center gap-2 w-full py-4 mb-3 bg-black text-white text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150">
-                    <PlatformGlyph id={selectedPlatform} size={15} /> Connect {platformData?.label}
+                    disabled={leaving}
+                    className="flex items-center justify-center gap-2 w-full py-4 mb-3 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150 disabled:opacity-60">
+                    {leaving
+                      ? `Opening ${platformData?.label}…`
+                      : <><PlatformGlyph id={selectedPlatform} size={15} /> Connect {platformData?.label}</>}
                   </button>
                   <p className="text-xs text-center text-gray-400 dark:text-gray-500 mb-4">
-                    {platformData?.connect === 'modal'
-                      ? 'Opens right here — you will not lose this page'
-                      : 'Opens a consent screen · we detect it automatically when you come back'}
+                    {platformData && connectHint(platformData)}
                   </p>
 
                   {/* The escape hatch for when polling and the focus check both
@@ -835,7 +1035,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
                   {checkMissed && (
                     <p className="text-xs text-center text-amber-600 dark:text-amber-500 mb-3">
-                      Still not seeing it. Finish connecting in the other tab, then check again.
+                      Still not seeing it. Tap Connect to try again.
                     </p>
                   )}
                   {pollExpired && !checkMissed && (
@@ -876,7 +1076,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
             // who connect anything connect only TikTok (65 of 99, Nov 20, 2026),
             // and their first post is a video, so say that and go to the Studio.
             if (tiktokOnly) return (
-            <div className="bg-surface border border-theme rounded-3xl p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
+            <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
               <div className="text-center mb-6">
                 <Smartphone className="w-12 h-12 mx-auto mb-4" strokeWidth={1.5} />
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">Your first TikTok is a video</h2>
@@ -886,13 +1086,13 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                 </p>
               </div>
               <button onClick={() => { setStarterPost(''); setStep(5) }}
-                className="w-full py-3.5 bg-black text-white text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150">
+                className="w-full py-3.5 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150">
                 Next →
               </button>
             </div>
             )
             return (
-            <div className="bg-surface border border-theme rounded-3xl p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
+            <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
               <div className="text-center mb-6">
                 <PenLine className="w-12 h-12 mx-auto mb-4" strokeWidth={1.5} />
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">Your first post is ready</h2>
@@ -923,6 +1123,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                   </span>
                 </div>
                 <textarea
+                  ref={starterRef}
                   value={starterPost}
                   onChange={e => setStarterPost(e.target.value)}
                   rows={5}
@@ -930,33 +1131,24 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                 />
               </div>
 
-              {tiktokOnly ? (
-                <div className="mb-5 rounded-2xl border border-pink-200 dark:border-pink-900 bg-pink-50 dark:bg-pink-950/20 px-4 py-3">
-                  <p className="text-xs text-pink-700 dark:text-pink-300">
-                    TikTok takes video, not text, so this starter will be saved as a draft. To post on TikTok, upload a video in TikTok Studio.
-                  </p>
-                  <Link href="/tiktok/studio"
-                    className="inline-flex items-center mt-2 text-xs font-bold text-pink-600 dark:text-pink-400 hover:underline">
-                    Open TikTok Studio →
-                  </Link>
-                </div>
-              ) : canScheduleText ? (
+              {canScheduleText ? (
                 <div className="mb-5">
                   <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide block mb-2">
                     When should it go out?
                   </label>
-                  <div className="flex gap-3">
+                  {/* Stacked on narrow phones: side by side, the time box ran off the screen. */}
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-[minmax(0,1fr)_9rem] gap-3">
                     <input
                       type="date"
                       value={scheduleDate}
                       onChange={e => setScheduleDate(e.target.value)}
-                      className="flex-1 px-4 py-3 text-sm border border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 rounded-2xl focus:outline-none focus:border-black transition-all"
+                      className="w-full min-w-0 px-4 py-3 text-sm border border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark] rounded-2xl focus:outline-none focus:border-black dark:focus:border-white transition-all"
                     />
                     <input
                       type="time"
                       value={scheduleTime}
                       onChange={e => setScheduleTime(e.target.value)}
-                      className="w-36 px-4 py-3 text-sm border border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 rounded-2xl focus:outline-none focus:border-black transition-all"
+                      className="w-full min-w-0 px-4 py-3 text-sm border border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark] rounded-2xl focus:outline-none focus:border-black dark:focus:border-white transition-all"
                     />
                   </div>
                   <p className="text-xs text-gray-400 dark:text-gray-500 mt-1.5">
@@ -990,7 +1182,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                 </button>
                 <button onClick={() => setStep(5)}
                   disabled={!starterPost.trim()}
-                  className="flex-1 py-3 bg-black text-white text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150 disabled:opacity-40">
+                  className="flex-1 py-3 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150 disabled:opacity-40">
                   {canScheduleText ? 'Schedule it →' : 'Save as draft →'}
                 </button>
               </div>
@@ -1005,7 +1197,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
           {/* ── STEP 5 — DONE ── */}
           {step === 5 && (
-            <div className="bg-surface border border-theme rounded-3xl p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in text-center">
+            <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in text-center">
               {searchParams.get('upgraded') === 'true' && (
                 <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-2xl px-4 py-3 mb-6 flex items-center gap-3 text-left">
                   <PartyPopper size={20} strokeWidth={1.75} className="text-green-600" />
@@ -1040,6 +1232,37 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                 </div>
               </div>
 
+              {/* Both this and Go to Dashboard below are pure navigation. The
+                  save runs on arrival at this step, so neither button can be
+                  the thing that decides whether the account was written. They
+                  are held until it settles, because leaving mid-write is exactly
+                  how the starter post used to disappear. This one sits above the
+                  upgrade offer: below it, a phone never showed it. */}
+              {saving ? (
+                <div className="flex items-center justify-center gap-3 w-full py-4 mb-5 bg-violet-600/40 text-white text-sm font-extrabold rounded-2xl">
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Setting up your account…
+                </div>
+              ) : (
+                // The draft itself, in Compose, where it can be sent once a
+                // platform is connected. /drafts could only list it.
+                <Link href={didSchedule ? '/calendar'
+                  : didDraft ? (saveResult?.postId ? `/compose?draft=${saveResult.postId}` : '/drafts')
+                  : toolDraftWaiting ? '/compose?from=tool'
+                  : tiktokFirst ? '/tiktok/studio?from=onboarding' : '/compose'}
+                  className="flex items-center justify-center gap-2 w-full py-4 mb-5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold rounded-2xl transition-all">
+                  {didSchedule
+                    ? <><CalendarDays size={14} strokeWidth={2} /> View Your Scheduled Post →</>
+                    : didDraft
+                    ? <><FileText size={14} strokeWidth={2} /> Open Your Draft →</>
+                    : toolDraftWaiting
+                    ? <><PenLine size={14} strokeWidth={2} /> Schedule Your Post →</>
+                    : tiktokFirst
+                    ? <><Smartphone size={14} strokeWidth={2} /> Make Your First TikTok →</>
+                    : <><PenLine size={14} strokeWidth={2} /> Write Your First Post →</>}
+                </Link>
+              )}
+
               {/* Upgrade CTA — only if still on free */}
               {!isUpgraded && (
                 <div className="border-2 border-amber-400 bg-amber-50 dark:bg-amber-950/20 rounded-2xl p-5 mb-5 text-left">
@@ -1062,7 +1285,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
                           onChange={e => { setCouponInput(e.target.value.toUpperCase()); setCouponError(null) }}
                           onKeyDown={e => e.key === 'Enter' && applyCoupon()}
                           placeholder="Coupon code?"
-                          className="flex-1 text-xs bg-white dark:bg-gray-900 border border-amber-200 dark:border-amber-800 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-400 dark:text-gray-100"
+                          className="flex-1 min-w-0 text-xs bg-white dark:bg-gray-900 border border-amber-200 dark:border-amber-800 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-400 dark:text-gray-100"
                         />
                         <button onClick={applyCoupon} disabled={couponValidating || !couponInput.trim()}
                           className="px-3 py-2 bg-amber-100 dark:bg-amber-900/40 hover:bg-amber-200 disabled:opacity-50 text-amber-800 dark:text-amber-300 text-xs font-semibold rounded-xl transition-colors">
@@ -1085,48 +1308,18 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
               {/* SM-Give */}
               <div className="rounded-2xl p-5 mb-6 text-left bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
-                <p className="text-sm font-extrabold text-amber-800 mb-2">Every plan powers something bigger 🧡</p>
-                <p className="text-xs text-amber-700 leading-relaxed mb-3">
+                <p className="text-sm font-extrabold text-amber-800 dark:text-amber-300 mb-2">Every plan powers something bigger 🧡</p>
+                <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed mb-3">
                   2% of every subscription goes to SM-Give — funding school supplies, baby essentials, and care packages for people experiencing homelessness. When you upgrade, you're not just getting more features.
                 </p>
-                <Link href="/give" className="text-xs font-bold text-amber-800 underline underline-offset-2 hover:text-amber-900 transition-colors">
+                <Link href="/give" className="text-xs font-bold text-amber-800 dark:text-amber-300 underline underline-offset-2 hover:text-amber-900 transition-colors">
                   Learn more →
                 </Link>
               </div>
 
-              {/* Both of these are now pure navigation. The save runs on
-                  arrival at this step, so neither button can be the thing that
-                  decides whether the account was written. They are held until
-                  it settles, because leaving mid-write is exactly how the
-                  starter post used to disappear. */}
-              {saving ? (
-                <div className="flex items-center justify-center gap-3 w-full py-4 mb-3 bg-violet-600/40 text-white text-sm font-extrabold rounded-2xl">
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Setting up your account…
-                </div>
-              ) : (
-                // The draft itself, in Compose, where it can be sent once a
-                // platform is connected. /drafts could only list it.
-                <Link href={didSchedule ? '/calendar'
-                  : didDraft ? (saveResult?.postId ? `/compose?draft=${saveResult.postId}` : '/drafts')
-                  : toolDraftWaiting ? '/compose?from=tool'
-                  : tiktokFirst ? '/tiktok/studio?from=onboarding' : '/compose'}
-                  className="flex items-center justify-center gap-2 w-full py-4 mb-3 bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold rounded-2xl transition-all">
-                  {didSchedule
-                    ? <><CalendarDays size={14} strokeWidth={2} /> View Your Scheduled Post →</>
-                    : didDraft
-                    ? <><FileText size={14} strokeWidth={2} /> Open Your Draft →</>
-                    : toolDraftWaiting
-                    ? <><PenLine size={14} strokeWidth={2} /> Schedule Your Post →</>
-                    : tiktokFirst
-                    ? <><Smartphone size={14} strokeWidth={2} /> Make Your First TikTok →</>
-                    : <><PenLine size={14} strokeWidth={2} /> Write Your First Post →</>}
-                </Link>
-              )}
-
               <Link href="/dashboard?welcome=1"
                 aria-disabled={saving}
-                className={`block text-center w-full py-3.5 bg-black text-white text-sm font-bold rounded-2xl transition-all ${
+                className={`block text-center w-full py-3.5 bg-black text-white dark:bg-transparent dark:border dark:border-gray-600 text-sm font-bold rounded-2xl transition-all ${
                   saving ? 'opacity-50 pointer-events-none' : 'hover:opacity-80'
                 }`}>
                 Go to Dashboard →
@@ -1140,6 +1333,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
         </div>
       </div>
+      </>)}
 
       {toast && (
         <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }}
@@ -1152,8 +1346,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
 
       {/* The same connect forms /accounts uses, mounted here so connecting
           never requires leaving onboarding. Mastodon has no onSuccess because
-          its flow redirects out to the user's instance for OAuth; the step 3
-          poll catches that one on return, same as the OAuth platforms. */}
+          it leaves for the person's own server and comes back through
+          proxy.ts, like the other consent screens. */}
       {inlineModal === 'bluesky' && (
         <BlueskyConnectModal
           onSuccess={() => onInlineConnected('bluesky')}
@@ -1167,7 +1361,10 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok }:
         />
       )}
       {inlineModal === 'mastodon' && (
-        <MastodonConnectModal onClose={() => setInlineModal(null)} />
+        <MastodonConnectModal
+          onClose={() => setInlineModal(null)}
+          onLeaving={() => { setSetupReturnCookie('mastodon'); setLeaving(true) }}
+        />
       )}
     </div>
   )

@@ -38,17 +38,23 @@ function OnboardingSkeleton() {
 // measured CLS (0.33, "Poor") and, since it sits above the largest painted
 // element, likely inflated LCP too. Reading the cookie here means server and
 // client agree on the very first render — no mismatch, no post-mount shift.
-export default async function Onboarding() {
+export default async function Onboarding({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const cookieStore = await cookies()
   const initialReferralCode = cookieStore.get('ref_code')?.value || null
   // Read here for the same reason: the platform list is in its final order on
   // the first paint. Set by app/auth/callback for accounts that first landed
   // on a TikTok page.
   const leadWithTiktok = cookieStore.get(ONBOARDING_LEAD_COOKIE)?.value === 'tiktok'
+  // Someone coming back from a consent screen or checkout gets a spinner until
+  // their place is restored, not a flash of step 1.
+  const params = await searchParams
+  const returning = ['connected', 'connect_error', 'upgraded'].some(key => params[key] !== undefined)
 
   return (
     <Suspense fallback={<OnboardingSkeleton />}>
-      <OnboardingInner initialReferralCode={initialReferralCode} leadWithTiktok={leadWithTiktok} />
+      <OnboardingInner initialReferralCode={initialReferralCode} leadWithTiktok={leadWithTiktok} returning={returning} />
     </Suspense>
   )
 }

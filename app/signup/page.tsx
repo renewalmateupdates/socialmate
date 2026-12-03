@@ -8,7 +8,7 @@ import { track, trackOnce } from '@/lib/analytics'
 import { isDisposableEmail } from '@/lib/disposable-email-domains'
 import { suggestEmailFix, inboxLinkFor } from '@/lib/email-help'
 import { readBrowserAttribution } from '@/lib/attribution-client'
-import { safeRedirectPath } from '@/lib/new-account'
+import { safeRedirectPath, setNewsletterNoCookie } from '@/lib/new-account'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import { useI18n } from '@/contexts/I18nContext'
 import AuthShell from '@/components/instrument/AuthShell'
@@ -129,6 +129,7 @@ function SignupForm() {
     setGoogleNeedsTos(false)
     setGoogleLoading(true)
     setError('')
+    setNewsletterNoCookie(!newsletterOptIn)
     const callbackUrl = redirectTo
       ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectTo)}`
       : `${window.location.origin}/auth/callback`
@@ -178,6 +179,8 @@ function SignupForm() {
     if (password.length < 6) { setError('Password must be at least 6 characters'); return }
     if (password !== confirmPassword) { setError('Passwords do not match'); return }
     setLoading(true)
+    // This form carries the box itself; forget a "no" from an abandoned Google press.
+    setNewsletterNoCookie(false)
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
