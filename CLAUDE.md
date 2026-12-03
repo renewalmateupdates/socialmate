@@ -857,7 +857,30 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #885 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #886 are merged.
+
+**Dec 2: Google's first email about the YouTube verification (#886).** It came
+Nov 30 (3:39 PM Eastern, signed by google.com) and asks for a reply from
+socialmatehq@gmail.com, or a Cloud Console update, before the review goes on.
+Joshua sent screenshots of it on Dec 2; the submission was audited against its
+checklist that evening (the list and the reply are in `YOUTUBE_SETUP.md`).
+- **Covered:** scope justification, the demo video, a live app, and the privacy
+  policy's data access, use, protection, retention and deletion, and Limited
+  Use statement. Both scopes are sensitive, so no CASA; the AI/ML and data
+  portability items don't apply.
+- **Gaps:** `/privacy` never said who receives YouTube data (one Data Transfer
+  sentence added in #886, live that evening, and a test holds it), and the submission had no test
+  credentials or steps to reach the integration (it had only offered a
+  reviewer login on request).
+- **Not sent yet.** The reply is drafted in `YOUTUBE_SETUP.md`. It goes from
+  Joshua's Gmail with the reviewer login's password, which only he types, and
+  never through Gmail's suggested one-tap replies (one withdraws the request).
+  The login must be in `YOUTUBE_REVIEWER_EMAILS` (Vercel) to see the Connect
+  button; a session can't read Vercel, so that is unchecked.
+- **A wording limit:** the policy's "OAuth tokens ... are stored encrypted at
+  rest" holds because the database's storage is encrypted (Supabase, on AWS).
+  The code does no separate encryption of token columns, so don't write copy
+  that says the app encrypts tokens itself.
 
 **Dec 3: X cards carried the home page's words, and 11 public pages shared as
 the home page (#884).** Found by reading the share tags of all 904 sitemap pages

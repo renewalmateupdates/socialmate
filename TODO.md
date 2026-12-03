@@ -12,7 +12,19 @@ gone. The November update email finished Nov 18; Resend's Receiving tab no
 longer needs a look, because Resend keeps mail only 30 days and the Aug 30
 replies expired long ago.)
 
-1. **Two client secrets on the YouTube login client (Nov 28).** Google flags
+1. **Reply to Google's YouTube verification email (came Nov 30, not sent
+   yet).** Google's team wants a reply from socialmatehq@gmail.com before the
+   review goes on. It checks working test credentials and the steps to reach
+   YouTube in the app, which the Nov 29 submission only offered on request. The
+   reply is drafted in `YOUTUBE_SETUP.md` ("The reply to Google's first
+   email").
+   - Check the reviewer login in the draft is in `YOUTUBE_REVIEWER_EMAILS`
+     (Vercel; a redeploy applies a change), then sign in as it in a private
+     window: Accounts shows Connect on the YouTube card.
+   - Paste the draft into Gmail's Reply and type the password in. Don't press
+     Gmail's suggested one-tap replies; one of them withdraws the request.
+   - After Google approves, change that login's password.
+2. **Two client secrets on the YouTube login client (Nov 28).** Google flags
    "SocialMate Web" (Google Auth Platform > Clients) for having two enabled
    secrets. Both were made Nov 17, at 10:33 PM and 11:10 PM Eastern.
    - Vercel's `YOUTUBE_CLIENT_SECRET` is one of them. `.env.local` doesn't have
