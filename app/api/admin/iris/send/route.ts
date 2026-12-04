@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { listAllAuthUsers, oldestFirst, selectAll } from '@/lib/admin-metrics'
 import { buildIrisEmailHtml as buildHtml } from '@/lib/iris-email'
 import { Resend } from 'resend'
-import { REPLY_TO } from '@/lib/mail'
+import { REPLY_TO, logIfRejected } from '@/lib/mail'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY) }
 
@@ -103,14 +103,15 @@ export async function POST(req: Request) {
       // replyTo; this manually-triggered admin send was missed in the Aug 30
       // "reply-to on every sender" sweep -- socialmate.studio has no mailbox,
       // so a reply to any of these went nowhere.
-      await resend.batch.send(chunk.map(to => ({
+      // A refused batch comes back as `error`, it is not thrown.
+      const { error } = await logIfRejected('admin iris send batch', resend.batch.send(chunk.map(to => ({
         from: 'Joshua @ SocialMate <noreply@socialmate.studio>',
         replyTo: REPLY_TO,
         to,
         subject,
         html: buildHtml({ edition, subject, intro, whatShipped: whatShipped ?? '', realNumbers: realNumbers ?? '', whatsNext: whatsNext ?? '', closing: closing ?? '', recipientEmail: to }),
-      })))
-      sent += chunk.length
+      }))))
+      if (!error) sent += chunk.length
     } catch (err) {
       console.error('IRIS batch send error:', err)
     }
