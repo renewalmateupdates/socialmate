@@ -922,7 +922,22 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #894 are merged.
+**Pick up here (updated Dec 4, 2026).** #786 through #895 are merged.
+
+**Dec 4: the sign-in screens no longer leave people stuck (#895).** The
+sign-in half of the Dec 3 polish list.
+- /login sends a signed-in visitor on (`lib/login-forward.ts` stops a bounce
+  loop), and asks for the 2FA code instead if one is set up and not entered.
+  /invite on the wrong account signs out first, since /login would otherwise
+  forward them straight back.
+- "Confirm your email" says an existing account gets no email; a wrong password
+  points at Google; app browsers (TikTok, Instagram and so on) get a note above
+  the Google button; /login's sign-up link keeps `?redirect=`.
+- Team invites are stored lowercase: an invite typed with capitals could never
+  be accepted (none had been).
+- Left: email confirmation and magic links drop `?redirect=` (the Supabase
+  template doesn't pass it), and 2FA is still enforced only on /login.
+- `scripts/test-sign-in-screens.mjs` holds it.
 
 **Dec 3, night: the Sunday newsletter no longer uses up the day first (#894).**
 Joshua: "Yes, move it".
