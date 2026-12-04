@@ -897,7 +897,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   room at the bottom (`.cookie-room`), scroll the answer into view, and check at
   320 px with the bar unanswered.
 
-**From: December 3, 2026: setup scheduled first posts that could only fail**
+**From: December 3, 2026: setup scheduled first posts that could only fail (#893)**
 
 - **"Connected" means a post could go out.** A Telegram bot or a Discord sign-in
   with no channel counted, so setup scheduled a post with nowhere to go, and X
@@ -913,9 +913,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #892 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #893 are merged.
 
-**Dec 3, night: no first post that can only fail.** The second find of the
+**Dec 3, night: no first post that can only fail (#893).** The second find of the
 sign-up pass.
 - Discord and Telegram now need a channel everywhere the "can it go out?"
   check runs (post routes, Dashboard, Queue, streak). The refusal says where
