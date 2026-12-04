@@ -19,6 +19,7 @@ import { Building2, CheckCircle2, Plug, Rocket, Smartphone, Unlock, Zap } from '
 import { YOUTUBE_DISCONNECT_NOTE } from '@/lib/youtube'
 import { connectErrorMessage } from '@/lib/connect-errors'
 import { clearSetupReturnCookie, readSetupReturnCookie } from '@/lib/setup-state'
+import { X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 
 // Built and working, waiting on Meta App Review (see lib/meta.ts).
 const META_PLATFORMS = ['instagram', 'facebook', 'threads']
@@ -659,12 +660,12 @@ function AccountsInner() {
                 const needsChannel =
                   DESTINATION_PLATFORMS.includes(justConnected) &&
                   !destinationPlatforms.has(justConnected)
-                // X is connectable on every plan but only *postable* on Pro+,
-                // because X bills us per tweet. Compose renders it as an upgrade
-                // link rather than a selectable platform for free users, so a
-                // free account whose only connection is X cannot publish at all.
-                // Two external accounts were sitting in exactly that state.
-                const xNeedsPro = justConnected === 'twitter' && plan === 'free'
+                // X is connectable on every plan, but posting takes Pro or a
+                // booster pack, because X bills us per post. Without either,
+                // Compose offers an upgrade link instead of X, so a free account
+                // whose only connection is X cannot publish at all. Two external
+                // accounts were sitting in exactly that state.
+                const xNeedsPro = justConnected === 'twitter' && !canPostToX(plan, twitterQuota?.boosterBalance)
                 const next =
                   xNeedsPro ? { href: '/pricing', cta: 'See Pro →',
                     sub: 'X charges per tweet, so posting to X needs Pro or an X Booster pack. Connecting a free platform like Bluesky, Mastodon or Discord gets you posting right now at no cost.' }
@@ -944,17 +945,25 @@ function AccountsInner() {
                         </div>
                       )}
 
-                      {account.platform === 'twitter' && plan === 'free' && !isConfirming && (
+                      {account.platform === 'twitter' && !canPostToX(plan, twitterQuota?.boosterBalance) && !isConfirming && (
                         <div className="mt-3 pt-3 border-t border-amber-200 dark:border-amber-800/50">
                           <p className="text-xs font-bold text-amber-700 dark:text-amber-400 mb-2">
-                            X posting needs Pro — X bills per tweet, so it is not on the free plan.
+                            {X_NEEDS_PRO_OR_BOOSTER} X bills per post, so Free has no monthly X posts.
                           </p>
-                          <Link
-                            href="/pricing"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 min-h-[36px] bg-amber-500 hover:bg-amber-400 text-white rounded-xl transition-colors"
-                          >
-                            See Pro →
-                          </Link>
+                          <div className="flex flex-wrap gap-2">
+                            <Link
+                              href={X_BOOSTER_HREF}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 min-h-[36px] bg-amber-500 hover:bg-amber-400 text-white rounded-xl transition-colors"
+                            >
+                              Get a pack →
+                            </Link>
+                            <Link
+                              href="/pricing"
+                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 min-h-[36px] border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-400 rounded-xl transition-colors hover:border-amber-500"
+                            >
+                              See Pro →
+                            </Link>
+                          </div>
                         </div>
                       )}
 

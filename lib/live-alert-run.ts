@@ -10,6 +10,8 @@ import { PAID_ONLY_PLATFORMS } from './campaigns'
 import { WAITING_NOTE, renderAlert, type AlertVars } from './live-alerts'
 import { postLimitFor, postsUsedThisMonth } from './post-limits'
 import { resolveWorkspacePlan } from './plan'
+import { boosterBalanceOf } from './x-booster'
+import { canPostToX } from './x-posting'
 import { deleteSub, ensureStreamOnlineSub } from './twitch'
 
 export interface LiveAlertRow {
@@ -40,8 +42,10 @@ export async function postLiveAlert(
   meta: { streamId: string | null; test: boolean },
 ): Promise<PostResult> {
   const plan = await resolveWorkspacePlan(db, alert.user_id, alert.workspace_id)
-  // X is Pro and up; a plan that changed since the alert was made drops it.
-  const platforms = alert.platforms.filter(p => plan !== 'free' || !PAID_ONLY_PLATFORMS.includes(p))
+  // X is Pro and up, or Free with booster posts; a change since the alert was
+  // made drops it.
+  const xAllowed = canPostToX(plan, plan === 'free' ? await boosterBalanceOf(db, alert.user_id) : 0)
+  const platforms = alert.platforms.filter(p => xAllowed || !PAID_ONLY_PLATFORMS.includes(p))
   if (!platforms.length) return { ok: false, error: 'None of this alert\'s platforms are on your plan.' }
 
   if (await postsUsedThisMonth(db, alert.user_id) >= postLimitFor(plan)) {

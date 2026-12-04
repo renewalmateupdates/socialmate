@@ -18,17 +18,21 @@ import assert from 'node:assert/strict'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(root, 'package.json'))
 const ts = require('typescript')
-const source = readFileSync(join(root, 'lib/campaigns.ts'), 'utf8')
-const { outputText } = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-})
-const mod = { exports: {} }
-new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
+// './x' resolves to lib/x.ts, as the app resolves it.
+function load(file) {
+  const { outputText } = ts.transpileModule(readFileSync(join(root, file), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  })
+  const mod = { exports: {} }
+  new Function('module', 'exports', 'require', outputText)(mod, mod.exports,
+    id => id.startsWith('./') ? load(`lib/${id.slice(2)}.ts`) : require(id))
+  return mod.exports
+}
 const {
   zonedTimeToUtc, localDayKey, campaignSlots, pickContent, postsPerWeek, validateCampaign,
   acceptRewrite, charLimitFor, normalizeStoreUrl, parseShopifyProducts, productMessage,
   linkTargets, shortLinkUrl, withTrackedLinks, campaignClicks,
-} = mod.exports
+} = load('lib/campaigns.ts')
 
 const NY = 'America/New_York'
 
@@ -105,7 +109,7 @@ const good = {
   end_date: '2026-12-01',
   messages: [{ text: '  Hello world  ' }, { text: '' }, { text: 'Second', image_url: 'javascript:alert(1)' }],
 }
-const ctx = { today: '2026-10-27', paidPlan: false, connected: ['bluesky', 'discord', 'twitter'] }
+const ctx = { today: '2026-10-27', xAllowed: false, connected: ['bluesky', 'discord', 'twitter'] }
 
 test('a good campaign comes back clean', () => {
   const r = validateCampaign(good, ctx)
@@ -119,8 +123,8 @@ test('validation refuses what the app cannot do', () => {
   assert.match(bad({ name: ' ' }).error, /name/)
   assert.match(bad({ platforms: ['tiktok'] }).error, /can't post to tiktok/)
   assert.match(bad({ platforms: ['mastodon'] }).error, /Connect mastodon/)
-  assert.match(bad({ platforms: ['twitter'] }).error, /Pro plan/)
-  assert.equal(bad({ platforms: ['twitter'] }, { ...ctx, paidPlan: true }).ok, true)
+  assert.match(bad({ platforms: ['twitter'] }).error, /X Booster/)
+  assert.equal(bad({ platforms: ['twitter'] }, { ...ctx, xAllowed: true }).ok, true)
   assert.match(bad({ days: [] }).error, /day of the week/)
   assert.match(bad({ days: [7, -1] }).error, /day of the week/)
   assert.match(bad({ times: ['25:00'] }).error, /time of day/)

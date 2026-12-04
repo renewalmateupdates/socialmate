@@ -12,6 +12,7 @@ import ComposeShortcut from '@/components/ComposeShortcut'
 import NotificationBell from '@/components/NotificationBell'
 import { useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { fetchJsonShared } from '@/lib/shared-fetch'
+import { X_BOOSTER_HREF } from '@/lib/x-posting'
 import UpgradeNudge from '@/components/UpgradeNudge'
 import { useI18n } from '@/contexts/I18nContext'
 import { SUPPORTED_LOCALES } from '@/lib/i18n'
@@ -1293,8 +1294,8 @@ function SidebarContent({
                     </div>
                   ) : (
                     <>
-                      <p className="text-xs font-semibold" style={{ color: 'var(--sidebar-muted)' }}>𝕏 posting is a Pro feature</p>
-                      <p className="text-xs mt-1" style={{ color: 'var(--sidebar-faint)' }}>X charges for every post, so it starts on Pro.</p>
+                      <p className="text-xs font-semibold" style={{ color: 'var(--sidebar-muted)' }}>𝕏 needs Pro or a pack</p>
+                      <p className="text-xs mt-1" style={{ color: 'var(--sidebar-faint)' }}>X charges for every post. <Link href={X_BOOSTER_HREF} className="underline">Get an X Booster pack</Link> or go Pro.</p>
                     </>
                   )}
                 </div>

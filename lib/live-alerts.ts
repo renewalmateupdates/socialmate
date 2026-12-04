@@ -1,10 +1,12 @@
 // Go-live alerts: when a Twitch channel starts streaming, post to the
 // creator's connected platforms.
 //
-// Pure logic with no imports, so the settings page can use it in the browser
-// and scripts/test-live-alerts.mjs can load it without a build. The Twitch API
+// Pure logic, so the settings page can use it in the browser and
+// scripts/test-live-alerts.mjs can load it without a build. The Twitch API
 // calls are in lib/twitch.ts, and the webhook signature check is in
 // lib/twitch-verify.ts because it needs node:crypto.
+
+import { X_NEEDS_PRO_OR_BOOSTER } from './x-posting'
 
 export const DEFAULT_TEMPLATE = '{name} is live on Twitch: {title}\n\n{url}'
 export const MAX_TEMPLATE_CHARS = 500
@@ -66,18 +68,19 @@ export function validateTemplate(raw: unknown): { ok: true; template: string } |
 
 /**
  * The platforms an alert may post to: ones SocialMate can post text to on its
- * own (`allowed`), that this person has connected, and X only on a paid plan.
+ * own (`allowed`), that this person has connected, and X only when they can
+ * post there (lib/x-posting.ts).
  */
 export function checkAlertPlatforms(
   raw: unknown,
-  ctx: { allowed: readonly string[]; connected: string[]; paidPlan: boolean; paidOnly: string[] },
+  ctx: { allowed: readonly string[]; connected: string[]; xAllowed: boolean; paidOnly: string[] },
 ): { ok: true; platforms: string[] } | { ok: false; error: string } {
   const platforms = Array.isArray(raw) ? Array.from(new Set(raw.filter((p): p is string => typeof p === 'string'))) : []
   if (!platforms.length) return { ok: false, error: 'Pick at least one place to post the alert.' }
   for (const p of platforms) {
     if (!ctx.allowed.includes(p)) return { ok: false, error: `Alerts can't post to ${p} yet.` }
     if (!ctx.connected.includes(p)) return { ok: false, error: `Connect ${p} on the Accounts page first.` }
-    if (ctx.paidOnly.includes(p) && !ctx.paidPlan) return { ok: false, error: 'Posting to X needs the Pro plan.' }
+    if (ctx.paidOnly.includes(p) && !ctx.xAllowed) return { ok: false, error: X_NEEDS_PRO_OR_BOOSTER }
   }
   return { ok: true, platforms }
 }

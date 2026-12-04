@@ -10,6 +10,8 @@ import { WAITING_NOTE, checkAlertPlatforms, validateTemplate } from '@/lib/live-
 import { postLiveAlert, syncChannelSubscription, type LiveAlertRow } from '@/lib/live-alert-run'
 import { channelInfo } from '@/lib/twitch'
 import { getSignedInUser } from '@/lib/mfa'
+import { boosterBalanceOf } from '@/lib/x-booster'
+import { canPostToX } from '@/lib/x-posting'
 
 async function currentUser() {
   const cookieStore = await cookies()
@@ -68,7 +70,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const check = checkAlertPlatforms(body.platforms, {
       allowed:   CAMPAIGN_PLATFORMS,
       connected: Array.from(new Set((accounts ?? []).map(a => a.platform as string))),
-      paidPlan:  plan !== 'free',
+      xAllowed:  canPostToX(plan, plan === 'free' ? await boosterBalanceOf(db, user.id) : 0),
       paidOnly:  PAID_ONLY_PLATFORMS,
     })
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 })

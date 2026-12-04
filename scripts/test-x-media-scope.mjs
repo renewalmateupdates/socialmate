@@ -22,6 +22,9 @@ const { outputText } = ts.transpileModule(source, {
 })
 const mod = { exports: {} }
 const stub = (id) => {
+  // X Booster posts aren't under test here (scripts/test-x-booster.mjs covers them).
+  if (id === '@/lib/x-booster') return {}
+  if (id === '@/lib/x-posting') return {}
   if (id === '@/lib/supabase-admin') return { getSupabaseAdmin: () => { throw new Error('no db in tests') } }
   if (id === '@/lib/plan') return { resolveWorkspacePlan: async () => 'free' }
   if (id === './retry') return { RetryablePublishError: class extends Error {} }

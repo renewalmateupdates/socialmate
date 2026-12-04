@@ -39,12 +39,13 @@ replies expired long ago.)
    is out. A low-cost first step: in Creator Studio, upload a video, Gemini reads it
    and proposes cuts and captions (AI credits), the cut happens in the browser
    (ffmpeg.wasm, no server video bills), then schedule it. Say go to plan it properly.
-2. **X Booster packs on Free (found Dec 4).** `/pricing` sells them with "No
-   subscription required" and the publisher spends a booster for a Free account,
-   but Compose (and campaigns and live alerts) never let Free pick X. No account
-   holds a booster balance, so nobody is stuck yet. Either let a Free account
-   with a booster pick X, or sell boosters to Pro and Agency only and change the
-   copy.
+
+## Decided (Dec 4, 2026)
+
+1. **A Free account with X Booster posts can post to X.** Joshua said "yes, do
+   it all" to a list that included this dead end, and Claude took the option
+   that keeps what /pricing already sells ("No subscription required"). The
+   other option, boosters for paid plans only, is still a small change.
 
 ## Decided (Nov 28, 2026)
 

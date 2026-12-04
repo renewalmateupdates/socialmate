@@ -100,7 +100,7 @@ const sections = [
     faqs: [
       {
         q: 'Why does X/Twitter cost extra?',
-        a: 'X charges us $0.01 per tweet on their API. That\'s their fee — not ours. To cover the cost, X posting is available on Pro and Agency plans only. Free users see an upgrade prompt when they try to select X in the composer. If you\'re on Pro, you get 150 tweets/month. Agency gets 400/month. Need more? X Booster packs let you add extra posts without upgrading (Spark: 50 posts/$1.99, up to Storm: 500/$19.99).',
+        a: 'X charges us $0.01 per tweet on their API. That\'s their fee, not ours. So the monthly X posts come with paid plans: Pro gets 150 a month and Agency gets 400. The free plan has none, but a one-time X Booster pack (Spark: 50 posts for $1.99, up to Storm: 500 for $19.99) lets a free account post to X. Packs also add extra posts on Pro and Agency.',
       },
       {
         q: 'Why is TikTok free (or so cheap)?',

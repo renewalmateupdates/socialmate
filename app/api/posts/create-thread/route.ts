@@ -14,6 +14,8 @@ import { publishToTwitter } from '@/lib/publish/twitter'
 import { canCreatePosts, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
 import { getSignedInUser } from '@/lib/mfa'
+import { boosterBalanceOf } from '@/lib/x-booster'
+import { canPostToX, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 
 // Real sequential thread publishing -- Post Now only. Thread Builder used to
 // submit each part as an independent scheduled post 30 seconds apart via
@@ -142,6 +144,19 @@ export async function POST(request: NextRequest) {
     }
 
     const plan = await resolveWorkspacePlan(getSupabaseAdmin(), user.id, resolvedWorkspaceId)
+
+    // Each part of a thread on X is its own tweet, so on Free it needs one
+    // booster post each (lib/x-posting.ts). A failed lookup holds nothing back.
+    if (threadPlatforms.includes('twitter') && plan === 'free') {
+      const boosters = await boosterBalanceOf(getSupabaseAdmin(), accountOwnerId)
+      if (boosters !== null && boosters < cleanParts.length) {
+        return NextResponse.json({
+          error: canPostToX(plan, boosters)
+            ? `This thread is ${cleanParts.length} posts on X, and you have ${boosters} booster ${boosters === 1 ? 'post' : 'posts'} left.`
+            : X_NEEDS_PRO_OR_BOOSTER,
+        }, { status: 400 })
+      }
+    }
 
     // Same approval check as /api/posts/create (PR #667). A thread publishes
     // immediately, so a role that needs approval cannot post one.
