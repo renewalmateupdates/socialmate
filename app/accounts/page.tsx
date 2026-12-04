@@ -471,6 +471,14 @@ function AccountsInner() {
     return () => { cancelled = true }
   }, [router, scopeId])
 
+  // Setup's last step links to #needs-channel-…, which only exists once the
+  // list has loaded, so scroll to it then.
+  useEffect(() => {
+    const hash = window.location.hash
+    if (loading || !hash.startsWith('#needs-channel-')) return
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' })
+  }, [loading])
+
   const handleDisconnect = async (id: string, platform: string) => {
     setDisconnecting(id)
 
@@ -552,11 +560,13 @@ function AccountsInner() {
     await refreshAccounts()
   }
 
-  const handleTelegramSuccess = async () => {
+  const handleTelegramSuccess = async (_username: string, channelSaved: boolean) => {
     track('connect_succeeded', { platform: 'telegram' })
     void markActivated()
     setShowTelegramModal(false)
-    showToast('Telegram bot connected successfully!', 'success')
+    // refreshAccounts reads accounts only, so the new channel is noted here.
+    if (channelSaved) setDestinationPlatforms(prev => new Set(prev).add('telegram'))
+    showToast(channelSaved ? 'Telegram connected. Posts go to your channel.' : 'Telegram bot connected. Add a channel so posts have somewhere to go.', 'success')
     await refreshAccounts()
   }
 

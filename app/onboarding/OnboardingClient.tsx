@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
-import { normalizePlan } from '@/lib/plan'
+import { normalizePlan, resolveWorkspacePlan } from '@/lib/plan'
+import { CHANNEL_PLATFORMS, connectionRowsFor, draftOnlyReason, type DraftOnlyReason } from '@/lib/connected-platforms'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { setScheduledTime } from '@/lib/post-schedule'
@@ -227,7 +228,9 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   // What actually happened when we tried to save. Step 5 reads this instead of
   // asserting success, because it used to claim "5 posts scheduled" after an
   // insert that never ran.
-  const [saveResult, setSaveResult] = useState<{ kind: 'scheduled' | 'draft' | 'none' | 'error'; detail?: string; postId?: string } | null>(null)
+  const [saveResult, setSaveResult] = useState<{ kind: 'scheduled' | 'draft' | 'none' | 'error'; why?: DraftOnlyReason | null; detail?: string; postId?: string } | null>(null)
+  // Why step 4's post can only be a draft on the platform picked, once checked.
+  const [draftCheck, setDraftCheck] = useState<{ platform: string; why: DraftOnlyReason | null } | null>(null)
   const [saving, setSaving] = useState(false)
   const [hasFinished, setHasFinished] = useState(false)
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null)
@@ -252,6 +255,24 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   // most of this page's CLS.
   const [referralCode] = useState<string | null>(initialReferralCode)
   const [onboardingGoal, setOnboardingGoal] = useState<string | null>(null)
+  // X needs Pro, and Discord and Telegram need a channel to post into. A first
+  // post that could not go out used to be "scheduled" anyway and fail at its
+  // time (lib/connected-platforms.ts).
+  const needsDraftCheck = connectionDetected && (selectedPlatform === 'twitter' || CHANNEL_PLATFORMS.includes(selectedPlatform))
+  const checkDraftOnly = async (): Promise<DraftOnlyReason | null> => {
+    if (!needsDraftCheck || !user) return null
+    const onX = selectedPlatform === 'twitter'
+    const plan = !onX || upgradedPlan !== 'free' ? upgradedPlan : await resolveWorkspacePlan(supabase, user.id)
+    const rows = onX ? null : await connectionRowsFor(supabase, user.id)
+    return draftOnlyReason(selectedPlatform, plan, rows)
+  }
+  useEffect(() => {
+    if (step !== 4 || !needsDraftCheck) return
+    let stale = false
+    void checkDraftOnly().then(why => { if (!stale) setDraftCheck({ platform: selectedPlatform, why }) })
+    return () => { stale = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, user, selectedPlatform, needsDraftCheck])
   // Arriving at step 4 should show a finished draft, not a form. Runs on the
   // step change only, so clearing the box by hand is not undone mid-edit.
   useEffect(() => {
@@ -622,7 +643,10 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       const when = localTime(scheduleDate, scheduleTime)
       const valid = !Number.isNaN(when.getTime())
 
-      const connected = textPlatforms.length > 0
+      // Scheduled only where it can go out; otherwise a draft that keeps its
+      // platform, so scheduling it later from Drafts is one step.
+      const why = textPlatforms.length > 0 ? await checkDraftOnly() : null
+      const schedule = textPlatforms.length > 0 && !why
       // A scheduled post with no time is one nothing can ever pick up, so an
       // unreadable picker value falls back to ten minutes from now.
       const sendAt = valid ? when.toISOString() : new Date(Date.now() + 10 * 60_000).toISOString()
@@ -630,15 +654,15 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
         user_id: user.id,
         content,
         platforms: textPlatforms,
-        status: connected ? 'scheduled' : 'draft',
+        status: schedule ? 'scheduled' : 'draft',
         // A draft has no destination, so a scheduled_at on it would only invite
         // the scheduler to sweep it up and stamp it failed.
-        scheduled_at: connected ? sendAt : null,
+        scheduled_at: schedule ? sendAt : null,
       }).select('id').maybeSingle()
 
       // A row inserted from the browser has no wake-up queued, so this first
       // post used to wait for the backstop sweep: hours late (lib/post-schedule.ts).
-      if (!postErr && connected && saved?.id) await setScheduledTime(saved.id, sendAt)
+      if (!postErr && schedule && saved?.id) await setScheduledTime(saved.id, sendAt)
 
       if (postErr) {
         console.error('[onboarding] starter post insert failed:', postErr.message)
@@ -649,12 +673,14 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
           built: Boolean(builtFrom),
           from_tool: Boolean(toolDraftFrom),
           edited: content !== lastGenerated.current.trim(),
-          kind: connected ? 'scheduled' : 'draft',
+          kind: schedule ? 'scheduled' : 'draft',
+          ...(why ? { blocked: why } : {}),
           where: 'onboarding',
         })
         setSaveResult({
-          kind: connected ? 'scheduled' : 'draft',
-          detail: connected && valid
+          kind: schedule ? 'scheduled' : 'draft',
+          why,
+          detail: schedule && valid
             ? when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
             : undefined,
           postId: saved?.id,
@@ -732,6 +758,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   // skipped entirely.
   const didSchedule = saveResult?.kind === 'scheduled'
   const didDraft    = saveResult?.kind === 'draft'
+  // Their draft is waiting on a channel: the last button goes to add one.
+  const needsChannel = didDraft && saveResult?.why === 'channel'
   // Connected only TikTok: the last step goes to TikTok Studio, not Compose.
   const tiktokFirst = connectionDetected && selectedPlatform === 'tiktok'
 
@@ -1069,7 +1097,10 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
             // TikTok takes video and the scheduler has no text path for it, so a text
             // starter post can only be saved as a draft for a TikTok-only user.
             const tiktokOnly = connectionDetected && selectedPlatform === 'tiktok'
-            const canScheduleText = connectionDetected && !tiktokOnly
+            // undefined while X's plan or the channel is still being looked up.
+            const draftOnly = !needsDraftCheck ? null
+              : draftCheck?.platform === selectedPlatform ? draftCheck.why : undefined
+            const canScheduleText = connectionDetected && !tiktokOnly && draftOnly === null
             // Someone who connected only TikTok used to be handed a text post
             // here that could only become a draft, then sent to Compose to open
             // it, where nothing they had connected could take it. Most people
@@ -1098,8 +1129,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">Your first post is ready</h2>
                 <p className="text-gray-400 dark:text-gray-500 text-sm">
                   {toolDraftFrom
-                    ? `This is the post you wrote in our free ${TOOL_LABELS[toolDraftFrom]}. Change anything you like, then pick when it goes out.`
-                    : 'We wrote a starter you can post as it is or change. Pick when it goes out.'}
+                    ? `This is the post you wrote in our free ${TOOL_LABELS[toolDraftFrom]}. Change anything you like${canScheduleText ? ', then pick when it goes out' : ''}.`
+                    : `We wrote a starter you can post as it is or change.${canScheduleText ? ' Pick when it goes out.' : ''}`}
                 </p>
               </div>
 
@@ -1155,10 +1186,13 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                     Goes to {platformData?.label} in your local time. Change it anytime from the calendar.
                   </p>
                 </div>
-              ) : (
+              ) : draftOnly === undefined ? null : (
                 <p className="text-xs text-center text-amber-600 dark:text-amber-500 mb-5">
-                  No account connected yet, so we&apos;ll save this as a draft. Connect a platform
-                  and you can schedule it from Drafts in one click.
+                  {draftOnly === 'x'
+                    ? <>Posting to X needs the Pro plan, so we&apos;ll save this as a draft. You can upgrade on the next screen.</>
+                    : draftOnly === 'channel'
+                    ? <>{platformData?.label} needs a channel to post into, so we&apos;ll save this as a draft. Add one under Accounts, then schedule it from Drafts.</>
+                    : <>No account connected yet, so we&apos;ll save this as a draft. Connect a platform and you can schedule it from Drafts in one click.</>}
                 </p>
               )}
 
@@ -1183,7 +1217,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 <button onClick={() => setStep(5)}
                   disabled={!starterPost.trim()}
                   className="flex-1 py-3 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150 disabled:opacity-40">
-                  {canScheduleText ? 'Schedule it →' : 'Save as draft →'}
+                  {canScheduleText ? 'Schedule it →' : draftOnly === undefined ? 'Next →' : 'Save as draft →'}
                 </button>
               </div>
 
@@ -1216,7 +1250,11 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 {didSchedule
                   ? `Your first post is scheduled for ${saveResult?.detail ?? 'the time you picked'}.`
                   : didDraft
-                    ? 'Your first post is saved in Drafts. Connect a platform and you can schedule it in one click.'
+                    ? saveResult?.why === 'x'
+                      ? 'Your first post is saved in Drafts. Posting to X needs the Pro plan; once you have it, schedule it from there.'
+                      : saveResult?.why === 'channel'
+                      ? `Your first post is saved in Drafts. Add your ${platformData?.label} channel, then schedule it from there.`
+                      : 'Your first post is saved in Drafts. Connect a platform and you can schedule it in one click.'
                     : saveResult?.kind === 'error'
                       ? 'Your account is ready, but we could not save that post. Nothing was lost — write it again from Compose.'
                       : 'Your account is ready.'}
@@ -1247,12 +1285,15 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 // The draft itself, in Compose, where it can be sent once a
                 // platform is connected. /drafts could only list it.
                 <Link href={didSchedule ? '/calendar'
+                  : needsChannel ? (selectedPlatform === 'telegram' ? '/accounts/destinations' : '/accounts#needs-channel-discord')
                   : didDraft ? (saveResult?.postId ? `/compose?draft=${saveResult.postId}` : '/drafts')
                   : toolDraftWaiting ? '/compose?from=tool'
                   : tiktokFirst ? '/tiktok/studio?from=onboarding' : '/compose'}
                   className="flex items-center justify-center gap-2 w-full py-4 mb-5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold rounded-2xl transition-all">
                   {didSchedule
                     ? <><CalendarDays size={14} strokeWidth={2} /> View Your Scheduled Post →</>
+                    : needsChannel
+                    ? <><Link2 size={14} strokeWidth={2} /> Add Your Channel →</>
                     : didDraft
                     ? <><FileText size={14} strokeWidth={2} /> Open Your Draft →</>
                     : toolDraftWaiting

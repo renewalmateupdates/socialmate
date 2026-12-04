@@ -4,6 +4,33 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { botCanPost, normalizeTelegramChat } from '@/lib/telegram-chat'
+
+// Telegram answers in well under a second; a person is waiting on this.
+const TELEGRAM_TIMEOUT_MS = 8000
+
+/** The chat's name, or why the bot can't post there. */
+async function checkChat(botToken: string, chatId: string, botId: number): Promise<{ title: string | null } | { error: string }> {
+  const api = async (method: string, query: string) => {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/${method}?${query}`, { signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS) })
+    return res.json()
+  }
+  try {
+    const chat = await api('getChat', `chat_id=${encodeURIComponent(chatId)}`)
+    if (!chat.ok) return { error: "Telegram can't find that chat. Check the name, and add your bot to it first." }
+    const { type, title, username } = chat.result
+    if (type !== 'private') {
+      const member = await api('getChatMember', `chat_id=${encodeURIComponent(chatId)}&user_id=${botId}`)
+      if (!botCanPost(type, member.ok ? member.result : null)) {
+        return { error: `Your bot can't post there yet. Add it to the ${type === 'channel' ? 'channel as an admin' : 'group'}, then try again.` }
+      }
+    }
+    return { title: title ?? username ?? null }
+  } catch (err) {
+    console.warn('[telegram connect] chat check failed:', err instanceof Error ? err.message : err)
+    return { error: "Couldn't reach Telegram to check that chat. Try again." }
+  }
+}
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
@@ -30,13 +57,24 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json()
   const { botToken, workspaceId } = body
+  const typedChat = typeof body.chat === 'string' ? body.chat.trim() : ''
 
   if (!botToken) {
     return NextResponse.json({ error: 'Bot token is required' }, { status: 400 })
   }
+  const chatId = typedChat ? normalizeTelegramChat(typedChat) : null
+  if (typedChat && !chatId) {
+    return NextResponse.json({ error: "That doesn't look like a channel name. Use @yourchannel or a numeric chat ID (private ones start with -100)." }, { status: 400 })
+  }
 
   // Verify token against Telegram API
-  const verifyRes = await fetch(`https://api.telegram.org/bot${botToken}/getMe`)
+  let verifyRes: Response
+  try {
+    verifyRes = await fetch(`https://api.telegram.org/bot${botToken}/getMe`, { signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS) })
+  } catch (err) {
+    console.warn('[telegram connect] getMe failed:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: "Couldn't reach Telegram. Try again." }, { status: 502 })
+  }
 
   if (!verifyRes.ok) {
     return NextResponse.json({ error: 'Invalid bot token. Check it and try again.' }, { status: 400 })
@@ -94,14 +132,26 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Checked before anything is saved, so a wrong channel changes nothing.
+  let chatTitle: string | null = null
+  if (chatId) {
+    const checked = await checkChat(botToken, chatId, id)
+    if ('error' in checked) return NextResponse.json({ error: checked.error }, { status: 400 })
+    chatTitle = checked.title
+  }
+
   if (existing) {
-    await supabase
+    const { error: updateError } = await supabase
       .from('connected_accounts')
       .update({
         access_token: botToken,
         account_name,
       })
       .eq('id', existing.id)
+    if (updateError) {
+      console.error('Telegram DB error:', updateError)
+      return NextResponse.json({ error: 'Failed to save account' }, { status: 500 })
+    }
   } else {
     const { error: dbError } = await supabase
       .from('connected_accounts')
@@ -125,5 +175,33 @@ export async function POST(request: NextRequest) {
 
   await markConnected('telegram', platform_user_id, user.id)
 
-  return NextResponse.json({ success: true, username: account_name })
+  // The channel to post into, in the same shape as the other destinations.
+  let channelSaved = false
+  if (chatId) {
+    let sameQuery = supabase
+      .from('post_destinations')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('platform', 'telegram')
+      .eq('destination_id', chatId)
+    sameQuery = (workspaceId ? sameQuery.eq('workspace_id', workspaceId) : sameQuery.is('workspace_id', null)) as typeof sameQuery
+    const { data: same, error: sameError } = await sameQuery.limit(1)
+    if (sameError) console.warn('[telegram connect] destination lookup failed:', sameError.message)
+    if (same?.length) {
+      channelSaved = true
+    } else {
+      const { error: destError } = await supabase.from('post_destinations').insert({
+        user_id:        user.id,
+        platform:       'telegram',
+        label:          chatTitle || chatId,
+        destination_id: chatId,
+        webhook_url:    null,
+        workspace_id:   workspaceId ?? null,
+      })
+      if (destError) console.error('[telegram connect] saving the channel failed:', destError.message)
+      else channelSaved = true
+    }
+  }
+
+  return NextResponse.json({ success: true, username: account_name, channelSaved })
 }

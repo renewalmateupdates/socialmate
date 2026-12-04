@@ -5,13 +5,14 @@ import { X as CloseIcon } from 'lucide-react'
 import PlatformIcon from '@/components/landing/PlatformIcon'
 
 interface TelegramConnectModalProps {
-  onSuccess: (username: string) => void
+  onSuccess: (username: string, channelSaved: boolean) => void
   onClose: () => void
   workspaceId?: string | null
 }
 
 export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }: TelegramConnectModalProps) {
   const [botToken, setBotToken] = useState('')
+  const [chat, setChat] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -29,7 +30,7 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
       const res = await fetch('/api/accounts/telegram/connect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ botToken: botToken.trim(), workspaceId: workspaceId ?? null }),
+        body: JSON.stringify({ botToken: botToken.trim(), workspaceId: workspaceId ?? null, chat: chat.trim() }),
       })
 
       const data = await res.json()
@@ -39,7 +40,7 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
         return
       }
 
-      onSuccess(data.username)
+      onSuccess(data.username, data.channelSaved === true)
     } catch {
       setError('Something went wrong. Please try again.')
     } finally {
@@ -48,8 +49,9 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 border border-gray-700 rounded-xl w-full max-w-md p-6 space-y-5">
+    // Above the cookie bar (z-50), which covered the buttons on a phone.
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
+      <div className="bg-gray-900 border border-gray-700 rounded-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 space-y-5">
 
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -64,7 +66,8 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
           </div>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-white transition-colors"
+            aria-label="Close"
+            className="p-3 -m-3 text-gray-500 hover:text-white transition-colors"
           >
             <CloseIcon size={20} strokeWidth={2} />
           </button>
@@ -85,12 +88,33 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
           <label className="block text-sm text-gray-300 mb-1.5">Bot Token</label>
           <input
             type="text"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="123456789:ABCdefGHIjklMNOpqrSTUvwxYZ"
             value={botToken}
             onChange={(e) => setBotToken(e.target.value)}
             className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-sky-500 transition-colors"
             onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
           />
+        </div>
+
+        <div>
+          <label className="block text-sm text-gray-300 mb-1.5">
+            Channel or group <span className="text-gray-500">(optional)</span>
+          </label>
+          <input
+            type="text"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="@yourchannel"
+            value={chat}
+            onChange={(e) => setChat(e.target.value)}
+            className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-sky-500 transition-colors"
+            onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+          />
+          <p className="text-xs text-gray-500 mt-1.5">Add your bot to it as an admin first. Without one, posts have nowhere to go.</p>
         </div>
 
         {/* Error */}

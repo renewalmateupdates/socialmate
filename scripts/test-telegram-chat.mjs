@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * The channel a Telegram bot posts into (Dec 3, 2026).
+ *
+ * Connecting Telegram saved only the bot, so setup called it connected and
+ * "scheduled" a first post that could only fail: there was no channel. The
+ * connect form takes the channel now, checks the bot can post there, and saves
+ * it as a destination.
+ *
+ *   node scripts/test-telegram-chat.mjs
+ */
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const require = createRequire(join(root, 'package.json'))
+const ts = require('typescript')
+const read = p => readFileSync(join(root, p), 'utf8')
+
+const { outputText } = ts.transpileModule(read('lib/telegram-chat.ts'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 },
+})
+const mod = { exports: {} }
+new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
+const { normalizeTelegramChat, botCanPost } = mod.exports
+
+test('what people type becomes a chat_id Telegram takes', () => {
+  for (const typed of ['@mychannel', 'mychannel', ' https://t.me/mychannel ', 't.me/mychannel/', 'telegram.me/s/mychannel']) {
+    assert.equal(normalizeTelegramChat(typed), '@mychannel', typed)
+  }
+  assert.equal(normalizeTelegramChat('-1001234567890'), '-1001234567890')
+  assert.equal(normalizeTelegramChat('123456789'), '123456789')
+  for (const typed of ['', '   ', 'My Channel', '@abc', 'https://t.me/+AbCdEf123', 'https://example.com/mychannel', '123abc']) {
+    assert.equal(normalizeTelegramChat(typed), null, JSON.stringify(typed))
+  }
+})
+
+test('the bot has to be able to post where it was pointed', () => {
+  assert.equal(botCanPost('channel', { status: 'administrator', can_post_messages: true }), true)
+  assert.equal(botCanPost('channel', { status: 'creator' }), true)
+  assert.equal(botCanPost('channel', { status: 'administrator', can_post_messages: false }), false)
+  assert.equal(botCanPost('channel', { status: 'member' }), false)
+  assert.equal(botCanPost('channel', null), false, 'Telegram will not say for a channel the bot does not run')
+  assert.equal(botCanPost('supergroup', { status: 'member' }), true)
+  assert.equal(botCanPost('group', { status: 'restricted', can_send_messages: false }), false)
+  assert.equal(botCanPost('group', { status: 'left' }), false)
+  assert.equal(botCanPost('group', { status: 'kicked' }), false)
+  assert.equal(botCanPost('private', null), true)
+})
+
+test('the connect route checks the channel before saving, and saves it in the same scope', () => {
+  const route = read('app/api/accounts/telegram/connect/route.ts')
+  const check = route.indexOf('await checkChat(')
+  assert.ok(check > 0 && check < route.indexOf('access_token: botToken'), 'a bad channel changes nothing')
+  assert.match(route, /normalizeTelegramChat\(typedChat\)/)
+  assert.match(route, /AbortSignal\.timeout\(/, 'a person is waiting on Telegram')
+  const insert = route.slice(route.indexOf("from('post_destinations').insert("))
+  assert.match(insert.slice(0, 300), /destination_id: chatId[\s\S]*workspace_id:\s*workspaceId \?\? null/)
+  const form = read('components/TelegramConnectModal.tsx')
+  assert.match(form, /chat: chat\.trim\(\)/)
+  assert.match(form, /autoCapitalize="none"/)
+  assert.match(form, /z-\[60\]/, 'above the cookie bar')
+})
+
+test('a channel added on the Destinations page belongs to the open workspace', () => {
+  const page = read('app/accounts/destinations/page.tsx')
+  const insert = page.slice(page.indexOf('.insert({'), page.indexOf('.select()'))
+  assert.match(insert, /workspace_id: activeWorkspace && !activeWorkspace\.is_personal \? activeWorkspace\.id : null/)
+})

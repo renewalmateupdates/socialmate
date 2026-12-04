@@ -897,6 +897,15 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   room at the bottom (`.cookie-room`), scroll the answer into view, and check at
   320 px with the bar unanswered.
 
+**From: December 3, 2026: setup scheduled first posts that could only fail (#893)**
+
+- **"Connected" means a post could go out.** A Telegram bot or a Discord sign-in
+  with no channel counted, so setup scheduled a post with nowhere to go, and X
+  on Free (0 posts) was scheduled too. `lib/connected-platforms.ts` is the one
+  check: Discord and Telegram need a `post_destinations` row.
+- **A connect form asks for everything the first post needs.** The Telegram form
+  took the bot and never the channel, and nothing sent anyone to add one.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -904,7 +913,19 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #892 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #893 are merged.
+
+**Dec 3, night: no first post that can only fail (#893).** The second find of the
+sign-up pass.
+- Discord and Telegram now need a channel everywhere the "can it go out?"
+  check runs (post routes, Dashboard, Queue, streak). The refusal says where
+  to add one. A read-only check first: none of the Discord or Telegram posts
+  sent in 45 days would have been refused.
+- Setup saves X-on-Free and channel-less posts as drafts and says why; the last
+  step links to the channel picker. The Telegram form takes the channel, checks
+  the bot can post there before saving anything, and saves the destination.
+- The Destinations page now saves the workspace with a channel.
+- Walked on a local mock, phone size (375 and 320 px).
 
 **Dec 3, night: the cookie bar comes with the page (#892).** Joshua's Speed
 Insights screenshots. On a local production build, phone on slow 4G, /login and
@@ -927,10 +948,8 @@ asked for the sign-up path to work on every screen size.
   buttons and light cards). Setup's date and time stack on narrow phones.
 - Walked on a local mock (no production data): phone dark and light, tablet,
   desktop. `scripts/test-setup-flow.mjs` holds it.
-- Next: posts that can't go out (Telegram or Discord with no channel, X on
-  Free), then sign-in polish (/login for a signed-in visitor, a notice in
-  in-app browsers), then the rest of the Speed Insights list before Plus ends
-  Dec 19.
+- Next: sign-in polish (/login for a signed-in visitor, a notice in in-app
+  browsers), then the rest of the Speed Insights list before Plus ends Dec 19.
 
 **Dec 3, evening: the sign-up page's Google button (#890).** Found reading the
 day's 8 outside signups (the most in two weeks, all recorded and signed in).

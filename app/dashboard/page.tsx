@@ -15,7 +15,7 @@ import BlackFridayBanner from '@/components/BlackFridayBanner'
 import WhatsNewBanner from '@/components/WhatsNewBanner'
 import PlatformIcon from '@/components/landing/PlatformIcon'
 import { useWorkspace, PLAN_CONFIG, isOwnWorkspace } from '@/contexts/WorkspaceContext'
-import { platformDisplayName, streakTimeOf, unconnectedForPost, type ConnectionRow } from '@/lib/connected-platforms'
+import { platformDisplayName, streakTimeOf, toConnectionRows, unconnectedForPost, type ConnectionRow } from '@/lib/connected-platforms'
 import { useI18n } from '@/contexts/I18nContext'
 import { localeToBCP47 } from '@/lib/i18n'
 import {
@@ -358,7 +358,7 @@ function DashboardInner() {
       const platforms = (accounts || []).map((a: { platform: string }) => a.platform)
       setConnectedPlatforms(platforms)
       if (!accountsErr && !destsErr) {
-        setConnectionRows(((accounts || []) as ConnectionRow[]).concat((dests || []) as ConnectionRow[]))
+        setConnectionRows(toConnectionRows((accounts || []) as ConnectionRow[], (dests || []) as ConnectionRow[]))
       }
 
       // TikTok connected, nothing ever posted or scheduled from TikTok Studio:
