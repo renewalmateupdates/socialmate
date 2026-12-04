@@ -172,7 +172,7 @@ test('logIfRejected logs a rejection and passes every result through unchanged',
   assert.match(logged[0], /api\/x:1 rejected: validation_error Invalid to field/)
 })
 
-test('no direct resend.emails.send call ignores its error', () => {
+test('no direct Resend send call ignores its error, batches included', () => {
   // lib/mail.ts is where sendMail itself calls Resend. The Stripe webhook was
   // exempt until Joshua okayed wrapping its two sends (Nov 20, 2026).
   const ALLOWED = new Set(['lib/mail.ts'])
@@ -189,7 +189,7 @@ test('no direct resend.emails.send call ignores its error', () => {
   for (const rel of files) {
     if (ALLOWED.has(rel)) continue
     readFileSync(join(root, rel), 'utf8').split('\n').forEach((line, i) => {
-      if (!/\.emails\.send\(/.test(line)) return
+      if (!/\.(emails|batch)\.send\(/.test(line)) return
       if (/logIfRejected\(/.test(line) || /\{\s*(data\s*,\s*)?error\b/.test(line)) return
       bad.push(`${rel}:${i + 1}`)
     })

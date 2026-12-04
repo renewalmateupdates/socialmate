@@ -3186,7 +3186,10 @@ Return ONLY valid JSON (no markdown, no code blocks): {"subject":"...","intro":"
       for (let i = 0; i < emails.length; i += CHUNK) {
         const chunk = emails.slice(i, i + CHUNK)
         try {
-          await resend.batch.send(chunk.map(to => ({
+          // A refused batch comes back as `error`, it is not thrown, so count a
+          // chunk only when Resend took it. Don't throw here: a retried step
+          // would email the chunks that did go out a second time.
+          const { error } = await logIfRejected('iris-auto-dispatch batch', resend.batch.send(chunk.map(to => ({
             from: 'Joshua @ SocialMate <noreply@socialmate.studio>',
             replyTo: REPLY_TO,
             to,
@@ -3201,8 +3204,8 @@ Return ONLY valid JSON (no markdown, no code blocks): {"subject":"...","intro":"
               closing: draft.closing ?? '',
               recipientEmail: to,
             }),
-          })))
-          sent += chunk.length
+          }))))
+          if (!error) sent += chunk.length
         } catch (err) {
           console.error('IRIS auto-dispatch batch send error:', err)
         }
