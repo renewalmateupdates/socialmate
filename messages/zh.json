@@ -899,7 +899,9 @@
     "connect_in_accounts": "去账号页连接",
     "untick_platform": "取消勾选 {platform}",
     "connect_to_schedule": "连接 {platforms} 后才能排期",
-    "connect_to_post": "连接 {platforms} 后才能发布"
+    "connect_to_post": "连接 {platforms} 后才能发布",
+    "youtube_certify": "点击“上传”即表示您确认，您上传的内容符合 YouTube 服务条款（包括 YouTube 社区准则），详见 {url}。请确保不侵犯他人的版权或隐私权。",
+    "youtube_certify_means": "此处“上传”指“排期”或“立即发布”。"
   },
   "app_settings": {
     "title": "设置",

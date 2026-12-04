@@ -28,7 +28,7 @@ import { useXBoosterBalance } from '@/hooks/useXBoosterBalance'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 import { listPlatformNames, missingConnections, platformDisplayName } from '@/lib/connected-platforms'
 import YouTubeVisibility from '@/components/YouTubeVisibility'
-import { DEFAULT_YOUTUBE_PRIVACY, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
+import { DEFAULT_YOUTUBE_PRIVACY, youtubeDetailsOf, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
   if (!hasPlatformIcon(id)) return <Globe size={size} className={className} strokeWidth={1.75} />
@@ -47,7 +47,7 @@ const PLATFORMS = [
   { id: 'instagram', name: 'Instagram', limit: 2200,  live: true  },
   { id: 'facebook',  name: 'Facebook',  limit: 63206, live: true  },
   { id: 'threads',   name: 'Threads',   limit: 500,   live: true  },
-  // YouTube: video uploads, waiting on Google's verification; same gating as Meta.
+  // YouTube: video uploads, gated like Meta until NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN.
   { id: 'youtube',   name: 'YouTube',   limit: 5000,  live: true  },
   { id: 'pinterest', name: 'Pinterest', limit: 500,   live: false },
   { id: 'reddit',    name: 'Reddit',    limit: 40000, live: false },
@@ -371,9 +371,13 @@ function ComposeInner() {
   const [connectedPlatforms, setConnectedPlatforms] = useState<Set<string>>(new Set())
   const [connectedAccounts, setConnectedAccounts] = useState<Record<string, ConnectedAccount[]>>({})
   const [selectedAccountIds, setSelectedAccountIds] = useState<Record<string, string>>({})
-  // Who can watch a YouTube upload. Every save sends it; the routes keep it
-  // only when YouTube is ticked (lib/youtube.ts).
+  // Who can watch a YouTube upload, its title and whether it is made for kids.
+  // Every save sends them; the routes keep them only when YouTube is ticked
+  // (lib/youtube.ts). An empty title means "the first line of the post".
   const [youtubePrivacy, setYoutubePrivacy] = useState<YouTubePrivacy>(DEFAULT_YOUTUBE_PRIVACY)
+  const [youtubeTitleText, setYoutubeTitleText] = useState('')
+  const [youtubeMadeForKids, setYoutubeMadeForKids] = useState<boolean | null>(null)
+  const resetYoutubeChoices = () => { setYoutubeTitleText(''); setYoutubeMadeForKids(null) }
   const [rateLimitedUntil, setRateLimitedUntil] = useState<number | null>(null)
   const [rateLimitCountdown, setRateLimitCountdown] = useState(0)
 
@@ -637,6 +641,9 @@ function ComposeInner() {
           setSelectedPlatforms(draft.platforms?.length > 0 ? draft.platforms : defaultSelection)
           if (draft.tags?.length > 0) setPostTags(draft.tags)
           setYoutubePrivacy(youtubePrivacyOf((draft as { metadata?: unknown }).metadata))
+          const savedYoutube = youtubeDetailsOf((draft as { metadata?: unknown }).metadata)
+          setYoutubeTitleText(savedYoutube.title ?? '')
+          setYoutubeMadeForKids(savedYoutube.madeForKids ?? null)
           // The poll panel says "Poll data is saved with the post", and it was,
           // but a reopened draft never read it back, so the next save wrote
           // poll_data: null over it (Nov 19, 2026).
@@ -1504,6 +1511,8 @@ function ComposeInner() {
             ab_test_id: abTestId,
             ab_variant: 'a',
             youtubePrivacy,
+            youtubeTitle: youtubeTitleText,
+            youtubeMadeForKids,
           }),
         }),
         fetch('/api/posts/create', {
@@ -1516,9 +1525,13 @@ function ComposeInner() {
             destinations: selectedDestinations,
             workspaceId: activeWorkspace?.id,
             selectedAccountIds,
+            // The same picture or video: the B version used to go out without it.
+            mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
             ab_test_id: abTestId,
             ab_variant: 'b',
             youtubePrivacy,
+            youtubeTitle: youtubeTitleText,
+            youtubeMadeForKids,
           }),
         }),
       ])
@@ -1588,6 +1601,8 @@ function ComposeInner() {
           tags: postTags.length > 0 ? postTags : undefined,
           poll_data: pollData || undefined,
           youtubePrivacy,
+          youtubeTitle: youtubeTitleText,
+          youtubeMadeForKids,
         }),
       })
 
@@ -1605,6 +1620,7 @@ function ComposeInner() {
         setRecurrenceEndDate('')
         setCurrentDraftId(null)
         setScoreResult(null)
+        resetYoutubeChoices()
         clearMedia()
       } else {
         setPublishResults(data.results || [])
@@ -1617,6 +1633,7 @@ function ComposeInner() {
           setContent('')
           setCurrentDraftId(null)
           setScoreResult(null)
+          resetYoutubeChoices()
           clearMedia()
         }
       }
@@ -1654,6 +1671,8 @@ function ComposeInner() {
           // approved post published without the picture the editor added.
           mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
           youtubePrivacy,
+          youtubeTitle: youtubeTitleText,
+          youtubeMadeForKids,
         }),
       })
       const data = await res.json()
@@ -1665,6 +1684,7 @@ function ComposeInner() {
       setScheduleTime('')
       setCurrentDraftId(null)
       setScoreResult(null)
+      resetYoutubeChoices()
       clearMedia()
     } catch {
       showToast('Network error. Please try again.', 'error')
@@ -1688,6 +1708,8 @@ function ComposeInner() {
           tags: postTags.length > 0 ? postTags : undefined,
           poll_data: pollData || undefined,
           youtubePrivacy,
+          youtubeTitle: youtubeTitleText,
+          youtubeMadeForKids,
         }),
       })
       const data = await res.json()
@@ -2320,7 +2342,7 @@ function ComposeInner() {
               {selectedPlatforms.includes('youtube') && !hasVideo && (
                 <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
                   <p className="text-xs font-semibold text-amber-700">
-                    YouTube needs a video (MP4 or MOV, up to 50 MB). Add one, or the other platforms will post and YouTube will be skipped. The first line of your post becomes the video title.
+                    YouTube needs a video (MP4 or MOV, up to 50 MB). Add one, or untick YouTube.
                   </p>
                 </div>
               )}
@@ -2330,6 +2352,11 @@ function ComposeInner() {
                   value={youtubePrivacy}
                   onChange={setYoutubePrivacy}
                   channelName={(connectedAccounts['youtube']?.length ?? 0) === 1 ? connectedAccounts['youtube'][0].account_name : null}
+                  content={content}
+                  title={youtubeTitleText}
+                  onTitleChange={setYoutubeTitleText}
+                  madeForKids={youtubeMadeForKids}
+                  onMadeForKidsChange={setYoutubeMadeForKids}
                 />
               )}
 

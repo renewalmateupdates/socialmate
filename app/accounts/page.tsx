@@ -20,6 +20,7 @@ import { YOUTUBE_DISCONNECT_NOTE } from '@/lib/youtube'
 import { connectErrorMessage } from '@/lib/connect-errors'
 import { clearSetupReturnCookie, readSetupReturnCookie } from '@/lib/setup-state'
 import { X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
+import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
 
 // Built and working, waiting on Meta App Review (see lib/meta.ts).
 const META_PLATFORMS = ['instagram', 'facebook', 'threads']
@@ -164,7 +165,7 @@ function PlatformCard({
       )}
       {platform === 'youtube' && !atLimit && (
         <p className="text-xs text-gray-400 leading-relaxed pl-1">
-          Videos only. Every post needs an MP4 or MOV; the first line becomes the title.
+          Videos only: every post needs an MP4 or MOV. SocialMate sends up to {YOUTUBE_UPLOADS_PER_DAY} a day and {YOUTUBE_UPLOADS_PER_MONTH} a month per account.
         </p>
       )}
       {platform === 'instagram' && !atLimit && (
@@ -1078,8 +1079,10 @@ function AccountsInner() {
               <div>
                 <p className="text-sm font-bold mb-1">More platforms are on the way</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                  YouTube is built and waiting on Google&apos;s review, and Instagram, Facebook and Threads are built
-                  and waiting on Meta&apos;s. Pinterest and Reddit declined our applications, so they are not coming soon.
+                  {youtubeVisible
+                    ? 'Instagram, Facebook and Threads are built and waiting on Meta’s review.'
+                    : 'YouTube is built and waiting on Google’s review, and Instagram, Facebook and Threads are built and waiting on Meta’s.'}
+                  {' '}Pinterest and Reddit declined our applications, so they are not coming soon.
                 </p>
               </div>
             </div>

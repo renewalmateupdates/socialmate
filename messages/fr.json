@@ -899,7 +899,9 @@
     "connect_in_accounts": "Connecter dans Comptes",
     "untick_platform": "Décocher {platform}",
     "connect_to_schedule": "Connectez {platforms} pour planifier",
-    "connect_to_post": "Connectez {platforms} pour publier"
+    "connect_to_post": "Connectez {platforms} pour publier",
+    "youtube_certify": "En cliquant sur « mettre en ligne », vous certifiez que le contenu que vous mettez en ligne respecte les Conditions d'utilisation de YouTube (y compris le Règlement de la communauté YouTube), disponibles sur {url}. Veillez à ne pas porter atteinte aux droits d'auteur ni à la vie privée d'autrui.",
+    "youtube_certify_means": "Ici, « mettre en ligne » désigne Planifier ou Publier maintenant."
   },
   "app_settings": {
     "title": "Paramètres",

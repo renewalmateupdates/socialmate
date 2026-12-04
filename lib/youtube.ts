@@ -3,17 +3,16 @@
  * to the person's YouTube channel through the YouTube Data API (videos.insert).
  *
  * Google project "socialmate-youtube-engine" (owner socialmatehq@gmail.com).
- * Until Google verifies the app (submitted Nov 29, 2026), the connect button
- * is limited the same way as Meta's (see canConnectYouTube in
- * lib/review-access.ts). YouTube's docs say an unaudited API project's uploads
- * are locked to Private; this project's aren't (checked Nov 29, 2026), so an
+ * Google verified the app's OAuth consent on Dec 4, 2026. Who may connect is
+ * canConnectYouTube in lib/review-access.ts. YouTube no longer locks an
+ * unaudited project's uploads to Private (revision history, Nov 2, 2026), so an
  * upload goes out with the visibility picked in Compose. YOUTUBE_SETUP.md
  * covers both reviews.
  *
- * Quota (Google's quota page, checked Nov 28, 2026): since June 2026 uploads
- * have their own bucket, 100 videos.insert calls a day by default for the whole
- * app. Everything else (channels.list costs 1) shares 10,000 units a day. An
- * upload used to cost 1,600 of those units, about 6 a day.
+ * Quota (Google's quota page, checked Dec 4, 2026): uploads have their own
+ * bucket, 100 videos.insert calls a day by default for the whole app, reset at
+ * midnight Pacific. Everything else (channels.list costs 1) shares 10,000 units
+ * a day. Each account gets its own share of the 100 (lib/youtube-limits.ts).
  *
  * Env:
  *   YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET   the OAuth client in that project
@@ -120,6 +119,74 @@ export const MAX_DESCRIPTION_BYTES = 5000
 
 function stripAngles(s: string): string {
   return s.replace(/[<>]/g, '')
+}
+
+// ── What a YouTube post needs (Dec 4, 2026) ─────────────────────────────────
+// YouTube's rules for apps that upload: the person sets the title, description
+// and visibility (Required Minimum Functionality), nothing they wrote is cut
+// without their say (Developer Policies III.C.3), and they can mark a video as
+// made for kids before it goes (API Services Terms 9.1).
+
+export const YOUTUBE_NEEDS_VIDEO = 'YouTube needs a video. Add an MP4 or MOV (up to 50 MB, our limit), or untick YouTube.'
+
+export const YOUTUBE_NO_REPEAT =
+  "A repeating post can't include YouTube: sending the same video again and again looks like spam to YouTube. Untick YouTube or turn Repeat off."
+
+export const YOUTUBE_NO_AB =
+  "An A/B test can't include YouTube: it would upload the same video twice, which looks like spam to YouTube. Untick YouTube or turn the A/B test off."
+
+/** What the person chose beyond visibility. Absent means "not chosen". */
+export type YouTubeDetails = { title?: string; madeForKids?: boolean }
+
+/** Why YouTube would refuse this custom title, or null. No title is fine. */
+export function youtubeTitleProblem(platforms: unknown, title: unknown): string | null {
+  if (!Array.isArray(platforms) || !platforms.includes('youtube')) return null
+  if (title === undefined || title === null) return null
+  if (typeof title !== 'string') return 'The YouTube title must be text.'
+  const clean = title.trim()
+  if (clean.length > MAX_TITLE) return `YouTube titles can be up to ${MAX_TITLE} characters.`
+  if (/[<>]/.test(clean)) return "YouTube doesn't allow < or > in a title."
+  return null
+}
+
+/** A post too long to be its video's description. It is refused, never cut quietly. */
+export function youtubeDescriptionProblem(platforms: unknown, content: string): string | null {
+  if (!Array.isArray(platforms) || !platforms.includes('youtube')) return null
+  const bytes = new TextEncoder().encode(stripAngles(content).trim()).length
+  if (bytes <= MAX_DESCRIPTION_BYTES) return null
+  return `A YouTube description can be up to ${MAX_DESCRIPTION_BYTES.toLocaleString('en-US')} bytes and this post is ${bytes.toLocaleString('en-US')}. Shorten it, or untick YouTube.`
+}
+
+/** The title and made-for-kids answer saved with a post. */
+export function youtubeDetailsOf(metadata: unknown): YouTubeDetails {
+  const saved = metadata && typeof metadata === 'object' ? (metadata as Record<string, unknown>) : {}
+  const out: YouTubeDetails = {}
+  if (typeof saved.youtube_title === 'string' && saved.youtube_title.trim()) out.title = saved.youtube_title.trim()
+  if (typeof saved.youtube_made_for_kids === 'boolean') out.madeForKids = saved.youtube_made_for_kids
+  return out
+}
+
+/**
+ * Adds a request's title and made-for-kids answer to the metadata being saved
+ * (the result of metadataWithYouTubePrivacy). A field the request doesn't send
+ * keeps what was saved; an empty title or a null answer removes it.
+ */
+export function youtubeDetailsInto(
+  metadata: Record<string, unknown> | undefined,
+  request: { youtubeTitle?: unknown; youtubeMadeForKids?: unknown },
+): Record<string, unknown> | undefined {
+  if (!metadata) return undefined
+  const out = { ...metadata }
+  const { youtubeTitle: title, youtubeMadeForKids: kids } = request
+  if (title !== undefined) {
+    if (typeof title === 'string' && title.trim()) out.youtube_title = title.trim()
+    else delete out.youtube_title
+  }
+  if (kids !== undefined) {
+    if (typeof kids === 'boolean') out.youtube_made_for_kids = kids
+    else delete out.youtube_made_for_kids
+  }
+  return out
 }
 
 /** The post's first non-empty line becomes the title. */

@@ -899,7 +899,9 @@
     "connect_in_accounts": "Connect in Accounts",
     "untick_platform": "Untick {platform}",
     "connect_to_schedule": "Connect {platforms} to schedule",
-    "connect_to_post": "Connect {platforms} to post"
+    "connect_to_post": "Connect {platforms} to post",
+    "youtube_certify": "By clicking 'upload,' you certify that the content you are uploading complies with the YouTube Terms of Service (including the YouTube Community Guidelines) at {url}. Please be sure not to violate others' copyright or privacy rights.",
+    "youtube_certify_means": "Here, 'upload' means Schedule or Post now."
   },
   "app_settings": {
     "title": "Settings",

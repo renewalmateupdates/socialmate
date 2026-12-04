@@ -781,11 +781,14 @@ export const evergreenRecycler = inngest.createFunction(
         const { data: evPosts } = await evQuery
           .or(`evergreen_last_queued_at.is.null,evergreen_last_queued_at.lt.${sevenDaysAgo.toISOString()}`)
           .order('evergreen_last_queued_at', { ascending: true, nullsFirst: true })
-          .limit(1)
+          .limit(10)
 
-        if (!evPosts?.length) continue
-
-        const post = evPosts[0]
+        // A copy never goes to YouTube: it carries no video, and sending the same
+        // video again is spam to YouTube. A YouTube-only post is passed over, so
+        // it can't hold the front of the line every day.
+        const post = evPosts?.find(p => (p.platforms as string[] | null)?.some(name => name !== 'youtube'))
+        if (!post) continue
+        const platforms = (post.platforms as string[]).filter(name => name !== 'youtube')
 
         // Schedule 24-48 hours from now, at a random time between 9am-7pm UTC
         const hoursAhead = 24 + Math.floor(Math.random() * 24)
@@ -799,7 +802,7 @@ export const evergreenRecycler = inngest.createFunction(
             user_id,
             workspace_id: post.workspace_id,
             content: post.content,
-            platforms: post.platforms,
+            platforms,
             destinations: post.destinations,
             status: 'scheduled',
             scheduled_at: scheduledAt.toISOString(),

@@ -10,17 +10,18 @@ admin account connected YouTube on Nov 18, 2026 and has published two videos
 Two separate Google reviews stand between that and everyone:
 
 1. **Google OAuth verification (approved Dec 4, 2026).** The "hasn't verified
-   this app" warning and the 100-user cap are gone. The connect button is still
+   this app" warning and the 100-user cap are gone. The connect button is
    limited to the admin and reviewer logins (`canConnectYouTube` in
-   `lib/review-access.ts`) until YouTube is opened ("Opening YouTube", at the
-   end).
-2. **YouTube API Services audit (not filed, not needed yet).** YouTube's
-   videos.insert docs say uploads from an unaudited project are locked to
-   Private until it passes. This project's aren't (checked Nov 29, 2026): the
-   demo's test upload, picked Unlisted, stayed Unlisted, and the Nov 18 upload
-   is still public. The quota doesn't wait on it either: since June 2026
-   uploads have their own allowance, 100 a day for the whole app by default,
-   and everything else shares 10,000 units a day.
+   `lib/review-access.ts`) until the two Vercel variables are set ("Opening
+   YouTube", at the end).
+2. **YouTube API Services audit (not filed, not needed yet).** An unaudited
+   project's uploads are no longer locked to Private: Google's revision history
+   (Nov 2, 2026) says so, and ours weren't (checked Nov 29: the demo's test
+   upload, picked Unlisted, stayed Unlisted, and the Nov 18 upload is still
+   public). The quota doesn't wait on it either: uploads have their own
+   allowance, 100 a day for the whole app by default, and everything else
+   shares 10,000 units a day. Each account gets 3 uploads a day and 30 a month
+   of it (`lib/youtube-limits.ts`).
 
 ## The project
 
@@ -310,15 +311,19 @@ No quota extension requested at this time. SocialMate uploads a video only when 
 
 ## Opening YouTube
 
-OAuth verification passed Dec 4, and uploads don't wait on the audit (above).
-Opening YouTube to everyone is Joshua's call:
-- First add a daily upload cap per person. Uploads share 100 a day for the whole
-  app and nothing caps one person today, so one account could use them all.
-- Set `YOUTUBE_CONNECT_OPEN=true` and `NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN=true` in
-  Vercel, then redeploy.
-- Remove the reviewer logins from `YOUTUBE_REVIEWER_EMAILS`, and change the
-  review login's password (it was emailed to Google).
-- YouTube moves from `SOON_PLATFORMS` to live in `lib/site-facts.ts`; update
-  the pages that count platforms in the same PR.
-- Email ClipTalk that Shorts are live: their creator toolkit lists SocialMate,
-  and they asked to be told (Nov 2026).
+OAuth verification passed Dec 4, uploads don't wait on the audit (above), and
+Joshua asked the same day for users to be able to use it.
+1. **Limits and policy pieces (done Dec 4).** Per account: 3 uploads a day and
+   30 a month (`lib/youtube-limits.ts`). Compose asks for a title and "made for
+   kids" and shows YouTube's certification line, and the Terms bind uploads to
+   YouTube's Terms of Service.
+2. Set `YOUTUBE_CONNECT_OPEN=true` and `NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN=true` in
+   Vercel (Production). The next deploy opens it.
+3. Move YouTube from `SOON_PLATFORMS` to live in `lib/site-facts.ts` and update
+   the pages that count platforms, in the PR whose deploy opens it.
+4. Keep the reviewer logins in `YOUTUBE_REVIEWER_EMAILS`: `isInternalEmail`
+   reads it, so taking one out would count it as a customer. Change the review
+   login's password (it was emailed to Google).
+5. Email ClipTalk that Shorts are live (a vertical video up to 3 minutes is a
+   Short): their creator toolkit lists SocialMate, and they asked to be told
+   (Nov 2026). Needs Joshua's yes.

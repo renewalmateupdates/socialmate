@@ -135,7 +135,7 @@ These have burned us before — always apply:
 ## Platforms
 
 **Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use, $0.01/tweet), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 — personal profile, `w_member_social` scope)
-**Built, not open to users yet (Nov 17, 2026, PRs #805 to #809):** Instagram, Facebook Pages and Threads (waiting on Meta App Review) and YouTube (Google approved the OAuth verification on Dec 4, 2026; opening it is Joshua's call). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` / `YOUTUBE_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` / `YOUTUBE_CONNECT_OPEN` are set; steps in `META_SETUP.md` and `YOUTUBE_SETUP.md`. Not a public claim yet.
+**Built, not open to users yet (Nov 17, 2026, PRs #805 to #809):** Instagram, Facebook Pages and Threads (waiting on Meta App Review) and YouTube (Google approved the OAuth verification on Dec 4, 2026, and Joshua asked to open it that day; it opens when the Vercel variables are set). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` / `YOUTUBE_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` / `YOUTUBE_CONNECT_OPEN` are set; steps in `META_SETUP.md` and `YOUTUBE_SETUP.md`. Not a public claim yet.
 **Not available:** Pinterest (built, application declined), Reddit (application declined; no connect or publish code exists)
 **Roadmap ideas:** Tumblr, Pixelfed, LinkedIn Company Pages
 
@@ -941,6 +941,13 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   invite against them. `scripts/test-sign-in-screens.mjs` runs the route and
   holds this.
 
+**From: December 4, 2026: getting YouTube ready to open**
+
+- **A quota the whole app shares needs a share per account before the door
+  opens.** One account could have used all 100 of the day's YouTube uploads.
+- **A post saved after publishing must hold everything Retry needs.** Post Now
+  saved no media, so a failed upload could never go out again.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -948,18 +955,34 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 4, 2026).** #786 through #901 are merged.
+**Pick up here (updated Dec 4, 2026).** #786 through #903 are merged.
 
-**Dec 4: Google approved YouTube.** OAuth verification for
-`youtube.readonly` and `youtube.upload` passed (project
+**Dec 4: Google approved YouTube, and Joshua asked to open it.** OAuth
+verification for `youtube.readonly` and `youtube.upload` passed (project
 socialmate-youtube-engine). No more "unverified app" warning or 100-user cap.
 Any change to the consent screen, a logo, or a new scope needs verification
 again.
-- **Not open to users yet.** `YOUTUBE_CONNECT_OPEN` is unset, so Connect still
-  shows only to the admin and the reviewer logins. Opening it is Joshua's call
-  (`TODO.md`).
-- **Before opening:** uploads share 100 a day for the whole app and nothing
-  caps one person. Add a per-person daily cap first.
+- **The pieces it needed first are in:**
+  - `lib/youtube-limits.ts`: 3 uploads a day and 30 a month per account owner,
+    every plan, counted as `youtube_upload` rows in `usage_events`. The day is
+    YouTube's (Pacific time). The publisher takes a slot before sending and
+    hands it back if no video arrives; `/api/posts/create` refuses a schedule
+    past the limit. Change the two constants to change the numbers.
+  - Compose, when YouTube is ticked, asks for a title and "made for kids" and
+    shows YouTube's certification line (API Services Terms 9.1) and our limits
+    (`components/YouTubeVisibility.tsx`). The Terms bind uploads to YouTube's
+    Terms of Service.
+  - YouTube is refused for a post with no video, an over-long description, a
+    repeating post or an A/B test. The evergreen recycler leaves it out.
+  - Post Now saves the post's media now, so Retry can send it.
+  - `scripts/test-youtube-limits.mjs` and `test-youtube-audit.mjs` hold these.
+- **Then:** set `YOUTUBE_CONNECT_OPEN` and `NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN`
+  in Vercel and move YouTube to live in `lib/site-facts.ts` with every page
+  that counts platforms (steps in `YOUTUBE_SETUP.md`). Until then Connect shows
+  only to the admin and the reviewer logins, and the copy still says coming.
+- **Found, not fixed:** Compose drops a reopened draft's media when it
+  schedules (`uploadedMediaUrls` leaves out `draftMediaUrls`), and a plain
+  draft save keeps no media.
 
 **Dec 4: the speed pass found nothing left to fix (a font change was tried and
 reverted).**
