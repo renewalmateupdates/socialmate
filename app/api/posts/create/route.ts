@@ -18,7 +18,7 @@ import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { recordFunnel } from '@/lib/usage'
 import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
 import { canCreatePosts, canManagePost, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
-import { connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
+import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
 import { metadataWithYouTubePrivacy, youtubePrivacyOf, youtubePrivacyProblem } from '@/lib/youtube'
 
 
@@ -125,13 +125,15 @@ export async function POST(request: NextRequest) {
     }
     const accountWorkspaceId = access.accountWorkspaceId
 
-    // Every platform needs a connected account before anything is saved or
-    // sent. This accepted a platform nothing was connected to, saved the post
-    // as Scheduled and let it fail at its time (lib/connected-platforms.ts).
-    const connected = await connectedPlatformsFor(getSupabaseAdmin(), access)
-    const missing = connected ? missingConnections(platforms, connected) : []
-    if (missing.length > 0) {
-      return NextResponse.json({ error: notConnectedMessage(missing), notConnected: missing }, { status: 400 })
+    // Every platform needs somewhere to go (an account, and a channel for
+    // Discord and Telegram) before anything is saved or sent. This accepted a
+    // platform nothing was connected to, saved the post as Scheduled and let it
+    // fail at its time (lib/connected-platforms.ts).
+    const found = await connectedPlatformsFor(getSupabaseAdmin(), access)
+    const missing = found ? missingConnections(platforms, found.connected) : []
+    if (found && missing.length > 0) {
+      const noChannel = awaitingChannel(found.rows, access.accountWorkspaceId, missing)
+      return NextResponse.json({ error: notConnectedMessage(missing, noChannel), notConnected: missing }, { status: 400 })
     }
 
     // Get plan — resolved through the workspace this post is going into, not

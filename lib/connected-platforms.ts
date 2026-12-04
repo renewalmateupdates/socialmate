@@ -11,10 +11,12 @@ import type { AccountScope } from '@/lib/team-workspaces'
  * /admin/failure-log showed both of his posts failing that way.
  *
  * A platform counts as connected when the account owner has a
- * connected_accounts row for it in the post's account scope, or a Discord or
- * Telegram destination there (those connect through post_destinations). The
- * scope is lib/team-workspaces.ts's: the owner's rows, workspace_id null for a
- * personal workspace and the workspace id otherwise.
+ * connected_accounts row for it in the post's account scope. Discord and
+ * Telegram post into a channel saved in post_destinations, so they need one in
+ * that scope; Telegram also needs its bot. A bot alone, or a Discord sign-in
+ * with no channel picked, used to count and the post failed at its time
+ * (Dec 3, 2026). The scope is lib/team-workspaces.ts's: the owner's rows,
+ * workspace_id null for a personal workspace and the workspace id otherwise.
  *
  * The pure functions below are shared by /api/posts/create, the thread route,
  * Compose, the Dashboard, the Queue and /api/streak.
@@ -54,22 +56,69 @@ export function missingConnections(selected: string[], connected: Set<string> | 
   return (selected ?? []).filter(p => !has.has(p))
 }
 
-/** What the API says when a post names a platform nothing is connected to. */
-export function notConnectedMessage(missing: string[]): string {
-  const one = missing.length === 1
-  return `No ${listPlatformNames(missing)} account connected, so this can't go out. ` +
-    `Connect ${one ? 'it' : 'them'} in Accounts, or untick ${one ? 'it' : 'them'}.`
+// What to do about a platform that is set up but has no channel to post into.
+const PICK_A_CHANNEL: Record<string, string> = {
+  discord:  "Discord has no channel picked yet, so this can't go out. Pick one on the Accounts page, or untick Discord.",
+  telegram: "Telegram has no channel to post into yet, so this can't go out. Add one under Accounts, Destinations, or untick Telegram.",
 }
 
-export type ConnectionRow = { platform: string; workspace_id: string | null }
+/** Discord and Telegram post into a saved channel (lib/publish/discord.ts, telegram.ts). */
+export const CHANNEL_PLATFORMS = Object.keys(PICK_A_CHANNEL)
 
-/** Platforms connected in one account scope (null = a personal workspace). */
+/** What the API says when a post names a platform it can't go out to. */
+export function notConnectedMessage(missing: string[], noChannel: string[] = []): string {
+  const unconnected = missing.filter(p => !noChannel.includes(p))
+  const one = unconnected.length === 1
+  const lines = unconnected.length === 0 ? [] : [
+    `No ${listPlatformNames(unconnected)} account connected, so this can't go out. ` +
+    `Connect ${one ? 'it' : 'them'} in Accounts, or untick ${one ? 'it' : 'them'}.`,
+  ]
+  return lines.concat(noChannel.map(p => PICK_A_CHANNEL[p]).filter(Boolean)).join(' ')
+}
+
+/** `destination` marks a post_destinations row: a channel to post into. */
+export type ConnectionRow = { platform: string; workspace_id: string | null; destination?: boolean }
+
+/** connected_accounts rows and post_destinations rows as one list, told apart. */
+export function toConnectionRows(accounts: ConnectionRow[], destinations: ConnectionRow[]): ConnectionRow[] {
+  return (accounts ?? []).concat((destinations ?? []).map(d => ({ ...d, destination: true })))
+}
+
+/** Platforms a post can go out to in one account scope (null = a personal workspace). */
 export function connectedInScope(rows: ConnectionRow[], accountWorkspaceId: string | null): Set<string> {
   const out = new Set<string>()
+  const channels = new Set<string>()
   for (const r of rows ?? []) {
-    if ((r.workspace_id ?? null) === (accountWorkspaceId ?? null)) out.add(r.platform)
+    if ((r.workspace_id ?? null) !== (accountWorkspaceId ?? null)) continue
+    out.add(r.platform)
+    if (r.destination) channels.add(r.platform)
+  }
+  for (const p of CHANNEL_PLATFORMS) {
+    // The Telegram publisher takes the owner's bot from any workspace.
+    const bot = p !== 'telegram' || (rows ?? []).some(r => r.platform === p && !r.destination)
+    if (!channels.has(p) || !bot) out.delete(p)
   }
   return out
+}
+
+/** Of the missing platforms, those set up in this scope with no channel to post into. */
+export function awaitingChannel(rows: ConnectionRow[], accountWorkspaceId: string | null, missing: string[]): string[] {
+  return missing.filter(p => CHANNEL_PLATFORMS.includes(p) && (rows ?? []).some(
+    r => r.platform === p && !r.destination && (r.workspace_id ?? null) === (accountWorkspaceId ?? null)))
+}
+
+/** Why setup's first post can only be saved as a draft: X needs Pro, or no channel yet. */
+export type DraftOnlyReason = 'x' | 'channel'
+
+/**
+ * The reason a text post to this platform could not go out yet, or null. X is
+ * 0 posts on Free (lib/publish/twitter.ts); Discord and Telegram need a
+ * channel. rows null means the lookup failed: don't hold a post back on a guess.
+ */
+export function draftOnlyReason(platform: string, plan: string, rows: ConnectionRow[] | null): DraftOnlyReason | null {
+  if (platform === 'twitter') return plan === 'free' ? 'x' : null
+  if (!CHANNEL_PLATFORMS.includes(platform) || !rows) return null
+  return connectedInScope(rows, null).has(platform) ? null : 'channel'
 }
 
 export type ScopeWorkspace = { id: string; is_personal: boolean }
@@ -174,27 +223,21 @@ export async function connectionRowsFor(client: SupabaseClient, userId: string):
     console.warn('[connected-platforms] connection lookup failed:', a.error?.message ?? d.error?.message)
     return null
   }
-  return ((a.data ?? []) as ConnectionRow[]).concat((d.data ?? []) as ConnectionRow[])
+  return toConnectionRows((a.data ?? []) as ConnectionRow[], (d.data ?? []) as ConnectionRow[])
 }
 
 /**
  * The platforms a workspace can post to, read server-side for its account
- * owner. null when either lookup failed: callers then skip the check rather
- * than refuse every post because the database hiccuped. The publisher still
- * refuses a platform with no account, as it always has.
+ * owner, with the rows behind the answer. null when a lookup failed: callers
+ * then skip the check rather than refuse every post because the database
+ * hiccuped. The publisher still refuses a platform with no account, as it
+ * always has.
  */
-export async function connectedPlatformsFor(admin: SupabaseClient, scope: AccountScope): Promise<Set<string> | null> {
-  let accounts = admin.from('connected_accounts').select('platform').eq('user_id', scope.ownerId)
-  accounts = scope.accountWorkspaceId ? accounts.eq('workspace_id', scope.accountWorkspaceId) : accounts.is('workspace_id', null)
-
-  let destinations = admin.from('post_destinations').select('platform').eq('user_id', scope.ownerId)
-  destinations = scope.accountWorkspaceId ? destinations.eq('workspace_id', scope.accountWorkspaceId) : destinations.is('workspace_id', null)
-
-  const [a, d] = await Promise.all([accounts, destinations])
-  if (a.error || d.error) {
-    console.warn('[connected-platforms] lookup failed:', a.error?.message ?? d.error?.message)
-    return null
-  }
-  const rows = (a.data ?? []).concat(d.data ?? []) as { platform: string }[]
-  return new Set(rows.map(r => r.platform))
+export async function connectedPlatformsFor(
+  admin: SupabaseClient,
+  scope: AccountScope,
+): Promise<{ connected: Set<string>; rows: ConnectionRow[] } | null> {
+  const rows = await connectionRowsFor(admin, scope.ownerId)
+  if (!rows) return null
+  return { connected: connectedInScope(rows, scope.accountWorkspaceId), rows }
 }

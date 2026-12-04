@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
+import { useWorkspace } from '@/contexts/WorkspaceContext'
 import Link from 'next/link'
 import { CheckCircle2, MapPin, XCircle } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
@@ -54,6 +55,7 @@ export default function Destinations() {
   const [deleting, setDeleting] = useState<string | null>(null)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const router = useRouter()
+  const { activeWorkspace } = useWorkspace()
 
   const showToast = (message: string, type: 'success' | 'error') => {
     setToast({ message, type })
@@ -91,6 +93,8 @@ export default function Destinations() {
         label: label.trim(),
         destination_id: meta.webhookBased ? webhookUrl.trim() : destinationId.trim(),
         webhook_url: meta.webhookBased ? webhookUrl.trim() : null,
+        // Posts look for the channel in their own workspace's scope.
+        workspace_id: activeWorkspace && !activeWorkspace.is_personal ? activeWorkspace.id : null,
       })
       .select()
       .single()

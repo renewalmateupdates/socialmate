@@ -14,6 +14,11 @@
  * "Not connected" badge) and /api/streak (the /streak page) do too. This
  * covers the helpers and checks that each place still asks.
  *
+ * Dec 3, 2026: setup "scheduled" a first post to Telegram with a bot and no
+ * channel, which could only fail. Discord and Telegram now need a channel (a
+ * post_destinations row), and setup saves X-on-Free and channel-less posts as
+ * drafts.
+ *
  *   node scripts/test-connected-platforms.mjs
  */
 import { readFileSync } from 'node:fs'
@@ -37,7 +42,7 @@ new Function('module', 'exports', 'require', outputText)(mod, mod.exports, requi
 const {
   platformDisplayName, listPlatformNames, missingConnections, notConnectedMessage,
   connectedInScope, unconnectedForPost, streakTimeOf, streakDayMap, tiktokStudioConnected,
-  connectionRowsFor,
+  connectionRowsFor, toConnectionRows, awaitingChannel, draftOnlyReason, CHANNEL_PLATFORMS,
 } = mod.exports
 
 test('platform names read the way people know them', () => {
@@ -66,6 +71,7 @@ test('the refusal names the platform and says what to do', () => {
 const rows = [
   { platform: 'bluesky', workspace_id: null },
   { platform: 'telegram', workspace_id: null },
+  { platform: 'telegram', workspace_id: null, destination: true },
   { platform: 'linkedin', workspace_id: 'ws-client' },
 ]
 const owned = [{ id: 'ws-personal', is_personal: true }, { id: 'ws-client', is_personal: false }]
@@ -73,6 +79,63 @@ const owned = [{ id: 'ws-personal', is_personal: true }, { id: 'ws-client', is_p
 test('connections are read in the scope the post posts from', () => {
   assert.deepEqual(Array.from(connectedInScope(rows, null)).sort(), ['bluesky', 'telegram'])
   assert.deepEqual(Array.from(connectedInScope(rows, 'ws-client')), ['linkedin'])
+})
+
+test('Discord and Telegram need a channel to post into', () => {
+  assert.deepEqual(CHANNEL_PLATFORMS.slice().sort(), ['discord', 'telegram'])
+  // Signed in with Discord, or a Telegram bot, with no channel: can't go out.
+  const bare = [{ platform: 'discord', workspace_id: null }, { platform: 'telegram', workspace_id: null }]
+  assert.deepEqual(Array.from(connectedInScope(bare, null)), [])
+  // A channel alone is enough for Discord (a webhook posts by itself)...
+  assert.deepEqual(Array.from(connectedInScope([{ platform: 'discord', workspace_id: null, destination: true }], null)), ['discord'])
+  // ...but not for Telegram, which posts with the owner's bot from any workspace.
+  const channel = { platform: 'telegram', workspace_id: null, destination: true }
+  assert.deepEqual(Array.from(connectedInScope([channel], null)), [])
+  assert.deepEqual(Array.from(connectedInScope([channel, { platform: 'telegram', workspace_id: 'ws-client' }], null)), ['telegram'])
+  // A channel in another workspace doesn't count here.
+  const elsewhere = [{ platform: 'discord', workspace_id: null }, { platform: 'discord', workspace_id: 'ws-client', destination: true }]
+  assert.deepEqual(Array.from(connectedInScope(elsewhere, null)), [])
+  assert.deepEqual(unconnectedForPost({ platforms: ['discord', 'telegram'] }, bare, owned), ['discord', 'telegram'])
+})
+
+test('a set-up platform with no channel gets its own message', () => {
+  const bare = [{ platform: 'discord', workspace_id: null }, { platform: 'telegram', workspace_id: null }]
+  assert.deepEqual(awaitingChannel(bare, null, ['discord', 'bluesky', 'telegram']), ['discord', 'telegram'])
+  assert.deepEqual(awaitingChannel([], null, ['discord']), [], 'never connected: the ordinary message')
+  assert.deepEqual(awaitingChannel(bare, 'ws-client', ['discord']), [])
+
+  const discord = notConnectedMessage(['discord'], ['discord'])
+  assert.match(discord, /^Discord has no channel picked yet, so this can't go out\. Pick one on the Accounts page/)
+  assert.doesNotMatch(discord, /No Discord account/)
+  const both = notConnectedMessage(['bluesky', 'telegram'], ['telegram'])
+  assert.match(both, /^No Bluesky account connected.*untick it\. Telegram has no channel to post into yet.*Accounts, Destinations/)
+})
+
+test('setup holds a first post back as a draft only when it could not go out', () => {
+  const bot = toConnectionRows([{ platform: 'telegram', workspace_id: null }], [])
+  const ready = toConnectionRows([{ platform: 'telegram', workspace_id: null }], [{ platform: 'telegram', workspace_id: null }])
+  assert.equal(draftOnlyReason('twitter', 'free', null), 'x')
+  assert.equal(draftOnlyReason('twitter', 'pro', null), null)
+  assert.equal(draftOnlyReason('telegram', 'free', bot), 'channel')
+  assert.equal(draftOnlyReason('telegram', 'free', ready), null)
+  assert.equal(draftOnlyReason('discord', 'pro', []), 'channel')
+  assert.equal(draftOnlyReason('telegram', 'free', null), null, 'a failed lookup holds nothing back')
+  assert.equal(draftOnlyReason('bluesky', 'free', []), null)
+  assert.equal(draftOnlyReason('linkedin', 'free', null), null)
+})
+
+test('setup asks before it schedules, and sends a channel-less draft to add one', () => {
+  const setup = code(read('app/onboarding/OnboardingClient.tsx'))
+  const finish = setup.slice(setup.indexOf('const handleFinish = async'))
+  assert.ok(finish.indexOf('await checkDraftOnly()') > 0 && finish.indexOf('await checkDraftOnly()') < finish.indexOf(".from('posts').insert("), 'checked before the insert')
+  assert.match(finish, /status: schedule \? 'scheduled' : 'draft'/)
+  assert.match(finish, /scheduled_at: schedule \? sendAt : null/)
+  assert.match(setup, /const canScheduleText = connectionDetected && !tiktokOnly && draftOnly === null/)
+  assert.match(setup, /\/accounts#needs-channel-discord/)
+  assert.match(setup, /Add Your Channel/)
+  const accounts = read('app/accounts/page.tsx')
+  assert.match(accounts, /hash\.startsWith\('#needs-channel-'\)/, 'the link scrolls once the list has loaded')
+  assert.match(accounts, /id=\{'needs-channel-' \+ account\.platform\}/)
 })
 
 test('a post is flagged only when we know it cannot go out', () => {
@@ -158,7 +221,7 @@ test('the connections are two reads with their workspace, and a failed read flag
   })
   assert.deepEqual(await connectionRowsFor(client, 'u1'), [
     { platform: 'bluesky', workspace_id: null },
-    { platform: 'telegram', workspace_id: 'ws-client' },
+    { platform: 'telegram', workspace_id: 'ws-client', destination: true },
   ])
   assert.deepEqual(client.calls, [
     ['connected_accounts', 'platform, workspace_id', 'user_id', 'u1'],
@@ -187,7 +250,7 @@ test('both post routes refuse an unconnected platform before saving or sending',
   assert.ok(check > 0, '/api/posts/create checks connections')
   assert.ok(check < create.indexOf(".from('posts')"), 'before the scheduled post is inserted')
   assert.ok(check < create.indexOf('publishToAll('), 'before anything is published')
-  assert.match(create.slice(check, check + 400), /notConnected: missing[\s\S]*?status: 400/)
+  assert.match(create.slice(check, check + 600), /notConnectedMessage\(missing, noChannel\), notConnected: missing[\s\S]*?status: 400/)
 
   const thread = code(read('app/api/posts/create-thread/route.ts'))
   const tcheck = thread.indexOf('connectedPlatformsFor(')
@@ -210,6 +273,7 @@ test('the Dashboard streak no longer counts every post by the day it was made', 
   assert.match(dash, /streakTimeOf\(/)
   assert.doesNotMatch(dash, /allPosts\.some\(p => \{ const pd = new Date\(p\.created_at\)/)
   assert.match(dash, /app_dashboard\.not_connected/)
+  assert.match(dash, /setConnectionRows\(toConnectionRows\(/, 'channels are told apart from accounts')
 })
 
 test('the Dashboard reads the newest posts, not the oldest 1,000', () => {
