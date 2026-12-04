@@ -10,6 +10,7 @@ import { suggestEmailFix, inboxLinkFor } from '@/lib/email-help'
 import { readBrowserAttribution } from '@/lib/attribution-client'
 import { safeRedirectPath, setNewsletterNoCookie } from '@/lib/new-account'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
+import InAppBrowserNote from '@/components/auth/InAppBrowserNote'
 import { useI18n } from '@/contexts/I18nContext'
 import AuthShell from '@/components/instrument/AuthShell'
 import { Label, Input, ErrorNote, Submit } from '@/components/instrument/form'
@@ -248,6 +249,16 @@ function SignupForm() {
             <p className="mb-2 text-small text-ink-muted">Nothing after a few minutes?</p>
             <ResendConfirmation email={email} redirect={redirectTo || undefined} startCoolingDown />
           </div>
+          {/* Supabase answers a sign-up for an existing account as if it were
+              new, and sends nothing, so this screen would wait forever. Said to
+              everyone: telling only them would reveal who has an account. */}
+          <p className="text-small leading-relaxed text-ink-muted">
+            Already have an account with this email? Then no new email is sent.{' '}
+            <Link href={loginHref} className="text-amber underline underline-offset-2 transition-colors hover:text-amber/80">
+              Sign in instead
+            </Link>
+            {' '}(with Google, if that&apos;s how you joined).
+          </p>
           <p className="text-small text-ink-muted">
             Wrong address?{' '}
             <button
@@ -293,6 +304,8 @@ function SignupForm() {
           </p>
         </div>
       )}
+
+      <InAppBrowserNote />
 
       <button
         onClick={handleGoogleSignup}

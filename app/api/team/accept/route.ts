@@ -41,7 +41,8 @@ export async function POST(request: NextRequest) {
   }
 
   if (invite.email !== email) {
-    return NextResponse.json({ error: 'This invite was sent to a different email address' }, { status: 400 })
+    // The invite page offers to switch accounts on this code.
+    return NextResponse.json({ error: 'This invite was sent to a different email address', code: 'email_mismatch' }, { status: 400 })
   }
 
   // Re-check seat limit at time of acceptance (owner may have downgraded)

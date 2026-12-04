@@ -34,7 +34,10 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { email, role } = await request.json()
+  const { email: rawEmail, role } = await request.json()
+  // Account emails are lowercase, and the accept step and membership lookups
+  // compare exactly, so an invite typed with capitals could never be accepted.
+  const email = String(rawEmail ?? '').trim().toLowerCase()
 
   if (!email || !role) {
     return NextResponse.json({ error: 'Email and role are required' }, { status: 400 })
