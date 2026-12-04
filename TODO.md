@@ -29,11 +29,7 @@ replies expired long ago.)
 
 ## Waiting on a decision
 
-1. **Open YouTube to everyone?** Google approved it Dec 4, so posting videos to
-   YouTube can be offered to every account. Before that, add a daily upload cap
-   per person (uploads share 100 a day for the whole app). The steps are at the
-   end of `YOUTUBE_SETUP.md`.
-2. **An AI video editor of our own (Vyra-style).** Joshua wants SocialMate to be the
+1. **An AI video editor of our own (Vyra-style).** Joshua wants SocialMate to be the
    one creator OS. Vyra has no public API (only an MCP server with per-person
    sign-in) and its terms forbid reselling access, so integrating it for our users
    is out. A low-cost first step: in Creator Studio, upload a video, Gemini reads it
@@ -46,6 +42,11 @@ replies expired long ago.)
    it all" to a list that included this dead end, and Claude took the option
    that keeps what /pricing already sells ("No subscription required"). The
    other option, boosters for paid plans only, is still a small change.
+2. **Open YouTube to everyone.** Joshua: "i also want the youtube going to the
+   finish line of where users can now utilize it". Claude picked the per-account
+   limits first: 3 uploads a day and 30 a month, every plan
+   (`lib/youtube-limits.ts`; change the two numbers there to change them). The
+   steps are at the end of `YOUTUBE_SETUP.md`.
 
 ## Decided (Nov 28, 2026)
 

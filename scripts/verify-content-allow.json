@@ -65,6 +65,8 @@
     { "rule": "stale-year", "file": "lib/blog/static-posts.ts", "contains": "in 2025-2026", "reason": "History, up to the present." },
 
     { "rule": "unavailable-platform", "file": "app/privacy/page.tsx", "reason": "The privacy policy has to describe YouTube data use for Google's verification. YouTube is built and gated until then." },
+    { "rule": "unavailable-platform", "file": "app/terms/page.tsx", "contains": "SocialMate uses YouTube API Services", "reason": "The terms that bind YouTube uploads to YouTube's terms, in place before it opens. Remove when YouTube moves to the live list in lib/site-facts.ts." },
+    { "rule": "unavailable-platform", "file": "app/terms/page.tsx", "contains": "uploading to YouTube through SocialMate", "reason": "The terms that bind YouTube uploads to YouTube's terms, in place before it opens. Remove when YouTube moves to the live list in lib/site-facts.ts." },
     { "rule": "unavailable-platform", "file": "lib/inngest-youtube.ts", "contains": "couldn't check your YouTube connection", "reason": "A notification that reaches only an account with YouTube connected (the admin and reviewer logins until Google's review passes). It says the connection was removed, not that YouTube is live." },
 
     { "rule": "unlimited", "file": "app/ai-features/page.tsx", "contains": "No limits on how many collections", "reason": "Hashtag collections have no cap in code (checked Nov 27, 2026). Not a post, seat or account claim." },

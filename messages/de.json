@@ -899,7 +899,9 @@
     "connect_in_accounts": "In Konten verbinden",
     "untick_platform": "{platform} abwählen",
     "connect_to_schedule": "{platforms} verbinden, um zu planen",
-    "connect_to_post": "{platforms} verbinden, um zu posten"
+    "connect_to_post": "{platforms} verbinden, um zu posten",
+    "youtube_certify": "Wenn du auf „Hochladen“ klickst, bestätigst du, dass die Inhalte, die du hochlädst, den Nutzungsbedingungen von YouTube (einschließlich der YouTube-Community-Richtlinien) unter {url} entsprechen. Bitte achte darauf, keine Urheber- oder Datenschutzrechte anderer zu verletzen.",
+    "youtube_certify_means": "„Hochladen“ heißt hier Planen oder Jetzt posten."
   },
   "app_settings": {
     "title": "Einstellungen",

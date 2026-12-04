@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { parseYouTubePrivacy, youtubePrivacyOf } from '@/lib/youtube'
+import { parseYouTubePrivacy, youtubeDetailsOf, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
 import type { PublishOptions } from '@/lib/publish'
 
 /**
@@ -28,7 +28,7 @@ type PostForOptions = {
 /**
  * The per-post choices for publishToAll. A repeat of a recurring post is a
  * copy the publish job makes without the original's metadata, so its YouTube
- * choice is read from the first post in the series.
+ * choices are read from the first post in the series.
  */
 export async function publishOptionsFor(db: SupabaseClient, post: PostForOptions): Promise<PublishOptions> {
   if (!Array.isArray(post.platforms) || !post.platforms.includes('youtube')) return {}
@@ -37,7 +37,7 @@ export async function publishOptionsFor(db: SupabaseClient, post: PostForOptions
     ? (post.metadata as Record<string, unknown>)
     : null
   const own = parseYouTubePrivacy(meta?.youtube_privacy)
-  if (own) return { youtubePrivacy: own }
+  if (own) return youtubeOptions(own, meta)
 
   if (post.recurrence_parent_id) {
     const { data, error } = await db
@@ -45,9 +45,14 @@ export async function publishOptionsFor(db: SupabaseClient, post: PostForOptions
       .select('metadata')
       .eq('id', post.recurrence_parent_id)
       .maybeSingle()
-    if (error) console.warn('[publish] series YouTube privacy lookup failed:', error.message)
-    return { youtubePrivacy: youtubePrivacyOf(data?.metadata) }
+    if (error) console.warn('[publish] series YouTube choices lookup failed:', error.message)
+    return youtubeOptions(youtubePrivacyOf(data?.metadata), data?.metadata)
   }
 
-  return { youtubePrivacy: youtubePrivacyOf(meta) }
+  return youtubeOptions(youtubePrivacyOf(meta), meta)
+}
+
+function youtubeOptions(privacy: YouTubePrivacy, metadata: unknown): PublishOptions {
+  const details = youtubeDetailsOf(metadata)
+  return Object.keys(details).length > 0 ? { youtubePrivacy: privacy, youtubeDetails: details } : { youtubePrivacy: privacy }
 }

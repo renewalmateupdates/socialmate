@@ -899,7 +899,9 @@
     "connect_in_accounts": "アカウントで接続",
     "untick_platform": "{platform}の選択を外す",
     "connect_to_schedule": "予約するには{platforms}を接続",
-    "connect_to_post": "投稿するには{platforms}を接続"
+    "connect_to_post": "投稿するには{platforms}を接続",
+    "youtube_certify": "「アップロード」をクリックすると、アップロードするコンテンツが YouTube 利用規約（YouTube コミュニティ ガイドラインを含む）{url} に準拠していることを証明したことになります。他者の著作権やプライバシー権を侵害しないようご注意ください。",
+    "youtube_certify_means": "ここでの「アップロード」は「スケジュール」または「今すぐ投稿」を指します。"
   },
   "app_settings": {
     "title": "設定",

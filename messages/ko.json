@@ -899,7 +899,9 @@
     "connect_in_accounts": "계정에서 연결",
     "untick_platform": "{platform} 선택 해제",
     "connect_to_schedule": "예약하려면 {platforms} 연결",
-    "connect_to_post": "게시하려면 {platforms} 연결"
+    "connect_to_post": "게시하려면 {platforms} 연결",
+    "youtube_certify": "'업로드'를 클릭하면 업로드하는 콘텐츠가 YouTube 서비스 약관(YouTube 커뮤니티 가이드 포함, {url})을 준수함을 확인하는 것입니다. 타인의 저작권이나 개인정보 보호 권리를 침해하지 않도록 주의해 주세요.",
+    "youtube_certify_means": "여기서 '업로드'는 '스케줄' 또는 '지금 게시'를 뜻합니다."
   },
   "app_settings": {
     "title": "설정",

@@ -899,7 +899,9 @@
     "connect_in_accounts": "Conectar em Contas",
     "untick_platform": "Desmarcar {platform}",
     "connect_to_schedule": "Conecte {platforms} para agendar",
-    "connect_to_post": "Conecte {platforms} para publicar"
+    "connect_to_post": "Conecte {platforms} para publicar",
+    "youtube_certify": "Ao clicar em “enviar”, você certifica que o conteúdo que está enviando cumpre os Termos de Serviço do YouTube (incluindo as Diretrizes da Comunidade do YouTube), disponíveis em {url}. Certifique-se de não violar os direitos autorais ou de privacidade de outras pessoas.",
+    "youtube_certify_means": "Aqui, “enviar” significa Agendar ou Publicar agora."
   },
   "app_settings": {
     "title": "Configurações",

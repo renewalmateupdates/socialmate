@@ -1,12 +1,13 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { DEFAULT_YOUTUBE_PRIVACY, youtubeDescription, youtubeTitle, type YouTubePrivacy } from '@/lib/youtube'
+import { DEFAULT_YOUTUBE_PRIVACY, youtubeDescription, youtubeTitle, type YouTubeDetails, type YouTubePrivacy } from '@/lib/youtube'
+import { reserveYouTubeUpload } from '@/lib/youtube-limits'
 import { RetryablePublishError } from './retry'
 import { fetchVideo, firstVideo } from './video'
 
 /**
  * YouTube publishing (Nov 2026): uploads the post's video to the connected
- * channel with videos.insert (resumable upload). The post's first line is the
- * title and the whole post is the description.
+ * channel with videos.insert (resumable upload). The title is the one set in
+ * Compose, else the post's first line, and the whole post is the description.
  *
  * This replaces a publisher that posted to /youtube/v3/communityPosts, an
  * endpoint the YouTube Data API does not have, so YouTube posting had never
@@ -15,7 +16,8 @@ import { fetchVideo, firstVideo } from './video'
  *
  * The video goes out with the visibility picked in Compose: YouTube isn't
  * locking this project's uploads to Private (see lib/youtube.ts). Uploads draw
- * on their own daily allowance, 100 a day for the whole app by default.
+ * on their own daily allowance, 100 a day for the whole app by default, so each
+ * account's share is taken first (lib/youtube-limits.ts).
  */
 
 type YtAccount = {
@@ -90,6 +92,8 @@ export async function publishToYouTube(
   mediaUrls?:   string[],
   /** Who can watch it, as the person picked in Compose (lib/youtube.ts). */
   privacy:      YouTubePrivacy = DEFAULT_YOUTUBE_PRIVACY,
+  /** Their own title and made-for-kids answer, when they gave one. */
+  details:      YouTubeDetails = {},
 ): Promise<string> {
   const videoUrl = firstVideo((mediaUrls ?? []).filter(u => typeof u === 'string' && u.startsWith('http')))
   if (!videoUrl) {
@@ -121,47 +125,63 @@ export async function publishToYouTube(
   const expiresAt = acct.expires_at ? new Date(acct.expires_at).getTime() : 0
   if (!token || expiresAt - Date.now() < 60_000) token = await refreshToken(acct)
 
-  const video = await fetchVideo(videoUrl)
+  // One of this account's uploads, taken before the video is downloaded or
+  // sent. It is handed back if no video reaches YouTube.
+  const slot = await reserveYouTubeUpload(getSupabaseAdmin(), userId)
+  try {
+    return await upload(videoUrl, token)
+  } catch (err) {
+    await slot.release()
+    throw err
+  }
 
-  // 1. Start a resumable upload with the video's details.
-  const startRes = await fetch(UPLOAD_URL, {
-    method: 'POST',
-    headers: {
-      Authorization:             `Bearer ${token}`,
-      'Content-Type':            'application/json; charset=UTF-8',
-      'X-Upload-Content-Type':   video.contentType,
-      'X-Upload-Content-Length': String(video.bytes.byteLength),
-    },
-    body: JSON.stringify({
-      snippet: {
-        title:       youtubeTitle(content),
-        description: youtubeDescription(content),
-        // 22 = People & Blogs, YouTube's general-purpose category.
-        categoryId:  '22',
+  async function upload(url: string, accessToken: string): Promise<string> {
+    const video = await fetchVideo(url)
+
+    // 1. Start a resumable upload with the video's details.
+    const startRes = await fetch(UPLOAD_URL, {
+      method: 'POST',
+      headers: {
+        Authorization:             `Bearer ${accessToken}`,
+        'Content-Type':            'application/json; charset=UTF-8',
+        'X-Upload-Content-Type':   video.contentType,
+        'X-Upload-Content-Length': String(video.bytes.byteLength),
       },
-      // The person's choice. YouTube's policies require offering public,
-      // unlisted and private on any upload; this was always 'public'.
-      status: { privacyStatus: privacy },
-    }),
-  })
-  if (!startRes.ok) throw await youtubeError(startRes)
-  const uploadUrl = startRes.headers.get('location')
-  if (!uploadUrl) throw new Error('YouTube did not return an upload address. Press Retry on the post.')
+      body: JSON.stringify({
+        snippet: {
+          title:       youtubeTitle(details.title || content),
+          description: youtubeDescription(content),
+          // 22 = People & Blogs, YouTube's general-purpose category.
+          categoryId:  '22',
+        },
+        status: {
+          // The person's choice. YouTube's policies require offering public,
+          // unlisted and private on any upload; this was always 'public'.
+          privacyStatus: privacy,
+          // Only when they answered: left out, the channel's own setting applies.
+          ...(details.madeForKids !== undefined && { selfDeclaredMadeForKids: details.madeForKids }),
+        },
+      }),
+    })
+    if (!startRes.ok) throw await youtubeError(startRes)
+    const uploadUrl = startRes.headers.get('location')
+    if (!uploadUrl) throw new Error('YouTube did not return an upload address. Press Retry on the post.')
 
-  // 2. Send the file.
-  const putRes = await fetch(uploadUrl, {
-    method:  'PUT',
-    headers: {
-      Authorization:    `Bearer ${token}`,
-      'Content-Type':   video.contentType,
-      'Content-Length': String(video.bytes.byteLength),
-    },
-    body: video.bytes,
-  })
-  if (!putRes.ok) throw await youtubeError(putRes)
+    // 2. Send the file.
+    const putRes = await fetch(uploadUrl, {
+      method:  'PUT',
+      headers: {
+        Authorization:    `Bearer ${accessToken}`,
+        'Content-Type':   video.contentType,
+        'Content-Length': String(video.bytes.byteLength),
+      },
+      body: video.bytes,
+    })
+    if (!putRes.ok) throw await youtubeError(putRes)
 
-  const uploaded = await putRes.json().catch(() => ({}))
-  if (!uploaded.id) throw new Error('YouTube accepted the upload but returned no video id.')
-  console.log(`[YouTube] Uploaded video ${uploaded.id}`)
-  return String(uploaded.id)
+    const uploaded = await putRes.json().catch(() => ({}))
+    if (!uploaded.id) throw new Error('YouTube accepted the upload but returned no video id.')
+    console.log(`[YouTube] Uploaded video ${uploaded.id}`)
+    return String(uploaded.id)
+  }
 }

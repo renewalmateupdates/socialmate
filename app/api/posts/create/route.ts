@@ -19,7 +19,12 @@ import { recordFunnel } from '@/lib/usage'
 import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
 import { canCreatePosts, canManagePost, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
-import { metadataWithYouTubePrivacy, youtubePrivacyOf, youtubePrivacyProblem } from '@/lib/youtube'
+import {
+  metadataWithYouTubePrivacy, youtubePrivacyOf, youtubePrivacyProblem, youtubeTitleProblem, youtubeDescriptionProblem,
+  youtubeDetailsInto, youtubeDetailsOf, YOUTUBE_NEEDS_VIDEO, YOUTUBE_NO_REPEAT, YOUTUBE_NO_AB,
+} from '@/lib/youtube'
+import { youtubePlanProblem } from '@/lib/youtube-limits'
+import { firstVideo } from '@/lib/publish/video'
 import { getSignedInUser } from '@/lib/mfa'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
@@ -62,9 +67,22 @@ export async function POST(request: NextRequest) {
 
     // Who can watch the YouTube upload, as picked in Compose. Saved with the
     // post so the scheduled upload, a Retry and a recurring copy all use it.
+    // The title and made-for-kids answer travel the same way.
     const privacyProblem = youtubePrivacyProblem(platforms, youtubePrivacy)
     if (privacyProblem) return NextResponse.json({ error: privacyProblem }, { status: 400 })
-    const youtubeMetadata = metadataWithYouTubePrivacy(null, platforms, youtubePrivacy)
+    const youtubeMetadata = youtubeDetailsInto(metadataWithYouTubePrivacy(null, platforms, youtubePrivacy), body)
+
+    // What YouTube needs, checked before anything is saved or sent: a video, a
+    // title and description it takes as written, and the same video once only.
+    if (platforms.includes('youtube')) {
+      const youtubeProblem =
+        youtubeTitleProblem(platforms, body.youtubeTitle) ??
+        youtubeDescriptionProblem(platforms, content) ??
+        (firstVideo(mediaUrls) ? null : YOUTUBE_NEEDS_VIDEO) ??
+        (scheduledAt && isRecurring ? YOUTUBE_NO_REPEAT : null) ??
+        (ab_test_id ? YOUTUBE_NO_AB : null)
+      if (youtubeProblem) return NextResponse.json({ error: youtubeProblem }, { status: 400 })
+    }
 
     // Resolve workspace using admin client to bypass RLS
     let resolvedWorkspaceId = realWorkspaceId(workspaceId)
@@ -203,6 +221,16 @@ export async function POST(request: NextRequest) {
     // Monthly post limit enforcement
     if (await postsUsedThisMonth(supabase, user.id) >= postLimitFor(plan)) {
       return NextResponse.json(postLimitReachedBody(plan), { status: 403 })
+    }
+
+    // YouTube uploads have a daily and monthly share per account. Refused here
+    // so a post doesn't save as Scheduled and fail at its time; the publisher
+    // enforces it again (lib/youtube-limits.ts).
+    if (platforms.includes('youtube')) {
+      const limitProblem = await youtubePlanProblem(
+        getSupabaseAdmin(), access.ownerId, scheduledAt ? new Date(scheduledAt) : new Date(),
+      )
+      if (limitProblem) return NextResponse.json({ error: limitProblem }, { status: 400 })
     }
 
     const isScheduled = !!scheduledAt
@@ -373,7 +401,7 @@ export async function POST(request: NextRequest) {
     // This eliminates the "insert as draft → update to published" race condition.
     const results    = await publishToAll(
       access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, selectedAccountIds || {}, mediaUrls || [],
-      youtubeMetadata ? { youtubePrivacy: youtubePrivacyOf(youtubeMetadata) } : {},
+      youtubeMetadata ? { youtubePrivacy: youtubePrivacyOf(youtubeMetadata), youtubeDetails: youtubeDetailsOf(youtubeMetadata) } : {},
     )
     const allFailed  = results.every(r => !r.success)
     const someFailed = results.some(r => !r.success)
@@ -402,6 +430,9 @@ export async function POST(request: NextRequest) {
         tags:         Array.isArray(tags) && tags.length > 0 ? tags : null,
         poll_data:    poll_data || null,
         platform_errors: Object.keys(platformErrors).length > 0 ? platformErrors : null,
+        // Retry sends the saved media. Without it a failed Post now could never
+        // go out again: YouTube needs its video, and others lost their picture.
+        ...(mediaUrls?.length > 0 && { media_urls: mediaUrls }),
         ...(youtubeMetadata && { metadata: youtubeMetadata }),
       })
       .select('id')

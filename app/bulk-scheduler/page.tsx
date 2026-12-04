@@ -27,11 +27,13 @@ const LIVE_PLATFORMS = [
 ]
 
 // TikTok takes video and posts from TikTok Studio, so it is not a row option
-// here. YouTube is waiting on Google's review. Instagram, Facebook, Threads,
-// Pinterest and Reddit are not coming soon, so they are not shown as if they were.
-const COMING_SOON_PLATFORMS = [
-  { id: 'youtube',   label: 'YouTube' },
-]
+// here. YouTube posts come from Compose, which asks for what an upload needs
+// (title, visibility, made for kids); until it opens it shows as coming.
+// Instagram, Facebook, Threads, Pinterest and Reddit are not coming soon, so
+// they are not shown as if they were.
+const COMING_SOON_PLATFORMS = process.env.NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN === 'true'
+  ? []
+  : [{ id: 'youtube', label: 'YouTube' }]
 
 // Per-platform character limits
 const PLATFORM_CHAR_LIMITS: Record<string, number> = {

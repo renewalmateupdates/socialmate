@@ -45,8 +45,11 @@ const PLAN_CARD_PLATFORMS = ['bluesky', 'discord', 'telegram', 'mastodon', 'twit
 const ICON_KEY: Record<string, string> = { twitter: 'x' }
 
 /* The "Coming very soon" card: built, gated, and waiting on Meta App Review or
-   Google's verification (Nov 17, 2026). Not Pinterest or Reddit: both declined. */
+   Google's verification (Nov 17, 2026). Not Pinterest or Reddit: both declined.
+   YouTube leaves the card once it is open to everyone. */
 const COMING_SOON_PLATFORMS = ['instagram', 'facebook', 'threads', 'youtube'] as const
+const YOUTUBE_CONNECT_OPEN = process.env.NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN === 'true'
+const STILL_COMING = COMING_SOON_PLATFORMS.filter(p => !(p === 'youtube' && YOUTUBE_CONNECT_OPEN))
 
 const LS_CARD_ORDER_KEY = 'dashboard_card_order'
 const DEFAULT_CARD_ORDER = ['scheduled', 'drafts', 'published', 'this-week']
@@ -1164,7 +1167,7 @@ function DashboardInner() {
                 {/* Built and waiting on each platform's review (Nov 17, 2026).
                     Pinterest and Reddit declined, so they aren't coming. */}
                 <div className="grid grid-cols-2 gap-2.5">
-                  {COMING_SOON_PLATFORMS.map(p => (
+                  {STILL_COMING.map(p => (
                     <div key={p} className="flex items-center gap-2 text-xs text-app-muted">
                       <PlatformIcon name={p} size={12} mono className="text-app-faint" />
                       <span>{platformDisplayName(p)}</span>

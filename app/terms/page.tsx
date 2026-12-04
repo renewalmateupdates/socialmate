@@ -4,6 +4,7 @@ import PublicNav from '@/components/PublicNav'
 import PublicFooter from '@/components/PublicFooter'
 import { AlertTriangle } from 'lucide-react'
 import { OG_IMAGES } from '@/lib/og-image'
+import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
 
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/terms' },
@@ -31,7 +32,7 @@ export default function TermsOfService() {
           <img src="/logo.png" alt="SocialMate" className="w-24 h-24 rounded-3xl" />
         </div>
         <h1 className="text-4xl font-extrabold tracking-tight mb-2 text-gray-900 dark:text-gray-100">Terms of Service</h1>
-        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: November 13, 2026 · Gilgamesh Enterprise LLC</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 4, 2026 · Gilgamesh Enterprise LLC</p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mb-12">Please read these Terms carefully before using SocialMate. By accessing or using the Service, you agree to be bound by these Terms.</p>
 
         <div className="space-y-10 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
@@ -48,9 +49,10 @@ export default function TermsOfService() {
           <section>
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">2. Description of Service</h2>
             <p>SocialMate is a cloud-based social media scheduling, content management, and AI-powered content creation platform operated at <span className="font-semibold">socialmate.studio</span> and associated domains and applications. The Service enables users to compose, schedule, and publish content to third-party social media platforms; access AI-powered content generation and editing tools; manage client workspaces and team members; view scheduling calendars and post analytics; and purchase additional AI credits and white-label licenses.</p>
-            <p className="mt-2">The Service includes a Clips Studio feature that integrates with Twitch (via OAuth) and YouTube (via public RSS feed). The Twitch integration requires you to connect your Twitch account and grants SocialMate permission to read your channel's clips on your behalf. The YouTube integration requires only a public channel URL — no YouTube account connection or API credentials are required or stored. The Service also integrates with Twitch's app-level API to allow any user to search any public Twitch channel's clips without requiring account ownership of that channel.</p>
+            <p className="mt-2">The Service includes a Clips Studio feature that integrates with Twitch (via OAuth) and YouTube (via public RSS feed). The Twitch integration requires you to connect your Twitch account and grants SocialMate permission to read your channel's clips on your behalf. Clips Studio's YouTube integration requires only a public channel URL: no YouTube account connection or API credentials are required or stored for it. The Service also integrates with Twitch's app-level API to allow any user to search any public Twitch channel's clips without requiring account ownership of that channel.</p>
             <p className="mt-2">The Service depends on third-party platform APIs (Bluesky, Discord, Telegram, Mastodon, X/Twitter, Twitch, YouTube, TikTok, and others). We do not control those platforms and cannot guarantee continued API availability. Service features may be added, modified, or removed at any time. We will make reasonable efforts to notify users of material changes.</p>
             <p className="mt-2">The SocialMate application registered on the TikTok developer platform is named "SocialMate" and is operated solely by Gilgamesh Enterprise LLC. When you connect your TikTok account, SocialMate requests only the permissions necessary to publish content on your behalf (<code className="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">video.publish</code>, <code className="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">video.upload</code>, <code className="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">user.info.basic</code>). Your use of the TikTok integration is also subject to TikTok's Terms of Service.</p>
+            <p className="mt-2">Posting to YouTube is separate from Clips Studio. SocialMate uses YouTube API Services to upload the videos you schedule to your own YouTube channel, and asks for permission only to read your channel&apos;s details and to upload videos (<code className="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">youtube.readonly</code>, <code className="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">youtube.upload</code>). By connecting a YouTube channel or uploading to YouTube through SocialMate, you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className="font-semibold underline text-gray-900 dark:text-gray-100">YouTube Terms of Service</a>; Google&apos;s handling of your data is described in the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold underline text-gray-900 dark:text-gray-100">Google Privacy Policy</a>. Each account can send up to {YOUTUBE_UPLOADS_PER_DAY} videos a day and {YOUTUBE_UPLOADS_PER_MONTH} a month to YouTube. These are SocialMate&apos;s limits, not YouTube&apos;s.</p>
           </section>
 
           {/* ── 3. Eligibility & Account ── */}

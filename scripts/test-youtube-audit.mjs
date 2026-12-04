@@ -108,7 +108,7 @@ test('the upload sends the chosen visibility, never a fixed Public', () => {
   const src = read('lib/publish/youtube.ts')
   assert.match(src, /privacyStatus: privacy\b/)
   assert.doesNotMatch(src, /privacyStatus:\s*'public'/)
-  assert.match(read('lib/publish/index.ts'), /publishToYouTube\([^)]*options\.youtubePrivacy\)/)
+  assert.match(read('lib/publish/index.ts'), /publishToYouTube\([^)]*options\.youtubePrivacy, options\.youtubeDetails\)/)
 })
 
 /** The text of each publishToAll(...) call under app/ and lib/, found by walking the tree. */

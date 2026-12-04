@@ -899,7 +899,9 @@
     "connect_in_accounts": "Conectar en Cuentas",
     "untick_platform": "Desmarcar {platform}",
     "connect_to_schedule": "Conecta {platforms} para programar",
-    "connect_to_post": "Conecta {platforms} para publicar"
+    "connect_to_post": "Conecta {platforms} para publicar",
+    "youtube_certify": "Al hacer clic en «subir», certificas que el contenido que subes cumple las Condiciones de Servicio de YouTube (incluidas las Normas de la Comunidad de YouTube), disponibles en {url}. Asegúrate de no infringir los derechos de autor ni la privacidad de otras personas.",
+    "youtube_certify_means": "Aquí, «subir» significa Programar o Publicar ahora."
   },
   "app_settings": {
     "title": "Configuración",
