@@ -941,7 +941,22 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 4, 2026).** #786 through #897 are merged.
+**Pick up here (updated Dec 4, 2026).** #786 through #898 are merged.
+
+**Dec 4: first paint about 0.2 to 0.4 s sooner on slow phones.**
+- All three font families were preloaded, so on slow 4G they took the link
+  for the first second, ahead of the stylesheet. The mono face (small labels,
+  44 KB) is no longer preloaded. Lab, phone on slow 4G, median of 5 on a local
+  build: `/` 2.00 to 1.56 s, a `/for` page 1.72 to 1.54, a blog post 1.55 to
+  1.37, `/signup` 1.38 to 1.18, no layout shift.
+- The rest of Joshua's Dec 3 screenshots (last 24 h, before #890 to #897):
+  `/login`'s slow paint was the cookie bar (fixed, #892). `/onboarding` and
+  `/accounts` wait on the sign-in redirects. The slow countries (Brazil, India,
+  Argentina) are distance and slow networks: live public pages measured 0.4
+  to 0.7 s on a laptop and 1.5 to 2.5 s on a slow phone from the US, with no
+  layout shift.
+- Not read: field numbers since those fixes. Vercel was signed out in the
+  browsers a session could reach. Speed Insights Plus ends Dec 19.
 
 **Dec 4: an X Booster bought without Pro can be used now.** Joshua: "yes, do
 it all".
