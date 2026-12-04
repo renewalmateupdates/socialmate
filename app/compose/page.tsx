@@ -24,6 +24,8 @@ import { readToolDraft, TOOL_LABELS } from '@/lib/tool-draft'
 import { clearToolImage, readToolImage, IMAGE_TOOL_LABELS, type ToolImageMeta } from '@/lib/tool-image'
 import { uploadMediaFile } from '@/lib/media-upload'
 import { draftPoll } from '@/lib/compose-poll'
+import { useXBoosterBalance } from '@/hooks/useXBoosterBalance'
+import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 import { listPlatformNames, missingConnections, platformDisplayName } from '@/lib/connected-platforms'
 import YouTubeVisibility from '@/components/YouTubeVisibility'
 import { DEFAULT_YOUTUBE_PRIVACY, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
@@ -378,6 +380,7 @@ function ComposeInner() {
   // X / Twitter quota state
   type TwitterQuota = { used: number; limit: number; boosterBalance: number }
   const [twitterQuota, setTwitterQuota] = useState<TwitterQuota | null>(null)
+  const boosterBalance = useXBoosterBalance()
 
   // Brand Voice badge
   const [brandVoiceName, setBrandVoiceName] = useState<string | null>(null)
@@ -559,6 +562,7 @@ function ComposeInner() {
         role?: string
         canPost?: boolean
         requiresApproval?: boolean
+        plan?: string
         accounts?: ConnectedAccount[]
         destinations?: Destination[]
       }
@@ -602,7 +606,9 @@ function ComposeInner() {
         const live     = new Set(PLATFORMS.filter(p => p.live).map(p => p.id))
         const saved    = Array.isArray(uSettings?.default_platforms) ? uSettings.default_platforms : []
         const usable   = saved.filter((p: string) => live.has(p) && platformsSet.has(p))
-        const fallback = Array.from(platformsSet).filter(p => live.has(p))
+        // X is never ticked for you on Free: it needs a booster pack, and each
+        // post there spends one.
+        const fallback = Array.from(platformsSet).filter(p => live.has(p) && !(p === 'twitter' && scope.plan === 'free'))
         defaultSelection = usable.length > 0 ? usable : fallback
         if (!draftId) setSelectedPlatforms(defaultSelection)
       }
@@ -742,12 +748,14 @@ function ComposeInner() {
   // thread.
   const threadCapablePlatforms = ['bluesky', 'mastodon', 'twitter']
   const threadPlatformChoices = livePlatforms.filter(p => threadCapablePlatforms.includes(p.id))
+  // X on Free needs an X Booster pack (lib/x-posting.ts).
+  const xAllowed = canPostToX(plan, twitterQuota?.boosterBalance ?? boosterBalance)
   // Connected platforms this composer can actually post to. TikTok takes video
-  // (TikTok Studio) and X is only postable on Pro, so someone whose only
+  // (TikTok Studio) and X may be locked on Free, so someone whose only
   // connections are those has nothing to select and, until now, no explanation.
   // 22 of the 36 outside accounts with a connection are in exactly that state.
   const selectableConnected = livePlatforms.filter(
-    p => connectedPlatforms.has(p.id) && !(p.id === 'twitter' && plan === 'free')
+    p => connectedPlatforms.has(p.id) && !(p.id === 'twitter' && !xAllowed)
   )
 
   // Ticked platforms with nothing connected. Schedule and Post refuse while
@@ -2066,18 +2074,24 @@ function ComposeInner() {
                 {!loading && connectedPlatforms.size > 0 && selectableConnected.length === 0 && (
                   <div className="mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3">
                     <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
-                      {connectedPlatforms.has('tiktok') ? 'TikTok takes video, not text' : 'X needs Pro to post'}
+                      {connectedPlatforms.has('tiktok') ? 'TikTok takes video, not text' : 'X needs Pro or a Booster pack'}
                     </p>
                     <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
                       {connectedPlatforms.has('tiktok')
                         ? 'Post to TikTok from TikTok Studio. To send text posts from here, connect Bluesky, Discord, LinkedIn or Mastodon. You can still save this as a draft.'
-                        : 'X charges per post, so posting there needs Pro. Connect Bluesky, Discord, LinkedIn or Mastodon to post for free. You can still save this as a draft.'}
+                        : 'X charges per post, so posting there takes Pro or an X Booster pack. Connect Bluesky, Discord, LinkedIn or Mastodon to post for free. You can still save this as a draft.'}
                     </p>
                     <div className="flex flex-wrap gap-2 mt-2.5">
                       {connectedPlatforms.has('tiktok') && (
                         <Link href="/tiktok/studio"
                           className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
                           Open TikTok Studio →
+                        </Link>
+                      )}
+                      {!connectedPlatforms.has('tiktok') && (
+                        <Link href={X_BOOSTER_HREF}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
+                          Get a pack →
                         </Link>
                       )}
                       <Link href="/accounts"
@@ -2089,7 +2103,9 @@ function ComposeInner() {
                 )}
                 <div className="flex flex-wrap gap-2">
                   {(threadMode ? threadPlatformChoices : livePlatforms).map(p => {
-                    if (p.id === 'twitter' && plan === 'free') {
+                    // A locked X already ticked (a draft, saved defaults) stays
+                    // a button, so it can be unticked.
+                    if (p.id === 'twitter' && !xAllowed && !selectedPlatforms.includes('twitter')) {
                       return (
                         <Link key={p.id} href="/pricing"
                           title="X/Twitter requires Pro — $8/month or grab an X Booster pack"
@@ -2173,6 +2189,22 @@ function ComposeInner() {
               {/* X / TWITTER QUOTA WARNINGS */}
               {selectedPlatforms.includes('twitter') && twitterQuota && (() => {
                 const { used, limit, boosterBalance } = twitterQuota
+                if (!xAllowed) {
+                  return (
+                    <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-red-200 dark:border-red-800">
+                      <Ban className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+                      <span className="flex-1">{X_NEEDS_PRO_OR_BOOSTER} <Link href={X_BOOSTER_HREF} className="underline font-semibold">Get a pack →</Link> or untick X.</span>
+                    </div>
+                  )
+                }
+                if (limit === 0) {
+                  return (
+                    <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-amber-200 dark:border-amber-800">
+                      <Zap className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+                      <span>Each X post uses one X Booster post ({boosterBalance} left)</span>
+                    </div>
+                  )
+                }
                 if (used >= limit && boosterBalance === 0) {
                   return (
                     <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-red-200 dark:border-red-800">

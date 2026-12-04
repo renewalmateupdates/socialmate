@@ -2,17 +2,19 @@
 // until an end date.
 //
 // The rules live on the campaign row; lib/campaign-run.ts turns the next week
-// of them into ordinary scheduled posts. Everything here is a pure function
-// with no imports, so scripts/test-campaigns.mjs can load it without a build.
+// of them into ordinary scheduled posts. Everything here is a pure function,
+// so scripts/test-campaigns.mjs can load it without a build.
 //
 // Times are wall-clock times in the campaign's own time zone. "Mondays at
 // 10:00" stays 10:00 across a daylight-saving change, which a fixed UTC offset
 // would not.
 
+import { X_NEEDS_PRO_OR_BOOSTER } from './x-posting'
+
 export const CAMPAIGN_PLATFORMS = ['bluesky', 'mastodon', 'discord', 'telegram', 'linkedin', 'twitter'] as const
 export type CampaignPlatform = typeof CAMPAIGN_PLATFORMS[number]
 
-// X charges per post, so it is Pro and up everywhere else in the app too.
+// X charges per post: Pro and up, or Free with booster posts (lib/x-posting.ts).
 export const PAID_ONLY_PLATFORMS: string[] = ['twitter']
 
 export const MAX_NAME_CHARS     = 80
@@ -206,7 +208,7 @@ function isHttpUrl(s: unknown): s is string {
  */
 export function validateCampaign(
   input: unknown,
-  ctx: { today: string; paidPlan: boolean; connected: string[] },
+  ctx: { today: string; xAllowed: boolean; connected: string[] },
 ): { ok: true; value: CleanCampaign } | { ok: false; error: string } {
   const b = (input ?? {}) as Record<string, unknown>
 
@@ -219,7 +221,7 @@ export function validateCampaign(
   for (const p of platforms) {
     if (!(CAMPAIGN_PLATFORMS as readonly string[]).includes(p)) return { ok: false, error: `Campaigns can't post to ${p} yet.` }
     if (!ctx.connected.includes(p)) return { ok: false, error: `Connect ${p} on the Accounts page first.` }
-    if (PAID_ONLY_PLATFORMS.includes(p) && !ctx.paidPlan) return { ok: false, error: 'Posting to X needs the Pro plan.' }
+    if (PAID_ONLY_PLATFORMS.includes(p) && !ctx.xAllowed) return { ok: false, error: X_NEEDS_PRO_OR_BOOSTER }
   }
 
   const days = Array.isArray(b.days) ? Array.from(new Set(b.days.filter((d): d is number => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6))).sort() : []

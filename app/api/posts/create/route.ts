@@ -21,6 +21,8 @@ import { canCreatePosts, canManagePost, realWorkspaceId, requiresApproval, resol
 import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
 import { metadataWithYouTubePrivacy, youtubePrivacyOf, youtubePrivacyProblem } from '@/lib/youtube'
 import { getSignedInUser } from '@/lib/mfa'
+import { boosterBalanceOf } from '@/lib/x-booster'
+import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 
 
 export async function POST(request: NextRequest) {
@@ -143,6 +145,21 @@ export async function POST(request: NextRequest) {
     // personal free-tier default; a bare select here is the exact bug class
     // that cost the first paying customer their first session (PR #579).
     const plan = await resolveWorkspacePlan(getSupabaseAdmin(), user.id, resolvedWorkspaceId)
+
+    // X on Free is paid for per post with an X Booster pack (lib/x-posting.ts).
+    // Without one the post would save as Scheduled and fail at its time. A
+    // failed lookup holds nothing back: the publisher checks again.
+    if (platforms.includes('twitter') && plan === 'free') {
+      const boosters = await boosterBalanceOf(getSupabaseAdmin(), access.ownerId)
+      if (boosters !== null && !canPostToX(plan, boosters)) {
+        // 400, not 403: Bulk reads a 403 with `upgrade` as "every row will fail".
+        return NextResponse.json({
+          error: X_NEEDS_PRO_OR_BOOSTER,
+          upgrade: 'Get a pack or upgrade in Settings',
+          upgradeHref: X_BOOSTER_HREF,
+        }, { status: 400 })
+      }
+    }
 
     // Editor/Client roles submit for approval instead of publishing, wherever
     // the owner has an approval queue to review them in (paid plans). Checked

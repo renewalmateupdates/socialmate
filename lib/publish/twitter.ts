@@ -1,5 +1,7 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { resolveWorkspacePlan } from '@/lib/plan'
+import { giveBoosterPostBack, takeBoosterPost } from '@/lib/x-booster'
+import { X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 import { RetryablePublishError } from './retry'
 import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, sleep, type FetchedVideo } from './video'
 
@@ -206,16 +208,30 @@ export async function publishToTwitter(
     throw new Error('No X account connected. Go to Accounts to connect your X account.')
   }
 
+  const paidWithBooster = await spendXAllowance(userId, workspaceId)
+  try {
+    return await sendTweet(account, content, mediaUrls, replyToId)
+  } catch (err) {
+    // Nothing went out, so the booster post is not spent. A retry takes one again.
+    if (paidWithBooster) await giveBoosterPostBack(getSupabaseAdmin(), userId)
+    throw err
+  }
+}
+
+/**
+ * Counts this post against the month's X allowance, or takes one X Booster
+ * post for it, and throws when there is neither. True when a booster paid.
+ */
+async function spendXAllowance(userId: string, workspaceId?: string | null): Promise<boolean> {
   // ─── Admin bypass ─────────────────────────────────────────────────────────
   const { data: authUser } = await getSupabaseAdmin().auth.admin.getUserById(userId)
   const ADMIN_EMAIL = 'socialmatehq@gmail.com'
-  if (authUser?.user?.email === ADMIN_EMAIL) {
-    // Admin account has no X quota restrictions
-  } else {
+  if (authUser?.user?.email === ADMIN_EMAIL) return false // no X quota restrictions
+
   // ─── Per-workspace X quota enforcement ──────────────────────────────────
   // Free tier API cap: 1,500 tweets/month per app (write).
   // Per-workspace monthly limits:
-  //   Free → 0 (X posting is Pro+; X bills us $0.01/tweet)
+  //   Free → 0 (X bills us $0.01/tweet; Free posts to X with an X Booster pack)
   //   Pro  → 150 · Agency → 400
   // Keep this comment and the constant below in step — a stale copy of these
   // numbers here is where the wrong figures on /settings and /support came from.
@@ -247,32 +263,29 @@ export async function publishToTwitter(
 
   const { count: tweetCount } = await tweetCountQuery
 
-  if ((tweetCount ?? 0) >= monthlyLimit) {
-    // Base quota exhausted — check X Booster balance before blocking
-    const { data: userSettings } = await getSupabaseAdmin()
-      .from('user_settings')
-      .select('twitter_booster_balance')
-      .eq('user_id', userId)
-      .maybeSingle()
+  if ((tweetCount ?? 0) < monthlyLimit) return false
 
-    const boosterBalance = userSettings?.twitter_booster_balance ?? 0
-    if (boosterBalance > 0) {
-      // Consume one booster post
-      await getSupabaseAdmin()
-        .from('user_settings')
-        .update({ twitter_booster_balance: boosterBalance - 1 })
-        .eq('user_id', userId)
-      // Allow the tweet to proceed
-    } else {
-      throw new Error(
-        `You've reached your X posting limit for this month (${monthlyLimit} tweets). ` +
+  // Base quota exhausted — an X Booster post pays for it instead
+  if (await takeBoosterPost(getSupabaseAdmin(), userId)) return true
+
+  throw new Error(
+    monthlyLimit === 0
+      ? `${X_NEEDS_PRO_OR_BOOSTER} Get one in Settings > Plan.`
+      : `You've reached your X posting limit for this month (${monthlyLimit} tweets). ` +
         `Upgrade your plan, purchase an X Booster pack, or wait until next month.`
-      )
-    }
-  }
-  } // end quota enforcement (skipped for admin)
-  // ──────────────────────────────────────────────────────────────────────────
+  )
+}
 
+/** The stored connected_accounts columns sending needs. */
+type XAccount = {
+  id: string
+  access_token: string
+  refresh_token: string | null
+  expires_at: string | null
+  scope: string | null
+}
+
+async function sendTweet(account: XAccount, content: string, mediaUrls?: string[], replyToId?: string): Promise<string> {
   // Enforce character limit (unicode-safe)
   const tweetText = content.length > MAX_TWEET_LENGTH
     ? content.slice(0, MAX_TWEET_LENGTH - 1) + '…'

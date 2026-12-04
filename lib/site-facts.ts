@@ -238,7 +238,7 @@ export const PLATFORMS: PlatformFacts[] = [
     id: 'x', name: 'X', minPlan: 'pro', charLimit: 280,
     text: true, maxImages: 4, video: true, threads: true, analytics: false, inbox: false,
     connect: 'X sign-in',
-    notes: 'Pro and Agency only, because X charges for every post made through its API. Monthly allowance per plan, with one-time X Booster packs on top.',
+    notes: 'X charges for every post made through its API, so the monthly X allowance comes with Pro and Agency. One-time X Booster packs add posts on any plan, which is also how a Free account posts to X.',
   },
   {
     id: 'bluesky', name: 'Bluesky', minPlan: 'free', charLimit: 300,

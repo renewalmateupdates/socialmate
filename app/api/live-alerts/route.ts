@@ -11,6 +11,8 @@ import { syncChannelSubscription } from '@/lib/live-alert-run'
 import { lookupTwitchUser, twitchConfigured } from '@/lib/twitch'
 import { recordUsage } from '@/lib/usage'
 import { getSignedInUser } from '@/lib/mfa'
+import { boosterBalanceOf } from '@/lib/x-booster'
+import { canPostToX } from '@/lib/x-posting'
 
 async function currentUser() {
   const cookieStore = await cookies()
@@ -74,7 +76,7 @@ export async function POST(req: NextRequest) {
   const platformCheck = checkAlertPlatforms(body.platforms, {
     allowed:   CAMPAIGN_PLATFORMS,
     connected: Array.from(new Set((accounts ?? []).map(a => a.platform as string))),
-    paidPlan:  plan !== 'free',
+    xAllowed:  canPostToX(plan, plan === 'free' ? await boosterBalanceOf(db, user.id) : 0),
     paidOnly:  PAID_ONLY_PLATFORMS,
   })
   if (!platformCheck.ok) return NextResponse.json({ error: platformCheck.error }, { status: 400 })

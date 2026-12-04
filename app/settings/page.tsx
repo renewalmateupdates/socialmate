@@ -83,9 +83,11 @@ function SettingsInner() {
   const [username, setUsername]         = useState('')
   const [bio, setBio]                   = useState('')
 
-  const tabFromUrl  = searchParams.get('tab')
+  // Any capitalization: links and stored notifications say ?tab=plan, and an
+  // exact match sent them to Profile, away from what the link promised.
+  const tabFromUrl  = searchParams.get('tab')?.toLowerCase()
   const [activeTab, setActiveTab] = useState(
-    tabFromUrl && [...ALL_TABS, ...FREE_TABS].includes(tabFromUrl) ? tabFromUrl : 'Profile'
+    ALL_TABS.find(tab => tab.toLowerCase() === tabFromUrl) ?? 'Profile'
   )
 
   const [savedTab, setSavedTab]                   = useState<string | null>(null)
@@ -308,6 +310,16 @@ function SettingsInner() {
       .then(d => setBoosterBalance(d.boosterBalance ?? 0))
       .catch(() => setBoosterBalance(0))
   }, [activeTab])
+
+  // A link to #x-booster lands on the packs. The browser's own jump happens
+  // before the tab has filled in, so it stayed at the top. Once only.
+  const boosterJumpRef = useRef(false)
+  useEffect(() => {
+    if (boosterJumpRef.current || activeTab !== 'Plan' || boosterBalance === null) return
+    if (window.location.hash !== '#x-booster') return
+    boosterJumpRef.current = true
+    document.getElementById('x-booster')?.scrollIntoView()
+  }, [activeTab, boosterBalance])
 
   // X Booster purchase success toast
   useEffect(() => {

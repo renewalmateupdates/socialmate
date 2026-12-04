@@ -24,7 +24,8 @@ function load(file) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
   const mod = { exports: {} }
-  new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
+  new Function('module', 'exports', 'require', outputText)(mod, mod.exports,
+    id => id.startsWith('./') ? load(`lib/${id.slice(2)}.ts`) : require(id))
   return mod.exports
 }
 const {
@@ -32,14 +33,14 @@ const {
 } = load('lib/live-alerts.ts')
 const { verifyTwitchMessage } = load('lib/twitch-verify.ts')
 
-test('alerts post only where SocialMate can, where you are connected, and X only on a paid plan', () => {
-  const ctx = { allowed: ['bluesky', 'discord', 'twitter'], connected: ['bluesky', 'discord', 'twitter'], paidPlan: false, paidOnly: ['twitter'] }
+test('alerts post only where SocialMate can, where you are connected, and X only when you can post there', () => {
+  const ctx = { allowed: ['bluesky', 'discord', 'twitter'], connected: ['bluesky', 'discord', 'twitter'], xAllowed: false, paidOnly: ['twitter'] }
   assert.deepEqual(checkAlertPlatforms(['discord', 'bluesky', 'discord'], ctx), { ok: true, platforms: ['discord', 'bluesky'] })
   assert.match(checkAlertPlatforms([], ctx).error, /at least one/)
   assert.match(checkAlertPlatforms(['tiktok'], ctx).error, /can't post to tiktok/)
   assert.match(checkAlertPlatforms(['bluesky'], { ...ctx, connected: [] }).error, /Connect bluesky/)
-  assert.match(checkAlertPlatforms(['twitter'], ctx).error, /Pro plan/)
-  assert.equal(checkAlertPlatforms(['twitter'], { ...ctx, paidPlan: true }).ok, true)
+  assert.match(checkAlertPlatforms(['twitter'], ctx).error, /X Booster/)
+  assert.equal(checkAlertPlatforms(['twitter'], { ...ctx, xAllowed: true }).ok, true)
 })
 
 const vars = { name: 'NovaPlays', title: 'Ranked grind to Diamond', game: 'League of Legends', url: 'https://twitch.tv/novaplays' }

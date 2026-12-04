@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
 import { CAMPAIGN_REWORD_COST } from '@/lib/ai-tool-costs'
+import { useXBoosterBalance } from '@/hooks/useXBoosterBalance'
+import { X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 import { Megaphone, Plus, Sparkles, Store, X } from 'lucide-react'
 import {
   CAMPAIGN_PLATFORMS, MAX_MESSAGES, MAX_TIMES, PAID_ONLY_PLATFORMS, VARIANTS_PER_MESSAGE,
@@ -46,6 +48,7 @@ function countSlots(days: number[], times: string[], start: string, end: string)
 export default function CampaignsPage() {
   const router = useRouter()
   const { plan, credits, activeWorkspaceId, refreshCredits } = useWorkspace()
+  const boosterBalance = useXBoosterBalance()
 
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
   const [loading,   setLoading]   = useState(true)
@@ -78,6 +81,7 @@ export default function CampaignsPage() {
       .then(d => {
         const usable = (d.platforms ?? []).filter((p: string) => (CAMPAIGN_PLATFORMS as readonly string[]).includes(p))
         setConnected(usable)
+        // X is never ticked for you on Free: each post there costs a booster post.
         setPlatforms(usable.filter((p: string) => plan !== 'free' || !PAID_ONLY_PLATFORMS.includes(p)))
       })
       .catch(() => setConnected([]))
@@ -287,18 +291,18 @@ export default function CampaignsPage() {
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {connected.map(p => {
-                    const locked = plan === 'free' && PAID_ONLY_PLATFORMS.includes(p)
+                    const locked = PAID_ONLY_PLATFORMS.includes(p) && !canPostToX(plan, boosterBalance)
                     const on = platforms.includes(p)
                     return (
                       <button
                         key={p}
-                        disabled={locked}
+                        disabled={locked && !on}
                         aria-pressed={on}
                         onClick={() => setPlatforms(toggle(platforms, p))}
-                        title={locked ? 'Posting to X needs the Pro plan' : undefined}
+                        title={locked ? X_NEEDS_PRO_OR_BOOSTER : undefined}
                         className={`px-3 py-1.5 rounded-full text-sm font-bold border transition-all disabled:opacity-40 ${on ? 'bg-amber-400 border-amber-400 text-black' : 'border-theme text-theme hover:border-amber-400'}`}
                       >
-                        {PLATFORM_NAMES[p] ?? p}{locked ? ' (Pro)' : ''}
+                        {PLATFORM_NAMES[p] ?? p}{locked ? ' (Pro or Booster)' : ''}
                       </button>
                     )
                   })}

@@ -16,6 +16,8 @@ import { addTrackedLinks } from '@/lib/campaign-links'
 import { topUpCampaign, type CampaignRow } from '@/lib/campaign-run'
 import { recordUsage } from '@/lib/usage'
 import { getSignedInUser } from '@/lib/mfa'
+import { boosterBalanceOf } from '@/lib/x-booster'
+import { canPostToX } from '@/lib/x-posting'
 
 async function sessionClient() {
   const cookieStore = await cookies()
@@ -98,7 +100,8 @@ export async function POST(req: NextRequest) {
 
   const now   = new Date()
   const today = localDayKey(now, isValidTimeZone(body.timezone) ? body.timezone : 'UTC')
-  const check = validateCampaign(body, { today, paidPlan: plan !== 'free', connected })
+  const xAllowed = canPostToX(plan, plan === 'free' ? await boosterBalanceOf(db, user.id) : 0)
+  const check = validateCampaign(body, { today, xAllowed, connected })
   if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 })
   let messages = check.value.messages
 

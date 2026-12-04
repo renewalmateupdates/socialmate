@@ -180,7 +180,7 @@ claiming otherwise. Enterprise seats are the single exception.
 - Flat 15% on Pro + Max credit packs
 
 **X/Twitter quota enforcement:**
-- Free: 0 tweets/month (Pro+ required — X charges $0.01/tweet, so free users are gated at compose via upgrade prompt) | Pro: 150/month | Agency: 400/month
+- Free: 0 tweets/month (X charges $0.01/tweet) | Pro: 150/month | Agency: 400/month. A Free account posts to X only with X Booster posts (Dec 4, 2026; `lib/x-posting.ts`)
 - X Booster add-on (one-time purchase, stacks, rolls over): Spark 50/$1.99 · Boost 120/$4.99 · Surge 250/$9.99 · Storm 500/$19.99
 - Tracked by counting published posts with `platforms @> ['twitter']` this calendar month
 
@@ -196,7 +196,7 @@ claiming otherwise. Enterprise seats are the single exception.
 - Production API approved May 17, 2026. Connect button live on /accounts. TikTok Studio live at /tiktok/studio. Sandbox banner removed.
 - Content sharing audit (Direct Post) approved Oct 23, 2026: videos post to public profiles with the privacy the creator picks. Verified with a public post that day.
 
-**Platform philosophy:** Open social (Bluesky, Mastodon, Discord, Telegram, TikTok) = free. Gatekept social (X/Twitter charges $0.01/tweet) = Pro+ required.
+**Platform philosophy:** Open social (Bluesky, Mastodon, Discord, Telegram, TikTok) = free. Gatekept social (X/Twitter charges $0.01/tweet) = Pro+, or a paid X Booster pack.
 
 ---
 
@@ -925,6 +925,15 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A new table with row security needs the two-factor policy.** Re-run
   `supabase/two_factor_dec2026.sql` after adding one.
 
+**From: December 4, 2026: an X Booster bought without Pro could not be used**
+
+- **Anything sold must be usable by everyone who can buy it.** The pack was
+  sold without a subscription and the publisher honored it, but three screens
+  asked only about the plan. Walk a purchase from the buyer's side: give the
+  account the balance, then try to spend it.
+- **A query string is matched exactly unless the code says otherwise.**
+  `?tab=plan` against `'Plan'` opened the default tab, and nothing errored.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -933,6 +942,22 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > entries above.
 
 **Pick up here (updated Dec 4, 2026).** #786 through #897 are merged.
+
+**Dec 4: an X Booster bought without Pro can be used now.** Joshua: "yes, do
+it all".
+- /pricing sells the packs with "No subscription required" and the publisher
+  spent one for a Free account, but Compose, campaigns and go-live alerts never
+  let Free pick X. Nobody held a pack, so nobody was stuck.
+- Free with booster posts can pick X (`lib/x-posting.ts`, `canPostToX`). Each
+  post spends one and gets it back if X refuses (`lib/x-booster.ts`). X is
+  never ticked for you on Free. The post routes refuse X on Free without one
+  and link to the packs.
+- Two dead ends on the way to buying: every `?tab=plan` link (pricing's "Get
+  Spark", the Dashboard) opened Profile, and the packs sat below the first
+  screen even on the Plan tab.
+- If boosters should be for paid plans only instead, change `canPostToX` and
+  the /pricing and FAQ copy.
+- `scripts/test-x-booster.mjs` holds it.
 
 **Dec 4: two-factor is enforced, not just asked (#897).** Joshua: "yes, do it
 all".

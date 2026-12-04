@@ -4,8 +4,10 @@ import Link from 'next/link'
 import Sidebar from '@/components/Sidebar'
 import Toast from '@/components/Toast'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
+import { useXBoosterBalance } from '@/hooks/useXBoosterBalance'
 import { CAMPAIGN_PLATFORMS, PAID_ONLY_PLATFORMS } from '@/lib/campaigns'
 import { DEFAULT_TEMPLATE, renderAlert } from '@/lib/live-alerts'
+import { X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 import { Radio, Trash2, X } from 'lucide-react'
 import { PLATFORM_NAMES } from '../campaigns/shared'
 
@@ -35,25 +37,26 @@ function toggle(list: string[], item: string): string[] {
 function PlatformPicker({ connected, selected, onChange, plan }: {
   connected: string[]; selected: string[]; onChange: (p: string[]) => void; plan: string
 }) {
+  const boosterBalance = useXBoosterBalance()
   if (!connected.length) {
     return <p className="text-sm text-muted">Connect an account first on the <Link href="/accounts" className="text-amber-500 underline">Accounts page</Link>. Alerts post to Discord, Bluesky, Telegram, Mastodon, LinkedIn and X.</p>
   }
   return (
     <div className="flex flex-wrap gap-2">
       {connected.map(p => {
-        const locked = plan === 'free' && PAID_ONLY_PLATFORMS.includes(p)
+        const locked = PAID_ONLY_PLATFORMS.includes(p) && !canPostToX(plan, boosterBalance)
         const on = selected.includes(p)
         return (
           <button
             key={p}
             type="button"
-            disabled={locked}
+            disabled={locked && !on}
             aria-pressed={on}
-            title={locked ? 'Posting to X needs the Pro plan' : undefined}
+            title={locked ? X_NEEDS_PRO_OR_BOOSTER : undefined}
             onClick={() => onChange(toggle(selected, p))}
             className={`px-3 py-1.5 rounded-full text-sm font-bold border transition-all disabled:opacity-40 ${on ? 'bg-amber-400 border-amber-400 text-black' : 'border-theme text-theme hover:border-amber-400'}`}
           >
-            {PLATFORM_NAMES[p] ?? p}{locked ? ' (Pro)' : ''}
+            {PLATFORM_NAMES[p] ?? p}{locked ? ' (Pro or Booster)' : ''}
           </button>
         )
       })}

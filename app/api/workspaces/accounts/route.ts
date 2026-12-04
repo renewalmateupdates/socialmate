@@ -80,6 +80,7 @@ export async function GET(request: NextRequest) {
     isShared:         ownerId !== user.id,
     canPost:          canCreatePosts(role),
     requiresApproval: requiresApproval(role, plan),
+    plan,
     accounts:         accountsRes.data ?? [],
     destinations:     destRes.data ?? [],
   })
