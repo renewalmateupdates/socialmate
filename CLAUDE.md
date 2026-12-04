@@ -968,8 +968,15 @@ reverted).**
 - **A local speed test says little about network order.** `npm start` serves
   HTTP/1.1 and the live site HTTP/2. Measure a loading change on the live site,
   or a preview, before calling it faster.
-- Not read: field numbers since those fixes. Vercel was signed out in the
-  browsers a session could reach. Speed Insights Plus ends Dec 19.
+- Field numbers, read Dec 4 for the last 24 h, are too thin to act on. No
+  code changed.
+  - Desktop: RES 87. `/` scored 45, with a 3.1 s time to first byte (p75, 10
+    events). It serves from cache in 0.2 s from here, so the wait is likely
+    before the request reaches us (not proven).
+  - Mobile: RES 80, no Poor route. `/onboarding` scored 53 on 6 events. The
+    368 ms INP is 2 events.
+  - Read them again with more days in them before Speed Insights Plus ends
+    Dec 19.
 
 **Dec 4: an X Booster bought without Pro can be used now.** Joshua: "yes, do
 it all".
