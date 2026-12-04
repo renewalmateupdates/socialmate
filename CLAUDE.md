@@ -135,7 +135,7 @@ These have burned us before — always apply:
 ## Platforms
 
 **Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use, $0.01/tweet), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 — personal profile, `w_member_social` scope)
-**Built, waiting on the platform's review (Nov 17, 2026, PRs #805 to #809):** Instagram, Facebook Pages and Threads (Meta App Review) and YouTube (Google's OAuth verification, submitted Nov 29, 2026). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` / `YOUTUBE_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` / `YOUTUBE_CONNECT_OPEN` are set; steps in `META_SETUP.md`. Not a public claim yet.
+**Built, not open to users yet (Nov 17, 2026, PRs #805 to #809):** Instagram, Facebook Pages and Threads (waiting on Meta App Review) and YouTube (Google approved the OAuth verification on Dec 4, 2026; opening it is Joshua's call). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` / `YOUTUBE_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` / `YOUTUBE_CONNECT_OPEN` are set; steps in `META_SETUP.md` and `YOUTUBE_SETUP.md`. Not a public claim yet.
 **Not available:** Pinterest (built, application declined), Reddit (application declined; no connect or publish code exists)
 **Roadmap ideas:** Tumblr, Pixelfed, LinkedIn Company Pages
 
@@ -941,7 +941,18 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 4, 2026).** #786 through #898 are merged.
+**Pick up here (updated Dec 4, 2026).** #786 through #900 are merged.
+
+**Dec 4: Google approved YouTube.** OAuth verification for
+`youtube.readonly` and `youtube.upload` passed (project
+socialmate-youtube-engine). No more "unverified app" warning or 100-user cap.
+Any change to the consent screen, a logo, or a new scope needs verification
+again.
+- **Not open to users yet.** `YOUTUBE_CONNECT_OPEN` is unset, so Connect still
+  shows only to the admin and the reviewer logins. Opening it is Joshua's call
+  (`TODO.md`).
+- **Before opening:** uploads share 100 a day for the whole app and nothing
+  caps one person. Add a per-person daily cap first.
 
 **Dec 4: first paint about 0.2 to 0.4 s sooner on slow phones.**
 - All three font families were preloaded, so on slow 4G they took the link
@@ -1104,10 +1115,10 @@ checklist that evening (the list and the reply are in `YOUTUBE_SETUP.md`).
   `PASTE_PASSWORD_HERE` line for Joshua to type over, and it went out as
   written.
 - **The password went Dec 3, 8:04 AM Eastern**, in a follow-up on the same
-  thread that a script on his PC built. Waiting for Google: watch
-  socialmatehq@gmail.com, never press Gmail's suggested one-tap replies (one
-  withdraws the request), and change the review login's password after they
-  approve.
+  thread that a script on his PC built.
+- **Google approved it Dec 4** (about 12:32 AM Eastern). The next steps,
+  including changing the review login's password, are in the Dec 4 entry
+  above and `YOUTUBE_SETUP.md`.
 - **The review login couldn't have connected YouTube:**
   `YOUTUBE_REVIEWER_EMAILS` did not exist in Vercel, though the Nov 29
   submission had offered reviewer logins. Added Dec 3 (Production) and live
