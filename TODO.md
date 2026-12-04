@@ -12,12 +12,8 @@ gone. The November update email finished Nov 18; Resend's Receiving tab no
 longer needs a look, because Resend keeps mail only 30 days and the Aug 30
 replies expired long ago.)
 
-1. **YouTube review: waiting on Google.** The reply went Dec 2 and the test
-   login's password Dec 3 (`YOUTUBE_SETUP.md`).
-   - Watch socialmatehq@gmail.com for their next email. Don't press Gmail's
-     suggested one-tap replies; one of them withdraws the request.
-   - After Google approves, change the review login's password (it was emailed
-     to them).
+1. **YouTube is approved (Dec 4): change the review login's password.** It was
+   emailed to Google on Dec 3 (`YOUTUBE_SETUP.md`).
 2. **Two client secrets on the YouTube login client (Nov 28).** Google flags
    "SocialMate Web" (Google Auth Platform > Clients) for having two enabled
    secrets. Both were made Nov 17, at 10:33 PM and 11:10 PM Eastern.
@@ -27,13 +23,17 @@ replies expired long ago.)
    - That is a strong hint, not proof. For proof, compare the last four
      characters on the client's page with Vercel's value. Google's page shows
      no "last used" date.
-   - After Google approves is the safest time. Disable the first one on that
-     page; Disable can be undone. Delete it only after YouTube posts keep
+   - Google has approved, so now is the safe time. Disable the first one on
+     that page; Disable can be undone. Delete it only after YouTube posts keep
      working. A session can do this in your Chrome on your yes.
 
 ## Waiting on a decision
 
-1. **An AI video editor of our own (Vyra-style).** Joshua wants SocialMate to be the
+1. **Open YouTube to everyone?** Google approved it Dec 4, so posting videos to
+   YouTube can be offered to every account. Before that, add a daily upload cap
+   per person (uploads share 100 a day for the whole app). The steps are at the
+   end of `YOUTUBE_SETUP.md`.
+2. **An AI video editor of our own (Vyra-style).** Joshua wants SocialMate to be the
    one creator OS. Vyra has no public API (only an MCP server with per-person
    sign-in) and its terms forbid reselling access, so integrating it for our users
    is out. A low-cost first step: in Creator Studio, upload a video, Gemini reads it

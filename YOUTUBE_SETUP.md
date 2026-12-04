@@ -9,10 +9,11 @@ admin account connected YouTube on Nov 18, 2026 and has published two videos
 
 Two separate Google reviews stand between that and everyone:
 
-1. **Google OAuth verification (submitted Nov 29, 2026).** Until it passes,
-   Google shows its "hasn't verified this app" warning and caps the app at 100
-   users, so the connect button is limited to the admin and reviewer logins
-   (`canConnectYouTube` in `lib/review-access.ts`).
+1. **Google OAuth verification (approved Dec 4, 2026).** The "hasn't verified
+   this app" warning and the 100-user cap are gone. The connect button is still
+   limited to the admin and reviewer logins (`canConnectYouTube` in
+   `lib/review-access.ts`) until YouTube is opened ("Opening YouTube", at the
+   end).
 2. **YouTube API Services audit (not filed, not needed yet).** YouTube's
    videos.insert docs say uploads from an unaudited project are locked to
    Private until it passes. This project's aren't (checked Nov 29, 2026): the
@@ -36,8 +37,12 @@ Two separate Google reviews stand between that and everyone:
   - each scope and what it's for;
   - the Limited Use statement (the API Services User Data Policy).
 
-## Where it stands (Dec 3, 2026)
+## Where it stands (Dec 4, 2026)
 
+- **Approved.** Google's email came Dec 4, about 12:32 AM Eastern: the OAuth
+  verification passed for project socialmate-youtube-engine (project number
+  976460126505), scopes `youtube.readonly` and `youtube.upload`. Changing the
+  consent screen (a logo included) or adding a scope needs a new verification.
 - **Google's first email came Nov 30** (3:39 PM Eastern, "[Action Needed] Your
   Google APIs Verification Request", signed by google.com). It asks for a reply
   to the email, or a Cloud Console update, before the review goes on. Joshua
@@ -63,7 +68,7 @@ Two separate Google reviews stand between that and everyone:
     Added Dec 3 (Production) and deployed that morning; the live site then
     showed the login the Connect button.
   - **Password sent Dec 3, 8:04 AM Eastern,** in a follow-up on the same
-    thread. Waiting for Google.
+    thread.
 - **Submitted for OAuth verification** on Nov 29 at 13:40 UTC, with Joshua's
   "Yes, submit it". The Verification Center says "Your app's data access is
   under review". Google's Trust and Safety team writes to
@@ -303,10 +308,12 @@ No quota extension requested at this time. SocialMate uploads a video only when 
     says "SocialMate has used today's YouTube upload allowance. Press Retry
     tomorrow." (`lib/publish/youtube.ts`).
 
-## After OAuth verification passes
+## Opening YouTube
 
-Uploads don't wait on the audit (above), so OAuth verification is the gate.
+OAuth verification passed Dec 4, and uploads don't wait on the audit (above).
 Opening YouTube to everyone is Joshua's call:
+- First add a daily upload cap per person. Uploads share 100 a day for the whole
+  app and nothing caps one person today, so one account could use them all.
 - Set `YOUTUBE_CONNECT_OPEN=true` and `NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN=true` in
   Vercel, then redeploy.
 - Remove the reviewer logins from `YOUTUBE_REVIEWER_EMAILS`, and change the
