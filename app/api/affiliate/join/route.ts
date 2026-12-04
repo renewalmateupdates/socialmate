@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
+import { getSignedInUser } from '@/lib/mfa'
 
 function audienceSizeQualifies(size: string | null | undefined): boolean {
   if (!size) return false
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

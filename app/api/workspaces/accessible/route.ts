@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getTeamOwnerRoles } from '@/lib/team-workspaces'
 import { isInternalEmail } from '@/lib/internal-accounts'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * GET /api/workspaces/accessible
@@ -31,7 +32,7 @@ export async function GET() {
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const admin = getSupabaseAdmin()

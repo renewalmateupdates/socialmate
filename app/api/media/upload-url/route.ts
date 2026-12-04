@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { isFeatureEnabled, featurePausedMessage } from '@/lib/feature-flag-check'
 import { MEDIA_ALLOWED_TYPES, MEDIA_MAX_BYTES } from '@/lib/media-upload'
+import { getSignedInUser } from '@/lib/mfa'
 
 // A signed upload URL for one image or video, so the browser puts the file
 // straight into storage (lib/media-upload.ts says why). The same checks as
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await request.json().catch(() => null) as { name?: unknown; type?: unknown; size?: unknown } | null

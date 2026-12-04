@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getHermesAccess } from '@/lib/hermes-access'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function getUser() {
   const cookieStore = await cookies()
@@ -17,7 +18,7 @@ async function getUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function resolveChannelId(channelUrl: string): Promise<{ channelId: string; channelName: string } | null> {
   const url = channelUrl.trim()
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json()

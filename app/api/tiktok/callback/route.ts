@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
     // Most of these were a second hit on this callback seconds after a connect
     // that worked (lib/oauth-state.ts). If this person's TikTok row was just
     // written, show them the success they missed. Nothing is linked here.
-    const { data: { user: maybeUser } } = await supabase.auth.getUser()
+    const { data: { user: maybeUser } } = await getSignedInUser(supabase)
     if (maybeUser) {
       const { data: latest, error: latestErr } = await getSupabaseAdmin()
         .from('connected_accounts')
@@ -117,7 +118,7 @@ export async function GET(request: NextRequest) {
 
   const account_name = displayName
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${appUrl}/login`)
 
   const platformUserId = open_id as string

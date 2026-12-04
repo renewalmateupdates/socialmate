@@ -12,6 +12,7 @@ import { sendMailOrThrow } from '@/lib/mail'
 import { runCapForMode, runCapReached } from '@/lib/soma-runs'
 import { effectiveSomaMode } from '@/lib/soma-mode'
 import { GENERATE_COST, SomaRunError, runSomaGeneration, type SomaInsights } from '@/lib/soma-generate'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function getUser() {
   const cookieStore = await cookies()
@@ -25,7 +26,7 @@ async function getUser() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return user
 }
 

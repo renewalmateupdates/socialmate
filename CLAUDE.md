@@ -127,6 +127,7 @@ These have burned us before — always apply:
 - **Map.values() spread**: Use `Array.from(new Map(...).values())` not `[...new Map(...).values()]`
 - **Stripe SDK v20**: `PromotionCodeCreateParams` uses `promotion: { type: 'coupon', coupon: id }` not top-level `coupon: id`
 - **Supabase client in API routes**: Use inline `createServerClient` from `@supabase/ssr` with cookie handlers — `@/lib/supabase/server` does NOT exist in this codebase
+- **Who is calling**: `const { data: { user } } = await getSignedInUser(supabase)` (`lib/mfa.ts`), never `supabase.auth.getUser()` on the server: an account with two-factor on is not signed in until the code is entered. `scripts/test-two-factor.mjs` fails on a bare call
 - **Login redirect param**: Login page reads `?redirect=` not `?next=` — always use `router.push('/login?redirect=/path')`
 
 ---
@@ -915,6 +916,15 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Resend reports a refused batch in its answer too.** `batch.send` was the
   one send call no wrapper or test covered, so a refused batch counted as sent.
 
+**From: December 4, 2026: two-factor was only a screen (#897)**
+
+- **A check in the sign-in form is not a check.** The code was asked on /login,
+  but the password alone already made a session every page and route accepted.
+  Enforce where the session is used: every server read (`lib/mfa.ts`), the
+  proxy and the database.
+- **A new table with row security needs the two-factor policy.** Re-run
+  `supabase/two_factor_dec2026.sql` after adding one.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -922,7 +932,25 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 4, 2026).** #786 through #896 are merged.
+**Pick up here (updated Dec 4, 2026).** #786 through #897 are merged.
+
+**Dec 4: two-factor is enforced, not just asked (#897).** Joshua: "yes, do it
+all".
+- Only the sign-in form asked for the code. A password alone made a session
+  that every app page and API route accepted, so opening /dashboard skipped it.
+- `lib/mfa.ts` holds the rule: an account with a verified factor is signed in
+  only after the code ("aal2"). Every server check goes through
+  `getSignedInUser()`, `proxy.ts` sends app pages to the code screen, the
+  sidebar covers screens the proxy doesn't match, a password reset asks for the
+  code, and the code screen says how to get help with a lost authenticator.
+- Found on the way: after a password sign-in the sidebar kept what it read
+  while signed out (placeholder workspace, Free) until a reload. Both sign-in
+  paths load the app afresh now.
+- **Joshua: run `supabase/two_factor_dec2026.sql`** (the same rule in the
+  database; sessions can't run SQL). It prints how many tables it covered.
+- Walked on a local stand-in. One outside account has two-factor on; the admin
+  account does not. If someone loses their authenticator, remove the factor
+  with the admin API after checking it is really them.
 
 **Dec 4: the connect windows work on phones (#896).** The rest of the Dec 3
 polish list.

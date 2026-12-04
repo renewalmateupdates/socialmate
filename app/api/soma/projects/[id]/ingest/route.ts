@@ -10,6 +10,7 @@ import { SOMA_COSTS } from '@/lib/soma-costs'
 import { requireAdmin } from '@/lib/admin-auth'
 import { MAX_DOC_CHARS as MAX_CHARS, fetchDocText } from '@/lib/soma-fetch-doc'
 import { geminiModel } from '@/lib/gemini'
+import { getSignedInUser } from '@/lib/mfa'
 
 const INGEST_COST = SOMA_COSTS.ingest_weekly // 25
 
@@ -75,7 +76,7 @@ async function getUser() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return user
 }
 

@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { redirect } from 'next/navigation'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import IrisClient from './IrisClient'
+import { getSignedInUser } from '@/lib/mfa'
 
 export default async function IrisPage() {
   const cookieStore = await cookies()
@@ -18,7 +19,7 @@ export default async function IrisPage() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user || user.email !== 'socialmatehq@gmail.com') redirect('/dashboard')
 
   const admin = getSupabaseAdmin()

@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { recordAgentRun } from '@/lib/usage'
 import { resolveWorkspacePlan } from '@/lib/plan'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET(req: NextRequest) {
   try {
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       { cookies: { getAll: () => cookieStore.getAll() } }
     )
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const { searchParams } = new URL(req.url)

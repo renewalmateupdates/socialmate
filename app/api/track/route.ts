@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { FUNNEL_EVENTS, type FunnelEvent } from '@/lib/analytics'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * First-party funnel sink.
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return new NextResponse(null, { status: 204 })
 
   const { error } = await getSupabaseAdmin()

@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { givePackVideoBack } from '@/lib/tiktok-pack'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Cancels a TikTok post that is still waiting on the scheduled-post cron.
 // Scoped to `scheduled` only -- a post already publishing/published/failed
@@ -21,7 +22,7 @@ export async function DELETE(
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const db = getSupabaseAdmin()

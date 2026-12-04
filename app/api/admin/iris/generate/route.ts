@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { geminiLongModel } from '@/lib/gemini'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST(req: Request) {
   try {
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
       }
     )
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user || user.email !== 'socialmatehq@gmail.com') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }

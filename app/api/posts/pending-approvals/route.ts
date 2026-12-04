@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getSupabase() {
   return createServerClient(
@@ -33,7 +34,7 @@ export async function GET(request: Request) {
   const includeHistory = searchParams.get('include_history') === '1'
 
   const supabase = getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const admin = getSupabaseAdmin()

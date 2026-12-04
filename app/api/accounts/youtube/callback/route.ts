@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { appUrl } from '@/lib/meta'
 import { YOUTUBE_SCOPES } from '@/lib/youtube'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -82,7 +83,7 @@ export async function GET(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${base}/login`)
 
   const { data: existing, error: existingError } = await supabase

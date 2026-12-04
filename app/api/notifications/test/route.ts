@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { deliverPush, deliveryAnswer } from '@/lib/web-push-send'
 import { vapidSender } from '@/lib/web-push-server'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST() {
   const cookieStore = await cookies()
@@ -24,7 +25,7 @@ export async function POST() {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

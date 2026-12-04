@@ -4,6 +4,7 @@ import { resolveWorkspacePlan } from '@/lib/plan'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Monthly quota limits per plan
 const QUOTA: Record<string, number | null> = {
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const channelName = request.nextUrl.searchParams.get('channel')?.trim().replace(/^@/, '')

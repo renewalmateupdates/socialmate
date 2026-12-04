@@ -8,6 +8,7 @@ import { FINAL_SALE_CHECKOUT_TEXT } from '@/lib/refund-policy'
 import { recordCodeReferral } from '@/lib/partner-commission'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { paidWithCode, schoolEmailProblem, worksAtCheckout } from '@/lib/coupon-redemption'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getSupabaseAdmin() {
   return createClient(
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { priceId, fromOnboarding, coupon_code, returnStep, workspaceId } = await req.json()

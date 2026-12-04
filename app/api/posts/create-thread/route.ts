@@ -13,6 +13,7 @@ import { publishToMastodon } from '@/lib/publish/mastodon'
 import { publishToTwitter } from '@/lib/publish/twitter'
 import { canCreatePosts, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Real sequential thread publishing -- Post Now only. Thread Builder used to
 // submit each part as an independent scheduled post 30 seconds apart via
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
   )
 
   try {
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body = await request.json()

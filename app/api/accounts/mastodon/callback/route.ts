@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -86,7 +87,7 @@ export async function GET(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${appUrl}/login`)
 
   // One owner per Mastodon account, and a 45-day pause before a different

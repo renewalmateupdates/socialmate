@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getValidAccessToken } from '@/lib/tiktok-auth'
 import { syncTiktokPublishToPosts } from '@/lib/tiktok-post-sync'
 import { fetchTiktokPublishStatus, recordTiktokPublishCheck } from '@/lib/tiktok-publish-status'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * Did TikTok actually publish it?
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { publish_id } = await request.json().catch(() => ({ publish_id: null }))

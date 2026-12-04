@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * The channels of the Discord server the bot was invited to.
@@ -38,7 +39,7 @@ export async function GET() {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
   const token = process.env.DISCORD_BOT_TOKEN

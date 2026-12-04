@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import CreatePageClient from './CreatePageClient'
+import { getSignedInUser } from '@/lib/mfa'
 
 export const metadata: Metadata = {
   title: 'Creator Studio — SocialMate',
@@ -30,7 +31,7 @@ export default async function Page() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) redirect('/login?redirect=/create')
 
   return (

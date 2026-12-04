@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { partnerTier } from '@/lib/partner-rate'
+import { getSignedInUser } from '@/lib/mfa'
 
 const ADMIN_EMAIL_ADDR = process.env.ADMIN_EMAIL || 'socialmatehq@gmail.com'
 
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

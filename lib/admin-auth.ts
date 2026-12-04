@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { cookies } from 'next/headers'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * Returns the authenticated user if they are an admin, otherwise null.
@@ -20,7 +21,7 @@ export async function requireAdmin() {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return null
 
   // Primary: ADMIN_EMAIL env var

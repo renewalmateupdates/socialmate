@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Curated popular sounds as fallback when Research API isn't available
 const CURATED_SOUNDS = [
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ sounds: CURATED_SOUNDS, source: 'curated' })
 
   // Try TikTok Research API for music search (requires Production approval)

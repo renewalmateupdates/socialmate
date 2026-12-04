@@ -6,6 +6,7 @@ import { geminiModel, aiFailureMessage, isGeminiTimeout } from '@/lib/gemini'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { deductAiCredits, refundAiCredits } from '@/lib/ai-credits'
+import { getSignedInUser } from '@/lib/mfa'
 
 const CREDIT_COST = 5
 
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
       }
     )
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const { platform, currentBio, goal } = await req.json()

@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { Resend } from 'resend'
 import { REPLY_TO } from '@/lib/mail'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
@@ -31,7 +32,7 @@ async function getAuthedUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 // ── POST — send warning email to an affiliate + log it ────────────────────

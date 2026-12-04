@@ -15,6 +15,7 @@ import { writeVariants } from '@/lib/campaign-variants'
 import { addTrackedLinks } from '@/lib/campaign-links'
 import { topUpCampaign, type CampaignRow } from '@/lib/campaign-run'
 import { recordUsage } from '@/lib/usage'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function sessionClient() {
   const cookieStore = await cookies()
@@ -41,7 +42,7 @@ function refundShare(split: CreditSplit, amount: number): CreditSplit {
 
 export async function GET() {
   const supabase = await sessionClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const db = getSupabaseAdmin()
@@ -80,7 +81,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const supabase = await sessionClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json().catch(() => null)

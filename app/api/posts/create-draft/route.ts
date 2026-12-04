@@ -9,6 +9,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { resolveWorkspacePlan } from '@/lib/plan'
+import { getSignedInUser } from '@/lib/mfa'
 
 // CORS headers — allow the Chrome extension origin (chrome-extension://*) and
 // any direct browser call from socialmate.studio.
@@ -43,7 +44,7 @@ export async function POST(request: NextRequest) {
 
   try {
     // ── Auth check ──────────────────────────────────────────────────────────
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) {
       return NextResponse.json(
         { error: 'Sign in to SocialMate first' },

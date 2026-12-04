@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { SLOW_REPEAT_WINDOW_MS, checkOAuthState, connectedJustNow } from '@/lib/oauth-state'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
     // LinkedIn's app sending the person back) finds the one-time state spent.
     // That showed an error on a working connection: all four people who saw
     // one since Oct 1 were connected (lib/oauth-state.ts). Nothing is linked here.
-    const { data: { user: maybeUser } } = await supabase.auth.getUser()
+    const { data: { user: maybeUser } } = await getSignedInUser(supabase)
     if (maybeUser && await connectedJustNow(getSupabaseAdmin(), maybeUser.id, 'linkedin', SLOW_REPEAT_WINDOW_MS)) {
       return NextResponse.redirect(`${appUrl}/accounts?success=linkedin_connected`)
     }
@@ -86,7 +87,7 @@ export async function GET(request: NextRequest) {
   const avatarUrl      = userInfo.picture || null
   const email          = userInfo.email   || null
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${appUrl}/login?redirect=/accounts`)
 
   // Upsert connected_account

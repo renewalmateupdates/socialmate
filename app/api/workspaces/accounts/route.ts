@@ -7,6 +7,7 @@ import { resolveWorkspacePlan } from '@/lib/plan'
 import {
   canCreatePosts, realWorkspaceId, requiresApproval, resolveWorkspaceAccess, type TeamRole,
 } from '@/lib/team-workspaces'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * GET /api/workspaces/accounts?workspaceId=<id>
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const admin = getSupabaseAdmin()

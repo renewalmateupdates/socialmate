@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { SOMA_MODE_LIMITS, SOMA_PROJECT_LIMITS, capSchedule, effectiveSomaMode, isSomaMode, isSomaPlatform } from '@/lib/soma-mode'
 import { resolveWorkspacePlan } from '@/lib/plan'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function getUser() {
   const cookieStore = await cookies()
@@ -18,7 +19,7 @@ async function getUser() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return user
 }
 

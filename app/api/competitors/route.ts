@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Competitor tracking's 3-per-user cap was enforced only in the client's
 // handleAdd() click handler — a `competitors.length >= MAX_COMPETITORS`
@@ -30,7 +31,7 @@ function getClient() {
 
 export async function POST(request: NextRequest) {
   const supabase = await getClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await request.json().catch(() => null)

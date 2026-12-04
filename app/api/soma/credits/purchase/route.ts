@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import Stripe from 'stripe'
 import { FINAL_SALE_CHECKOUT_TEXT } from '@/lib/refund-policy'
+import { getSignedInUser } from '@/lib/mfa'
 
 let _stripe: Stripe | null = null
 function getStripe() {
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       { cookies: { getAll: () => cookieStore.getAll() } }
     )
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const { pack_id, workspace_id } = await req.json()

@@ -9,6 +9,7 @@ import { resolveWorkspacePlan } from '@/lib/plan'
 import { recordFunnel } from '@/lib/usage'
 import { canCreatePosts, canManagePost, realWorkspaceId, resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { metadataWithYouTubePrivacy, youtubePrivacyProblem } from '@/lib/youtube'
+import { getSignedInUser } from '@/lib/mfa'
 
 
 export async function POST(request: NextRequest) {
@@ -30,7 +31,7 @@ export async function POST(request: NextRequest) {
   )
 
   try {
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body = await request.json()

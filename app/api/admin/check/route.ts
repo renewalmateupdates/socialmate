@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET() {
   try {
@@ -18,7 +19,7 @@ export async function GET() {
         },
       }
     )
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     const adminEmail = process.env.ADMIN_EMAIL || 'socialmatehq@gmail.com'
     const isAdmin = !!(user && user.email === adminEmail)
     return NextResponse.json({ isAdmin, email: isAdmin ? user?.email : null })

@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
 import { THREADS_GRAPH, THREADS_SCOPES, appUrl } from '@/lib/meta'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Threads callback: code -> short-lived token (1 hour) -> long-lived (60 days)
 // -> profile -> one connected_accounts row.
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest) {
       },
     },
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${base}/login?redirect=/accounts`)
 
   const db = getSupabaseAdmin()

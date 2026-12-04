@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getValidAccessToken } from '@/lib/tiktok-auth'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * What this creator's TikTok account will and will not allow.
@@ -55,7 +56,7 @@ export async function GET() {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ connected: false })
 
   const { data: account, error } = await getSupabaseAdmin()

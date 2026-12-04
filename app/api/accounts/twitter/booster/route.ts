@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { stripe } from '@/lib/stripe'
 import { FINAL_SALE_CHECKOUT_TEXT } from '@/lib/refund-policy'
+import { getSignedInUser } from '@/lib/mfa'
 
 const BOOSTER_TIERS: Record<string, { amount: number; priceEnvVar: string }> = {
   spark:  { amount: 50,  priceEnvVar: 'TWITTER_BOOSTER_SPARK_PRICE_ID'  },
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let body: { tier?: string }

@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { botCanPost, normalizeTelegramChat } from '@/lib/telegram-chat'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Telegram answers in well under a second; a person is waiting on this.
 const TELEGRAM_TIMEOUT_MS = 8000
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

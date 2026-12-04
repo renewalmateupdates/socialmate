@@ -12,6 +12,7 @@ import {
   type AccountFacts,
 } from '@/lib/admin-metrics'
 import Link from 'next/link'
+import { getSignedInUser } from '@/lib/mfa'
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -45,7 +46,7 @@ export default async function AdminOverviewPage() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user || user.email !== 'socialmatehq@gmail.com') redirect('/dashboard')
 
   const admin = getSupabaseAdmin()

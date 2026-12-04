@@ -6,6 +6,7 @@ import { cookies } from 'next/headers'
 import { Resend } from 'resend'
 import { w9SubmittedEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
@@ -32,7 +33,7 @@ async function getAuthedUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 // ── POST — affiliate submits W-9 ──────────────────────────────────────────

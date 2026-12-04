@@ -6,6 +6,7 @@ import { cookies } from 'next/headers'
 import { Resend } from 'resend'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { ensurePartnerProfile, ensureReferralCode, partnerReferralLink, syncPartnerProfileStatus } from '@/lib/partners'
+import { getSignedInUser } from '@/lib/mfa'
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
 
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   const adminEmail = process.env.ADMIN_EMAIL || 'socialmatehq@gmail.com'
   if (!user || user.email !== adminEmail) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

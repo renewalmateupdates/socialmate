@@ -9,6 +9,7 @@ import { Resend } from 'resend'
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 import crypto from 'crypto'
 import { REPLY_TO } from '@/lib/mail'
+import { getSignedInUser } from '@/lib/mfa'
 
 
 
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { email: rawEmail, role } = await request.json()

@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { inngest } from '@/lib/inngest'
 import { campaignClicks, localDayKey } from '@/lib/campaigns'
 import { removeUpcomingPosts, topUpCampaign, type CampaignRow } from '@/lib/campaign-run'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function currentUser() {
   const cookieStore = await cookies()
@@ -19,7 +20,7 @@ async function currentUser() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return user
 }
 

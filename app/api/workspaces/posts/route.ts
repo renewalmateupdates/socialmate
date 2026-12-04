@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { canManagePost, managesTeamPosts, realWorkspaceId, resolveWorkspaceAccess, type TeamRole } from '@/lib/team-workspaces'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * /api/workspaces/posts — the posts in a workspace, whoever wrote them.
@@ -29,7 +30,7 @@ async function currentUser(): Promise<User | null> {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll() } },
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return user
 }
 

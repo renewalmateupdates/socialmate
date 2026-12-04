@@ -6,6 +6,7 @@ import { cookies } from 'next/headers'
 import { Resend } from 'resend'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { listAllAuthUsers } from '@/lib/admin-metrics'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST(req: NextRequest) {
   // Admin auth check
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   const adminEmail = process.env.ADMIN_EMAIL
   if (!user || !adminEmail || user.email !== adminEmail) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })

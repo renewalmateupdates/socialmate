@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
 import { FB_GRAPH, FACEBOOK_SCOPES, appUrl } from '@/lib/meta'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Facebook Login callback. One login can hand back several Pages; each Page the
 // person can post to becomes its own connected_accounts row, as far as their
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest) {
       },
     },
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${base}/login?redirect=/accounts`)
 
   const db = getSupabaseAdmin()

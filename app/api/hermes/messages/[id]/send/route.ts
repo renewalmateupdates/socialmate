@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { dispatchHermesMessage } from '@/lib/hermes-send'
 import { getHermesAccess, HERMES_LIMITS, sentTodayCount } from '@/lib/hermes-access'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function getUser() {
   const cookieStore = await cookies()
@@ -18,7 +19,7 @@ async function getUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

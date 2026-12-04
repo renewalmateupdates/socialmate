@@ -7,6 +7,7 @@ import { stripe } from '@/lib/stripe'
 import { getAffiliateAvailableBalanceCents } from '@/lib/affiliate-balance'
 import { ensurePartnerProfile, ensureReferralCode, partnerReferralLink } from '@/lib/partners'
 import { partnerFigures, partnerTier } from '@/lib/partner-rate'
+import { getSignedInUser } from '@/lib/mfa'
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
 
@@ -33,7 +34,7 @@ async function getAuthedUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 // ── GET — fetch affiliate stats (affiliate or admin) ─────────────────────

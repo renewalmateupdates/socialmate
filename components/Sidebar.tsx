@@ -3,6 +3,7 @@ import { SUPPORT_MAILTO } from '@/lib/contact'
 import { useEffect, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '@/lib/supabase'
+import { hasVerifiedFactor, needsSecondFactor } from '@/lib/mfa'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { useWorkspace, PLAN_CONFIG, isOwnWorkspace, type Workspace } from '@/contexts/WorkspaceContext'
@@ -518,7 +519,18 @@ function SidebarContent({
   } = useWorkspace()
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUser(data.user))
+    supabase.auth.getUser().then(async ({ data }) => {
+      setUser(data.user)
+      // Two-factor on and the code not entered: /login asks for it. proxy.ts
+      // does this for the pages it guards; this covers the app screens outside
+      // that list (lib/mfa.ts).
+      if (!hasVerifiedFactor(data.user)) return
+      const { data: { session } } = await supabase.auth.getSession()
+      if (needsSecondFactor(data.user, session?.access_token)) {
+        const here = window.location.pathname + window.location.search
+        window.location.replace(`/login?redirect=${encodeURIComponent(here)}`)
+      }
+    })
   }, [])
 
   // Scheduled post count badge on Queue link

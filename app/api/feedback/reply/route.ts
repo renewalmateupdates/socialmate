@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { Resend } from 'resend'
 import { logIfRejected } from '@/lib/mail'
+import { getSignedInUser } from '@/lib/mfa'
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
 export async function POST(req: NextRequest) {
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   const adminEmail = process.env.ADMIN_EMAIL || 'socialmatehq@gmail.com'
   if (!user || user.email !== adminEmail) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })

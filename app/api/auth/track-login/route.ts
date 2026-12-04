@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { isFirstPasswordSignIn, mayBeFirstPasswordSignIn } from '@/lib/new-account'
 import { recordSignIn, startNewAccount } from '@/lib/sign-in'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Record a password sign-in for the caller (the login page calls this; the
 // 2FA path too).
@@ -40,7 +41,7 @@ export async function POST() {
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ ok: false }, { status: 401 })
 
   const admin = getSupabaseAdmin()

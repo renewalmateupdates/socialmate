@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import Stripe from 'stripe'
 import { resolveWorkspacePlan } from '@/lib/plan'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function makeClient() {
   const cookieStore = await cookies()
@@ -15,7 +16,7 @@ async function makeClient() {
 
 export async function GET(req: NextRequest) {
   const supabase = await makeClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const workspaceId = req.nextUrl.searchParams.get('workspace_id')

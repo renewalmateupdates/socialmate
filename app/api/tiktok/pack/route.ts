@@ -9,6 +9,7 @@ import { resolveWorkspacePlan, PLAN_TIKTOK_VIDEOS } from '@/lib/plan'
 import {
   TIKTOK_PACK, TIKTOK_PACK_PRICE, TIKTOK_PACK_TYPE, packOfferMessage, tiktokAllowance, usedThisMonth,
 } from '@/lib/tiktok-pack'
+import { getSignedInUser } from '@/lib/mfa'
 
 // The TikTok pack (lib/tiktok-pack.ts): scheduled TikTok videos past the
 // month's allowance, bought once. The Stripe webhook adds them on payment.
@@ -20,7 +21,7 @@ async function signedInUser() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return user
 }
 

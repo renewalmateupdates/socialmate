@@ -9,6 +9,7 @@ import { CAMPAIGN_PLATFORMS, PAID_ONLY_PLATFORMS } from '@/lib/campaigns'
 import { WAITING_NOTE, checkAlertPlatforms, validateTemplate } from '@/lib/live-alerts'
 import { postLiveAlert, syncChannelSubscription, type LiveAlertRow } from '@/lib/live-alert-run'
 import { channelInfo } from '@/lib/twitch'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function currentUser() {
   const cookieStore = await cookies()
@@ -22,7 +23,7 @@ async function currentUser() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return user
 }
 
