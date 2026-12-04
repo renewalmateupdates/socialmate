@@ -941,7 +941,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 4, 2026).** #786 through #900 are merged.
+**Pick up here (updated Dec 4, 2026).** #786 through #901 are merged.
 
 **Dec 4: Google approved YouTube.** OAuth verification for
 `youtube.readonly` and `youtube.upload` passed (project
@@ -954,18 +954,20 @@ again.
 - **Before opening:** uploads share 100 a day for the whole app and nothing
   caps one person. Add a per-person daily cap first.
 
-**Dec 4: first paint about 0.2 to 0.4 s sooner on slow phones.**
-- All three font families were preloaded, so on slow 4G they took the link
-  for the first second, ahead of the stylesheet. The mono face (small labels,
-  44 KB) is no longer preloaded. Lab, phone on slow 4G, median of 5 on a local
-  build: `/` 2.00 to 1.56 s, a `/for` page 1.72 to 1.54, a blog post 1.55 to
-  1.37, `/signup` 1.38 to 1.18, no layout shift.
-- The rest of Joshua's Dec 3 screenshots (last 24 h, before #890 to #897):
-  `/login`'s slow paint was the cookie bar (fixed, #892). `/onboarding` and
-  `/accounts` wait on the sign-in redirects. The slow countries (Brazil, India,
-  Argentina) are distance and slow networks: live public pages measured 0.4
-  to 0.7 s on a laptop and 1.5 to 2.5 s on a slow phone from the US, with no
-  layout shift.
+**Dec 4: the speed pass found nothing left to fix (a font change was tried and
+reverted).**
+- Joshua's Dec 3 screenshots (last 24 h, before #890 to #897): `/login`'s slow
+  paint was the cookie bar (fixed, #892). `/onboarding` and `/accounts` wait on
+  the sign-in redirects. The slow countries (Brazil, India, Argentina) are
+  distance and slow networks. Live public pages measured 0.4 to 0.7 s on a
+  laptop and 1.5 to 2.5 s on a slow phone from the US.
+- #899 stopped preloading the mono font. A local build said first paint was
+  0.2 to 0.4 s sooner. On the live site it was not (1.67 s against 1.69 s on a
+  slow phone), and labels jumped when the font arrived (layout shift 0.008 on a
+  phone, 0.02 on a laptop), so it was reverted.
+- **A local speed test says little about network order.** `npm start` serves
+  HTTP/1.1 and the live site HTTP/2. Measure a loading change on the live site,
+  or a preview, before calling it faster.
 - Not read: field numbers since those fixes. Vercel was signed out in the
   browsers a session could reach. Speed Insights Plus ends Dec 19.
 
