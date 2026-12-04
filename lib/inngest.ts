@@ -3078,12 +3078,17 @@ export const comebackEmails = inngest.createFunction(
   }
 )
 
-// ─── IRIS Auto-Dispatch — Sunday 8pm UTC ──────────────────────────────────────
+// ─── IRIS Auto-Dispatch — Sunday 23:45 UTC ────────────────────────────────────
 // Fully automated: generates the newsletter via Gemini AND sends it to all
 // opted-in users via Resend. No admin review step — Joshua just gets an FYI.
+//
+// Why 23:45: Resend's free plan allows 100 emails per UTC day and this send is
+// far past that, so other email is refused from then until midnight UTC,
+// sign-up confirmations and password resets included. At 20:00 that was four
+// hours every Sunday. Keep it in the last minutes of the UTC day.
 export const irisAutoDispatch = inngest.createFunction(
   { id: 'iris-auto-dispatch', name: 'IRIS Auto-Dispatch', retries: 1 },
-  { cron: '0 20 * * 0' },
+  { cron: '45 23 * * 0' },
   async ({ step }) => {
     const minus7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
 
