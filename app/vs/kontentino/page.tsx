@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',              kontentino: '$99/mo',                socialmate: '$0 — free forever'          },
   { feature: 'Agency plan',                 kontentino: '$99/mo+',               socialmate: '$29/mo'                     },
-  { feature: 'Primary focus',               kontentino: 'Enterprise collaboration', socialmate: '6-platform Creator OS'   },
+  { feature: 'Primary focus',               kontentino: 'Enterprise collaboration', socialmate: '8-platform Creator OS'   },
   { feature: 'TikTok scheduling',           kontentino: '✅',                    socialmate: '✅ Full (Production API)'    },
   { feature: 'Bluesky support',             kontentino: '❌',                    socialmate: '✅'                          },
   { feature: 'Discord scheduling',          kontentino: '❌',                    socialmate: '✅ Free'                     },
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: "Is SocialMate suitable for enterprise agency use?",
-    a: "SocialMate's Agency plan at $29/month supports 15 seats, 5 client workspaces, 2,000 AI credits/month, approval workflows, and 7 live platforms. For bootstrapped or growing agencies, it provides enterprise-level workflows at a fraction of the cost. Larger enterprises needing SOC2 compliance or dedicated account managers should evaluate accordingly.",
+    a: "SocialMate's Agency plan at $29/month supports 15 seats, 5 client workspaces, 2,000 AI credits/month, approval workflows, and 8 live platforms. For bootstrapped or growing agencies, it provides enterprise-level workflows at a fraction of the cost. Larger enterprises needing SOC2 compliance or dedicated account managers should evaluate accordingly.",
   },
 ]
 
@@ -114,7 +114,7 @@ export default function VsKontentinoPage() {
             <p className="font-extrabold text-lg mb-2">Agency OS. 5x cheaper. More of everything.</p>
             <ul className="space-y-1 text-xs text-ink-high">
               <li>✅ Full client approval workflows (free)</li>
-              <li>✅ 7 platforms including Discord + Telegram + Bluesky</li>
+              <li>✅ 8 platforms including Discord + Telegram + Bluesky</li>
               <li>✅ 15 AI content tools</li>
               <li>✅ SOMA: autonomous weekly content generation</li>
               <li>✅ Agency plan: $29/month</li>
@@ -151,7 +151,7 @@ export default function VsKontentinoPage() {
               {
                 n: '1',
                 title: "Kontentino costs 5x more than SocialMate Agency",
-                desc: "Kontentino starts at $99/month. SocialMate Agency is $29/month — that is $79/month saved, every month. Both include client approval workflows. SocialMate adds 7 platforms, 15 AI tools and SOMA, which Kontentino does not have at any price.",
+                desc: "Kontentino starts at $99/month. SocialMate Agency is $29/month — that is $79/month saved, every month. Both include client approval workflows. SocialMate adds 8 platforms, 15 AI tools and SOMA, which Kontentino does not have at any price.",
               },
               {
                 n: '2',
@@ -197,7 +197,7 @@ export default function VsKontentinoPage() {
         <div className="bg-amber/10 text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Agency-grade tools at $29/month — not $99</h2>
           <p className="text-ink-high text-sm mb-6 max-w-lg mx-auto">
-            SocialMate Agency: 5 client workspaces, 15 seats, approval workflows, 7 platforms, 15 AI tools, SOMA autonomous content — all for $29/month.
+            SocialMate Agency: 5 client workspaces, 15 seats, approval workflows, 8 platforms, 15 AI tools, SOMA autonomous content — all for $29/month.
           </p>
           <Link href="/signup" className="inline-block bg-void text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-80 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

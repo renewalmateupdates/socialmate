@@ -41,7 +41,7 @@ const PLANS = [
     headerText: 'text-ink-high',
     subText: 'text-ink-muted',
     features: [
-      { label: '6 platforms free',                 note: 'X needs Pro'        },
+      { label: '7 platforms free',                 note: 'X needs Pro'        },
       { label: '1 connected account per platform'                              },
       { label: '2 team seats'                                                  },
       { label: '250 posts / month'                                             },
@@ -72,7 +72,7 @@ const PLANS = [
     // X is the one platform Free leaves out, and this face is headed "no
     // asterisk", so it says so here rather than in a note on the front.
     unlocks: [
-      { label: '6 platforms, including Discord and Telegram' },
+      { label: '7 platforms, including Discord and Telegram' },
       { label: 'X starts on Pro, because X charges for every post' },
       { label: '250 posts every month' },
       { label: '50 AI credits every month, banking up to 75' },

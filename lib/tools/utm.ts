@@ -81,6 +81,7 @@ export const PLATFORM_SOURCES: { id: string; label: string; source: string }[] =
   { id: 'discord',  label: 'Discord',  source: 'discord' },
   { id: 'telegram', label: 'Telegram', source: 'telegram' },
   { id: 'tiktok',   label: 'TikTok',   source: 'tiktok' },
+  { id: 'youtube',  label: 'YouTube',  source: 'youtube' },
 ]
 
 export function linksPerPlatform(base: Omit<UtmFields, 'source'>, platformIds: string[], lowercase = true) {

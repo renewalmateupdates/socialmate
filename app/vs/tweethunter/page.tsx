@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
   { feature: 'Starting price',               competitor: '$49/month',                    socialmate: '$0 — free forever'       },
-  { feature: 'Platforms supported',           competitor: 'X / Twitter only',             socialmate: '7 platforms'             },
+  { feature: 'Platforms supported',           competitor: 'X / Twitter only',             socialmate: '8 platforms'             },
   { feature: 'Free plan',                    competitor: '❌ No free plan',               socialmate: '✅ 50 credits/month'     },
   { feature: 'X / Twitter scheduling',        competitor: '✅',                            socialmate: '✅ (Pro+, 150/mo)'      },
   { feature: 'LinkedIn scheduling',           competitor: '❌',                            socialmate: '✅ Free'                  },
@@ -31,7 +31,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'Is TweetHunter worth $49/month for X/Twitter only?',
-    a: 'TweetHunter has strong X-specific features — viral tweet inspiration, engagement analytics, and DM automation. But at $49/month minimum, you\'re paying nearly $600/year for a single-platform tool. SocialMate covers X on its $8/month Pro plan, plus 6 other platforms that are free. If X is your only channel, TweetHunter has depth. If you post anywhere else, you\'ll need a second tool.',
+    a: 'TweetHunter has strong X-specific features — viral tweet inspiration, engagement analytics, and DM automation. But at $49/month minimum, you\'re paying nearly $600/year for a single-platform tool. SocialMate covers X on its $8/month Pro plan, plus 7 other platforms that are free. If X is your only channel, TweetHunter has depth. If you post anywhere else, you\'ll need a second tool.',
   },
   {
     q: 'Can SocialMate replace TweetHunter for X/Twitter scheduling?',
@@ -91,7 +91,7 @@ export default function VsTweetHunterPage() {
             SocialMate vs TweetHunter
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            TweetHunter charges $49/month for X/Twitter-only scheduling. SocialMate covers X on its $8/month Pro plan, plus 6 other platforms that are completely free.
+            TweetHunter charges $49/month for X/Twitter-only scheduling. SocialMate covers X on its $8/month Pro plan, plus 7 other platforms that are completely free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -119,9 +119,9 @@ export default function VsTweetHunterPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">X on Pro + 6 more platforms free.</p>
+            <p className="font-extrabold text-lg mb-2">X on Pro + 7 more platforms free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ X + LinkedIn + TikTok + Bluesky + Discord + Telegram + Mastodon</li>
+              <li>✅ X + LinkedIn + TikTok + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ Thread builder across multiple platforms</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Pro plan for $8/month total</li>
@@ -159,12 +159,12 @@ export default function VsTweetHunterPage() {
               {
                 n: '1',
                 title: '$49/month for one platform is hard to justify',
-                desc: 'TweetHunter\'s entry price is $49/month — nearly $600/year — locked to X/Twitter alone. SocialMate schedules X posts on its $8/month Pro plan, alongside 6 other platforms that are free. If you post anywhere besides X, TweetHunter forces you to pay for a second tool on top.',
+                desc: 'TweetHunter\'s entry price is $49/month — nearly $600/year — locked to X/Twitter alone. SocialMate schedules X posts on its $8/month Pro plan, alongside 7 other platforms that are free. If you post anywhere besides X, TweetHunter forces you to pay for a second tool on top.',
               },
               {
                 n: '2',
                 title: 'Audiences live on more than just X',
-                desc: 'X/Twitter is powerful for real-time conversation and building a following, but creators also run Discord communities, Telegram channels, LinkedIn profiles, and TikTok accounts. TweetHunter can\'t touch any of those. SocialMate schedules all 7 from one composer with one subscription.',
+                desc: 'X/Twitter is powerful for real-time conversation and building a following, but creators also run Discord communities, Telegram channels, LinkedIn profiles, and TikTok accounts. TweetHunter can\'t touch any of those. SocialMate covers all of them with one subscription.',
               },
               {
                 n: '3',
@@ -174,7 +174,7 @@ export default function VsTweetHunterPage() {
               {
                 n: '4',
                 title: 'SOMA handles your X content strategy end-to-end',
-                desc: 'SocialMate\'s SOMA AI system generates a full week of cross-platform content including X posts and threads. Define your voice, topics, and cadence — SOMA writes and schedules everything. No other tool does this for $8/month across 7 platforms including X.',
+                desc: 'SocialMate\'s SOMA AI system generates a full week of cross-platform content including X posts and threads. Define your voice, topics, and cadence — SOMA writes and schedules everything. No other tool does this for $8/month across 8 platforms including X.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -203,11 +203,11 @@ export default function VsTweetHunterPage() {
 
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
-          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">7 platforms for $8/month</p>
-          <h2 className="text-3xl font-extrabold mb-4">Schedule X posts — and 6 more platforms</h2>
+          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">8 platforms for $8/month</p>
+          <h2 className="text-3xl font-extrabold mb-4">Schedule X posts — and 7 more platforms</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate posts to X/Twitter via the official API. Schedule threads, set post times, recycle evergreen content.
-            When you&apos;re ready to go further, Pro is $8/month for all 7 platforms.
+            When you&apos;re ready to go further, Pro is $8/month for all 8 platforms.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
             Start free — no credit card →

@@ -29,6 +29,13 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 4, 2026',
+    version: 'YouTube',
+    changes: [
+      { type: 'New',      text: 'YouTube is open to everyone. Google approved SocialMate, so you can connect your channel and upload or schedule videos from Compose, with a title, Public, Unlisted or Private, and whether it is made for kids. Every plan, including Free: 3 uploads a day and 30 a month per account (our limits, not YouTube\'s). A vertical video of up to 3 minutes becomes a Short.' },
+    ],
+  },
+  {
     date: 'November 27, 2026',
     version: 'TikTok Studio',
     changes: [

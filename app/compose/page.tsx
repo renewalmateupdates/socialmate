@@ -2742,7 +2742,7 @@ function ComposeInner() {
                       </span>
                     )}
                     <span className="text-xs text-gray-400 dark:text-gray-500">
-                      Images: JPEG, PNG, GIF, WebP · Video (MP4 or MOV, up to 50 MB): X, LinkedIn, Bluesky, Discord, Telegram, Mastodon
+                      Images: JPEG, PNG, GIF, WebP · Video (MP4 or MOV, up to 50 MB): X, LinkedIn, Bluesky, Discord, Telegram, Mastodon, YouTube
                     </span>
                   </div>
 

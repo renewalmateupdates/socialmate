@@ -24,6 +24,7 @@ const LIVE_PLATFORMS = [
   { name: 'LinkedIn',   icon: 'linkedin', note: 'Live' },
   { name: 'X / Twitter', icon: 'twitter', note: 'Live' },
   { name: 'TikTok',     icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',    icon: 'youtube', note: 'Live' },
 ]
 
 const COMING_PLATFORMS = SOON_PLATFORMS
@@ -31,7 +32,7 @@ const COMING_PLATFORMS = SOON_PLATFORMS
 const PAIN_POINTS = [
   {
     before: 'Hootsuite wants $99/month. Buffer wants $18. You have $0 in your marketing budget.',
-    after:  'SocialMate free plan: 50 AI credits, 6 platforms (X needs Pro), post calendar. No credit card. No trial. Free forever.',
+    after:  'SocialMate free plan: 50 AI credits, 7 platforms (X needs Pro), post calendar. No credit card. No trial. Free forever.',
     icon: Banknote,
   },
   {
@@ -49,7 +50,7 @@ const PAIN_POINTS = [
 const FEATURES = [
   {
     title: 'Free Plan — No Credit Card Required',
-    desc:  '50 AI credits, 6 platforms (X needs Pro), post calendar, drafts, link in bio, and 2 team seats. No payment information required. Free forever — not a trial.',
+    desc:  '50 AI credits, 7 platforms (X needs Pro), post calendar, drafts, link in bio, and 2 team seats. No payment information required. Free forever — not a trial.',
     icon:  Gift,
     badge: 'Free',
   },
@@ -95,7 +96,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '50 AI credits/month',
-      '6 platforms free (X needs Pro)',
+      '7 platforms free (X needs Pro)',
       'Post calendar & drafts',
       'Link in Bio page',
       '2 volunteer seats',
@@ -110,7 +111,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '500 AI credits/month',
-      'All 7 platforms',
+      'All 8 platforms',
       'SOMA AI content generator',
       'Evergreen recycling',
       '5 volunteer seats',
@@ -136,7 +137,7 @@ const PRICING = [
 const FAQ = [
   {
     q: 'Is the free plan really free with no credit card?',
-    a: "Yes. The free plan requires no payment information at all. 50 AI credits/month, 6 platforms (X needs Pro), post calendar, drafts, link in bio, and 2 team seats. Free forever — not a trial that expires.",
+    a: "Yes. The free plan requires no payment information at all. 50 AI credits/month, 7 platforms (X needs Pro), post calendar, drafts, link in bio, and 2 team seats. Free forever — not a trial that expires.",
   },
   {
     q: 'Do you offer a nonprofit discount?',

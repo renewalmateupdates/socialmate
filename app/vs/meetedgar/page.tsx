@@ -87,7 +87,7 @@ export default function VsMeetEdgarPage() {
             SocialMate vs MeetEdgar
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            MeetEdgar charges $29.99/month for evergreen recycling with no free plan. SocialMate does evergreen recycling free — plus 15 more platforms.
+            MeetEdgar charges $29.99/month for evergreen recycling with no free plan. SocialMate does evergreen recycling free, on Bluesky, Discord, Telegram, Mastodon and more.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -115,7 +115,7 @@ export default function VsMeetEdgarPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Evergreen recycling. 6 platforms. $0.</p>
+            <p className="font-extrabold text-lg mb-2">Evergreen recycling. 7 platforms. $0.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Evergreen recycling on free plan</li>
               <li>✅ Bluesky, Discord, Telegram, Mastodon</li>
@@ -201,7 +201,7 @@ export default function VsMeetEdgarPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Get evergreen recycling free — no $30/month required</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is free forever — evergreen recycling, bulk scheduling, 15+ AI tools, 6 platforms (X needs Pro). No credit card required.
+            SocialMate is free forever — evergreen recycling, bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro). No credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

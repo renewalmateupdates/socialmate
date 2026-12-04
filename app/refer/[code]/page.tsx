@@ -79,7 +79,7 @@ export async function generateMetadata(
   return {
     title: `${name} invites you to SocialMate`,
     description:
-      'What competitors charge $99/mo for, we give for $8. Schedule to 7 platforms (6 free, X on Pro), 15+ AI tools, and analytics — free forever or Pro from $8/mo.',
+      'What competitors charge $99/mo for, we give for $8. Schedule to 8 platforms (7 free, X on Pro), 15+ AI tools, and analytics — free forever or Pro from $8/mo.',
   }
 }
 
@@ -88,8 +88,8 @@ export async function generateMetadata(
 const BENEFITS: { icon: LucideIcon; title: string; desc: string }[] = [
   {
     icon: CalendarDays,
-    title: 'Schedule to 7 platforms',
-    desc: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, LinkedIn — one composer, one queue.',
+    title: 'Schedule to 8 platforms',
+    desc: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, YouTube, LinkedIn — one composer, one queue.',
   },
   {
     icon: Sparkles,

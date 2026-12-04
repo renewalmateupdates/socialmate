@@ -22,6 +22,7 @@ const LIVE_PLATFORMS = [
   { name: 'Discord',    icon: 'discord', note: 'Live' },
   { name: 'Telegram',   icon: 'telegram', note: 'Live' },
   { name: 'TikTok',     icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',    icon: 'youtube', note: 'Live' },
 ]
 
 const COMING_PLATFORMS = SOON_PLATFORMS
@@ -64,8 +65,8 @@ const FEATURES = [
     badge: 'Free',
   },
   {
-    title: 'Cross-Post to 7 Platforms at Once',
-    desc:  'One listing. Seven platforms. Hit schedule and your post goes to LinkedIn, Bluesky, X, Mastodon, Discord, Telegram, and TikTok simultaneously (X needs Pro). Zero copy-paste.',
+    title: 'Cross-Post to 8 Platforms at Once',
+    desc:  'One listing. Eight platforms. Hit schedule and your post goes to LinkedIn, Bluesky, X, Mastodon, Discord, Telegram, TikTok, and YouTube simultaneously (X needs Pro). Zero copy-paste.',
     icon:  Satellite,
     badge: 'Free',
   },
@@ -93,7 +94,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '50 AI credits/month',
-      '6 platforms free, including LinkedIn (X needs Pro)',
+      '7 platforms free, including LinkedIn (X needs Pro)',
       'Post calendar & drafts',
       'Link in Bio page',
       '2 team seats',
@@ -108,7 +109,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '500 AI credits/month',
-      'All 7 platforms',
+      'All 8 platforms',
       'SOMA AI content generator',
       'Evergreen recycling',
       '5 team seats',

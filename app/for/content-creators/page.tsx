@@ -21,6 +21,7 @@ const LIVE_PLATFORMS = [
   { name: 'Discord',     icon: 'discord', note: 'Live' },
   { name: 'Telegram',    icon: 'telegram', note: 'Live' },
   { name: 'TikTok',      icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',     icon: 'youtube', note: 'Live' },
   { name: 'LinkedIn',    icon: 'linkedin', note: 'Live' },
 ]
 
@@ -29,7 +30,7 @@ const COMING_PLATFORMS = SOON_PLATFORMS
 const PAIN_POINTS = [
   {
     before: 'Open TikTok. Post. Open X. Post. Open LinkedIn. Post. Open Bluesky. Post. 45 minutes gone.',
-    after:  'Write once. Post to all 7 platforms in 30 seconds. One compose window.',
+    after:  'Write once. Post to all 8 platforms in 30 seconds. One compose window.',
     icon:   Clock,
   },
   {
@@ -51,8 +52,8 @@ const PAIN_POINTS = [
 
 const FEATURES = [
   {
-    title: '7 Platforms, One Dashboard',
-    desc:  'Bluesky, TikTok, LinkedIn, Discord, Telegram and Mastodon free, plus X on Pro. Write once, publish everywhere. No switching apps.',
+    title: '8 Platforms, One Dashboard',
+    desc:  'Bluesky, TikTok, YouTube, LinkedIn, Discord, Telegram and Mastodon free, plus X on Pro. Write once, publish everywhere. No switching apps.',
     icon:  Satellite,
     badge: 'Free',
   },
@@ -88,7 +89,7 @@ const FEATURES = [
   },
   {
     title: 'Free Plan That Actually Works',
-    desc:  '50 AI credits, 6 platforms (X needs Pro), full scheduling calendar, link in bio, drafts, evergreen recycling. Not a demo. A real tool you can run your whole presence on.',
+    desc:  '50 AI credits, 7 platforms (X needs Pro), full scheduling calendar, link in bio, drafts, evergreen recycling. Not a demo. A real tool you can run your whole presence on.',
     icon:  Gift,
     badge: 'Free',
   },
@@ -110,16 +111,16 @@ const COMPARISON = [
   { tool: 'Hootsuite Pro',      price: '$99/mo',  platforms: 10, ai: 'Add-on',  free: '✗' },
   { tool: 'Buffer Essentials',  price: '$18/mo',  platforms: 3,  ai: 'Limited', free: '✗' },
   { tool: 'Later Starter',      price: '$18/mo',  platforms: 1,  ai: 'Limited', free: '✗' },
-  { tool: 'SocialMate Pro',     price: '$8/mo',   platforms: 7,  ai: '500 cr',  free: '50cr', highlight: true },
+  { tool: 'SocialMate Pro',     price: '$8/mo',   platforms: 8,  ai: '500 cr',  free: '50cr', highlight: true },
 ]
 
 const FAQ = [
   {
     q: 'Is the free plan actually useful or is it a bait-and-switch?',
-    a: 'It\'s genuinely useful. 50 AI credits, 6 platforms (X needs Pro), scheduling calendar, link in bio, drafts, evergreen recycling. The free plan isn\'t a demo — it\'s a real tool. You\'ll outgrow it at some point, but it\'s not stripped down to force upgrades.',
+    a: 'It\'s genuinely useful. 50 AI credits, 7 platforms (X needs Pro), scheduling calendar, link in bio, drafts, evergreen recycling. The free plan isn\'t a demo — it\'s a real tool. You\'ll outgrow it at some point, but it\'s not stripped down to force upgrades.',
   },
   {
-    q: 'Do I need to be on all 7 platforms?',
+    q: 'Do I need to be on all 8 platforms?',
     a: 'No. Connect only what you actually use. You could connect just TikTok and Bluesky and use SocialMate as a two-platform scheduler. But having more connected costs nothing extra, so you might as well let posts go everywhere.',
   },
   {
@@ -128,11 +129,11 @@ const FAQ = [
   },
   {
     q: 'Can I use this if I\'m just starting out with zero followers?',
-    a: 'Yes, and it\'s actually more valuable early on when you need consistency to build an audience. The free plan covers everything you need to stay consistent across 6 platforms (X needs Pro) while you grow.',
+    a: 'Yes, and it\'s actually more valuable early on when you need consistency to build an audience. The free plan covers everything you need to stay consistent across 7 platforms (X needs Pro) while you grow.',
   },
   {
     q: 'What platforms are actually live today?',
-    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, and LinkedIn are all live. Instagram, Facebook, Threads and YouTube come next, once Meta and Google approve SocialMate; /roadmap has honest status updates. Pinterest declined our application.',
+    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, YouTube and LinkedIn are all live. Instagram, Facebook and Threads come next, once Meta approves SocialMate; /roadmap has honest status updates. Pinterest declined our application.',
   },
   {
     q: 'Can I schedule TikTok posts?',

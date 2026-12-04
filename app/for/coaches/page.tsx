@@ -31,6 +31,7 @@ const LIVE_PLATFORMS = [
   { name: 'Discord',     icon: 'discord', note: 'Live' },
   { name: 'Telegram',    icon: 'telegram', note: 'Live' },
   { name: 'TikTok',      icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',     icon: 'youtube', note: 'Live' },
   { name: 'LinkedIn',    icon: 'linkedin', note: 'Live' },
 ]
 
@@ -78,7 +79,7 @@ const FEATURES = [
   },
   {
     title: 'Batch Your Week in 30 Minutes',
-    desc:  'Schedule all 7 platforms in one sitting (X needs Pro). Use templates, bulk-upload content ideas, or let Smart Queue fill optimal time slots automatically.',
+    desc:  'Schedule all 8 platforms in one sitting (X needs Pro). Use templates, bulk-upload content ideas, or let Smart Queue fill optimal time slots automatically.',
     icon:  CalendarDays,
     badge: 'Free',
   },
@@ -141,7 +142,7 @@ const FAQ = [
     a: 'Pro plan has Brand Voice — you set your tone, vocabulary, and style once, and every AI output reflects it. You can also give the AI specific topic prompts, frameworks, or phrases you use. It\'s not perfect out of the box, but it gets better the more you use it.',
   },
   {
-    q: 'I\'m mostly on LinkedIn. Do I have to use all 7 platforms?',
+    q: 'I\'m mostly on LinkedIn. Do I have to use all 8 platforms?',
     a: 'No. Connect only what you want. You can literally just connect LinkedIn and use SocialMate as a LinkedIn scheduler. But having Bluesky, X, or Telegram connected costs nothing extra — you might as well let the post go everywhere.',
   },
   {
@@ -298,7 +299,7 @@ export default function CoachesPage() {
                 <ul className="text-xs text-ink-body space-y-2 mb-6">
                   <li>✓ {tier.credits}</li>
                   <li>✓ {tier.seats}</li>
-                  <li>✓ {tier.plan === 'Free' ? '6 platforms (X needs Pro)' : 'All 7 live platforms'}</li>
+                  <li>✓ {tier.plan === 'Free' ? '7 platforms (X needs Pro)' : 'All 8 live platforms'}</li>
                   <li>✓ LinkedIn scheduling</li>
                   <li>✓ AI caption writer</li>
                   <li>✓ Link in Bio page</li>

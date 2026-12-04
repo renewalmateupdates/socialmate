@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',               oneup: '$18/month',                    socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                    oneup: '❌ 7-day trial only',           socialmate: '✅ 50 credits/month'     },
-  { feature: 'Platforms supported',           oneup: '7 platforms (no Discord/Telegram)', socialmate: '7 platforms (Discord + Telegram included)' },
+  { feature: 'Platforms supported',           oneup: '7 platforms (no Discord/Telegram)', socialmate: '8 platforms (Discord + Telegram included)' },
   { feature: 'Discord scheduling',            oneup: '❌',                            socialmate: '✅ Free'                  },
   { feature: 'Telegram scheduling',           oneup: '❌',                            socialmate: '✅ Free'                  },
   { feature: 'Bluesky scheduling',            oneup: '❌',                            socialmate: '✅ Free'                  },
@@ -92,7 +92,7 @@ export default function VsOneUpPage() {
             SocialMate vs OneUp
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            OneUp is $18/month with no AI tools and no Discord or Telegram support. SocialMate is free, with 15+ AI tools and 6 of its 7 platforms (X needs Pro).
+            OneUp is $18/month with no AI tools and no Discord or Telegram support. SocialMate is free, with 15+ AI tools and 7 of its 8 platforms (X needs Pro).
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -120,9 +120,9 @@ export default function VsOneUpPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">6 platforms. 15+ AI tools. Free.</p>
+            <p className="font-extrabold text-lg mb-2">7 platforms. 15+ AI tools. Free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Discord + Telegram + Bluesky + TikTok + LinkedIn + X + Mastodon</li>
+              <li>✅ Discord + Telegram + Bluesky + TikTok + YouTube + LinkedIn + X + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ SOMA autonomous content agent</li>
               <li>✅ Pro plan for $8/month total</li>
@@ -165,7 +165,7 @@ export default function VsOneUpPage() {
               {
                 n: '2',
                 title: 'No free plan vs. genuinely free forever',
-                desc: "OneUp gives you a 7-day trial. After that, you pay $18/month minimum. SocialMate is free forever with 250 posts/month and no time limits. The free plan includes Discord, Telegram, Bluesky, Mastodon, TikTok, and LinkedIn scheduling — plus 15+ AI tools and a full link-in-bio page. That's more than OneUp's paid plan for $0.",
+                desc: "OneUp gives you a 7-day trial. After that, you pay $18/month minimum. SocialMate is free forever with 250 posts/month and no time limits. The free plan includes Discord, Telegram, Bluesky, Mastodon, TikTok, YouTube, and LinkedIn scheduling — plus 15+ AI tools and a full link-in-bio page. That's more than OneUp's paid plan for $0.",
               },
               {
                 n: '3',

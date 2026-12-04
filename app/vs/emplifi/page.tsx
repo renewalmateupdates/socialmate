@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate support the same platforms as Emplifi?',
-    a: "SocialMate has 7 live platforms: Discord, Telegram, Bluesky, TikTok, LinkedIn, X/Twitter, and Mastodon. Emplifi supports Facebook, Instagram, Twitter, LinkedIn, YouTube, TikTok, and more. The key difference: SocialMate supports Discord and Telegram — community platforms that Emplifi and most enterprise tools skip entirely.",
+    a: "SocialMate has 8 live platforms: Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn, X/Twitter, and Mastodon. Emplifi supports Facebook, Instagram, Twitter, LinkedIn, YouTube, TikTok, and more. The key difference: SocialMate supports Discord and Telegram — community platforms that Emplifi and most enterprise tools skip entirely.",
   },
   {
     q: 'What AI tools does SocialMate include?',
@@ -90,7 +90,7 @@ export default function VsEmplifPage() {
             SocialMate vs Emplifi
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Emplifi is $200+/month enterprise pricing — built for large social teams. SocialMate covers 7 platforms with AI built in, 6 of them free.
+            Emplifi is $200+/month enterprise pricing — built for large social teams. SocialMate covers 8 platforms with AI built in, 7 of them free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -120,7 +120,7 @@ export default function VsEmplifPage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Built for creators. Self-serve. Free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Discord + Telegram + Bluesky + TikTok + LinkedIn + X + Mastodon</li>
+              <li>✅ Discord + Telegram + Bluesky + TikTok + YouTube + LinkedIn + X + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ SOMA autonomous content agent</li>
               <li>✅ Pro plan for $8/month total</li>
@@ -173,7 +173,7 @@ export default function VsEmplifPage() {
               {
                 n: '4',
                 title: '$200+/month vs. $8/month for equivalent creator workflows',
-                desc: "Emplifi's pricing is calibrated for budgets with dedicated social media line items. SocialMate's Pro plan at $8/month covers 7 platforms, 500 AI credits, SOMA access, 8 AI agents, and 5 team seats. The creator-focused feature set at SocialMate is deeper than what Emplifi provides for creators — at 1/40th the price.",
+                desc: "Emplifi's pricing is calibrated for budgets with dedicated social media line items. SocialMate's Pro plan at $8/month covers 8 platforms, 500 AI credits, SOMA access, 8 AI agents, and 5 team seats. The creator-focused feature set at SocialMate is deeper than what Emplifi provides for creators — at 1/40th the price.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -206,7 +206,7 @@ export default function VsEmplifPage() {
           <h2 className="text-3xl font-extrabold mb-4">Start scheduling in minutes. Free.</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate is self-serve, free to start, and built for the creator workflow.
-            7 platforms (X needs Pro), 15+ AI tools, SOMA. No demo required.
+            8 platforms (X needs Pro), 15+ AI tools, SOMA. No demo required.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
             Start free — no credit card →

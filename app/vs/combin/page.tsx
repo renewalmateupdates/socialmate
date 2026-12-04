@@ -9,8 +9,8 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',               combin: '$15/month',                    socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                    combin: '❌ No free plan',               socialmate: '✅ 50 credits/month'     },
-  { feature: 'Platforms supported',           combin: 'Instagram only',               socialmate: '7 platforms'             },
-  { feature: 'Post scheduling',              combin: '✅ (Instagram only)',           socialmate: '✅ 6 platforms free, X on Pro'      },
+  { feature: 'Platforms supported',           combin: 'Instagram only',               socialmate: '8 platforms'             },
+  { feature: 'Post scheduling',              combin: '✅ (Instagram only)',           socialmate: '✅ 7 platforms free, X on Pro'      },
   { feature: 'Discord scheduling',            combin: '❌',                            socialmate: '✅ Free'                  },
   { feature: 'Telegram scheduling',           combin: '❌',                            socialmate: '✅ Free'                  },
   { feature: 'Bluesky scheduling',            combin: '❌',                            socialmate: '✅ Free'                  },
@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: 'Is SocialMate comparable to Combin?',
-    a: "SocialMate does not post to Instagram, so it does not replace Combin's Instagram tools. Where SocialMate helps is everything outside Instagram: Discord, Telegram, Bluesky, TikTok, LinkedIn, X/Twitter, and Mastodon — all of which Combin doesn't support at all. If Instagram is your only platform, Combin is more Instagram-specialized. If you post anywhere else, SocialMate is the answer.",
+    a: "SocialMate does not post to Instagram, so it does not replace Combin's Instagram tools. Where SocialMate helps is everything outside Instagram: Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn, X/Twitter, and Mastodon — all of which Combin doesn't support at all. If Instagram is your only platform, Combin is more Instagram-specialized. If you post anywhere else, SocialMate is the answer.",
   },
   {
     q: 'Does SocialMate help grow followers like Combin?',
@@ -43,7 +43,7 @@ const FAQ = [
   },
   {
     q: 'What platforms does SocialMate actually support for scheduling?',
-    a: "SocialMate has 7 live platforms: Discord, Telegram, Bluesky, TikTok, LinkedIn, X/Twitter, and Mastodon. Each platform connects via official OAuth or API. Posts are published natively — not via browser automation or unofficial methods. Instagram and Facebook are on the roadmap pending Meta API approval.",
+    a: "SocialMate has 8 live platforms: Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn, X/Twitter, and Mastodon. Each platform connects via official OAuth or API. Posts are published natively — not via browser automation or unofficial methods. Instagram and Facebook are on the roadmap pending Meta API approval.",
   },
   {
     q: 'Why does SocialMate support Discord and Telegram but Combin does not?',
@@ -91,7 +91,7 @@ export default function VsCombinPage() {
             SocialMate vs Combin
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Combin is Instagram-only at $15/month. SocialMate schedules to 7 platforms (6 free, X on Pro) with 15+ AI tools and autonomous content generation — starting free.
+            Combin is Instagram-only at $15/month. SocialMate schedules to 8 platforms (7 free, X on Pro) with 15+ AI tools and autonomous content generation — starting free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -119,9 +119,9 @@ export default function VsCombinPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">7 platforms, 6 free. AI. Free to start.</p>
+            <p className="font-extrabold text-lg mb-2">8 platforms, 7 free. AI. Free to start.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Discord + Telegram + Bluesky + TikTok + LinkedIn + X + Mastodon</li>
+              <li>✅ Discord + Telegram + Bluesky + TikTok + YouTube + LinkedIn + X + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ SOMA autonomous content agent</li>
               <li>✅ Pro plan for $8/month total</li>
@@ -158,8 +158,8 @@ export default function VsCombinPage() {
             {[
               {
                 n: '1',
-                title: 'Instagram is one platform. Your audience is on seven.',
-                desc: "Combin bets everything on Instagram. In 2026, creators live across Discord, Telegram, TikTok, LinkedIn, Bluesky, X, and Mastodon simultaneously. Paying $15/month for a single-platform tool when SocialMate covers 6 of them for free, and X on Pro, makes the choice straightforward.",
+                title: 'Instagram is one platform. Your audience is on eight.',
+                desc: "Combin bets everything on Instagram. In 2026, creators live across Discord, Telegram, TikTok, YouTube, LinkedIn, Bluesky, X, and Mastodon simultaneously. Paying $15/month for a single-platform tool when SocialMate covers 7 of them for free, and X on Pro, makes the choice straightforward.",
               },
               {
                 n: '2',
@@ -206,7 +206,7 @@ export default function VsCombinPage() {
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">Beyond Instagram</p>
           <h2 className="text-3xl font-extrabold mb-4">Schedule everywhere. Free.</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            SocialMate covers 7 platforms including Discord and Telegram (X needs Pro) — with 15+ AI tools and SOMA built in.
+            SocialMate covers 8 platforms including Discord and Telegram (X needs Pro) — with 15+ AI tools and SOMA built in.
             Start free. Pro is $8/month.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">

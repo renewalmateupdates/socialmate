@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',            notion: 'Free / $10/month (Plus)',       socialmate: '$0 — free forever'        },
   { feature: 'Primary focus',             notion: 'Docs, wikis, databases',        socialmate: 'Social media scheduling'  },
-  { feature: 'Social media scheduling',   notion: '❌ Cannot post to platforms',   socialmate: '✅ 7 platforms'            },
+  { feature: 'Social media scheduling',   notion: '❌ Cannot post to platforms',   socialmate: '✅ 8 platforms'            },
   { feature: 'Content calendar',          notion: 'Manual tracking only',          socialmate: '✅ Live calendar + scheduler' },
   { feature: 'AI writing tools',          notion: 'Notion AI ($10/month add-on)',  socialmate: '15+ social tools free'    },
   { feature: 'Publish to Bluesky',        notion: '❌',                             socialmate: '✅'                       },
@@ -29,7 +29,7 @@ const FAQ = [
   },
   {
     q: 'Why do creators use Notion as a social media tool?',
-    a: "Many creators use Notion to track content ideas, write drafts, and manage an editorial calendar. But Notion cannot actually publish that content. You end up manually copying posts from Notion into each platform — which defeats the purpose of having a system. SocialMate is what actually publishes the content across all 7 platforms at once.",
+    a: "Many creators use Notion to track content ideas, write drafts, and manage an editorial calendar. But Notion cannot actually publish that content. You end up manually copying posts from Notion into each platform — which defeats the purpose of having a system. SocialMate is what actually publishes the content across all 8 platforms at once.",
   },
   {
     q: 'Can I use both Notion and SocialMate?',
@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: 'What does SocialMate do that Notion cannot?',
-    a: "SocialMate actually publishes your content. It connects to Discord, Telegram, Bluesky, Mastodon, TikTok, LinkedIn, and X/Twitter, and publishes posts on a schedule. It also has 15+ AI writing tools, competitor tracking, analytics, team collaboration for social workflows, and a link in bio builder — all purpose-built for social media.",
+    a: "SocialMate actually publishes your content. It connects to Discord, Telegram, Bluesky, Mastodon, TikTok, YouTube, LinkedIn, and X/Twitter, and publishes posts on a schedule. It also has 15+ AI writing tools, competitor tracking, analytics, team collaboration for social workflows, and a link in bio builder — all purpose-built for social media.",
   },
 ]
 
@@ -78,7 +78,7 @@ export default function VsNotionhqPage() {
             SocialMate vs Notion
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            Notion helps you plan content. SocialMate actually publishes it — to 7 platforms at once. Stop manually copying posts and let automation do the work.
+            Notion helps you plan content. SocialMate actually publishes it — to 8 platforms at once. Stop manually copying posts and let automation do the work.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -105,13 +105,13 @@ export default function VsNotionhqPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Write it. Schedule it. Done. 7 platforms.</p>
+            <p className="font-extrabold text-lg mb-2">Write it. Schedule it. Done. 8 platforms.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Live calendar with actual scheduling</li>
-              <li>✅ Auto-publishes to 7 platforms on schedule</li>
+              <li>✅ Auto-publishes to 8 platforms on schedule</li>
               <li>✅ 15+ AI writing tools — no extra charge</li>
               <li>✅ Bulk scheduling for months of content at once</li>
-              <li>✅ Discord, Telegram, Bluesky, TikTok, LinkedIn</li>
+              <li>✅ Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn</li>
               <li>✅ No credit card required</li>
             </ul>
           </div>
@@ -142,12 +142,12 @@ export default function VsNotionhqPage() {
               {
                 n: '1',
                 title: 'Notion does not post. SocialMate does.',
-                desc: "The most important difference: Notion cannot publish to any social platform. No matter how organized your Notion content calendar is, you still need to manually post to each platform. SocialMate connects to 7 platforms and publishes on schedule — automatically.",
+                desc: "The most important difference: Notion cannot publish to any social platform. No matter how organized your Notion content calendar is, you still need to manually post to each platform. SocialMate connects to 8 platforms and publishes on schedule — automatically.",
               },
               {
                 n: '2',
                 title: 'Stop the copy-paste grind',
-                desc: "The Notion social media workflow looks like this: write in Notion → open Twitter → paste + post → open LinkedIn → paste + adjust + post → open Discord → paste + adjust + post. Repeat for 7 platforms. SocialMate eliminates this by scheduling all platforms from one interface.",
+                desc: "The Notion social media workflow looks like this: write in Notion → open Twitter → paste + post → open LinkedIn → paste + adjust + post → open Discord → paste + adjust + post. Repeat for 8 platforms. SocialMate eliminates this by scheduling all platforms from one interface.",
               },
               {
                 n: '3',
@@ -186,7 +186,7 @@ export default function VsNotionhqPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Stop planning. Start publishing.</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate connects to 7 platforms and publishes on schedule. Free forever on 6 of them, no credit card required.
+            SocialMate connects to 8 platforms and publishes on schedule. Free forever on 7 of them, no credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-amber/10 text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

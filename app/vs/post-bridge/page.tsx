@@ -32,14 +32,14 @@ export default function VsPostBridgePage() {
         { feature: 'Posts per month',               them: 'Unlimited on paid plans',                      us: `${SM.freePosts} Free, ${SM.proPosts.toLocaleString('en-US')} Pro, ${SM.agencyPosts.toLocaleString('en-US')} Agency` },
         { feature: 'Team members',                  them: 'Operator plan only',                           us: `${SM.freeSeats} seats Free, ${SM.proSeats} Pro, ${SM.agencySeats} Agency` },
         { feature: 'Approval before posting',       them: 'Not offered (built for one person)',           us: 'Pro and Agency: teammates draft, the owner approves' },
-        { feature: 'Instagram, Facebook, YouTube, Threads, Pinterest', them: '✅',                        us: '❌ Not yet' },
-        { feature: 'TikTok, LinkedIn, X, Bluesky',  them: '✅',                                           us: '✅ (X on Pro and up)' },
+        { feature: 'Instagram, Facebook, Threads, Pinterest', them: '✅',                                 us: '❌ Not yet' },
+        { feature: 'TikTok, YouTube, LinkedIn, X, Bluesky', them: '✅',                                           us: '✅ (X on Pro and up)' },
         { feature: 'Discord, Telegram, Mastodon',   them: '❌',                                           us: '✅' },
         { feature: 'AI writing',                    them: 'Not listed',                                   us: `15+ AI writing tools; ${SM.freeCredits} credits/month free` },
         { feature: 'Public API',                    them: '✅ Included, plus MCP',                         us: '❌ Not yet' },
       ]}
       theyWin={[
-        'You post to Instagram, Facebook, YouTube, Threads, Pinterest or Google Business. Post Bridge covers them; SocialMate does not yet.',
+        'You post to Instagram, Facebook, Threads, Pinterest or Google Business. Post Bridge covers them; SocialMate does not.',
         'You post a lot: Post Bridge says its paid plans have no post cap.',
         'You run many accounts: Operator covers 99, then $1 per account.',
         'You build automations on an API or MCP.',
@@ -52,10 +52,10 @@ export default function VsPostBridgePage() {
       faq={[
         { q: 'Is Post Bridge free?', a: 'Its pricing page offers a 7-day free trial, then Marketer at $39 a month for 15 accounts or Operator at $99 a month for 99 accounts. Yearly billing gives 2 months free.' },
         { q: 'Which is cheaper, Post Bridge or SocialMate?', a: `SocialMate. Its free plan covers ${SM.freePosts} posts a month, and Pro is $${SM.proPrice} a month with ${PLAN_ACCOUNTS_PER_PLATFORM.pro} accounts per platform. Post Bridge starts at $39 a month after its trial.` },
-        { q: 'Does SocialMate post to Instagram like Post Bridge?', a: `No. SocialMate posts to ${SM.livePlatforms.join(', ')}. If Instagram, Facebook or YouTube is your main channel, Post Bridge is the better fit today.` },
+        { q: 'Does SocialMate post to Instagram like Post Bridge?', a: `No. SocialMate posts to ${SM.livePlatforms.join(', ')}. If Instagram or Facebook is your main channel, Post Bridge is the better fit today.` },
         { q: 'Does SocialMate have an API?', a: 'Not yet. Post Bridge includes an API and an MCP server on its paid plans.' },
       ]}
-      closing={{ title: 'Try it before you pay anything.', body: `${SM.freePosts} posts a month on 6 platforms, including Discord and Telegram (X needs Pro). No card, no trial clock.` }}
+      closing={{ title: 'Try it before you pay anything.', body: `${SM.freePosts} posts a month on 7 platforms, including Discord and Telegram (X needs Pro). No card, no trial clock.` }}
     />
   )
 }

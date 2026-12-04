@@ -113,7 +113,7 @@ export default function VsSocialChampPage() {
             <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">5x cheaper. More platforms. More AI.</p>
             <ul className="space-y-1 text-xs text-ink-high">
-              <li>✅ 7 live platforms including Discord, Telegram + LinkedIn</li>
+              <li>✅ 8 live platforms including Discord, Telegram + LinkedIn</li>
               <li>✅ 15 AI content and writing tools</li>
               <li>✅ SOMA: autonomous weekly content generation</li>
               <li>✅ Pro plan: $8/month</li>
@@ -196,7 +196,7 @@ export default function VsSocialChampPage() {
         <div className="bg-amber/10 text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Pay 6x less. Get more platforms. More AI.</h2>
           <p className="text-ink-high text-sm mb-6 max-w-lg mx-auto">
-            SocialMate Pro is $8/month. Discord, Telegram, Bluesky, TikTok, Mastodon, X — plus 15 AI tools and SOMA autonomous content.
+            SocialMate Pro is $8/month. Discord, Telegram, Bluesky, TikTok, YouTube, Mastodon, X — plus 15 AI tools and SOMA autonomous content.
           </p>
           <Link href="/signup" className="inline-block bg-void text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-80 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

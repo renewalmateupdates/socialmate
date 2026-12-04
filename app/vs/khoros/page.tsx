@@ -42,7 +42,7 @@ const FAQ = [
   },
   {
     q: 'What platforms does SocialMate schedule to?',
-    a: "SocialMate has 7 live platforms: Discord, Telegram, Bluesky, TikTok, LinkedIn, X/Twitter, and Mastodon. Each connects via official OAuth. Discord and Telegram are unique — almost no competitor supports community platform scheduling. Khoros focuses on Facebook, Instagram, LinkedIn, Twitter, and YouTube.",
+    a: "SocialMate has 8 live platforms: Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn, X/Twitter, and Mastodon. Each connects via official OAuth. Discord and Telegram are unique — almost no competitor supports community platform scheduling. Khoros focuses on Facebook, Instagram, LinkedIn, Twitter, and YouTube.",
   },
   {
     q: 'Why choose SocialMate over an enterprise tool like Khoros?',
@@ -118,9 +118,9 @@ export default function VsKhorosPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Self-serve. 7 platforms, 6 free.</p>
+            <p className="font-extrabold text-lg mb-2">Self-serve. 8 platforms, 7 free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Discord + Telegram + Bluesky + TikTok + LinkedIn + X + Mastodon</li>
+              <li>✅ Discord + Telegram + Bluesky + TikTok + YouTube + LinkedIn + X + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ SOMA autonomous content agent</li>
               <li>✅ HESTIA community tab</li>
@@ -206,7 +206,7 @@ export default function VsKhorosPage() {
           <h2 className="text-3xl font-extrabold mb-4">No demo. No contract. Just free.</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate is self-serve, free to start, and ready in minutes.
-            7 platforms (X needs Pro), 15+ AI tools, SOMA. Pro is $8/month.
+            8 platforms (X needs Pro), 15+ AI tools, SOMA. Pro is $8/month.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
             Start free — no credit card →

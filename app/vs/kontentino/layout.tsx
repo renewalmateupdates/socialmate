@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Kontentino is an enterprise content collaboration tool at $99/mo+. SocialMate Agency is $29/mo — 5x cheaper — with Discord, Telegram, Bluesky, 15 AI tools, and SOMA.",
   openGraph: {
     title:       'SocialMate vs Kontentino (2026)',
-    description: "Kontentino: $99/mo+ enterprise tool, no Discord/Telegram/Bluesky. SocialMate Agency: $29/mo — 7 platforms, 15 AI tools, SOMA, client workspaces included.",
+    description: "Kontentino: $99/mo+ enterprise tool, no Discord/Telegram/Bluesky. SocialMate Agency: $29/mo — 8 platforms, 15 AI tools, SOMA, client workspaces included.",
     url:         'https://socialmate.studio/vs/kontentino',
     images:      OG_IMAGES,
   },

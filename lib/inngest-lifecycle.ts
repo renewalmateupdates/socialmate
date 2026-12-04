@@ -122,7 +122,7 @@ export const stoppedPostingEmails = inngest.createFunction(
                 label: 'Three minutes, tops',
                 lines: [
                   'Write a post and let the AI hooks tighten it',
-                  'Pick your platforms once, publish to all seven',
+                  'Pick your platforms once, publish to all of them',
                   'Or let SOMA draft the week and just approve it',
                 ],
               },

@@ -26,6 +26,9 @@ replies expired long ago.)
    - Google has approved, so now is the safe time. Disable the first one on
      that page; Disable can be undone. Delete it only after YouTube posts keep
      working. A session can do this in your Chrome on your yes.
+3. **Tell ClipTalk that YouTube Shorts are live.** Their creator toolkit lists
+   SocialMate and they asked to be told (Nov 2026). Needs your yes; a session
+   can draft it.
 
 ## Waiting on a decision
 
@@ -45,8 +48,8 @@ replies expired long ago.)
 2. **Open YouTube to everyone.** Joshua: "i also want the youtube going to the
    finish line of where users can now utilize it". Claude picked the per-account
    limits first: 3 uploads a day and 30 a month, every plan
-   (`lib/youtube-limits.ts`; change the two numbers there to change them). The
-   steps are at the end of `YOUTUBE_SETUP.md`.
+   (`lib/youtube-limits.ts`; change the two numbers there to change them).
+   Done the same day (#904, #905).
 
 ## Decided (Nov 28, 2026)
 

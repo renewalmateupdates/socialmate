@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
   { feature: 'Starting price',               shield: '$8/month',                  socialmate: '$0 — free forever'       },
-  { feature: 'Post scheduling',              shield: '❌ Analytics only',          socialmate: '✅ All 7 platforms'      },
+  { feature: 'Post scheduling',              shield: '❌ Analytics only',          socialmate: '✅ All 8 platforms'      },
   { feature: 'LinkedIn analytics',           shield: '✅ Deep LinkedIn metrics',   socialmate: '✅ Cross-platform'       },
   { feature: 'LinkedIn scheduling',          shield: '❌',                         socialmate: '✅ Free'                  },
   { feature: 'Bluesky scheduling',           shield: '❌',                         socialmate: '✅ Free'                  },
@@ -47,7 +47,7 @@ const FAQ = [
   },
   {
     q: 'Can I use SocialMate and Shield App together?',
-    a: 'Yes — they don\'t conflict. Use SocialMate to schedule and publish across all 7 platforms, and Shield App to analyze deep LinkedIn-specific metrics if you need the granular data. But most creators will find SocialMate\'s built-in analytics sufficient, especially since it covers all platforms in one dashboard.',
+    a: 'Yes — they don\'t conflict. Use SocialMate to schedule and publish across all 8 platforms, and Shield App to analyze deep LinkedIn-specific metrics if you need the granular data. But most creators will find SocialMate\'s built-in analytics sufficient, especially since it covers all platforms in one dashboard.',
   },
 ]
 
@@ -91,7 +91,7 @@ export default function VsShieldAppPage() {
             SocialMate vs Shield App
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Shield App tracks LinkedIn analytics — but it can&apos;t schedule posts. SocialMate does both, plus six more platforms, starting free.
+            Shield App tracks LinkedIn analytics — but it can&apos;t schedule posts. SocialMate does both, plus seven more platforms, starting free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -119,11 +119,11 @@ export default function VsShieldAppPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Scheduling + analytics. 7 platforms, 6 free.</p>
+            <p className="font-extrabold text-lg mb-2">Scheduling + analytics. 8 platforms, 7 free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Schedules LinkedIn posts via official API</li>
               <li>✅ Content DNA analytics dashboard</li>
-              <li>✅ Bluesky, X, TikTok, Discord, Telegram, Mastodon</li>
+              <li>✅ Bluesky, X, TikTok, YouTube, Discord, Telegram, Mastodon</li>
               <li>✅ 12 AI writing tools free</li>
               <li>✅ No separate analytics tool needed</li>
               <li>✅ Pro plan $8/month for everything</li>
@@ -174,7 +174,7 @@ export default function VsShieldAppPage() {
               {
                 n: '4',
                 title: 'Your content doesn\'t live only on LinkedIn',
-                desc: 'The best creators repurpose content — a LinkedIn post becomes a tweet, a Bluesky thread, a Discord update. Shield App only sees LinkedIn. SocialMate sees the full picture across all 7 platforms and shows you what\'s landing everywhere.',
+                desc: 'The best creators repurpose content — a LinkedIn post becomes a tweet, a Bluesky thread, a Discord update. Shield App only sees LinkedIn. SocialMate sees the full picture across all 8 platforms and shows you what\'s landing everywhere.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

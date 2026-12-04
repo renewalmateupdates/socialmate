@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
   { feature: 'Starting price',              preview: '$8/mo (Pro)',               socialmate: '$0 — free forever'          },
-  { feature: 'Primary focus',               preview: 'Instagram / Pinterest feed', socialmate: '6-platform Creator OS'      },
+  { feature: 'Primary focus',               preview: 'Instagram / Pinterest feed', socialmate: '8-platform Creator OS'      },
   { feature: 'TikTok scheduling',           preview: '❌',                         socialmate: '✅ Full (Production API)'    },
   { feature: 'Bluesky support',             preview: '❌',                         socialmate: '✅'                          },
   { feature: 'Discord scheduling',          preview: '❌',                         socialmate: '✅ Free'                     },
@@ -83,7 +83,7 @@ export default function VsPreviewAppPage() {
             SocialMate vs Preview App
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            Preview App is an Instagram/Pinterest visual planner. SocialMate is a full Creator OS covering 7 platforms — including TikTok, Discord, and Telegram — and 6 of them are completely free.
+            Preview App is an Instagram/Pinterest visual planner. SocialMate is a full Creator OS covering 8 platforms — including TikTok, Discord, and Telegram — and 7 of them are completely free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:bg-amber/10 transition-all text-sm">
@@ -111,9 +111,9 @@ export default function VsPreviewAppPage() {
           </div>
           <div className="bg-amber/10 text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">7 platforms, 6 free. Full Creator OS.</p>
+            <p className="font-extrabold text-lg mb-2">8 platforms, 7 free. Full Creator OS.</p>
             <ul className="space-y-1 text-xs text-ink-high">
-              <li>✅ TikTok, Discord, Telegram, Bluesky, Mastodon, X, LinkedIn</li>
+              <li>✅ TikTok, YouTube, Discord, Telegram, Bluesky, Mastodon, X, LinkedIn</li>
               <li>✅ 15 AI writing and content tools</li>
               <li>✅ SOMA: autonomous weekly content generation</li>
               <li>✅ Full analytics + social inbox</li>
@@ -150,7 +150,7 @@ export default function VsPreviewAppPage() {
               {
                 n: '1',
                 title: 'Preview App only covers Instagram and Pinterest',
-                desc: "Preview App does not support TikTok, X/Twitter, Discord, Telegram, or Bluesky. If your content strategy extends beyond Instagram aesthetics, you immediately need additional tools. SocialMate covers 7 live platforms from a single dashboard.",
+                desc: "Preview App does not support TikTok, X/Twitter, Discord, Telegram, or Bluesky. If your content strategy extends beyond Instagram aesthetics, you immediately need additional tools. SocialMate covers 8 live platforms from a single dashboard.",
               },
               {
                 n: '2',
@@ -196,7 +196,7 @@ export default function VsPreviewAppPage() {
         <div className="bg-amber/10 text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Beyond Instagram — schedule everywhere for free</h2>
           <p className="text-ink-high text-sm mb-6 max-w-lg mx-auto">
-            SocialMate covers TikTok, Discord, Telegram, Bluesky, Mastodon, and X (on Pro) — with 15 AI tools and SOMA autonomous content. All starting at $0.
+            SocialMate covers TikTok, YouTube, Discord, Telegram, Bluesky, Mastodon, and X (on Pro) — with 15 AI tools and SOMA autonomous content. All starting at $0.
           </p>
           <Link href="/signup" className="inline-block bg-void text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-80 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

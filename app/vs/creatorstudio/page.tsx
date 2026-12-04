@@ -29,15 +29,15 @@ const FAQ = [
   },
   {
     q: 'Why should I use SocialMate instead of Creator Studio?',
-    a: "If your audience is only on Instagram and Facebook, Creator Studio is free and works fine. But most creators also have communities on Discord, Telegram, Bluesky, TikTok, LinkedIn, and Mastodon. SocialMate covers all of these in one dashboard with bulk scheduling and 15+ AI writing tools — also free to start.",
+    a: "If your audience is only on Instagram and Facebook, Creator Studio is free and works fine. But most creators also have communities on Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn, and Mastodon. SocialMate covers all of these in one dashboard with bulk scheduling and 15+ AI writing tools — also free to start.",
   },
   {
     q: 'Does SocialMate support Instagram?',
-    a: "Instagram requires Meta App Review for API access, and SocialMate does not post to Instagram yet. It covers 7 platforms where the APIs are open or approved. If Instagram is your only platform, Creator Studio works for that use case.",
+    a: "Instagram requires Meta App Review for API access, and SocialMate does not post to Instagram yet. It covers 8 platforms where the APIs are open or approved. If Instagram is your only platform, Creator Studio works for that use case.",
   },
   {
     q: 'What platforms does SocialMate cover that Creator Studio does not?',
-    a: "TikTok, Discord, Telegram, Bluesky, Mastodon, LinkedIn, and X/Twitter. That is 7 platforms where Creator Studio has zero coverage. If any of your audience lives on these platforms, you need SocialMate.",
+    a: "TikTok, YouTube, Discord, Telegram, Bluesky, Mastodon, LinkedIn, and X/Twitter. That is 8 platforms where Creator Studio has zero coverage. If any of your audience lives on these platforms, you need SocialMate.",
   },
 ]
 
@@ -78,7 +78,7 @@ export default function VsCreatorstudioPage() {
             SocialMate vs Meta Creator Studio
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            Creator Studio only covers Instagram and Facebook. SocialMate covers 7 platforms — Discord, TikTok, Telegram, Bluesky, LinkedIn, Mastodon, and X — with 15+ AI tools. Free on all but X.
+            Creator Studio only covers Instagram and Facebook. SocialMate covers 8 platforms — Discord, TikTok, YouTube, Telegram, Bluesky, LinkedIn, Mastodon, and X — with 15+ AI tools. Free on all but X.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -105,9 +105,9 @@ export default function VsCreatorstudioPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">7 platforms, 6 of them free. AI tools.</p>
+            <p className="font-extrabold text-lg mb-2">8 platforms, 7 of them free. AI tools.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ TikTok, Discord, Telegram, Bluesky, LinkedIn</li>
+              <li>✅ TikTok, YouTube, Discord, Telegram, Bluesky, LinkedIn</li>
               <li>✅ Mastodon, X/Twitter, and more coming</li>
               <li>✅ 15+ AI writing tools on free tier</li>
               <li>✅ Bulk scheduling, competitor tracking, analytics</li>
@@ -142,12 +142,12 @@ export default function VsCreatorstudioPage() {
               {
                 n: '1',
                 title: 'Your audience is not only on Meta platforms',
-                desc: "In 2026, creators have communities spread across TikTok, Discord, Telegram, Bluesky, LinkedIn, and Mastodon. Creator Studio sees none of these. If you only schedule for Instagram and Facebook, you are leaving most of your audience without fresh content.",
+                desc: "In 2026, creators have communities spread across TikTok, YouTube, Discord, Telegram, Bluesky, LinkedIn, and Mastodon. Creator Studio sees none of these. If you only schedule for Instagram and Facebook, you are leaving most of your audience without fresh content.",
               },
               {
                 n: '2',
                 title: 'No AI tools, no bulk scheduling',
-                desc: "Creator Studio does not have AI writing tools. You still write every caption manually for every post. SocialMate's 15+ AI tools generate captions, hashtags, threads, hooks, and repurposed content — then schedule it all in bulk across 7 platforms.",
+                desc: "Creator Studio does not have AI writing tools. You still write every caption manually for every post. SocialMate's 15+ AI tools generate captions, hashtags, threads, hooks, and repurposed content — then schedule it all in bulk across 8 platforms.",
               },
               {
                 n: '3',
@@ -186,7 +186,7 @@ export default function VsCreatorstudioPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Post beyond Meta. Reach your full audience.</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            7 platforms (6 free, X on Pro), 15+ AI tools, bulk scheduling. No credit card required.
+            8 platforms (7 free, X on Pro), 15+ AI tools, bulk scheduling. No credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-amber/10 text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

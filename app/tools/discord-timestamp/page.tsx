@@ -36,7 +36,7 @@ const FAQ = [
   },
   {
     q: 'Can I schedule the announcement too?',
-    a: 'Yes. SocialMate schedules Discord announcements to a channel you pick, free, along with posts to six other platforms.',
+    a: 'Yes. SocialMate schedules Discord announcements to a channel you pick, free, along with posts to seven other platforms (X needs Pro).',
   },
 ]
 

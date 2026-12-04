@@ -580,8 +580,8 @@ export default function RedditMarketingPage() {
                 </p>
                 <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6">
                   <p className="mb-4 text-gray-200 leading-relaxed">
-                    When you&apos;re ready to schedule all the content you&apos;re creating across Reddit,
-                    LinkedIn, Bluesky, and 4 other platforms — SocialMate handles that. Free
+                    When you&apos;re ready to schedule the content you&apos;re creating for LinkedIn,
+                    Bluesky and 5 more free platforms, SocialMate handles that. Free
                     to start, batch your posts, and stay consistent even when you&apos;re deep in
                     a build sprint and don&apos;t have time to manually post every day.
                   </p>

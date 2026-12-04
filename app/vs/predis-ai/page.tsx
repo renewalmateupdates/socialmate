@@ -9,7 +9,7 @@ export default function VsPredisPage() {
     <VsComparison
       competitor="Predis.ai"
       checked="Predis.ai facts checked against predis.ai/pricing and predis.ai on Nov 11, 2026."
-      intro="Predis.ai makes the content for you: AI images, carousels, videos and ads, metered by credits. SocialMate's AI writes and plans the words, and its job is getting posts out on 7 platforms."
+      intro="Predis.ai makes the content for you: AI images, carousels, videos and ads, metered by credits. SocialMate's AI writes and plans the words, and its job is getting posts out on 8 platforms."
       them={{
         title: 'AI-made visuals, from $19/month',
         points: [
@@ -27,14 +27,14 @@ export default function VsPredisPage() {
         { feature: 'Auto posting',                   them: 'Rise ($40/mo) and up; not on Core',           us: 'Every plan, including Free' },
         { feature: 'AI images, carousels and video', them: '✅ Metered by credits (Core: 1,300 a month)', us: '❌ SocialMate\'s AI writes text only' },
         { feature: 'AI writing',                     them: 'Captions and hashtags',                       us: '15+ tools: captions, hooks, threads, rewrites, hashtags, post scores' },
-        { feature: 'Instagram, Facebook, YouTube Shorts, Google Business', them: '✅',                     us: '❌ Not yet' },
-        { feature: 'TikTok, LinkedIn, X',            them: '✅',                                          us: '✅ (X on Pro and up)' },
+        { feature: 'Instagram, Facebook, Google Business', them: '✅',                                     us: '❌ Not yet' },
+        { feature: 'TikTok, YouTube, LinkedIn, X',   them: '✅',                                          us: '✅ (X on Pro and up)' },
         { feature: 'Bluesky, Mastodon, Discord, Telegram', them: 'Not listed',                            us: '✅' },
         { feature: 'Team members',                   them: 'Unlimited on every plan',                     us: `${SM.freeSeats} Free, ${SM.proSeats} Pro, ${SM.agencySeats} Agency` },
       ]}
       theyWin={[
         'You want the visuals made for you. Predis.ai generates images, carousels, videos and ads; SocialMate has no image or video generation.',
-        'You post mostly to Instagram, Facebook or YouTube Shorts.',
+        'You post mostly to Instagram or Facebook.',
         'Your team is large: every Predis.ai plan has unlimited team members.',
       ]}
       weWin={[
@@ -47,7 +47,7 @@ export default function VsPredisPage() {
         { q: 'Does SocialMate generate images like Predis.ai?', a: 'No. SocialMate\'s AI tools write: captions, hooks, threads, rewrites, hashtags and post scores. Predis.ai generates images, carousels and videos.' },
         { q: 'Can I post automatically on Predis.ai\'s cheapest plan?', a: 'Not on Core ($19/month). Predis.ai\'s pricing page lists auto posting from Rise ($40/month). Every SocialMate plan posts automatically.' },
       ]}
-      closing={{ title: 'Write it once, post it everywhere.', body: `${SM.freePosts} posts a month free on 6 platforms (X needs Pro), with 15+ AI writing tools. No card, no trial clock.` }}
+      closing={{ title: 'Write it once, post it everywhere.', body: `${SM.freePosts} posts a month free on 7 platforms (X needs Pro), with 15+ AI writing tools. No card, no trial clock.` }}
     />
   )
 }

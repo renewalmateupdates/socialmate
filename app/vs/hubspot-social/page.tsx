@@ -45,7 +45,7 @@ const FAQ = [
   },
   {
     q: 'What social platforms does HubSpot support vs SocialMate?',
-    a: 'HubSpot supports Facebook, Instagram, LinkedIn, X/Twitter, and YouTube. No TikTok, no Discord, no Telegram, no Bluesky, no Mastodon. SocialMate covers X/Twitter, LinkedIn, TikTok, Bluesky, Discord, Telegram, and Mastodon — 7 platforms. Facebook and Instagram are on SocialMate\'s roadmap pending Meta App Review.',
+    a: 'HubSpot supports Facebook, Instagram, LinkedIn, X/Twitter, and YouTube. No TikTok, no Discord, no Telegram, no Bluesky, no Mastodon. SocialMate covers X/Twitter, LinkedIn, TikTok, YouTube, Bluesky, Discord, Telegram, and Mastodon — 8 platforms. Facebook and Instagram are on SocialMate\'s roadmap pending Meta App Review.',
   },
 ]
 
@@ -89,7 +89,7 @@ export default function VsHubSpotSocialPage() {
             SocialMate vs HubSpot Social
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            HubSpot social scheduling is buried inside an $800+/month marketing platform. SocialMate delivers social scheduling across 7 platforms for $8/month, or 6 of them completely free.
+            HubSpot social scheduling is buried inside an $800+/month marketing platform. SocialMate delivers social scheduling across 8 platforms for $8/month, or 7 of them completely free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -117,11 +117,11 @@ export default function VsHubSpotSocialPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Social-first. 7 platforms. $8/month.</p>
+            <p className="font-extrabold text-lg mb-2">Social-first. 8 platforms. $8/month.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Built exclusively for social scheduling</li>
               <li>✅ TikTok free — HubSpot has none</li>
-              <li>✅ X + LinkedIn + Bluesky + Discord + Telegram + Mastodon</li>
+              <li>✅ X + LinkedIn + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Pro $8/month — 160x cheaper than HubSpot</li>
               <li>✅ No credit card required to start</li>
@@ -204,7 +204,7 @@ export default function VsHubSpotSocialPage() {
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">Social scheduling without the enterprise price</p>
           <h2 className="text-3xl font-extrabold mb-4">Get the scheduling. Skip the $800/month bill.</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            SocialMate schedules 7 platforms including TikTok and LinkedIn (X needs Pro).
+            SocialMate schedules 8 platforms including TikTok and LinkedIn (X needs Pro).
             Free plan available. Pro is $8/month — not $800.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">

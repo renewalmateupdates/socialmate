@@ -11,7 +11,7 @@ const COMPARISON = [
   { feature: 'Starting price',         oktopost: '$500+/month (enterprise)', socialmate: '$0 — free forever'       },
   { feature: 'Free plan',              oktopost: '❌ No free plan',           socialmate: '✅ Genuinely free'        },
   { feature: 'Target audience',        oktopost: 'Enterprise B2B teams',     socialmate: 'Creators, SMBs, agencies' },
-  { feature: 'Platforms supported',    oktopost: 'LinkedIn-focused',         socialmate: '7 platforms'            },
+  { feature: 'Platforms supported',    oktopost: 'LinkedIn-focused',         socialmate: '8 platforms'            },
   { feature: 'Team seats',             oktopost: 'Unlimited (enterprise)',   socialmate: '2 seats free'            },
   { feature: 'AI writing tools',       oktopost: 'Limited',                  socialmate: '15+ tools, 50 credits/mo free'           },
   { feature: 'Employee advocacy',      oktopost: '✅ Core feature',          socialmate: '❌'                       },
@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate support LinkedIn?',
-    a: 'SocialMate posts to LinkedIn personal profiles today (not company pages yet), alongside X, Bluesky, Discord, Telegram, Mastodon and TikTok.',
+    a: 'SocialMate posts to LinkedIn personal profiles today (not company pages yet), alongside X, Bluesky, Discord, Telegram, Mastodon, TikTok and YouTube.',
   },
   {
     q: 'What does Oktopost do better than SocialMate?',
@@ -128,7 +128,7 @@ export default function VsOktopost() {
           <div className="border-2 border-jade/40 bg-jade/10 rounded-2xl p-6 text-center">
             <p className="text-xs font-bold text-jade uppercase tracking-widest mb-2">SocialMate</p>
             <p className="text-3xl font-extrabold text-jade mb-1">$0/month</p>
-            <p className="text-xs text-jade">6 platforms free · X on Pro · 15+ AI tools</p>
+            <p className="text-xs text-jade">7 platforms free · X on Pro · 15+ AI tools</p>
           </div>
         </div>
 
@@ -179,7 +179,7 @@ export default function VsOktopost() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3 text-ink-high">Start for free today</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            6 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
+            7 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
           </p>
           <Link href="/signup"
             className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">

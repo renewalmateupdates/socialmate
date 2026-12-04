@@ -28,7 +28,7 @@ const LIVE_PLATFORMS = [
 
 // TikTok takes video and posts from TikTok Studio, so it is not a row option
 // here. YouTube posts come from Compose, which asks for what an upload needs
-// (title, visibility, made for kids); until it opens it shows as coming.
+// (title, visibility, made for kids); where it isn't open it shows as not open.
 // Instagram, Facebook, Threads, Pinterest and Reddit are not coming soon, so
 // they are not shown as if they were.
 const COMING_SOON_PLATFORMS = process.env.NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN === 'true'
@@ -520,7 +520,7 @@ export default function BulkScheduler() {
                 {COMING_SOON_PLATFORMS.slice(0, 3).map(p => (
                   <div key={p.id}
                     className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-dashed border-gray-100 dark:border-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed"
-                    title={`${p.label}: waiting on Google's review`}>
+                    title={`${p.label}: not open yet`}>
                     <PlatformGlyph id={p.id} size={13} />
                     <span className="hidden sm:inline">{p.label}</span>
                     <span className="text-xs text-gray-200 dark:text-gray-700 ml-0.5">Soon</span>
@@ -654,7 +654,7 @@ export default function BulkScheduler() {
                       {COMING_SOON_PLATFORMS.slice(0, 3).map(p => (
                         <span key={p.id}
                           className="opacity-20 cursor-not-allowed"
-                          title={`${p.label}: waiting on Google's review`}>
+                          title={`${p.label}: not open yet`}>
                           <PlatformGlyph id={p.id} size={16} />
                         </span>
                       ))}

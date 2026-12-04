@@ -62,7 +62,7 @@ export function buildFeed(items: FeedItem[], now: Date = new Date()): string {
     '    <title>SocialMate Blog</title>',
     `    <link>${SITE}/blog</link>`,
     `    <atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml" />`,
-    '    <description>Guides for scheduling posts to Bluesky, Discord, Telegram, Mastodon, LinkedIn, TikTok and X, from the team behind SocialMate.</description>',
+    '    <description>Guides for scheduling posts to Bluesky, Discord, Telegram, Mastodon, LinkedIn, TikTok, YouTube and X, from the team behind SocialMate.</description>',
     '    <language>en</language>',
     `    <lastBuildDate>${latest.toUTCString()}</lastBuildDate>`,
     ...entries,

@@ -299,7 +299,7 @@ const TERMS: { letter: string; term: string; definition: string; related?: strin
     letter: 'P',
     term: 'Platform',
     definition:
-      'A social network or application where users create, share, and interact with content — such as TikTok, Bluesky, Mastodon, Discord, Telegram, LinkedIn, or X. Each platform has its own culture, content format norms, algorithm behavior, and audience demographics. Effective social strategy requires adapting your approach to each platform\'s unique environment.',
+      'A social network or application where users create, share, and interact with content — such as TikTok, YouTube, Bluesky, Mastodon, Discord, Telegram, LinkedIn, or X. Each platform has its own culture, content format norms, algorithm behavior, and audience demographics. Effective social strategy requires adapting your approach to each platform\'s unique environment.',
     related: ['Cross-posting', 'Feed', 'Algorithm'],
   },
   {

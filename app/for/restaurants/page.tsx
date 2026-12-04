@@ -16,6 +16,7 @@ function PlatformGlyph({ id, size = 16, className = '' }: { id: string; size?: n
 
 const LIVE_PLATFORMS = [
   { name: 'TikTok',     icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',    icon: 'youtube', note: 'Live' },
   { name: 'Discord',    icon: 'discord', note: 'Live' },
   { name: 'Telegram',   icon: 'telegram', note: 'Live' },
   { name: 'Bluesky',   icon: 'bluesky', note: 'Live' },
@@ -64,8 +65,8 @@ const FEATURES = [
     badge: 'Free',
   },
   {
-    title: 'Cross-Post to 7 Platforms at Once',
-    desc:  'Write one post. Hit schedule. It goes to TikTok, Discord, Telegram, Bluesky, X, Mastodon, and LinkedIn simultaneously (X needs Pro). No copy-paste, no switching apps.',
+    title: 'Cross-Post to 8 Platforms at Once',
+    desc:  'Write one post. Hit schedule. It goes to TikTok, YouTube, Discord, Telegram, Bluesky, X, Mastodon, and LinkedIn simultaneously (X needs Pro). No copy-paste, no switching apps.',
     icon:  Satellite,
     badge: 'Free',
   },
@@ -93,7 +94,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '50 AI credits/month',
-      '6 platforms free (X needs Pro)',
+      '7 platforms free (X needs Pro)',
       'Post calendar & drafts',
       'Link in Bio page',
       '2 team seats',
@@ -108,7 +109,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '500 AI credits/month',
-      'All 7 platforms',
+      'All 8 platforms',
       'SOMA AI content generator',
       'Evergreen recycling',
       '5 team seats',
@@ -138,7 +139,7 @@ const FAQ = [
   },
   {
     q: 'Is the free plan actually useful for a small restaurant?',
-    a: "Absolutely. 50 AI credits, 6 platforms (X needs Pro), post calendar, link in bio, and no credit card required. Most single-location restaurants can run their whole social presence on the free plan.",
+    a: "Absolutely. 50 AI credits, 7 platforms (X needs Pro), post calendar, link in bio, and no credit card required. Most single-location restaurants can run their whole social presence on the free plan.",
   },
   {
     q: 'Can my manager or front-of-house staff post too?',

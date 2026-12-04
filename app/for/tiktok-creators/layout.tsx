@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Free TikTok Scheduler for Creators — SocialMate',
-  description: 'Schedule TikTok videos to go live automatically. Production API approved. Free for all users — no per-post charges. Plus 5 other platforms in one dashboard.',
+  description: 'Schedule TikTok videos to go live automatically. Production API approved. Free for all users — no per-post charges. Plus 6 more free platforms in one dashboard.',
   openGraph: {
     title: 'Free TikTok Scheduler for Creators — SocialMate',
-    description: 'Schedule TikTok videos to go live automatically. Production API approved. Free for all users — no per-post charges. Plus 5 other platforms in one dashboard.',
+    description: 'Schedule TikTok videos to go live automatically. Production API approved. Free for all users — no per-post charges. Plus 6 more free platforms in one dashboard.',
     url: 'https://socialmate.studio/for/tiktok-creators',
     images: [{ url: 'https://socialmate.studio/og-image.png', width: 1270, height: 760, alt: 'SocialMate TikTok Scheduler' }],
   },

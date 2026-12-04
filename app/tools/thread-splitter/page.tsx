@@ -94,7 +94,7 @@ export default function ThreadSplitterPage() {
         <Eyebrow tone="jade">SocialMate</Eyebrow>
         <Display size="md" className="mt-4">Post it as a real thread</Display>
         <Body className="mt-4">
-          SocialMate posts your thread as a real reply chain and schedules everything else you write across seven
+          SocialMate posts your thread as a real reply chain and schedules everything else you write across eight
           platforms. Free on Bluesky, Mastodon, Discord, Telegram and LinkedIn. X is on Pro.
         </Body>
         <div className="mt-8 flex flex-wrap gap-3">

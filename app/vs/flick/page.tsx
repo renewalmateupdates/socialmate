@@ -32,7 +32,7 @@ const FAQ = [
   },
   {
     q: 'Does Flick have a free plan?',
-    a: "No. Flick offers a 14-day free trial, after which you must pay £14/month (~$18) or higher. There is no permanent free plan. SocialMate offers a free plan with no expiry — TikTok scheduling included, 50 AI credits per month, link in bio, bulk scheduling, and 6 of the 7 live platforms (X needs Pro). No credit card required to start.",
+    a: "No. Flick offers a 14-day free trial, after which you must pay £14/month (~$18) or higher. There is no permanent free plan. SocialMate offers a free plan with no expiry — TikTok scheduling included, 50 AI credits per month, link in bio, bulk scheduling, and 7 of the 8 live platforms (X needs Pro). No credit card required to start.",
   },
   {
     q: 'Is SocialMate better than Flick for TikTok?',
@@ -108,7 +108,7 @@ export default function VsFlickPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Free forever. TikTok + 5 more. 15+ AI tools.</p>
+            <p className="font-extrabold text-lg mb-2">Free forever. TikTok + 6 more. 15+ AI tools.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Free plan — permanent, no trial expiry</li>
               <li>✅ TikTok scheduling free (Production API approved)</li>
@@ -192,7 +192,7 @@ export default function VsFlickPage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">TikTok free. 6 free platforms. 15+ AI tools. Forever.</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">TikTok free. 7 free platforms. 15+ AI tools. Forever.</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate is free forever — TikTok Production API included, Bluesky, Discord, Telegram, link in bio, TikTok Script Generator, and 15+ AI tools. No trial clock.
           </p>

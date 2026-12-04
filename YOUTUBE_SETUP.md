@@ -10,10 +10,8 @@ admin account connected YouTube on Nov 18, 2026 and has published two videos
 Two separate Google reviews stand between that and everyone:
 
 1. **Google OAuth verification (approved Dec 4, 2026).** The "hasn't verified
-   this app" warning and the 100-user cap are gone. The connect button is
-   limited to the admin and reviewer logins (`canConnectYouTube` in
-   `lib/review-access.ts`) until the two Vercel variables are set ("Opening
-   YouTube", at the end).
+   this app" warning and the 100-user cap are gone, and YouTube opened to every
+   account the same day ("Opening YouTube", at the end).
 2. **YouTube API Services audit (not filed, not needed yet).** An unaudited
    project's uploads are no longer locked to Private: Google's revision history
    (Nov 2, 2026) says so, and ours weren't (checked Nov 29: the demo's test
@@ -309,10 +307,11 @@ No quota extension requested at this time. SocialMate uploads a video only when 
     says "SocialMate has used today's YouTube upload allowance. Press Retry
     tomorrow." (`lib/publish/youtube.ts`).
 
-## Opening YouTube
+## Opening YouTube (done Dec 4, 2026)
 
 OAuth verification passed Dec 4, uploads don't wait on the audit (above), and
-Joshua asked the same day for users to be able to use it.
+Joshua asked the same day for users to be able to use it. Steps 1 to 3 are done
+(#904, #905); 4 and 5 are in `TODO.md`.
 1. **Limits and policy pieces (done Dec 4).** Per account: 3 uploads a day and
    30 a month (`lib/youtube-limits.ts`). Compose asks for a title and "made for
    kids" and shows YouTube's certification line, and the Terms bind uploads to

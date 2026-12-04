@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',          feedhive: '$19/month (Creator)',        socialmate: '$0 — free forever'        },
   { feature: 'Free plan',               feedhive: '❌ None',                     socialmate: '✅ Free forever'          },
-  { feature: 'Platforms supported',     feedhive: '~6 (no Discord/Telegram)',   socialmate: '7 live platforms'         },
+  { feature: 'Platforms supported',     feedhive: '~6 (no Discord/Telegram)',   socialmate: '8 live platforms'         },
   { feature: 'Discord support',         feedhive: '❌',                          socialmate: '✅'                       },
   { feature: 'Telegram support',        feedhive: '❌',                          socialmate: '✅'                       },
   { feature: 'Mastodon support',        feedhive: '❌',                          socialmate: '✅'                       },
@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that FeedHive does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, Bluesky, and TikTok — none of which FeedHive covers. If any part of your audience is on community platforms, group chats, or decentralized networks, FeedHive simply cannot reach them. SocialMate covers all five for free.',
+    a: 'SocialMate supports Discord, Telegram, Mastodon, Bluesky, TikTok, and YouTube — none of which FeedHive covers. If any part of your audience is on community platforms, group chats, or decentralized networks, FeedHive simply cannot reach them. SocialMate covers all five for free.',
   },
   {
     q: 'How does SocialMate\'s AI compare to FeedHive\'s?',
@@ -86,7 +86,7 @@ export default function VsFeedHivePage() {
             SocialMate vs FeedHive
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            FeedHive has AI features but no free plan, no Discord or Telegram, and misses TikTok and Bluesky entirely. SocialMate covers all 7 platforms, and 6 of them are free.
+            FeedHive has AI features but no free plan, no Discord or Telegram, and misses TikTok and Bluesky entirely. SocialMate covers all 8 platforms, and 7 of them are free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -114,11 +114,11 @@ export default function VsFeedHivePage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">6 platforms. 15+ AI tools. $0.</p>
+            <p className="font-extrabold text-lg mb-2">7 platforms. 15+ AI tools. $0.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Free forever — no trial countdown</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Discord, Telegram, Mastodon, Bluesky, TikTok</li>
+              <li>✅ Discord, Telegram, Mastodon, Bluesky, TikTok, YouTube</li>
               <li>✅ SOMA: autonomous AI content OS</li>
               <li>✅ Bulk scheduling free</li>
               <li>✅ No credit card required</li>
@@ -159,7 +159,7 @@ export default function VsFeedHivePage() {
               {
                 n: '2',
                 title: 'FeedHive misses five major platforms your audience uses',
-                desc: 'Discord, Telegram, Mastodon, Bluesky, and TikTok are all missing from FeedHive. If you run a Discord community, send updates to a Telegram channel, or post on TikTok — FeedHive leaves you with a gap. SocialMate covers all seven live platforms from one dashboard.',
+                desc: 'Discord, Telegram, Mastodon, Bluesky, TikTok, and YouTube are all missing from FeedHive. If you run a Discord community, send updates to a Telegram channel, or post on TikTok — FeedHive leaves you with a gap. SocialMate covers all eight live platforms from one dashboard.',
               },
               {
                 n: '3',
@@ -169,7 +169,7 @@ export default function VsFeedHivePage() {
               {
                 n: '4',
                 title: 'Flat pricing beats per-feature upgrades',
-                desc: "FeedHive's feature gates push you toward higher tiers as you grow. SocialMate Pro is $8/month — flat — with 15+ AI tools, 7 platforms, SOMA, team seats, and client workspaces. The Agency plan is $29/month. What competitors charge $99/month for, we give for $8.",
+                desc: "FeedHive's feature gates push you toward higher tiers as you grow. SocialMate Pro is $8/month — flat — with 15+ AI tools, 8 platforms, SOMA, team seats, and client workspaces. The Agency plan is $29/month. What competitors charge $99/month for, we give for $8.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -198,7 +198,7 @@ export default function VsFeedHivePage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">6 platforms. 15+ AI tools. Free forever.</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">7 platforms. 15+ AI tools. Free forever.</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate covers everything FeedHive does — plus Discord, Telegram, Mastodon, Bluesky, TikTok, and SOMA. No credit card required.
           </p>

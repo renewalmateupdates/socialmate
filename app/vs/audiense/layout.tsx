@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Audiense (2026) — Full Comparison',
-  description: 'Audiense costs $79+/month for Twitter audience analytics — no scheduling. SocialMate schedules 7 platforms with analytics included, 6 of them free.',
+  description: 'Audiense costs $79+/month for Twitter audience analytics — no scheduling. SocialMate schedules 8 platforms with analytics included, 7 of them free.',
   openGraph: {
     title:       'SocialMate vs Audiense (2026)',
-    description: 'Audiense is $79+/month for audience insights only. SocialMate schedules + analyzes 7 platforms, 6 of them free.',
+    description: 'Audiense is $79+/month for audience insights only. SocialMate schedules + analyzes 8 platforms, 7 of them free.',
     url:         'https://socialmate.studio/vs/audiense',
     images:      OG_IMAGES,
   },

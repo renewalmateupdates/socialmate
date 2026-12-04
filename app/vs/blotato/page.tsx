@@ -28,15 +28,15 @@ export default function VsBlotatoPage() {
         { feature: 'Free option',                  them: '7-day trial, card required',                us: `Free plan: ${SM.freePosts} posts a month, no card` },
         { feature: 'Higher plans',                 them: '$97/mo Creator (40 accounts), $499/mo Agency (100)', us: `$${SM.agencyPrice}/mo Agency, ${PLAN_ACCOUNTS_PER_PLATFORM.agency} accounts per platform` },
         { feature: 'Posting volume',               them: 'No monthly cap; 200 queued at once on Starter', us: `${SM.freePosts} Free, ${SM.proPosts.toLocaleString('en-US')} Pro, ${SM.agencyPosts.toLocaleString('en-US')} Agency a month` },
-        { feature: 'Instagram, Facebook, YouTube, Threads, Pinterest', them: '✅',                     us: '❌ Not yet' },
-        { feature: 'TikTok, LinkedIn, X, Bluesky', them: '✅',                                        us: '✅ (X on Pro and up)' },
+        { feature: 'Instagram, Facebook, Threads, Pinterest', them: '✅',                              us: '❌ Not yet' },
+        { feature: 'TikTok, YouTube, LinkedIn, X, Bluesky', them: '✅',                                        us: '✅ (X on Pro and up)' },
         { feature: 'Discord, Telegram, Mastodon',  them: '❌',                                        us: '✅' },
         { feature: 'AI',                           them: 'AI image and video generation',             us: `15+ AI writing tools; ${SM.freeCredits} credits/month free` },
         { feature: 'Team seats',                   them: 'Not listed',                                us: `${SM.freeSeats} Free, ${SM.proSeats} Pro, ${SM.agencySeats} Agency` },
         { feature: 'Public API',                   them: '✅ REST API and MCP',                        us: '❌ Not yet' },
       ]}
       theyWin={[
-        'You need Instagram, Facebook, Threads, Pinterest or YouTube. Blotato posts to all of them; SocialMate does not yet.',
+        'You need Instagram, Facebook, Threads or Pinterest. Blotato posts to all of them; SocialMate does not.',
         'You want AI to make images and videos, not just write captions.',
         'You build automations with an API, MCP, n8n or Make.',
         'You schedule months ahead: Starter queues up to 9 months out.',
@@ -50,9 +50,9 @@ export default function VsBlotatoPage() {
         { q: 'Does Blotato have a free plan?', a: 'No. Blotato offers a 7-day trial that needs a card, then Starter at $29 a month, Creator at $97 or Agency at $499. Yearly billing saves about 17%.' },
         { q: 'Which is cheaper, Blotato or SocialMate?', a: `SocialMate. Its free plan covers ${SM.freePosts} posts a month, and Pro is $${SM.proPrice} a month. Blotato starts at $29 a month.` },
         { q: 'Can SocialMate make AI images and videos like Blotato?', a: 'No. SocialMate\'s AI writes captions, hooks, threads and hashtags. Blotato\'s AI credits are for images and video.' },
-        { q: 'Does SocialMate post to Instagram or YouTube?', a: `Not yet. SocialMate posts to ${SM.livePlatforms.join(', ')}.` },
+        { q: 'Does SocialMate post to Instagram or YouTube?', a: `YouTube, yes. Instagram, not yet. SocialMate posts to ${SM.livePlatforms.join(', ')}.` },
       ]}
-      closing={{ title: 'No card. No trial clock.', body: `${SM.freePosts} posts a month on 6 platforms, including Discord and Telegram, free. X needs Pro.` }}
+      closing={{ title: 'No card. No trial clock.', body: `${SM.freePosts} posts a month on 7 platforms, including Discord and Telegram, free. X needs Pro.` }}
     />
   )
 }

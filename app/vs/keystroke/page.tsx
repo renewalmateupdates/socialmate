@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',               keystroke: '$29/month',                 socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                    keystroke: '❌ No free plan',            socialmate: '✅ 50 credits/month'     },
-  { feature: 'Platforms supported',           keystroke: 'LinkedIn only',             socialmate: '7 platforms'             },
+  { feature: 'Platforms supported',           keystroke: 'LinkedIn only',             socialmate: '8 platforms'             },
   { feature: 'LinkedIn scheduling',           keystroke: '✅ (only platform)',        socialmate: '✅ Free'                  },
   { feature: 'Discord scheduling',            keystroke: '❌',                         socialmate: '✅ Free'                  },
   { feature: 'Telegram scheduling',           keystroke: '❌',                         socialmate: '✅ Free'                  },
@@ -40,7 +40,7 @@ const FAQ = [
   },
   {
     q: 'Why pay $29/month for LinkedIn when SocialMate is free?',
-    a: "Keystroke's pricing makes sense if LinkedIn is your only publishing channel and you need every LinkedIn-specific feature possible. For most creators who post to LinkedIn among other platforms, paying $29/month for a single-platform tool is hard to justify when SocialMate schedules to 6 platforms for free (X needs Pro). The Pro upgrade at $8/month adds SOMA, 500 AI credits, and 8 agents — still less than Keystroke's base price.",
+    a: "Keystroke's pricing makes sense if LinkedIn is your only publishing channel and you need every LinkedIn-specific feature possible. For most creators who post to LinkedIn among other platforms, paying $29/month for a single-platform tool is hard to justify when SocialMate schedules to 7 platforms for free (X needs Pro). The Pro upgrade at $8/month adds SOMA, 500 AI credits, and 8 agents — still less than Keystroke's base price.",
   },
   {
     q: 'Does SocialMate have AI for LinkedIn content?',
@@ -92,7 +92,7 @@ export default function VsKeystrokePage() {
             SocialMate vs Keystroke
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Keystroke charges $29/month for LinkedIn-only scheduling. SocialMate covers LinkedIn plus 6 other platforms — with 15+ AI tools — starting completely free.
+            Keystroke charges $29/month for LinkedIn-only scheduling. SocialMate covers LinkedIn plus 7 other platforms — with 15+ AI tools — starting completely free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -122,7 +122,7 @@ export default function VsKeystrokePage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">LinkedIn + 6 more. Free to start.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ LinkedIn + Discord + Telegram + Bluesky + TikTok + X + Mastodon</li>
+              <li>✅ LinkedIn + Discord + Telegram + Bluesky + TikTok + YouTube + X + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ SOMA autonomous content agent</li>
               <li>✅ Pro plan for $8/month total</li>
@@ -160,7 +160,7 @@ export default function VsKeystrokePage() {
               {
                 n: '1',
                 title: '$29/month for one platform when SocialMate is free for seven',
-                desc: "Keystroke's minimum is $29/month for LinkedIn-only scheduling. SocialMate's free plan schedules LinkedIn plus Bluesky, Discord, Telegram, TikTok, and Mastodon — at zero cost. X/Twitter needs Pro. For $8/month Pro, you get SOMA, 500 AI credits, and 8 agents. Keystroke's pricing is hard to justify when the alternative covers 7x the platforms for less.",
+                desc: "Keystroke's minimum is $29/month for LinkedIn-only scheduling. SocialMate's free plan schedules LinkedIn plus Bluesky, Discord, Telegram, TikTok, YouTube, and Mastodon — at zero cost. X/Twitter needs Pro. For $8/month Pro, you get SOMA, 500 AI credits, and 8 agents. Keystroke's pricing is hard to justify when the alternative covers 7x the platforms for less.",
               },
               {
                 n: '2',
@@ -208,7 +208,7 @@ export default function VsKeystrokePage() {
           <h2 className="text-3xl font-extrabold mb-4">Schedule LinkedIn posts free</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate connects to LinkedIn via official OAuth. Post now or schedule for later — free on every plan.
-            Pro is $8/month for 7 platforms, SOMA, and 8 AI agents.
+            Pro is $8/month for 8 platforms, SOMA, and 8 AI agents.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
             Start free — no credit card →

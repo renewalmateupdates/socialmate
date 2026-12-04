@@ -21,6 +21,7 @@ const LIVE_PLATFORMS = [
   { name: 'Discord',     icon: 'discord', note: 'Live' },
   { name: 'Telegram',    icon: 'telegram', note: 'Live' },
   { name: 'TikTok',      icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',     icon: 'youtube', note: 'Live' },
   { name: 'LinkedIn',    icon: 'linkedin', note: 'Live' },
 ]
 
@@ -29,7 +30,7 @@ const COMING_PLATFORMS = SOON_PLATFORMS
 const PAIN_POINTS = [
   {
     before: 'New episode drops. Now post about it on Twitter. Then LinkedIn. Then Bluesky. Then Discord. Then Telegram.',
-    after:  'Write one episode announcement. Post to all 7 platforms in 30 seconds.',
+    after:  'Write one episode announcement. Post to all 8 platforms in 30 seconds.',
     icon:   Megaphone,
   },
   {
@@ -52,7 +53,7 @@ const PAIN_POINTS = [
 const FEATURES = [
   {
     title: 'Episode Launch Scheduler',
-    desc:  'Schedule episode drop announcements to all 7 platforms at once (X needs Pro). Set it before you publish and it fires automatically when your episode goes live.',
+    desc:  'Schedule episode drop announcements to all 8 platforms at once (X needs Pro). Set it before you publish and it fires automatically when your episode goes live.',
     icon:  Rocket,
     badge: 'Free',
   },
@@ -153,7 +154,7 @@ const FAQ = [
   },
   {
     q: 'How much does it cost?',
-    a: 'Free forever on the free plan (50 AI credits, 6 platforms, full scheduler; X needs Pro). Pro is $8/month (500 AI credits, SOMA access, Smart Queue, A/B testing). No credit card required to start.',
+    a: 'Free forever on the free plan (50 AI credits, 7 platforms, full scheduler; X needs Pro). Pro is $8/month (500 AI credits, SOMA access, Smart Queue, A/B testing). No credit card required to start.',
   },
 ]
 
@@ -247,9 +248,9 @@ export default function PodcastersPage() {
           <h2 className="text-2xl sm:text-3xl font-extrabold mb-12">Episode drops. You&apos;re already everywhere.</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
             {[
-              { step: '1', title: 'Connect Your Platforms', desc: 'Link your Bluesky, X, LinkedIn, Discord, Telegram, TikTok, and Mastodon accounts once. Takes 5 minutes.' },
+              { step: '1', title: 'Connect Your Platforms', desc: 'Link your Bluesky, X, LinkedIn, Discord, Telegram, TikTok, YouTube, and Mastodon accounts once. Takes 5 minutes.' },
               { step: '2', title: 'Write Your Episode Post', desc: 'Write one announcement — or let AI generate it from your episode title and description. Customize per platform if you want.' },
-              { step: '3', title: 'Schedule & Forget', desc: 'Pick your publish time, hit Schedule. All 7 platforms get your announcement the moment you want it. Zero manual posting.' },
+              { step: '3', title: 'Schedule & Forget', desc: 'Pick your publish time, hit Schedule. All 8 platforms get your announcement the moment you want it. Zero manual posting.' },
             ].map((s) => (
               <div key={s.step} className="bg-void border border-amber rounded-2xl p-6">
                 <div className="text-3xl font-black text-amber mb-3">{s.step}</div>
@@ -337,7 +338,7 @@ export default function PodcastersPage() {
                 </div>
                 <ul className="text-xs text-ink-body space-y-2 mb-6 text-left">
                   <li>✓ {tier.credits}</li>
-                  <li>✓ {tier.plan === 'Free' ? '6 platforms (X needs Pro)' : 'All 7 live platforms'}</li>
+                  <li>✓ {tier.plan === 'Free' ? '7 platforms (X needs Pro)' : 'All 8 live platforms'}</li>
                   <li>✓ AI caption writer</li>
                   <li>✓ Scheduling calendar</li>
                   <li>✓ Discord & Telegram scheduling</li>

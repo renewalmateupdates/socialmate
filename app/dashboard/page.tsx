@@ -39,16 +39,17 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
+const YOUTUBE_CONNECT_OPEN = process.env.NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN === 'true'
+
 /* Platforms shown on the plan card (live platforms only). `twitter` is the
    value stored in connected_accounts; PlatformIcon indexes that mark as `x`. */
-const PLAN_CARD_PLATFORMS = ['bluesky', 'discord', 'telegram', 'mastodon', 'twitter', 'linkedin', 'tiktok'] as const
+const PLAN_CARD_PLATFORMS = ['bluesky', 'discord', 'telegram', 'mastodon', 'twitter', 'linkedin', 'tiktok', ...(YOUTUBE_CONNECT_OPEN ? ['youtube'] : [])]
 const ICON_KEY: Record<string, string> = { twitter: 'x' }
 
-/* The "Coming very soon" card: built, gated, and waiting on Meta App Review or
-   Google's verification (Nov 17, 2026). Not Pinterest or Reddit: both declined.
-   YouTube leaves the card once it is open to everyone. */
+/* The "Coming very soon" card: built, gated, and waiting on Meta App Review
+   (Nov 17, 2026). Not Pinterest or Reddit: both declined. YouTube is only on
+   it where connecting isn't switched on. */
 const COMING_SOON_PLATFORMS = ['instagram', 'facebook', 'threads', 'youtube'] as const
-const YOUTUBE_CONNECT_OPEN = process.env.NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN === 'true'
 const STILL_COMING = COMING_SOON_PLATFORMS.filter(p => !(p === 'youtube' && YOUTUBE_CONNECT_OPEN))
 
 const LS_CARD_ORDER_KEY = 'dashboard_card_order'

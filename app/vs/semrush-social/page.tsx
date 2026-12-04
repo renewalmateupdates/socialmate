@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: 'What social platforms does SEMrush Social support?',
-    a: 'SEMrush Social supports Facebook, Instagram, LinkedIn, Pinterest, X/Twitter, and Google Business. No TikTok, no Discord, no Telegram, no Bluesky, no Mastodon. SocialMate covers X/Twitter, LinkedIn, TikTok, Bluesky, Discord, Telegram, and Mastodon — the platforms where creators and communities actually live in 2026.',
+    a: 'SEMrush Social supports Facebook, Instagram, LinkedIn, Pinterest, X/Twitter, and Google Business. No TikTok, no Discord, no Telegram, no Bluesky, no Mastodon. SocialMate covers X/Twitter, LinkedIn, TikTok, YouTube, Bluesky, Discord, Telegram, and Mastodon — the platforms where creators and communities actually live in 2026.',
   },
 ]
 
@@ -90,7 +90,7 @@ export default function VsSEMrushSocialPage() {
             SocialMate vs SEMrush Social
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            SEMrush Social requires a $130+/month SEMrush subscription. SocialMate is a standalone social scheduler for 7 platforms: all 7 on $8/month Pro, or 6 completely free.
+            SEMrush Social requires a $130+/month SEMrush subscription. SocialMate is a standalone social scheduler for 8 platforms: all 8 on $8/month Pro, or 7 completely free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -118,11 +118,11 @@ export default function VsSEMrushSocialPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Standalone social scheduling. 7 platforms, 6 free.</p>
+            <p className="font-extrabold text-lg mb-2">Standalone social scheduling. 8 platforms, 7 free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ No SEO subscription required</li>
               <li>✅ TikTok free — SEMrush has none</li>
-              <li>✅ X + LinkedIn + Bluesky + Discord + Telegram + Mastodon</li>
+              <li>✅ X + LinkedIn + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Pro $8/month — 96% cheaper than SEMrush entry</li>
               <li>✅ No credit card required to start</li>
@@ -173,7 +173,7 @@ export default function VsSEMrushSocialPage() {
               {
                 n: '4',
                 title: 'SOMA is a smarter content workflow than SEMrush\'s social tools',
-                desc: 'SEMrush\'s social tools focus on scheduling and basic analytics. SocialMate\'s SOMA AI system generates fully written posts based on your voice profile across all 7 platforms — including LinkedIn content and TikTok ideas. The AI does the creative lifting, not just the timing.',
+                desc: 'SEMrush\'s social tools focus on scheduling and basic analytics. SocialMate\'s SOMA AI system generates fully written posts based on your voice profile across all 8 platforms — including LinkedIn content and TikTok ideas. The AI does the creative lifting, not just the timing.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -203,7 +203,7 @@ export default function VsSEMrushSocialPage() {
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">Social scheduling without the SEO tax</p>
-          <h2 className="text-3xl font-extrabold mb-4">7 platforms. $8/month. No SEMrush required.</h2>
+          <h2 className="text-3xl font-extrabold mb-4">8 platforms. $8/month. No SEMrush required.</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate is a standalone social scheduler with TikTok, LinkedIn, Discord, and more.
             Free plan available. Pro is $8/month.

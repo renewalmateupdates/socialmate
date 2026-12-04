@@ -204,7 +204,7 @@ export const farEndDeliveryCheck = inngest.createFunction(
             <ul>${rows}</ul>
             <p>The author may have deleted one by hand, so look before assuming a bug. Each post alerts once.</p>
             <p>Checked ${outcomes.length}: ${counts.live} live, ${counts.missing} missing, ${counts.unknown} couldn't tell.
-            ${plan.notCovered} on platforms this check can't read (X, LinkedIn, Telegram, TikTok, Discord webhooks).</p>`,
+            ${plan.notCovered} on platforms this check can't read (X, LinkedIn, Telegram, TikTok, YouTube, Discord webhooks).</p>`,
         })
         if (error) throw new Error(`alert email failed: ${error.message}`)
       })

@@ -33,7 +33,7 @@ const FAQ = [
   },
   {
     q: 'Is SocialMate a good Vista Social alternative?',
-    a: "Yes for creators and small teams. SocialMate covers TikTok scheduling free (Production API approved), plus Discord, Telegram, Mastodon, and Bluesky — platforms Vista Social does not support. SocialMate includes 15+ AI tools on the free tier vs Vista Social's basic AI behind a paywall. The gap: Vista Social has stronger review management and YouTube/Pinterest support. If review monitoring is your primary need, Vista Social is worth evaluating. If you want cross-platform scheduling with open-web coverage and a $0 starting point, SocialMate wins.",
+    a: "Yes for creators and small teams. SocialMate covers TikTok scheduling free (Production API approved), plus Discord, Telegram, Mastodon, and Bluesky — platforms Vista Social does not support. SocialMate includes 15+ AI tools on the free tier vs Vista Social's basic AI behind a paywall. The gap: Vista Social has stronger review management and Pinterest support. If review monitoring is your primary need, Vista Social is worth evaluating. If you want cross-platform scheduling with open-web coverage and a $0 starting point, SocialMate wins.",
   },
 ]
 
@@ -145,7 +145,7 @@ export default function VsVistaSocialPage() {
               {
                 n: '1',
                 title: '$39/month is a high floor for a scheduling tool',
-                desc: "Vista Social's entry plan is $39/month for 3 profiles. That is more than 7× the cost of SocialMate Pro ($8/month), which connects up to 3 accounts on each of its 7 platforms. For creators, small businesses, and solo founders watching every dollar, $39/month before you've validated your content ROI is difficult to justify.",
+                desc: "Vista Social's entry plan is $39/month for 3 profiles. That is more than 7× the cost of SocialMate Pro ($8/month), which connects up to 3 accounts on each of its 8 platforms. For creators, small businesses, and solo founders watching every dollar, $39/month before you've validated your content ROI is difficult to justify.",
               },
               {
                 n: '2',
@@ -155,7 +155,7 @@ export default function VsVistaSocialPage() {
               {
                 n: '3',
                 title: 'Discord and Telegram are real platforms now',
-                desc: 'Vista Social covers the mainstream social networks but skips Discord, Telegram, Mastodon, and Bluesky entirely. For any community builder, streamer, or creator with an audience on these platforms, Vista Social is a dead end. SocialMate covers all six live platforms from the same dashboard.',
+                desc: 'Vista Social covers the mainstream social networks but skips Discord, Telegram, Mastodon, and Bluesky entirely. For any community builder, streamer, or creator with an audience on these platforms, Vista Social is a dead end. SocialMate covers all eight live platforms from the same dashboard.',
               },
               {
                 n: '4',
@@ -191,7 +191,7 @@ export default function VsVistaSocialPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Why pay $39 when $0 gets you started?</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is free forever — TikTok included, 15+ AI tools, 6 platforms (X needs Pro), 2 team seats. No trial. No expiry. No credit card.
+            SocialMate is free forever — TikTok included, 15+ AI tools, 7 platforms (X needs Pro), 2 team seats. No trial. No expiry. No credit card.
           </p>
           <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

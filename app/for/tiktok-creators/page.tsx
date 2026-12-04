@@ -55,6 +55,7 @@ const faqSchema = {
 
 const LIVE_PLATFORMS = [
   { name: 'TikTok',     icon: 'tiktok', note: 'Live', highlight: true },
+  { name: 'YouTube',    icon: 'youtube', note: 'Live', highlight: false },
   { name: 'Bluesky',   icon: 'bluesky', note: 'Live', highlight: false },
   { name: 'X / Twitter', icon: 'twitter', note: 'Live', highlight: false },
   { name: 'Mastodon',  icon: 'mastodon', note: 'Live', highlight: false },
@@ -73,7 +74,7 @@ const PAIN_POINTS = [
   },
   {
     before: 'Manage TikTok in one app, Bluesky in another, Discord in a third. Five tabs, all chaos.',
-    after:  'One dashboard. All 7 platforms. Schedule once, post everywhere.',
+    after:  'One dashboard. All 8 platforms. Schedule once, post everywhere.',
     icon:   Smartphone,
   },
   {
@@ -107,7 +108,7 @@ const FEATURES = [
   },
   {
     title: 'Cross-Platform Posting',
-    desc:  'Post TikTok videos from TikTok Studio and everything else from one compose window. Bluesky, X, Mastodon, Discord, Telegram and LinkedIn go out together.',
+    desc:  'Post TikTok videos from TikTok Studio, and everything else, YouTube videos included, from one compose window. Bluesky, X, Mastodon, Discord, Telegram and LinkedIn go out together.',
     icon:  Rocket,
     live:  true,
     badge: 'Live now',

@@ -99,7 +99,7 @@ export default function TikTokStudioLandingPage() {
             {t('tiktok_landing.post_everywhere_desc')}
           </p>
           <div className="flex flex-wrap justify-center gap-2 mb-8">
-            {['TikTok', 'Bluesky', 'Discord', 'Mastodon', 'LinkedIn', 'Telegram', 'X/Twitter'].map((p) => (
+            {['TikTok', 'YouTube', 'Bluesky', 'Discord', 'Mastodon', 'LinkedIn', 'Telegram', 'X/Twitter'].map((p) => (
               <span key={p} className={`px-3 py-1 rounded-full text-xs font-medium border ${p === 'TikTok' ? 'bg-[#f59e0b]/10 border-[#f59e0b]/40 text-[#f59e0b]' : 'bg-gray-800 border-edge text-gray-300'}`}>
                 {p}
               </span>

@@ -11,7 +11,7 @@ const COMPARISON = [
   { feature: 'Free plan accounts',        publer: '3 social accounts',         socialmate: '1 per platform (Pro: 5)' },
   { feature: 'Free plan post limit',      publer: '10 posts per account',      socialmate: '250 posts / month'               },
   { feature: 'Pricing model',             publer: 'Per workspace',             socialmate: 'Flat rate'               },
-  { feature: 'Platforms supported',       publer: '12+',                       socialmate: '7 live'                  },
+  { feature: 'Platforms supported',       publer: '12+',                       socialmate: '8 live'                  },
   { feature: 'TikTok scheduling',          publer: '✅ (paid plans)',             socialmate: '✅ Free'                  },
   { feature: 'TikTok on free plan',        publer: '❌',                         socialmate: '✅ (20 videos/month)'    },
   { feature: 'Discord support',           publer: '❌',                         socialmate: '✅'                      },
@@ -203,7 +203,7 @@ export default function VsPublerPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Ready to stop counting posts?</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            250 posts a month, 15+ AI tools, 6 platforms (X needs Pro). SocialMate is free forever — no credit card required.
+            250 posts a month, 15+ AI tools, 7 platforms (X needs Pro). SocialMate is free forever — no credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

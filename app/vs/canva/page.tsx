@@ -31,7 +31,7 @@ const FAQ = [
   },
   {
     q: "Is SocialMate better than Canva for social media scheduling?",
-    a: "If your goal is to schedule and manage social media content across many platforms, SocialMate is purpose-built for that. Canva is a design tool first. SocialMate supports 7 live platforms (Bluesky, Discord, Telegram, Mastodon, X/Twitter, TikTok, and LinkedIn), has 15+ AI writing tools, and an autonomous content system (SOMA). Canva Pro is $15/month for tools primarily built around graphic design.",
+    a: "If your goal is to schedule and manage social media content across many platforms, SocialMate is purpose-built for that. Canva is a design tool first. SocialMate supports 8 live platforms (Bluesky, Discord, Telegram, Mastodon, X/Twitter, TikTok, YouTube, and LinkedIn), has 15+ AI writing tools, and an autonomous content system (SOMA). Canva Pro is $15/month for tools primarily built around graphic design.",
   },
   {
     q: "What does Canva not support that SocialMate does?",
@@ -113,7 +113,7 @@ export default function VsCanvaPage() {
             <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Purpose-built Creator OS. Free to start.</p>
             <ul className="space-y-1 text-xs text-ink-high">
-              <li>✅ 7 live platforms including Discord, Telegram + LinkedIn (X needs Pro)</li>
+              <li>✅ 8 live platforms including Discord, Telegram + LinkedIn (X needs Pro)</li>
               <li>✅ 15 AI content tools</li>
               <li>✅ SOMA: autonomous weekly content generation</li>
               <li>✅ Full analytics, inbox, and link in bio</li>
@@ -196,7 +196,7 @@ export default function VsCanvaPage() {
         <div className="bg-amber/10 text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Ready for a scheduling platform — not a design tool?</h2>
           <p className="text-ink-high text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is purpose-built for social media. 7 platforms (6 free, X on Pro), 15 AI tools, and SOMA autonomous content on Pro. Free to start.
+            SocialMate is purpose-built for social media. 8 platforms (7 free, X on Pro), 15 AI tools, and SOMA autonomous content on Pro. Free to start.
           </p>
           <Link href="/signup" className="inline-block bg-void text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-80 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

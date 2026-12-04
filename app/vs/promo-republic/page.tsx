@@ -38,11 +38,11 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate serve agency use cases like PromoRepublic?',
-    a: 'SocialMate\'s Agency plan ($29/month) includes client workspaces, 15 team seats, 2,000 AI credits/month, and white label options ($20–$40/month add-on). For agencies managing multiple client accounts across 7 platforms including TikTok and LinkedIn, SocialMate delivers enterprise-adjacent features at a fraction of PromoRepublic\'s pricing.',
+    a: 'SocialMate\'s Agency plan ($29/month) includes client workspaces, 15 team seats, 2,000 AI credits/month, and white label options ($20–$40/month add-on). For agencies managing multiple client accounts across 8 platforms including TikTok and LinkedIn, SocialMate delivers enterprise-adjacent features at a fraction of PromoRepublic\'s pricing.',
   },
   {
     q: 'How does SocialMate\'s content creation compare to PromoRepublic\'s template library?',
-    a: 'PromoRepublic\'s strength is its large library of pre-built visual templates for holidays, promotions, and events. SocialMate\'s strength is AI-generated text content via 15+ tools including SOMA, which auto-generates a full week of posts tailored to your voice and niche. If you need pre-made graphics, PromoRepublic has depth. For AI-written content across 7 platforms, SocialMate leads.',
+    a: 'PromoRepublic\'s strength is its large library of pre-built visual templates for holidays, promotions, and events. SocialMate\'s strength is AI-generated text content via 15+ tools including SOMA, which auto-generates a full week of posts tailored to your voice and niche. If you need pre-made graphics, PromoRepublic has depth. For AI-written content across 8 platforms, SocialMate leads.',
   },
   {
     q: 'Is SocialMate suitable for franchises and multi-location businesses?',
@@ -118,10 +118,10 @@ export default function VsPromoRepublicPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">TikTok + LinkedIn + 5 more. $8/month.</p>
+            <p className="font-extrabold text-lg mb-2">TikTok + LinkedIn + 6 more. $8/month.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ TikTok free (20 videos/mo) — PromoRepublic has none</li>
-              <li>✅ X + LinkedIn + Bluesky + Discord + Telegram + Mastodon</li>
+              <li>✅ X + LinkedIn + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ White label add-on from $20/month</li>
               <li>✅ Client workspaces on Agency plan</li>
@@ -163,7 +163,7 @@ export default function VsPromoRepublicPage() {
               {
                 n: '2',
                 title: '10x cheaper at the Pro tier',
-                desc: 'PromoRepublic starts at $49/month — nearly $600/year. SocialMate Pro is $8/month — $60/year for 7 platforms including TikTok and LinkedIn. That\'s a $540/year saving for more platform coverage. Agency plan is $29/month with client workspaces and white label.',
+                desc: 'PromoRepublic starts at $49/month — nearly $600/year. SocialMate Pro is $8/month — $60/year for 8 platforms including TikTok and LinkedIn. That\'s a $540/year saving for more platform coverage. Agency plan is $29/month with client workspaces and white label.',
               },
               {
                 n: '3',
@@ -205,7 +205,7 @@ export default function VsPromoRepublicPage() {
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">$8/month vs $49/month</p>
           <h2 className="text-3xl font-extrabold mb-4">More platforms. Way less cost.</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            SocialMate covers TikTok, LinkedIn, X, Bluesky, Discord, Telegram, and Mastodon.
+            SocialMate covers TikTok, YouTube, LinkedIn, X, Bluesky, Discord, Telegram, and Mastodon.
             Free plan available. Pro is $8/month. Agency is $29/month.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
