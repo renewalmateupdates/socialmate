@@ -906,6 +906,15 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A connect form asks for everything the first post needs.** The Telegram form
   took the bot and never the channel, and nothing sent anyone to add one.
 
+**From: December 3, 2026: the Sunday newsletter spent the day's email (#894)**
+
+- **A bulk send spends what every other email shares.** The newsletter went at
+  20:00 UTC, past Resend's 100 a day, and our own emails after it never came.
+  Sign-up confirmations and password resets draw on the same allowance.
+  Schedule a bulk send for when little is waiting behind it.
+- **Resend reports a refused batch in its answer too.** `batch.send` was the
+  one send call no wrapper or test covered, so a refused batch counted as sent.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -913,7 +922,28 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #893 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #894 are merged.
+
+**Dec 3, night: the Sunday newsletter no longer uses up the day first (#894).**
+Joshua: "Yes, move it".
+- Resend's free plan allows 100 emails a UTC day and the weekly newsletter
+  goes to about 280. At 20:00 UTC that left nothing for other email until
+  midnight UTC, sign-up confirmations and password resets included (the same
+  Resend account since Nov 29). Inferred from our own emails that never came
+  on newsletter Sundays; Resend's log was not read.
+- It runs at 23:45 UTC now (6:45 PM Eastern in winter), starting Dec 6, so
+  only the last 15 minutes of the UTC day wait behind it.
+- Settings said it comes every two weeks. It is weekly, fixed in all nine
+  languages.
+- Both senders (the weekly job and the admin send) count a batch only when
+  Resend takes it, and log a refusal as `[mail] ... rejected`.
+- `scripts/test-iris-schedule.mjs` and `scripts/test-bulk-email.mjs` hold this.
+- **Dec 6:** check that the newsletter and its "IRIS Dispatch #N sent" email
+  arrive after 23:45 UTC (the Inngest resync after the deploy sets the new
+  time).
+- **Open:** Gemini writes the newsletter's "what shipped" and "what's next"
+  from a list in the prompt, which includes Creator Hub (meant to stay
+  unannounced), not from what actually shipped.
 
 **Dec 3, night: no first post that can only fail (#893).** The second find of the
 sign-up pass.
@@ -942,8 +972,8 @@ asked for the sign-up path to work on every screen size.
   /accounts, then comes back.
 - Setup's pre-ticked newsletter box no longer turns a "no" into a yes, and a
   Google sign-up's unticked box is saved (`sm_newsletter_no` cookie).
-  **Accounts that unticked before this and are still on the list need Joshua's
-  yes to switch off, before the weekly send on Sunday Dec 6, 20:00 UTC.**
+  The accounts that had unticked before this and were still on the list were
+  switched off on Dec 3, with Joshua's yes.
 - X, TikTok and Threads marks take the text color (they were invisible on white
   buttons and light cards). Setup's date and time stack on narrow phones.
 - Walked on a local mock (no production data): phone dark and light, tablet,
