@@ -922,7 +922,21 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 4, 2026).** #786 through #895 are merged.
+**Pick up here (updated Dec 4, 2026).** #786 through #896 are merged.
+
+**Dec 4: the connect windows work on phones (#896).** The rest of the Dec 3
+polish list.
+- Bluesky, Mastodon and Discord windows sit above the cookie bar, Bluesky and
+  Mastodon scroll and don't capitalize handles.
+- A pasted Mastodon profile link or `@name@server` handle connects now
+  (`lib/mastodon-instance.ts`, shared by the window and the route).
+- /accounts no longer shows Free an X row reading "0 / 0".
+- Found: an X Booster is sold to Free ("No subscription required") but Compose
+  never lets Free pick X. Nobody holds one. Joshua's call (`TODO.md`).
+- `scripts/test-connect-screens.mjs` holds it.
+- Left from the Dec 3 list: 2FA is only enforced on /login (a real fix touches
+  proxy, API routes and maybe RLS: ask first), then the rest of the Speed
+  Insights list before Speed Insights Plus ends Dec 19.
 
 **Dec 4: the sign-in screens no longer leave people stuck (#895).** The
 sign-in half of the Dec 3 polish list.
