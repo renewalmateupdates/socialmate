@@ -14,10 +14,6 @@ import localFont from 'next/font/local'
 // which carries Cyrillic + Greek we will never render in a timestamp).
 //
 // Total font budget: ~124KB for all three families.
-//
-// Only Clash and Switzer are preloaded. A preload is fetched before the page can
-// paint, so on a slow phone it competes with the stylesheet. The mono face only
-// sets small labels, which show in the fallback until it arrives.
 
 // Note the variable names below are the *source* vars (--font-clash etc), not the
 // theme keys. globals.css maps them to --font-display / --font-body / --font-mono
@@ -46,7 +42,7 @@ export const fontMono = localFont({
   ],
   variable: '--font-jbmono',
   display: 'swap',
-  preload: false,
+  preload: true,
   fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 })
 
