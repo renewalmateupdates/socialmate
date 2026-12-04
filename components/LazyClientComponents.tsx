@@ -6,9 +6,10 @@ import dynamic from 'next/dynamic'
 // Static, not dynamic: it is a few hundred bytes, and it has to run on the
 // very first page a visitor sees, before they navigate anywhere.
 import AttributionCapture from '@/components/AttributionCapture'
+// Static too, so it is in the server HTML (see components/CookieBanner.tsx).
+import CookieBanner from '@/components/CookieBanner'
 
 const FeedbackWidget = dynamic(() => import('@/components/FeedbackWidget'), { ssr: false })
-const CookieBanner   = dynamic(() => import('@/components/CookieBanner'),   { ssr: false })
 const InstallPrompt  = dynamic(() => import('@/components/InstallPrompt'),  { ssr: false })
 
 export default function LazyClientComponents() {

@@ -209,6 +209,7 @@ const antiFlashScript = `
   if(m==='dark'){h.classList.add('dark');h.setAttribute('data-theme','dark');}
   else{h.classList.remove('dark');h.setAttribute('data-theme','light');}
   if(a&&a!=='default'){h.setAttribute('data-accent',a);}else{h.removeAttribute('data-accent');}
+  if(localStorage.getItem('cookie_consent')){h.setAttribute('data-cookie-consent','');}
 }catch(e){}
 })();
 `

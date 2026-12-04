@@ -586,8 +586,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   per request instead (`export const dynamic = 'force-dynamic'` in its layout):
   then the hook reads the real URL on the server and nothing bails out. After a
   build, `grep -o BAILOUT_TO_CLIENT_SIDE_RENDERING .next/server/app/<page>.html`
-  says which pages still do it (every page has a few from the cookie banner,
-  install prompt and feedback button, which are client-only on purpose).
+  says which pages still do it (every page has a few from the install prompt and
+  feedback button, which are client-only on purpose; the cookie banner is in the
+  server HTML since Dec 3).
 - **supabase-js asks for the user one request at a time.** `getUser()` waits on
   the client's auth lock, so nine callers on one page (providers, sidebar, page)
   were nine round trips in a row before any of the page's own data. The browser
@@ -884,6 +885,18 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   answer.** Setup's newsletter box did, and a Google sign-up's unticked box was
   never saved at all.
 
+**From: December 3, 2026: the cookie bar was the biggest thing on /signup, and it arrived late (#892)**
+
+- **A client-only widget that appears after hydration can be the largest
+  paint.** On a slow phone /signup and /login painted at 1.5 s, then the cookie
+  bar popped in at about 4.1 s, as the LCP, over the sign-up button. Read which
+  element the LCP is, not only the time. It's in the server HTML now, and the
+  head script in `app/layout.tsx` hides it for anyone who answered.
+- **A fixed bar covers whatever is under it, error messages included.** On a
+  320 px phone it hid the Terms box that "Tick the box below" points at. Leave
+  room at the bottom (`.cookie-room`), scroll the answer into view, and check at
+  320 px with the bar unanswered.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
@@ -891,7 +904,13 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 3, 2026).** #786 through #891 are merged.
+**Pick up here (updated Dec 3, 2026).** #786 through #892 are merged.
+
+**Dec 3, night: the cookie bar comes with the page (#892).** Joshua's Speed
+Insights screenshots. On a local production build, phone on slow 4G, /login and
+/signup finish painting at about 1.4 s (4.1 to 4.2 s live before). The
+sign-up, sign-in and setup screens leave room under it, and a refused Google
+press scrolls the Terms box above it.
 
 **Dec 3, night: setup survives the trip to a consent screen (#891).** Joshua
 asked for the sign-up path to work on every screen size.
@@ -910,8 +929,8 @@ asked for the sign-up path to work on every screen size.
   desktop. `scripts/test-setup-flow.mjs` holds it.
 - Next: posts that can't go out (Telegram or Discord with no channel, X on
   Free), then sign-in polish (/login for a signed-in visitor, a notice in
-  in-app browsers, the cookie banner covering the Terms box on first visit),
-  then the Speed Insights list before Plus ends Dec 19.
+  in-app browsers), then the rest of the Speed Insights list before Plus ends
+  Dec 19.
 
 **Dec 3, evening: the sign-up page's Google button (#890).** Found reading the
 day's 8 outside signups (the most in two weeks, all recorded and signed in).

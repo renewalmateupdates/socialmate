@@ -53,6 +53,7 @@ export default function LoginSkeleton() {
             </div>
           </div>
         </main>
+        <div aria-hidden="true" className="cookie-room" />
       </div>
 
       {/* Aside placeholder — keeps the split from collapsing on first paint. */}

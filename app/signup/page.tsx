@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -82,6 +82,7 @@ function SignupForm() {
   // say so above "Create account", below the fold on a phone, so people pressed
   // it again and again and saw nothing happen (Dec 3, 2026).
   const [googleNeedsTos, setGoogleNeedsTos] = useState(false)
+  const googleTosRef = useRef<HTMLDivElement>(null)
   // "Did you mean gmail.com?" One signup in five typed by email never
   // confirmed, and one of them had typed gmaip.com: that confirmation could
   // never arrive. Submit is held once per address; pressing again keeps it.
@@ -125,7 +126,12 @@ function SignupForm() {
 
   const handleGoogleSignup = async () => {
     track('signup_started', { method: 'google', ...(!tosAccepted && { needs_terms: true }) })
-    if (!tosAccepted) { setGoogleNeedsTos(true); return }
+    if (!tosAccepted) {
+      setGoogleNeedsTos(true)
+      // On a short phone the box can sit under the cookie bar: bring it up.
+      requestAnimationFrame(() => googleTosRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+      return
+    }
     setGoogleNeedsTos(false)
     setGoogleLoading(true)
     setError('')
@@ -307,7 +313,7 @@ function SignupForm() {
       </button>
 
       {googleNeedsTos && (
-        <div className="mt-3 space-y-3">
+        <div ref={googleTosRef} className="mt-3 space-y-3 scroll-mb-56 sm:scroll-mb-40">
           {!tosAccepted && <ErrorNote>Tick the box below, then press Continue with Google again.</ErrorNote>}
           <TosCheckbox checked={tosAccepted} onChange={setTosAccepted} />
         </div>

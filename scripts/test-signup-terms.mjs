@@ -33,8 +33,15 @@ test('a refused Google press shows its message and the box between that button a
 
 test('the Google press is refused there, not with a message further down the page', () => {
   const handler = page.slice(page.indexOf('const handleGoogleSignup'), page.indexOf('const passwordStrength'))
-  assert.match(handler, /if \(!tosAccepted\) \{ setGoogleNeedsTos\(true\); return \}/)
+  assert.match(handler, /if \(!tosAccepted\) \{\s*setGoogleNeedsTos\(true\)[\s\S]*?return\s*\}/)
   assert.doesNotMatch(handler, /setError\('Accept/, 'the shared error line is below the fold on a phone')
+})
+
+test('the box is scrolled into view, since the cookie bar can cover it on a short phone', () => {
+  const handler = page.slice(page.indexOf('const handleGoogleSignup'), page.indexOf('const passwordStrength'))
+  assert.match(handler, /googleTosRef\.current\?\.scrollIntoView\(\{ block: 'nearest'/)
+  const block = page.slice(page.indexOf('{googleNeedsTos && ('), page.indexOf("t('signup.divider')"))
+  assert.match(block, /<div ref=\{googleTosRef\} className="[^"]*scroll-mb-\d+/)
 })
 
 test('someone already signed in is sent on, to a path on this site', () => {

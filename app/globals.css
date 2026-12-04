@@ -1171,3 +1171,13 @@ body {
     padding-top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
   }
 }
+
+/* -- The cookie bar ----------------------------------------------------------
+   It is in the server HTML (components/CookieBanner.tsx). The head script in
+   app/layout.tsx marks <html> for anyone who has already answered, so it never
+   shows for them. .cookie-room is space at the bottom of the sign-up, sign-in
+   and setup screens, so the bar never covers their buttons. */
+.cookie-room { height: 11rem; flex-shrink: 0; }
+@media (min-width: 640px) { .cookie-room { height: 8rem; } }
+html[data-cookie-consent] .cookie-banner,
+html[data-cookie-consent] .cookie-room { display: none; }
