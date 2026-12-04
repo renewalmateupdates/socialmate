@@ -12,7 +12,17 @@ function InviteInner() {
 
   const [status, setStatus] = useState<'loading' | 'ready' | 'accepting' | 'success' | 'error'>('loading')
   const [errorMsg, setErrorMsg] = useState('')
+  const [wrongAccount, setWrongAccount] = useState(false)
   const [user, setUser] = useState<any>(null)
+  const loginForInvite = `/login?redirect=/invite?token=${token}`
+
+  // /login sends a signed-in visitor straight on, so sign out first. Local
+  // scope: only this browser, not their other devices.
+  const switchAccount = async () => {
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
+    if (error) console.warn('[invite] sign out failed:', error.message)
+    window.location.assign(loginForInvite)
+  }
 
   useEffect(() => {
     const check = async () => {
@@ -26,7 +36,7 @@ function InviteInner() {
 
   const handleAccept = async () => {
     if (!user) {
-      router.push(`/login?redirect=/invite?token=${token}`)
+      router.push(loginForInvite)
       return
     }
     setStatus('accepting')
@@ -38,6 +48,7 @@ function InviteInner() {
     const data = await res.json()
     if (!res.ok) {
       setStatus('error')
+      setWrongAccount(data.code === 'email_mismatch')
       setErrorMsg(data.error || 'Something went wrong')
       return
     }
@@ -92,11 +103,17 @@ function InviteInner() {
         {status === 'error' && (
           <>
             <XCircle className="w-9 h-9 mx-auto mb-4 text-red-400" strokeWidth={1.5} />
-            <h2 className="text-xl font-extrabold mb-2">Invalid Invite</h2>
+            <h2 className="text-xl font-extrabold mb-2">{wrongAccount ? 'Wrong account' : 'Invalid Invite'}</h2>
             <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">{errorMsg}</p>
-            <Link href="/login" className="text-sm font-semibold text-black underline">
-              Go to login
-            </Link>
+            {wrongAccount ? (
+              <button onClick={switchAccount} className="tap text-sm font-semibold text-black dark:text-white underline">
+                Sign in with a different account
+              </button>
+            ) : (
+              <Link href={user ? '/dashboard' : '/login'} className="text-sm font-semibold text-black dark:text-white underline">
+                {user ? 'Go to your dashboard' : 'Go to login'}
+              </Link>
+            )}
           </>
         )}
       </div>

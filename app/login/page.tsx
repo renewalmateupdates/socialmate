@@ -1,11 +1,13 @@
 'use client'
-import { useState, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { isDisposableEmail } from '@/lib/disposable-email-domains'
 import { mayBeFirstPasswordSignIn, safeRedirectPath } from '@/lib/new-account'
 import { isAndroidApp } from '@/lib/native-app'
+import { claimLoginForward } from '@/lib/login-forward'
+import InAppBrowserNote from '@/components/auth/InAppBrowserNote'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import { useI18n } from '@/contexts/I18nContext'
 import LoginSkeleton from './LoginSkeleton'
@@ -49,12 +51,50 @@ function LoginInner() {
   // Only a path on this site: ?redirect=https://other.site used to send a
   // freshly signed-in person there (safeRedirectPath, lib/new-account.ts).
   const redirectTo = safeRedirectPath(searchParams.get('redirect')) ?? '/dashboard'
+  // A sign-up from here should still end where they were headed (a team invite).
+  const signupHref = redirectTo === '/dashboard' ? '/signup' : `/signup?redirect=${encodeURIComponent(redirectTo)}`
   // Set by app/auth/callback or app/auth/confirm when a link could not sign the
   // person in (failedLinkPath in lib/new-account.ts). It used to land them on a
   // bare form.
   const linkNote = LINK_NOTES[searchParams.get('link') ?? '']
 
+  // Someone already signed in has nothing to sign in to: every "Sign in" link
+  // on the site lands here, and they got an empty form. With 2FA on and no code
+  // entered yet, ask for the code first, as the password form does.
+  const [stillSignedIn, setStillSignedIn] = useState(false)
+  // Set once the visitor starts signing in themselves, which then decides where they go.
+  const signingInRef = useRef(false)
+  useEffect(() => {
+    let left = false
+    const sendOn = async () => {
+      const { data, error } = await supabase.auth.getUser()
+      if (error && error.name !== 'AuthSessionMissingError') console.warn('[login] session check failed:', error.message)
+      if (left || signingInRef.current || !data.user) return
+      const [factors, level] = await Promise.all([
+        supabase.auth.mfa.listFactors(),
+        supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+      ])
+      if (left || signingInRef.current) return
+      if (factors.error || level.error) {
+        console.warn('[login] 2FA check failed:', (factors.error ?? level.error)?.message)
+        return
+      }
+      const totp = factors.data.totp.find(f => f.status === 'verified')
+      if (totp && level.data.currentLevel !== 'aal2') {
+        setMfaFactorId(totp.id)
+        setMfaRequired(true)
+        return
+      }
+      if (claimLoginForward(() => window.sessionStorage)) router.replace(redirectTo)
+      else setStillSignedIn(true)
+    }
+    // The 2FA level check throws on a token it can't read. Either way, the form stays.
+    sendOn().catch(err => console.warn('[login] session check failed:', err))
+    return () => { left = true }
+  }, [router, redirectTo])
+
   const handleGoogleLogin = async () => {
+    signingInRef.current = true
     setGoogleLoading(true)
     setError('')
     // Inside the Android app only, Google answers through the app's own link,
@@ -77,6 +117,7 @@ function LoginInner() {
     e.preventDefault()
     if (!email.trim()) { setError('Enter your email'); return }
     if (mode === 'password' && !password) { setError('Enter your password'); return }
+    signingInRef.current = true
     setLoading(true)
     setError('')
     setUnconfirmed(false)
@@ -101,7 +142,9 @@ function LoginInner() {
         setUnconfirmed(notConfirmed)
         setError(
           notConfirmed ? 'Confirm your email first. We sent you a link when you signed up.'
-          : error.message === 'Invalid login credentials' ? 'Wrong email or password'
+          : error.message === 'Invalid login credentials'
+            // A Google account has no password, so this is all it ever gets here.
+            ? 'Wrong email or password. If you joined with Google, use Continue with Google above.'
           : error.message
         )
         setLoading(false)
@@ -241,7 +284,7 @@ function LoginInner() {
     <AuthShell
       headline={t('login.headline')}
       sub={t('login.subheadline')}
-      altHref="/signup"
+      altHref={signupHref}
       altLabel={t('login.sign_up')}
     >
       {linkNote && (
@@ -250,6 +293,19 @@ function LoginInner() {
           <p className="mt-1 text-small leading-relaxed text-ink-muted">{linkNote.body}</p>
         </div>
       )}
+
+      {stillSignedIn && (
+        <div role="status" className="mb-6 rounded-xl border border-edge bg-panel px-4 py-3">
+          <p className="text-small text-ink-muted">
+            You&apos;re already signed in on this browser.{' '}
+            <Link href={redirectTo} className="text-amber underline underline-offset-2 transition-colors hover:text-amber/80">
+              Continue
+            </Link>
+          </p>
+        </div>
+      )}
+
+      <InAppBrowserNote />
 
       <button
         onClick={handleGoogleLogin}
@@ -376,7 +432,7 @@ function LoginInner() {
 
       <p className="mt-7 text-small text-ink-muted">
         {t('login.no_account')}{' '}
-        <Link href="/signup" className="text-amber underline underline-offset-2 transition-colors hover:text-amber/80">
+        <Link href={signupHref} className="text-amber underline underline-offset-2 transition-colors hover:text-amber/80">
           {t('login.sign_up')}
         </Link>
       </p>
