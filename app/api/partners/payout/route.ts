@@ -7,6 +7,7 @@ import { Resend } from 'resend'
 import { payoutConfirmationEmail, payoutApprovedEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { getAffiliateAvailableBalanceCents, deductAffiliateEarnings } from '@/lib/affiliate-balance'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
@@ -33,7 +34,7 @@ async function getAuthedUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 // ── GET — list payout requests (admin) ────────────────────────────────────

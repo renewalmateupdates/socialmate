@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { getSignedInUser } from '@/lib/mfa'
 
 // ── GET — admin: view all survey responses ────────────────────────────────────
 export async function GET(_req: NextRequest) {
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { reason, suggest } = await req.json()

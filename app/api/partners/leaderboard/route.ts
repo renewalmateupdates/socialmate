@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { partnerFigures } from '@/lib/partner-rate'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getAdminSupabase() {
   return createClient(
@@ -28,7 +29,7 @@ async function getAuthedUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 // ── GET — top opted-in affiliates sorted by total earnings ────────────────

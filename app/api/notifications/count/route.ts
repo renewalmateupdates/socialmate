@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET() {
   const cookieStore = await cookies()
@@ -16,7 +17,7 @@ export async function GET() {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   // Return 0 (not 401) so polling never inflates Vercel error rate for logged-out users
   if (!user) return NextResponse.json({ unread: 0 })
 

@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getSupabase() {
   return createServerClient(
@@ -22,7 +23,7 @@ function getSupabase() {
 // GET — fetch last 50 notifications for the current user
 export async function GET() {
   const supabase = getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   // Return empty list (not 401) so polling never inflates the Vercel error rate
   if (!user) return NextResponse.json({ notifications: [] })
 
@@ -54,7 +55,7 @@ export async function GET() {
 // PATCH — mark one or all notifications as read
 export async function PATCH(req: NextRequest) {
   const supabase = getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) // PATCH requires auth
 
   const body = await req.json()

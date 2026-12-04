@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getSupabase() {
   return createServerClient(
@@ -22,7 +23,7 @@ function getSupabase() {
 
 export async function POST() {
   const supabase = getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Get all user's connected Mastodon accounts (may have multiple instances)

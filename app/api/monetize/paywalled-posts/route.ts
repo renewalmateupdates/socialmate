@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { MIN_CHARGE_CENTS, MIN_CHARGE_DOLLARS } from '@/lib/creator-pricing'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function makeClient() {
   const cookieStore = await cookies()
@@ -18,7 +19,7 @@ async function makeClient() {
 export async function GET(req: NextRequest) {
   try {
     const supabase = await makeClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const workspaceId = req.nextUrl.searchParams.get('workspace_id')
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const supabase = await makeClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const { workspace_id, title, preview, content, unlock_price_cents } = await req.json()
@@ -94,7 +95,7 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const supabase = await makeClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const id = req.nextUrl.searchParams.get('id')

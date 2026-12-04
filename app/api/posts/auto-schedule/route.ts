@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { inngest } from '@/lib/inngest'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Best send times per platform (ET hours, 24h). Weekdays only.
 const BEST_HOURS: Record<string, number[]> = {
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Plan check — free users cannot use auto-schedule

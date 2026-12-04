@@ -7,6 +7,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { deductAiCredits, refundAiCredits } from '@/lib/ai-credits'
 import { HASHTAGS_COST } from '@/lib/ai-tool-costs'
+import { getSignedInUser } from '@/lib/mfa'
 
 const CREDIT_COST = HASHTAGS_COST
 
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
       }
     )
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const { content, platforms } = await req.json()

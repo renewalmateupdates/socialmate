@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getSupabase() {
   return createServerClient(
@@ -22,7 +23,7 @@ function getSupabase() {
 // GET — fetch all hashtag collections for the current user
 export async function GET() {
   const supabase = getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { data, error } = await supabase
@@ -39,7 +40,7 @@ export async function GET() {
 // POST — create a new hashtag collection
 export async function POST(req: NextRequest) {
   const supabase = getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json() as { name?: string; hashtags?: string[]; workspace_id?: string }
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
 // PATCH — update name or hashtags on an existing collection
 export async function PATCH(req: NextRequest) {
   const supabase = getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json() as { id?: string; name?: string; hashtags?: string[] }
@@ -107,7 +108,7 @@ export async function PATCH(req: NextRequest) {
 // DELETE — remove a hashtag collection
 export async function DELETE(req: NextRequest) {
   const supabase = getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json() as { id?: string }

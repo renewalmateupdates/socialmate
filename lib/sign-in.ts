@@ -93,9 +93,12 @@ export function startNewAccount(cookieStore: SignInCookies, user: Pick<User, 'us
  * with the redirect. Returns the path to send the person to.
  */
 export async function finishLinkSignIn(args: {
-  /** The request's client (anon key), already holding the new session. */
-  supabase: SupabaseClient
-  /** The service-role client. */
+  /**
+   * The service-role client. The reads here use it, not the person's session:
+   * with two-factor on, that session can read nothing until the code is entered
+   * (lib/mfa.ts), and the profile read came back empty, which looked like
+   * setup was never finished.
+   */
   admin: SupabaseClient
   cookieStore: SignInCookies
   user: User
@@ -104,7 +107,7 @@ export async function finishLinkSignIn(args: {
   /** next/server's after(). A parameter so tests can see what it is given. */
   later: (task: () => Promise<void>) => void
 }): Promise<string> {
-  const { supabase, admin, cookieStore, user, later } = args
+  const { admin, cookieStore, user, later } = args
 
   // One answer to "is this the account's first sign-in?", used by every
   // new-account step. Not simply "created in the last minute": see
@@ -118,7 +121,7 @@ export async function finishLinkSignIn(args: {
 
   const [, profileResult] = await Promise.all([
     ensurePersonalWorkspace(admin, user.id),
-    supabase.from('profiles').select('onboarding_completed').eq('id', user.id).maybeSingle(),
+    admin.from('profiles').select('onboarding_completed').eq('id', user.id).maybeSingle(),
     // Written now, not after(): setup shows the box on the very next page.
     saidNoNewsletter ? saveNewsletterNo(admin, user.id) : null,
   ])

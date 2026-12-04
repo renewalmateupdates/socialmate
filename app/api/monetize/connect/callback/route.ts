@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import Stripe from 'stripe'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function makeClient() {
   const cookieStore = await cookies()
@@ -14,7 +15,7 @@ async function makeClient() {
 
 export async function GET(req: NextRequest) {
   const supabase = await makeClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   const origin = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
 
   if (!user) return NextResponse.redirect(`${origin}/login?redirect=/monetize/hub`)

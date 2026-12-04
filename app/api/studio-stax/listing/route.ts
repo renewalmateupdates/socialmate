@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getSupabase() {
   return createServerClient(
@@ -26,7 +27,7 @@ function getSupabase() {
 // limit columns: that policy let a lister set their own status, featured flag
 // or donation rank. Only these two fields are writable here.
 export async function PATCH(req: NextRequest) {
-  const { data: { user } } = await getSupabase().auth.getUser()
+  const { data: { user } } = await getSignedInUser(getSupabase())
   if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let body: { description?: unknown; url?: unknown }

@@ -4,6 +4,7 @@ import { stripe } from '@/lib/stripe'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { FINAL_SALE_CHECKOUT_TEXT } from '@/lib/refund-policy'
+import { getSignedInUser } from '@/lib/mfa'
 
 const VALID_CREDIT_PRICE_IDS = new Set([
   'price_1TFMI47OMwDowUuUhTrbe3oq', // Starter  100cr
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { priceId } = await req.json()

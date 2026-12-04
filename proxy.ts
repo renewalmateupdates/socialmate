@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 // Routes that require authentication; redirect to /login if no session. The
 // list is shared with the sitemap so the two cannot disagree.
 import { isProtectedPath } from '@/lib/protected-paths'
+import { hasVerifiedFactor, needsSecondFactor } from '@/lib/mfa'
 import { REFERRAL_COOKIE, REFERRAL_COOKIE_MAX_AGE_SECONDS, referralCodeFromUrl } from '@/lib/referral-code'
 import { SETUP_RETURN_COOKIE, setupReturnPath } from '@/lib/setup-state'
 
@@ -77,6 +78,20 @@ export async function proxy(request: NextRequest) {
     // page they actually asked for. See the CLAUDE.md gotcha.
     loginUrl.searchParams.set('redirect', pathname)
     return NextResponse.redirect(loginUrl)
+  }
+
+  // Two-factor on and the code not entered yet: /login asks for it, then sends
+  // them on to this page (lib/mfa.ts). The token is read only for an account
+  // that has a factor, and getUser just had Supabase accept it.
+  if (hasVerifiedFactor(user)) {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (needsSecondFactor(user, session?.access_token)) {
+      const codeUrl = new URL('/login', request.url)
+      codeUrl.searchParams.set('redirect', pathname + request.nextUrl.search)
+      const redirect = NextResponse.redirect(codeUrl)
+      supabaseResponse.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie))
+      return redirect
+    }
   }
 
   // A connect that setup started comes back to /accounts like every other one;

@@ -1,6 +1,5 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import AuthShell from '@/components/instrument/AuthShell'
@@ -16,7 +15,10 @@ export default function ResetPassword() {
   // Track whether a valid recovery session exists
   const [sessionReady, setSessionReady] = useState(false)
   const [sessionChecking, setSessionChecking] = useState(true)
-  const router = useRouter()
+  // With two-factor on, Supabase changes a password only after the code
+  // (lib/mfa.ts), so the form asks for it too.
+  const [factorId, setFactorId] = useState<string | null>(null)
+  const [code, setCode] = useState('')
 
   // Verify there's an active recovery session on mount
   useEffect(() => {
@@ -40,17 +42,34 @@ export default function ResetPassword() {
     return () => subscription.unsubscribe()
   }, [])
 
+  useEffect(() => {
+    if (!sessionReady) return
+    Promise.all([supabase.auth.mfa.listFactors(), supabase.auth.mfa.getAuthenticatorAssuranceLevel()])
+      .then(([factors, level]) => {
+        const totp = factors.data?.totp.find(f => f.status === 'verified')
+        if (totp && level.data?.currentLevel !== 'aal2') setFactorId(totp.id)
+      })
+      .catch(err => console.warn('[reset-password] two-factor check failed:', err))
+  }, [sessionReady])
+
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!password) { setError('Enter a new password.'); return }
     if (password.length < 6) { setError('Passwords need to be at least 6 characters.'); return }
     if (password !== confirmPassword) { setError("Those two passwords don't match."); return }
+    if (factorId && code.length !== 6) { setError('Enter the 6-digit code from your authenticator app.'); return }
     setLoading(true)
     setError('')
+    if (factorId) {
+      const { error: codeError } = await supabase.auth.mfa.challengeAndVerify({ factorId, code })
+      if (codeError) { setError("That code didn't work. Try the newest one."); setLoading(false); return }
+      setFactorId(null)
+    }
     const { error } = await supabase.auth.updateUser({ password })
     if (error) { setError(error.message); setLoading(false); return }
     setDone(true)
-    setTimeout(() => router.push('/dashboard'), 2000)
+    // A full load, so nothing keeps what it read before the code was entered.
+    setTimeout(() => window.location.assign('/dashboard'), 2000)
   }
 
   if (sessionChecking) {
@@ -138,6 +157,22 @@ export default function ResetPassword() {
             placeholder="Type it again"
           />
         </div>
+
+        {factorId && (
+          <div>
+            <Label htmlFor="code">Authenticator code</Label>
+            <Input
+              id="code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
+              placeholder="000000"
+            />
+          </div>
+        )}
 
         {error && <ErrorNote>{error}</ErrorNote>}
 

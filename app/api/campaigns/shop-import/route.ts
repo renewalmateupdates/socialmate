@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { fetchDocText } from '@/lib/soma-fetch-doc'
 import { normalizeStoreUrl, parseShopifyProducts } from '@/lib/campaigns'
+import { getSignedInUser } from '@/lib/mfa'
 
 const MAX_PRODUCTS = 50
 
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { store } = await req.json().catch(() => ({ store: null }))

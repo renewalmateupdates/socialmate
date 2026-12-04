@@ -49,7 +49,6 @@ export async function GET(request: NextRequest) {
       // the bookkeeping in after(). ?redirect= comes from the login page's
       // Google sign-in, and is used only when it is a path on this site.
       const next = await finishLinkSignIn({
-        supabase,
         admin,
         cookieStore,
         user: session.user,

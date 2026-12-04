@@ -8,6 +8,7 @@ import { affiliateWelcomeEmail } from '@/lib/emails/affiliateEmails'
 import Stripe from 'stripe'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { ensureAffiliateRecord, ensureReferralCode, partnerReferralLink } from '@/lib/partners'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
@@ -38,7 +39,7 @@ async function getAuthedUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'

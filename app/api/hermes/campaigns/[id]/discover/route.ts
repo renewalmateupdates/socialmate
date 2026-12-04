@@ -7,6 +7,7 @@ import { getHermesAccess, HERMES_LIMITS, discoverRunsThisMonth, prospectsAddedTh
 import { dispatchHermesMessage } from '@/lib/hermes-send'
 import { discoverProspects, parseDiscoverConfig } from '@/lib/hermes-discover'
 import { geminiLongModel } from '@/lib/gemini'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function getUser() {
   const cookieStore = await cookies()
@@ -20,7 +21,7 @@ async function getUser() {
       },
     }
   )
-  return supabase.auth.getUser()
+  return getSignedInUser(supabase)
 }
 
 async function generateIntro(params: {

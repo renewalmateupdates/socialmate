@@ -20,6 +20,7 @@ import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
 import { canCreatePosts, canManagePost, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
 import { metadataWithYouTubePrivacy, youtubePrivacyOf, youtubePrivacyProblem } from '@/lib/youtube'
+import { getSignedInUser } from '@/lib/mfa'
 
 
 export async function POST(request: NextRequest) {
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
   )
 
   try {
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body = await request.json()

@@ -64,7 +64,6 @@ export async function GET(request: NextRequest) {
         process.env.SUPABASE_SERVICE_ROLE_KEY!
       )
       const next = await finishLinkSignIn({
-        supabase,
         admin,
         cookieStore,
         user,

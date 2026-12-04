@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import TikTokStudioClient from './TikTokStudioClient'
+import { getSignedInUser } from '@/lib/mfa'
 
 export const metadata: Metadata = {
   title: 'TikTok Studio — SocialMate',
@@ -17,7 +18,7 @@ export default async function Page() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) redirect('/login?redirect=/tiktok/studio')
 
   // Whether a TikTok connection exists, from our own table, so the first HTML

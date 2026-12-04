@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { MAX_RULES_CHARS, cleanExamples, houseRules } from '@/lib/soma-voice'
 import { geminiModel } from '@/lib/gemini'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Voice DNA: SOMA's one voice interview. The separate identity interview
 // (/soma/onboarding, 15 credits) merged into it; its one input Voice DNA did
@@ -24,7 +25,7 @@ async function getUser() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return { user, supabase }
 }
 

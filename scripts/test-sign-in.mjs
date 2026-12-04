@@ -346,7 +346,7 @@ test('wiring: a password sign-in takes the callback\'s first sign-in steps when 
   // The login page waits for it only when the account may be brand new.
   const login = read('app/login/page.tsx')
   assert.match(login, /import \{ mayBeFirstPasswordSignIn, safeRedirectPath \} from '@\/lib\/new-account'/)
-  assert.match(login, /const tracked = fetch\('\/api\/auth\/track-login', \{ method: 'POST' \}\)\.catch\(\(\) => \{\}\)\s*if \(mayBeFirstPasswordSignIn\(data\.user\)\) \{\s*await Promise\.race\(\[tracked, new Promise\(resolve => setTimeout\(resolve, 2000\)\)\]\)/)
+  assert.match(login, /const tracked = fetch\('\/api\/auth\/track-login', \{ method: 'POST', keepalive: true \}\)\.catch\(\(\) => \{\}\)\s*if \(mayBeFirstPasswordSignIn\(data\.user\)\) \{\s*await Promise\.race\(\[tracked, new Promise\(resolve => setTimeout\(resolve, 2000\)\)\]\)/)
   assert.match(login, /const linkNote = LINK_NOTES\[searchParams\.get\('link'\) \?\? ''\]/)
 })
 
@@ -381,7 +381,7 @@ async function finish({ user, onboarded, redirect = null, cookies = {} }) {
   jar.delete = n => { events.push(`delete ${n}`); return origDelete(n) }
   const tasks = []
   const next = await mod.finishLinkSignIn({
-    supabase: db.admin, admin: db.admin, cookieStore: jar, user, redirect,
+    admin: db.admin, cookieStore: jar, user, redirect,
     later: task => { events.push('later'); tasks.push(task) },
   })
   return { next, events, tasks, db, sent, jar }
@@ -475,7 +475,7 @@ test('wiring: the confirm route checks the token on the server and finishes like
   assert.match(src, /await supabase\.auth\.verifyOtp\(\{ type, token_hash: tokenHash \}\)/)
   assert.match(src, /const user = data\.session \? data\.user : null/)
   assert.match(src, /if \(type === 'recovery'\) return NextResponse\.redirect\(new URL\('\/reset-password', requestUrl\.origin\)\)/)
-  assert.match(src, /await finishLinkSignIn\(\{\s*supabase,\s*admin,\s*cookieStore,\s*user,\s*redirect: requestUrl\.searchParams\.get\('redirect'\),\s*later: after,\s*\}\)/)
+  assert.match(src, /await finishLinkSignIn\(\{\s*admin,\s*cookieStore,\s*user,\s*redirect: requestUrl\.searchParams\.get\('redirect'\),\s*later: after,\s*\}\)/)
   assert.match(src, /return NextResponse\.redirect\(new URL\(failedLinkPath\(requestUrl\.searchParams\), requestUrl\.origin\)\)/)
   // Every wait: the cookie store, the token check and the finish.
   assert.equal((src.match(/\bawait\b/g) ?? []).length, 3)
@@ -494,7 +494,7 @@ test('wiring: the callback waits for the exchange and the shared finish, then re
   assert.ok(start > 0 && end > start)
   const between = src.slice(start, end)
   assert.equal((between.match(/\bawait\b/g) ?? []).length, 1, 'the only wait after the exchange is the shared finish')
-  assert.match(between, /await finishLinkSignIn\(\{\s*supabase,\s*admin,\s*cookieStore,\s*user: session\.user,\s*redirect: requestUrl\.searchParams\.get\('redirect'\),\s*later: after,\s*\}\)/)
+  assert.match(between, /await finishLinkSignIn\(\{\s*admin,\s*cookieStore,\s*user: session\.user,\s*redirect: requestUrl\.searchParams\.get\('redirect'\),\s*later: after,\s*\}\)/)
 
   // No session: the sign-in page is told why (failedLinkPath).
   assert.match(src, /exchangeErrorCode = exchangeError\.code/)
@@ -511,7 +511,8 @@ test('wiring: the callback waits for the exchange and the shared finish, then re
   const lib = read('lib/sign-in.ts')
   const fn = lib.slice(lib.indexOf('export async function finishLinkSignIn'), lib.indexOf('export async function ensurePersonalWorkspace'))
   assert.equal((fn.match(/\bawait\b/g) ?? []).length, 1, 'one wait: the Promise.all')
-  assert.match(fn, /await Promise\.all\(\[\s*ensurePersonalWorkspace\(admin, user\.id\),\s*supabase\.from\('profiles'\)/)
+  // With the service role: before the 2FA code, the person's own session reads nothing (lib/mfa.ts).
+  assert.match(fn, /await Promise\.all\(\[\s*ensurePersonalWorkspace\(admin, user\.id\),\s*admin\.from\('profiles'\)/)
   assert.match(fn, /later\(\(\) => recordSignIn\(admin, user, \{ isNewAccount, attribution, refCode \}\)\)/)
   assert.match(fn, /return safeRedirectPath\(args\.redirect\) \?\? '\/dashboard'/)
 })

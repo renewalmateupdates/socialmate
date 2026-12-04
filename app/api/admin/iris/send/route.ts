@@ -6,6 +6,7 @@ import { listAllAuthUsers, oldestFirst, selectAll } from '@/lib/admin-metrics'
 import { buildIrisEmailHtml as buildHtml } from '@/lib/iris-email'
 import { Resend } from 'resend'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
+import { getSignedInUser } from '@/lib/mfa'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY) }
 
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user || user.email !== 'socialmatehq@gmail.com') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }

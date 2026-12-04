@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { postFacets } from '@/lib/bluesky-facets'
+import { getSignedInUser } from '@/lib/mfa'
 
 type ReplyBody = {
   platform: 'bluesky' | 'mastodon'
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // ── Parse body ──────────────────────────────────────────────────────────────

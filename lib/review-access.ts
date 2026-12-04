@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { requireAdmin } from '@/lib/admin-auth'
 import { isMetaReviewerEmail, metaConnectOpen } from '@/lib/meta'
 import { isYouTubeReviewerEmail, youtubeConnectOpen } from '@/lib/youtube'
+import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * Who may start a connect for a platform that is built but still waiting on the
@@ -30,7 +31,7 @@ async function canConnectBeforeReview(
       },
     }
   )
-  const { data: { user }, error } = await supabase.auth.getUser()
+  const { data: { user }, error } = await getSignedInUser(supabase)
   if (error && error.name !== 'AuthSessionMissingError') {
     console.warn('[review-access] getUser failed:', error.message)
   }

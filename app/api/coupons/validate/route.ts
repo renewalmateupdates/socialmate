@@ -6,6 +6,7 @@ import { cookies } from 'next/headers'
 import { stripe } from '@/lib/stripe'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { paidWithCode, schoolEmailProblem, worksAtCheckout } from '@/lib/coupon-redemption'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST(req: NextRequest) {
   const { code } = await req.json()
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
 
   const db = getSupabaseAdmin()
 

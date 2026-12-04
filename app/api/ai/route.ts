@@ -10,6 +10,7 @@ import { notifyLowCredits } from '@/lib/notify-low-credits'
 import { deductAiCredits, refundAiCredits } from '@/lib/ai-credits'
 import { normalizePlan } from '@/lib/plan'
 import { isFeatureEnabled, featurePausedMessage } from '@/lib/feature-flag-check'
+import { getSignedInUser } from '@/lib/mfa'
 
 // Per-user rate limit: 10 requests/minute per serverless instance
 const rlMap = new Map<string, number[]>()
@@ -181,7 +182,7 @@ export async function POST(req: NextRequest) {
       }
     )
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     if (!checkRateLimit(user.id)) {

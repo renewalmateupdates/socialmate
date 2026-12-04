@@ -19,6 +19,7 @@ import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
 import { repairSentPost, sentPlatformIds } from '@/lib/publish/repair-sent'
 import { notDueYet } from '@/lib/publish/due'
 import { accountScopeFor } from '@/lib/team-workspaces'
+import { getSignedInUser } from '@/lib/mfa'
 
 let _resend: Resend | null = null
 function getResend() {
@@ -375,7 +376,7 @@ export async function POST(request: NextRequest) {
       }
     )
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getSignedInUser(supabase)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     userId = user.id

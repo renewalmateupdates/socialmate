@@ -9,6 +9,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { publishToAll } from '@/lib/publish'
 import { postMediaUrls, publishOptionsFor } from '@/lib/publish/post-inputs'
 import { accountScopeFor, canManagePost } from '@/lib/team-workspaces'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST(
   _request: NextRequest,
@@ -23,7 +24,7 @@ export async function POST(
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { cookies: { getAll: () => cookieStore.getAll() } }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Fetch the post

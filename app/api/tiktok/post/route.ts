@@ -10,6 +10,7 @@ import { inngest } from '@/lib/inngest'
 import {
   TIKTOK_PACK, TIKTOK_PACK_PRICE, givePackVideoBack, packOfferMessage, takePackVideo, tiktokAllowance,
 } from '@/lib/tiktok-pack'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await request.json()

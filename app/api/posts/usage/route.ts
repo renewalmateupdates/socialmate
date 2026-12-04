@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { postLimitFor, postsUsedThisMonth, upgradeCopyFor } from '@/lib/post-limits'
+import { getSignedInUser } from '@/lib/mfa'
 
 // GET /api/posts/usage — how much of this month's post quota is spent.
 //
@@ -24,7 +25,7 @@ export async function GET() {
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   // Not signed in isn't an error here — the caller just shows nothing.
   if (!user) return NextResponse.json({ used: 0, limit: 0, plan: null, remaining: 0 })
 

@@ -10,6 +10,7 @@ import { WAITING_NOTE, checkAlertPlatforms, normalizeTwitchLogin, validateTempla
 import { syncChannelSubscription } from '@/lib/live-alert-run'
 import { lookupTwitchUser, twitchConfigured } from '@/lib/twitch'
 import { recordUsage } from '@/lib/usage'
+import { getSignedInUser } from '@/lib/mfa'
 
 async function currentUser() {
   const cookieStore = await cookies()
@@ -23,7 +24,7 @@ async function currentUser() {
       },
     }
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   return user
 }
 

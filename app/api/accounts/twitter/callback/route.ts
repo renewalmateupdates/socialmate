@@ -6,6 +6,7 @@ import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { SLOW_REPEAT_WINDOW_MS, checkOAuthState, connectedJustNow } from '@/lib/oauth-state'
+import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
   // written, that is the repeat, not a failure (lib/oauth-state.ts).
   const stateCheck = checkOAuthState(cookieStore.get('twitter_oauth_state')?.value, state)
   if (!stateCheck.ok || !codeVerifier) {
-    const { data: { user: maybeUser } } = await supabase.auth.getUser()
+    const { data: { user: maybeUser } } = await getSignedInUser(supabase)
     if (maybeUser && await connectedJustNow(getSupabaseAdmin(), maybeUser.id, 'twitter', SLOW_REPEAT_WINDOW_MS)) {
       return NextResponse.redirect(`${appUrl}/accounts?success=twitter_connected`)
     }
@@ -92,7 +93,7 @@ export async function GET(request: NextRequest) {
   const profile_image_url = twitterUser.profile_image_url?.replace('_normal', '_400x400') || null
   const platform_user_id  = twitterUser.id
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${appUrl}/login`)
 
   // One owner per X account, and a 45-day pause before a different

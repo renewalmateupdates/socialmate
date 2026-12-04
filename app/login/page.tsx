@@ -7,6 +7,7 @@ import { isDisposableEmail } from '@/lib/disposable-email-domains'
 import { mayBeFirstPasswordSignIn, safeRedirectPath } from '@/lib/new-account'
 import { isAndroidApp } from '@/lib/native-app'
 import { claimLoginForward } from '@/lib/login-forward'
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
 import InAppBrowserNote from '@/components/auth/InAppBrowserNote'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import { useI18n } from '@/contexts/I18nContext'
@@ -167,11 +168,15 @@ function LoginInner() {
         // exception is a brand-new account, whose first sign-in can land here
         // when its confirmation link opened in another browser: the response
         // carries onboarding's TikTok lead cookie, so wait for it, 2 s at most.
-        const tracked = fetch('/api/auth/track-login', { method: 'POST' }).catch(() => {})
+        // keepalive: it finishes even though the page is about to be replaced.
+        const tracked = fetch('/api/auth/track-login', { method: 'POST', keepalive: true }).catch(() => {})
         if (mayBeFirstPasswordSignIn(data.user)) {
           await Promise.race([tracked, new Promise(resolve => setTimeout(resolve, 2000))])
         }
-        router.push(redirectTo)
+        // A full load: the providers in the root layout read once, while this
+        // browser was still signed out, and router.push kept that (the sidebar
+        // showed a placeholder workspace on Free until a reload).
+        window.location.assign(redirectTo)
       }
     } catch {
       setError('Something went wrong. Please try again.')
@@ -205,8 +210,12 @@ function LoginInner() {
 
     // The 2FA path returns early above the password path's tracking call, so it
     // needs its own — otherwise enabling 2FA would quietly stop counting you.
-    void fetch('/api/auth/track-login', { method: 'POST' }).catch(() => {})
-    router.push(redirectTo)
+    // keepalive: it finishes even though the page is about to be replaced.
+    void fetch('/api/auth/track-login', { method: 'POST', keepalive: true }).catch(() => {})
+    // A full load, not router.push: everything that read this account before
+    // the code was entered got nothing back (lib/mfa.ts), and the providers
+    // in the root layout only read once.
+    window.location.assign(redirectTo)
   }
 
   // ── 2FA challenge screen ──
@@ -251,6 +260,12 @@ function LoginInner() {
           >
             Back to sign in
           </button>
+
+          <p className="text-small text-ink-muted">
+            Lost your authenticator app? Email{' '}
+            <a href={SUPPORT_MAILTO} className="text-ink-high underline underline-offset-2">{SUPPORT_EMAIL}</a>{' '}
+            from your account&apos;s address and we&apos;ll help you back in.
+          </p>
         </div>
       </AuthShell>
     )

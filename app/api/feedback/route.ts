@@ -6,6 +6,7 @@ import { Resend } from 'resend'
 import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
+import { getSignedInUser } from '@/lib/mfa'
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
 // ── GET — admin fetch all feedback ─────────────────────────────────────────
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSignedInUser(supabase)
 
   const { type, message } = await req.json()
 
