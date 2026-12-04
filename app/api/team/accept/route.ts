@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
+import { createServerClient } from '@supabase/ssr'
 import { normalizePlan, PLAN_SEATS } from '@/lib/plan'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { logActivity } from '@/lib/workspace-activity'
 import { Resend } from 'resend'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
+import { getSignedInUser } from '@/lib/mfa'
 
 let _resend: Resend | null = null
 function getResend() {
@@ -13,10 +16,32 @@ function getResend() {
 
 
 export async function POST(request: NextRequest) {
-  const { token, userId, email } = await request.json()
+  // An invite is for one email address. Who is asking comes from their
+  // session, never from the request body.
+  const cookieStore = await cookies()
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => cookieStore.getAll(),
+        setAll: (cookiesToSet) => {
+          cookiesToSet.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, options)
+          )
+        },
+      },
+    }
+  )
+  const { data: { user } } = await getSignedInUser(supabase)
+  if (!user?.email) {
+    return NextResponse.json({ error: 'Sign in to accept this invite' }, { status: 401 })
+  }
 
-  if (!token || !userId) {
-    return NextResponse.json({ error: 'Token and userId are required' }, { status: 400 })
+  const { token } = await request.json()
+
+  if (!token) {
+    return NextResponse.json({ error: 'Token is required' }, { status: 400 })
   }
 
   const adminSupabase = getSupabaseAdmin()
@@ -40,7 +65,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'This invite has expired' }, { status: 400 })
   }
 
-  if (invite.email !== email) {
+  if (String(invite.email).toLowerCase() !== user.email.toLowerCase()) {
     // The invite page offers to switch accounts on this code.
     return NextResponse.json({ error: 'This invite was sent to a different email address', code: 'email_mismatch' }, { status: 400 })
   }
@@ -102,10 +127,10 @@ export async function POST(request: NextRequest) {
       .eq('owner_id', invite.owner_id)
       .eq('is_personal', true)
       .maybeSingle()
-    if (ws?.id && userId) {
+    if (ws?.id) {
       await logActivity({
         workspace_id: ws.id,
-        user_id:      userId,
+        user_id:      user.id,
         actor_email:  invite.email,
         action:       'member.joined',
         entity_type:  'team_member',

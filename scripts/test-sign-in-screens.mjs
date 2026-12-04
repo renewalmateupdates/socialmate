@@ -130,3 +130,72 @@ test('an invite to another address offers to switch accounts, signing out first'
 test('invites are stored in lowercase, as account emails are', () => {
   assert.match(read('app/api/team/invite/route.ts'), /String\(rawEmail \?\? ''\)\.trim\(\)\.toLowerCase\(\)/)
 })
+
+// The accept route, run for real with everything around it faked.
+function loadAcceptRoute({ user, invite }) {
+  const writes = []
+  const activity = []
+  const query = table => {
+    const q = { table, op: 'select' }
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      update: values => { q.op = 'update'; q.values = values; writes.push(q); return chain },
+      insert: values => { q.op = 'insert'; q.values = values; writes.push(q); return chain },
+      single: async () => ({ data: table === 'invite_tokens' ? invite : { plan: 'free' }, error: null }),
+      maybeSingle: async () => ({ data: { id: 'ws-1' }, error: null }),
+      then: resolve => resolve({ data: null, error: null, count: 0 }),
+    }
+    return chain
+  }
+  const stubs = {
+    'next/server': { NextResponse: { json: (body, init) => ({ status: init?.status ?? 200, body }) } },
+    'next/headers': { cookies: async () => ({ getAll: () => [], set: () => {} }) },
+    '@supabase/ssr': { createServerClient: () => ({}) },
+    '@/lib/mfa': { getSignedInUser: async () => ({ data: { user } }) },
+    '@/lib/plan': { normalizePlan: () => 'free', PLAN_SEATS: { free: 2 } },
+    '@/lib/supabase-admin': {
+      getSupabaseAdmin: () => ({ from: query, auth: { admin: { getUserById: async () => ({ data: {} }) } } }),
+    },
+    '@/lib/workspace-activity': { logActivity: async entry => { activity.push(entry) } },
+    '@/lib/mail': { REPLY_TO: 'x', logIfRejected: async () => {} },
+    resend: { Resend: class {} },
+  }
+  const { outputText } = ts.transpileModule(read('app/api/team/accept/route.ts'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  })
+  const mod = { exports: {} }
+  new Function('module', 'exports', 'require', outputText)(mod, mod.exports, name => {
+    assert.ok(name in stubs, `no stub for ${name}`)
+    return stubs[name]
+  })
+  const post = body => mod.exports.POST({ json: async () => body })
+  return { post, writes, activity }
+}
+
+const pendingInvite = {
+  token: 't', owner_id: 'owner-1', email: 'invited@example.com', role: 'editor',
+  used_at: null, expires_at: '2999-01-01T00:00:00Z',
+}
+const claimed = { token: 't', userId: 'invited-id', email: 'invited@example.com' }
+
+test('accepting an invite needs a session, whatever the request claims', async () => {
+  const route = loadAcceptRoute({ user: null, invite: pendingInvite })
+  assert.equal((await route.post(claimed)).status, 401)
+  assert.equal(route.writes.length, 0)
+})
+
+test('someone else cannot accept it by naming the invited address', async () => {
+  const route = loadAcceptRoute({ user: { id: 'other-id', email: 'other@example.com' }, invite: pendingInvite })
+  const res = await route.post(claimed)
+  assert.equal(res.body.code, 'email_mismatch')
+  assert.equal(route.writes.length, 0)
+})
+
+test('the invited person accepts, recorded under their own id', async () => {
+  const route = loadAcceptRoute({ user: { id: 'real-id', email: 'Invited@Example.com' }, invite: pendingInvite })
+  assert.equal((await route.post({ token: 't' })).status, 200)
+  assert.deepEqual(route.writes.map(w => `${w.op} ${w.table}`), ['update team_members', 'update invite_tokens'])
+  assert.equal(route.activity[0].user_id, 'real-id')
+  assert.match(read('app/invite/page.tsx'), /res\.status === 401/)
+})

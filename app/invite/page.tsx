@@ -43,8 +43,13 @@ function InviteInner() {
     const res = await fetch('/api/team/accept', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, userId: user.id, email: user.email }),
+      body: JSON.stringify({ token }),
     })
+    // The session ran out, or the two-factor code is still owed: /login handles both.
+    if (res.status === 401) {
+      window.location.assign(loginForInvite)
+      return
+    }
     const data = await res.json()
     if (!res.ok) {
       setStatus('error')

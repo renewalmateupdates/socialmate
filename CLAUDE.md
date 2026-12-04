@@ -934,6 +934,13 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A query string is matched exactly unless the code says otherwise.**
   `?tab=plan` against `'Plan'` opened the default tab, and nothing errored.
 
+**From: December 4, 2026: accepting an invite believed the request**
+
+- **A route asks the session who is calling, never the request body.**
+  `/api/team/accept` took `userId` and `email` from the page and matched the
+  invite against them. `scripts/test-sign-in-screens.mjs` runs the route and
+  holds this.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
