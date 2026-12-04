@@ -48,8 +48,9 @@ export default function BlueskyConnectModal({ onSuccess, onClose, workspaceId }:
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 border border-gray-700 rounded-xl w-full max-w-md p-6 space-y-5">
+    // Above the cookie bar (z-50), which covered the buttons on a phone.
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
+      <div className="bg-gray-900 border border-gray-700 rounded-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-sky-500/10 flex items-center justify-center">
@@ -64,7 +65,8 @@ export default function BlueskyConnectModal({ onSuccess, onClose, workspaceId }:
           </div>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-white transition-colors"
+            aria-label="Close"
+            className="-mr-3 flex h-11 w-11 flex-shrink-0 items-center justify-center text-gray-500 hover:text-white transition-colors"
           >
             <CloseIcon size={20} strokeWidth={2} />
           </button>
@@ -84,6 +86,10 @@ export default function BlueskyConnectModal({ onSuccess, onClose, workspaceId }:
             <label className="block text-sm text-gray-300 mb-1.5">Bluesky Handle</label>
             <input
               type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="yourhandle.bsky.social"
               value={handle}
               onChange={(e) => setHandle(e.target.value)}

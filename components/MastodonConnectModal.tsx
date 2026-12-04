@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { X as CloseIcon } from 'lucide-react'
 import PlatformIcon from '@/components/landing/PlatformIcon'
+import { cleanMastodonInstance } from '@/lib/mastodon-instance'
 
 interface MastodonConnectModalProps {
   onClose: () => void
@@ -23,8 +24,8 @@ export default function MastodonConnectModal({ onClose, workspaceId, onLeaving }
       return
     }
 
-    // Strip protocol if user pasted a full URL
-    const cleaned = instance.trim().replace(/^https?:\/\//, '').replace(/\/$/, '')
+    // A pasted profile link or handle works too.
+    const cleaned = cleanMastodonInstance(instance)
 
     if (!cleaned.includes('.')) {
       setError('Enter a valid instance like mastodon.social')
@@ -42,8 +43,9 @@ export default function MastodonConnectModal({ onClose, workspaceId, onLeaving }
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 border border-gray-700 rounded-xl w-full max-w-md p-6 space-y-5">
+    // Above the cookie bar (z-50), which covered the buttons on a phone.
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
+      <div className="bg-gray-900 border border-gray-700 rounded-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 space-y-5">
 
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -58,7 +60,8 @@ export default function MastodonConnectModal({ onClose, workspaceId, onLeaving }
           </div>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-white transition-colors"
+            aria-label="Close"
+            className="-mr-3 flex h-11 w-11 flex-shrink-0 items-center justify-center text-gray-500 hover:text-white transition-colors"
           >
             <CloseIcon size={20} strokeWidth={2} />
           </button>
@@ -81,6 +84,10 @@ export default function MastodonConnectModal({ onClose, workspaceId, onLeaving }
             <span className="text-gray-500 text-sm px-3">https://</span>
             <input
               type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="mastodon.social"
               value={instance}
               onChange={(e) => setInstance(e.target.value)}

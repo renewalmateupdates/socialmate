@@ -221,7 +221,7 @@ function AccountsInner() {
   const [showBlueskyModal, setShowBlueskyModal] = useState(false)
   const [showTelegramModal, setShowTelegramModal] = useState(false)
   const [showMastodonModal, setShowMastodonModal] = useState(false)
-  const [twitterQuota, setTwitterQuota] = useState<{ used: number; limit: number; plan: string } | null>(null)
+  const [twitterQuota, setTwitterQuota] = useState<{ used: number; limit: number; plan: string; boosterBalance?: number } | null>(null)
   // Only used to show platforms still waiting on their own review (Meta for
   // Instagram/Facebook/Threads, Google for YouTube) to the admin and to the
   // reviewer test logins. The server makes the same call the connect routes do
@@ -958,10 +958,19 @@ function AccountsInner() {
                         </div>
                       )}
 
-                      {account.platform === 'twitter' && twitterQuota && !isConfirming && (
+                      {/* Free has no monthly X allowance, so this row read "0 / 0" under the
+                          upgrade note. As in the sidebar, show only a booster balance. */}
+                      {account.platform === 'twitter' && twitterQuota?.limit === 0 && (twitterQuota.boosterBalance ?? 0) > 0 && !isConfirming && (
+                        <div className="mt-3 pt-3 border-t border-sky-100 flex items-center justify-between">
+                          <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">X Booster posts</span>
+                          <span className="text-xs font-bold">{twitterQuota.boosterBalance} left</span>
+                        </div>
+                      )}
+
+                      {account.platform === 'twitter' && twitterQuota && twitterQuota.limit > 0 && !isConfirming && (
                         <div className="mt-3 pt-3 border-t border-sky-100">
                           {(() => {
-                            const pct = twitterQuota.limit > 0 ? Math.min((twitterQuota.used / twitterQuota.limit) * 100, 100) : 0
+                            const pct = Math.min((twitterQuota.used / twitterQuota.limit) * 100, 100)
                             const barColor = pct >= 80 ? 'bg-red-400' : pct >= 50 ? 'bg-yellow-400' : 'bg-green-400'
                             return (
                               <>
@@ -1072,7 +1081,7 @@ function AccountsInner() {
 
       {/* DISCORD MODAL */}
       {showDiscordModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
           <div className="bg-surface rounded-2xl p-6 max-w-sm w-full shadow-xl">
             <p className="text-lg font-bold mb-2 flex items-center gap-2"><PlatformGlyph id="discord" size={18} /> Connect Discord</p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">

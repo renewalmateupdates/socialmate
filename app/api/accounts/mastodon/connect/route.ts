@@ -2,21 +2,17 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import crypto from 'crypto'
+import { cleanMastodonInstance } from '@/lib/mastodon-instance'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const appUrl = process.env.NEXT_PUBLIC_APP_URL!
   const rawInstance = searchParams.get('instance')
 
-  if (!rawInstance) {
+  const instance = cleanMastodonInstance(rawInstance ?? '')
+  if (!instance) {
     return NextResponse.redirect(`${appUrl}/accounts?error=mastodon_no_instance`)
   }
-
-  // Normalize instance — strip protocol and trailing slash
-  const instance = rawInstance
-    .replace(/^https?:\/\//, '')
-    .replace(/\/$/, '')
-    .toLowerCase()
 
   const redirectUri = `${appUrl}/api/accounts/mastodon/callback`
 
