@@ -976,7 +976,27 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 5, 2026).** #786 through #908 are merged.
+**Pick up here (updated Dec 5, 2026).** #786 through #909 are merged.
+
+**Dec 5: the newsletter says only what happened, and "no" is honored
+(#909).** Joshua's June 13 ask for IRIS: "what shipped" from real changes.
+- `lib/iris-dispatch.ts`: "what shipped" is the changelog entries of the last
+  7 days (moved to `lib/changelog.ts`, which /changelog prints), numbers are
+  outside accounts only, "what's next" is Meta's review. Gemini writes only
+  the opener, a tip and the sign-off, and words with a link, price, platform
+  we can't post to or unannounced feature are swapped for plain ones. The
+  admin's draft button follows the same rules. **So log user-facing changes
+  in `lib/changelog.ts`, first sentence standing on its own.**
+- The newsletter now skips unconfirmed addresses and "unsubscribe" replies,
+  and the "come back" emails (days 7, 14, 30) skip anyone who replied
+  "unsubscribe" or turned the newsletter off (`lib/email-optouts.ts`). The
+  14-day one had announced Creator Hub.
+- **Open (Joshua's call):** Resend's free plan takes 100 emails a day and the
+  list is about 264, so most never get it. Options: Resend Pro ($20 a month),
+  or send it over several days at 70 a day. `/admin/iris` now shows how many
+  Resend actually took.
+- **Dec 6, after 23:45 UTC:** read `/admin/iris` (the FYI email is refused
+  once the day's quota is spent). Resync Inngest first if the deploy didn't.
 
 **Dec 4, night: video to Telegram, Mastodon and Discord.** Found while writing
 about cross-posting: no video had ever been posted to any of the three (17
@@ -1134,12 +1154,7 @@ Joshua: "Yes, move it".
 - Both senders (the weekly job and the admin send) count a batch only when
   Resend takes it, and log a refusal as `[mail] ... rejected`.
 - `scripts/test-iris-schedule.mjs` and `scripts/test-bulk-email.mjs` hold this.
-- **Dec 6:** check that the newsletter and its "IRIS Dispatch #N sent" email
-  arrive after 23:45 UTC (the Inngest resync after the deploy sets the new
-  time).
-- **Open:** Gemini writes the newsletter's "what shipped" and "what's next"
-  from a list in the prompt, which includes Creator Hub (meant to stay
-  unannounced), not from what actually shipped.
+- The invented "what shipped" was fixed Dec 5 (#909, above).
 
 **Dec 3, night: no first post that can only fail (#893).** The second find of the
 sign-up pass.

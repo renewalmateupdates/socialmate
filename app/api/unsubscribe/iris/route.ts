@@ -18,10 +18,15 @@ export async function GET(req: Request) {
   const user = users.find(u => u.email?.toLowerCase() === email.toLowerCase())
 
   if (user) {
-    await admin
+    // Upsert, so someone with no settings row yet is still recorded as no.
+    const { error } = await admin
       .from('user_settings')
-      .update({ iris_opt_in: false })
-      .eq('user_id', user.id)
+      .upsert({ user_id: user.id, iris_opt_in: false }, { onConflict: 'user_id' })
+    if (error) {
+      // Saying "unsubscribed" here and mailing them next Sunday would be worse.
+      console.error('[iris unsubscribe] could not save:', error.message)
+      return NextResponse.redirect(new URL('/unsubscribe/iris?error=1', req.url))
+    }
   }
 
   return NextResponse.redirect(new URL(`/unsubscribe/iris?success=1&email=${encodeURIComponent(email)}`, req.url))

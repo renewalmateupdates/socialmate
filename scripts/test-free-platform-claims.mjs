@@ -51,7 +51,7 @@ const QUALIFIED = new RegExp([
 ].join('|'), 'iu')
 
 /** Dated records: what was true on their date. */
-const SKIP = [/^app\/admin\//, /^app\/api\//, /^app\/changelog\//, /^app\/roadmap\//]
+const SKIP = [/^app\/admin\//, /^app\/api\//, /^app\/changelog\//, /^lib\/changelog\.ts$/, /^app\/roadmap\//]
 
 function files() {
   const out = execFileSync('git', ['ls-files', 'app', 'components', 'contexts', 'lib', 'public', 'messages'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
