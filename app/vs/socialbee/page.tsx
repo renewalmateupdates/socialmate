@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',            socialbee: '$29/month (Bootstrap)',        socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 socialbee: '❌ None',                       socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',    socialbee: '1 user',                       socialmate: '2 users free'            },
-  { feature: 'Social accounts (starter)', socialbee: '5 accounts',                  socialmate: 'No hard cap (free tier)' },
+  { feature: 'Social accounts (starter)', socialbee: '5 accounts',                  socialmate: '1 per platform (free tier)' },
   { feature: 'Content categories',        socialbee: '✅ Paid plans',                socialmate: '✅ Free'                 },
   { feature: 'Evergreen recycling',       socialbee: '✅ Paid plans',                socialmate: '✅ Free'                 },
   { feature: 'Discord support',           socialbee: '❌',                            socialmate: '✅'                      },

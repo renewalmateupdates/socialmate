@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',            postplanner: '$9/month (Starter)',       socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 postplanner: '✅ (10 posts/month cap)',   socialmate: '✅ 250 posts/month free' },
   { feature: 'Free plan post limit',      postplanner: '10 posts/month',           socialmate: '250 posts/month'         },
-  { feature: 'Social accounts (free)',    postplanner: '3 accounts',               socialmate: 'No hard cap (free tier)' },
+  { feature: 'Social accounts (free)',    postplanner: '3 accounts',               socialmate: '1 per platform (free tier)' },
   { feature: 'Bulk scheduling',           postplanner: 'Paid plans',               socialmate: '✅ Free'                 },
   { feature: 'Discord support',           postplanner: '❌',                       socialmate: '✅'                      },
   { feature: 'Telegram support',          postplanner: '❌',                       socialmate: '✅'                      },
@@ -170,7 +170,7 @@ export default function VsPostPlannerPage() {
               {
                 n: '4',
                 title: 'SocialMate covers platforms Post Planner does not',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by Post Planner. SocialMate covers all four, plus Instagram, LinkedIn, Facebook, Pinterest, Reddit, and more — all on the free plan.',
+                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by Post Planner. SocialMate covers all four, plus LinkedIn, TikTok and YouTube, on the free plan, with X on Pro.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

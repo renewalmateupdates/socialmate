@@ -33,7 +33,7 @@ const sections = [
       },
       {
         q: 'Is SocialMate available on mobile?',
-        a: 'Yes — SocialMate is a Progressive Web App (PWA). On mobile, open socialmate.studio in your browser and tap "Add to Home Screen" for a near-native app experience. An Android app via Google Play is also in the works. iOS App Store submission is planned for later in 2026.',
+        a: 'Yes — SocialMate is a Progressive Web App (PWA). On mobile, open socialmate.studio in your browser and tap "Add to Home Screen" for a near-native app experience. An Android app for Google Play is in testing. There is no iOS App Store app; on an iPhone, add SocialMate to your Home Screen from Safari.',
       },
       {
         q: 'Does SocialMate have a referral program?',

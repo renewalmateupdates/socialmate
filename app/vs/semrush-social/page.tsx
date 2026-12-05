@@ -173,7 +173,7 @@ export default function VsSEMrushSocialPage() {
               {
                 n: '4',
                 title: 'SOMA is a smarter content workflow than SEMrush\'s social tools',
-                desc: 'SEMrush\'s social tools focus on scheduling and basic analytics. SocialMate\'s SOMA AI system generates fully written posts based on your voice profile across all 8 platforms — including LinkedIn content and TikTok ideas. The AI does the creative lifting, not just the timing.',
+                desc: 'SEMrush\'s social tools focus on scheduling and basic analytics. SocialMate\'s SOMA AI system, on Pro, writes posts in your voice for LinkedIn, Bluesky, X, Mastodon, Discord and Telegram. The AI does the creative lifting, not just the timing.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

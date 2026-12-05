@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',            contentstudio: '$25/month (Starter)',         socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 contentstudio: '❌ None',                      socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',    contentstudio: '1 user',                      socialmate: '2 users free'            },
-  { feature: 'Social accounts (starter)', contentstudio: '5 accounts',                 socialmate: 'No hard cap (free tier)' },
+  { feature: 'Social accounts (starter)', contentstudio: '5 accounts',                 socialmate: '1 per platform (free tier)' },
   { feature: 'UI complexity',             contentstudio: 'High — steep learning curve', socialmate: 'Clean, intuitive'        },
   { feature: 'Content discovery',         contentstudio: '✅ Built-in',                 socialmate: 'RSS import'              },
   { feature: 'Discord support',           contentstudio: '❌',                           socialmate: '✅'                      },

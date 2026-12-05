@@ -65,8 +65,8 @@ const FEATURES = [
     badge: 'Free',
   },
   {
-    title: 'Cross-Post to 8 Platforms at Once',
-    desc:  'Write one post. Hit schedule. It goes to TikTok, YouTube, Discord, Telegram, Bluesky, X, Mastodon, and LinkedIn simultaneously (X needs Pro). No copy-paste, no switching apps.',
+    title: 'Cross-Post in One Go',
+    desc:  'Write one post and it goes to Discord, Telegram, Bluesky, Mastodon and LinkedIn together (X needs Pro). A video of tonight’s special can go to YouTube from the same window, and to TikTok from TikTok Studio.',
     icon:  Satellite,
     badge: 'Free',
   },

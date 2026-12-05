@@ -11,7 +11,7 @@ const COMPARISON = [
   { feature: 'Free plan',                 sprinklr: '❌ None',                        socialmate: '✅ Free forever'         },
   { feature: 'Target audience',           sprinklr: 'Enterprise only',               socialmate: 'Creators & small teams'  },
   { feature: 'Minimum contract',          sprinklr: 'Annual (typically $3,500+/yr)', socialmate: 'No contract'             },
-  { feature: 'Social accounts (starter)', sprinklr: '5 accounts',                   socialmate: 'No hard cap (free tier)' },
+  { feature: 'Social accounts (starter)', sprinklr: '5 accounts',                   socialmate: '1 per platform (free tier)' },
   { feature: 'Pricing model',             sprinklr: 'Per-seat enterprise',           socialmate: 'Flat rate'               },
   { feature: 'Discord support',           sprinklr: '❌',                             socialmate: '✅'                      },
   { feature: 'Telegram support',          sprinklr: '❌',                             socialmate: '✅'                      },

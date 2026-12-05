@@ -119,7 +119,7 @@ export default function VsSubstackPage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Social scheduling for 8 platforms, 7 free. 15+ AI tools.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Schedule to 8 social platforms simultaneously</li>
+              <li>✅ Schedule to 8 social platforms from one dashboard (X needs Pro)</li>
               <li>✅ Import each Substack issue as a draft post</li>
               <li>✅ 15+ AI tools for social content creation</li>
               <li>✅ Cross-platform analytics and calendar</li>

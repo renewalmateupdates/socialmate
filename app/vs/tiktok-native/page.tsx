@@ -14,11 +14,11 @@ const COMPARISON = [
   { feature: 'Schedule to Telegram',          tiktoknative: '❌',                              socialmate: '✅ Free'                    },
   { feature: 'Schedule to Mastodon',          tiktoknative: '❌',                              socialmate: '✅ Free'                    },
   { feature: 'Schedule to X / Twitter',       tiktoknative: '❌',                              socialmate: '✅ (Pro+)'                  },
-  { feature: 'Cross-post one video to all',   tiktoknative: '❌',                              socialmate: '✅ One publish, 8 platforms'},
+  { feature: 'Same video on YouTube',         tiktoknative: '❌',                              socialmate: '✅ Upload from Compose'     },
   { feature: 'AI writing tools',              tiktoknative: '❌',                              socialmate: '15+ tools, 50 credits/mo free'             },
   { feature: 'TikTok script generator',       tiktoknative: '❌',                              socialmate: '✅ 5 credits'               },
   { feature: 'Content calendar UI',           tiktoknative: '⚠️ TikTok Studio only',          socialmate: '✅ Full cross-platform view' },
-  { feature: 'Bulk scheduling',               tiktoknative: '❌',                              socialmate: '✅ Free'                    },
+  { feature: 'Bulk scheduling (text posts)',  tiktoknative: '❌',                              socialmate: '✅ Free'                    },
   { feature: 'Analytics',                     tiktoknative: 'TikTok analytics only',           socialmate: '✅ Cross-platform analytics' },
   { feature: 'Link in bio (SIGIL)',            tiktoknative: '❌',                              socialmate: '✅ Free'                    },
   { feature: 'Clips repurposing',             tiktoknative: '❌',                              socialmate: '✅ Twitch + YouTube clips'   },
@@ -32,19 +32,19 @@ const FAQ = [
   },
   {
     q: 'Why would I use SocialMate instead of TikTok Studio for scheduling?',
-    a: "If TikTok is your only platform, TikTok Studio is fine — it's free and built in. But most TikTok creators also want to cross-post their videos to LinkedIn, Bluesky, Discord, Telegram, Mastodon, and X. With SocialMate, one scheduled post goes to all 8 platforms at once. You also get 15+ AI tools, a TikTok script generator, a bulk scheduler, and a cross-platform content calendar — all from one place.",
+    a: "If TikTok is your only platform, TikTok Studio is fine — it's free and built in. SocialMate helps when you also post somewhere else. TikTok videos go out from SocialMate's TikTok Studio, the same video can go to YouTube from Compose, and your announcements to LinkedIn, Bluesky, Discord, Telegram, Mastodon and X (on Pro) go out from there too. You also get 15+ AI tools, a TikTok script generator, and one calendar for all of it.",
   },
   {
     q: 'Does SocialMate use the official TikTok API?',
-    a: "Yes. SocialMate's TikTok integration uses the official TikTok Content Posting API — Production API approved May 17, 2026. This is the same API used by enterprise tools. Videos publish directly from your SocialMate account to your TikTok profile using the FILE_UPLOAD method. TikTok pulls the video from Supabase storage at publish time.",
+    a: "Yes. SocialMate's TikTok integration uses the official TikTok Content Posting API — Production API approved May 17, 2026. This is the same API used by enterprise tools. Videos publish directly from SocialMate's TikTok Studio to your TikTok profile, with the privacy setting you pick.",
   },
   {
-    q: "Can SocialMate post TikTok videos to other platforms at the same time?",
-    a: "Yes — that's the core advantage over TikTok's native scheduler. When you schedule a TikTok post in SocialMate, you can simultaneously select LinkedIn, Discord, Telegram, Bluesky, Mastodon, and X. One scheduling action, one time selection, all 8 platforms publish together.",
+    q: "Can I put the same video on other platforms too?",
+    a: "Yes, with a second step. TikTok videos go out from TikTok Studio. To post the same clip elsewhere, upload it in Compose: one video can go to YouTube (a vertical clip of up to 3 minutes counts as a Short), LinkedIn, Bluesky, Mastodon, Discord, Telegram and X (on Pro) together. SocialMate takes videos up to 50 MB, and each platform keeps its own limits.",
   },
   {
     q: 'How many TikTok videos can I schedule free?',
-    a: "SocialMate's free plan includes 20 TikTok videos per month. Pro ($8/month) allows 60/month. Agency ($29/month) allows 200/month. TikTok's API has no per-post charge — the cost is only Supabase storage and egress, which SocialMate absorbs.",
+    a: "SocialMate's free plan includes 20 TikTok videos per month. Pro ($8/month) allows 60/month. Agency ($29/month) allows 200/month. TikTok's API has no per-post charge, and posting right away or sending a video to your TikTok drafts is never blocked by the monthly number.",
   },
 ]
 
@@ -82,13 +82,13 @@ export default function VsTikTokNativePage() {
         {/* HERO */}
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-raised border border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated June 2026
+            Updated December 2026
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
             SocialMate vs TikTok&apos;s Native Scheduler
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            TikTok Studio lets you schedule TikTok posts. SocialMate schedules TikTok plus 7 other platforms simultaneously — LinkedIn, Discord, Bluesky, Telegram, Mastodon, and X. Free on all but X.
+            TikTok&apos;s scheduler only posts to TikTok. SocialMate schedules TikTok from its own TikTok Studio, and YouTube, LinkedIn, Discord, Bluesky, Telegram, Mastodon and X from Compose, on one calendar. Free on all but X.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -116,10 +116,10 @@ export default function VsTikTokNativePage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">TikTok + 7 more platforms. One post. Free.</p>
+            <p className="font-extrabold text-lg mb-2">TikTok + 7 more platforms. One dashboard. Free to start.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Official TikTok Production API — fully approved</li>
-              <li>✅ Cross-post to 7 other platforms simultaneously</li>
+              <li>✅ The same video to YouTube and more from Compose</li>
               <li>✅ TikTok script generator (AI-powered, 5 credits)</li>
               <li>✅ 15+ AI tools for content creation</li>
               <li>✅ Full cross-platform content calendar</li>
@@ -155,12 +155,12 @@ export default function VsTikTokNativePage() {
               {
                 n: '1',
                 title: 'Your TikTok audience is on other platforms too',
-                desc: "TikTok has massive reach — but your followers also exist on LinkedIn, Discord, Bluesky, and Telegram. TikTok Studio only posts to TikTok. SocialMate lets you publish the same video content to all 8 platforms in one action, reaching your full audience wherever they are.",
+                desc: "TikTok has massive reach — but your followers also exist on YouTube, LinkedIn, Discord, Bluesky, and Telegram. TikTok Studio only posts to TikTok. SocialMate keeps TikTok in its own studio and lets you post the same clip to YouTube and your other accounts from Compose.",
               },
               {
                 n: '2',
                 title: 'AI tools for TikTok content TikTok Studio does not have',
-                desc: "SocialMate includes a TikTok Script Generator that writes hook, body, and CTA for any topic and duration — 5 credits. Plus 14 other AI tools: hashtag generator, caption writer, content repurposer, and SOMA which writes your entire week of content automatically. TikTok Studio has none of these.",
+                desc: "SocialMate includes a TikTok Script Generator that writes hook, body, and CTA for any topic and duration — 5 credits. Plus other AI tools like a hashtag generator, caption writer and content repurposer. SOMA, on Pro, writes a week of text posts for your other platforms. TikTok Studio has none of these.",
               },
               {
                 n: '3',
@@ -169,8 +169,8 @@ export default function VsTikTokNativePage() {
               },
               {
                 n: '4',
-                title: 'Bulk scheduling + SOMA automation',
-                desc: "TikTok Studio lets you schedule one video at a time. SocialMate's bulk scheduler lets you upload and schedule dozens of posts at once. SOMA's Autopilot mode generates and schedules a full week of TikTok content automatically, so your channel keeps posting even when you're not working.",
+                title: 'Queue the posts around every video',
+                desc: "SocialMate's bulk scheduler loads a month of text posts from a spreadsheet, so the announcements around each video are queued ahead. SOMA, on Pro, can write that week of posts from your own notes. TikTok videos themselves are scheduled one at a time in TikTok Studio.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-raised border border-edge rounded-2xl hover:border-edge transition-all">
@@ -201,7 +201,7 @@ export default function VsTikTokNativePage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Schedule TikTok + 7 other platforms — free</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            Official TikTok Production API. Plus LinkedIn, Discord, Telegram, Bluesky, Mastodon, and X. 15+ AI tools. No credit card required.
+            Official TikTok Production API. Plus YouTube, LinkedIn, Discord, Telegram, Bluesky, Mastodon, and X. 15+ AI tools. No credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-amber/10 text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

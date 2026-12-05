@@ -30,7 +30,7 @@ const COMING_PLATFORMS = SOON_PLATFORMS
 const PAIN_POINTS = [
   {
     before: 'Open TikTok. Post. Open X. Post. Open LinkedIn. Post. Open Bluesky. Post. 45 minutes gone.',
-    after:  'Write once. Post to all 8 platforms in 30 seconds. One compose window.',
+    after:  'Write once and send it to Bluesky, LinkedIn, Mastodon, Discord and Telegram together. Videos go to YouTube and TikTok from the same app.',
     icon:   Clock,
   },
   {
@@ -53,13 +53,13 @@ const PAIN_POINTS = [
 const FEATURES = [
   {
     title: '8 Platforms, One Dashboard',
-    desc:  'Bluesky, TikTok, YouTube, LinkedIn, Discord, Telegram and Mastodon free, plus X on Pro. Write once, publish everywhere. No switching apps.',
+    desc:  'Bluesky, TikTok, YouTube, LinkedIn, Discord, Telegram and Mastodon free, plus X on Pro. Text posts go out together from Compose, videos to YouTube and TikTok from the same app.',
     icon:  Satellite,
     badge: 'Free',
   },
   {
     title: 'SOMA — AI Content OS',
-    desc:  'Tell SOMA your niche and voice. It generates a full week of platform-native posts automatically — TikTok hooks, LinkedIn thoughts, X threads. Done.',
+    desc:  'Tell SOMA your niche and voice. It generates a full week of platform-native posts automatically — LinkedIn thoughts, X threads, Discord updates. Done.',
     icon:  Zap,
     badge: 'Pro',
   },

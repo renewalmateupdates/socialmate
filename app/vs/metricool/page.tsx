@@ -171,7 +171,7 @@ export default function VsMetricoolPage() {
               {
                 n: '4',
                 title: 'Bulk scheduling and RSS import are not paid features here',
-                desc: 'Metricool locks bulk scheduling and RSS import to paid plans. On SocialMate, both are free. Upload a month of content at once and auto-pull from any RSS feed without paying a cent.',
+                desc: 'Metricool locks bulk scheduling and RSS import to paid plans. On SocialMate, both are free. Upload a month of content at once and import posts from any RSS feed without paying a cent.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

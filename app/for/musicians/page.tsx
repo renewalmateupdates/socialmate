@@ -72,9 +72,9 @@ const FEATURES = [
   },
   {
     title: 'SOMA AI Generates Your Captions',
-    desc:  "Tell SOMA your sound, your story, and your audience — it generates platform-specific captions for TikTok hooks, Bluesky threads, and announcement posts that actually sound like you.",
+    desc:  "Tell SOMA your sound, your story, and your audience — it generates posts for Bluesky, LinkedIn, Discord and more: release announcements, countdowns and fan updates that actually sound like you.",
     icon:  Bot,
-    badge: 'Free',
+    badge: 'Pro',
   },
   {
     title: 'Evergreen Content Recycling',

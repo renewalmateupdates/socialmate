@@ -64,7 +64,7 @@ const FEATURES = [
     title: 'SOMA AI Writes Cause-Based Content',
     desc:  'Tell SOMA your mission and audience — it generates donation ask posts, volunteer recruitment content, awareness campaign posts, and impact stories that align with your cause.',
     icon:  Bot,
-    badge: 'Free',
+    badge: 'Pro',
   },
   {
     title: 'SM-Give: 2% of Revenue Goes to Charity',

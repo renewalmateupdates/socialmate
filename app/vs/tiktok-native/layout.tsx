@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: "SocialMate vs TikTok's Native Scheduler (2026) — Full Comparison",
-  description: "TikTok's native scheduler only posts to TikTok. SocialMate schedules TikTok plus 7 other platforms — Discord, LinkedIn, Bluesky, and more — with AI tools and analytics. Free.",
+  description: "TikTok's native scheduler only posts to TikTok. SocialMate schedules TikTok plus 7 other platforms — YouTube, Discord, LinkedIn, Bluesky and more — with AI tools and analytics. Free.",
   openGraph: {
     title:       "SocialMate vs TikTok's Native Scheduler (2026)",
-    description: "TikTok's own scheduler is TikTok-only. SocialMate schedules TikTok alongside LinkedIn, Discord, Telegram, Bluesky, Mastodon, and X — all from one dashboard. Free on all but X.",
+    description: "TikTok's own scheduler is TikTok-only. SocialMate schedules TikTok alongside YouTube, LinkedIn, Discord, Telegram, Bluesky, Mastodon, and X — all from one dashboard. Free on all but X.",
     url:         'https://socialmate.studio/vs/tiktok-native',
     images:      OG_IMAGES,
   },

@@ -143,7 +143,7 @@ const FEATURE_CATEGORIES = [
         icon: Rss,
         credits: 'Free',
         proOnly: false,
-        what: 'Pull posts from any RSS or Atom feed and turn them into scheduled social posts in one click.',
+        what: 'Pull posts from any RSS or Atom feed into drafts you can edit and schedule.',
         how: 'Paste any RSS feed URL — blog posts, podcasts, YouTube channels, newsletters. Select which items to import and they save as drafts ready to edit and schedule.',
       },
       {

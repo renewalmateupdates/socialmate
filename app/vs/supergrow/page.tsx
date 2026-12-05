@@ -37,7 +37,7 @@ export default function VsSupergrowPage() {
         'You ghostwrite for executives and want an organization dashboard and Slack notifications (Teams).',
       ]}
       weWin={[
-        { title: 'More than LinkedIn', desc: 'Post the same update to LinkedIn, X, Bluesky, Mastodon, Discord and Telegram at once, and TikTok video from TikTok Studio.' },
+        { title: 'More than LinkedIn', desc: 'Post the same update to LinkedIn, X, Bluesky, Mastodon, Discord and Telegram at once, plus video to TikTok (from TikTok Studio) and YouTube.' },
         { title: 'Free, then $8', desc: `Supergrow has no free plan and starts at $39 a month for one account. SocialMate's free plan covers ${SM.freePosts} posts a month, and Pro is $${SM.proPrice} with ${SM.proSeats} seats.` },
         { title: 'A team for $29', desc: `Supergrow Teams is $199 a month for 5 accounts. SocialMate Agency is $${SM.agencyPrice} a month with ${SM.agencySeats} seats and 5 client workspaces.` },
       ]}

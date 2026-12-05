@@ -175,7 +175,7 @@ export default function VsTalkwalkerPage() {
               {
                 n: '4',
                 title: 'SOMA generates the content Talkwalker helps you find ideas for',
-                desc: "Talkwalker can surface trending topics in your niche. SOMA actually writes the content. Define your brand context, connect your platforms — and SOMA generates a full week of platform-native posts automatically. LinkedIn updates, Discord announcements, TikTok hooks — all created from one ingestion run. Combine SM Radar's insights with SOMA's generation and you have a full content pipeline without an enterprise budget.",
+                desc: "Talkwalker can surface trending topics in your niche. SOMA actually writes the content. Define your brand context, connect your platforms — and SOMA generates a full week of platform-native posts automatically. LinkedIn updates, Discord announcements, Bluesky posts — all created from one ingestion run. Combine SM Radar's insights with SOMA's generation and you have a full content pipeline without an enterprise budget.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

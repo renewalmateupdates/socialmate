@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',          socialpilot: '$25.50/month (annual)', socialmate: '$0 — free forever'       },
   { feature: 'Free plan',               socialpilot: '❌ None',                socialmate: '✅ Free forever'         },
   { feature: 'Users on base plan',      socialpilot: '1 user',                socialmate: '2 users free'            },
-  { feature: 'Accounts on base plan',   socialpilot: '10 accounts',           socialmate: 'No hard cap (free tier)' },
+  { feature: 'Accounts on base plan',   socialpilot: '10 accounts',           socialmate: '1 per platform (free tier)' },
   { feature: 'Pricing model',           socialpilot: 'Per user tiered',       socialmate: 'Flat rate'               },
   { feature: 'Discord support',         socialpilot: '❌',                     socialmate: '✅'                      },
   { feature: 'Telegram support',        socialpilot: '❌',                     socialmate: '✅'                      },

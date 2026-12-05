@@ -44,7 +44,7 @@ const FAQ = [
   },
   {
     q: 'Can I import RSS feeds on SocialMate for free?',
-    a: 'Yes. RSS import is available on SocialMate\'s free tier. On Publer, RSS feed automation is locked to paid plans. If you want to auto-share blog posts or podcast episodes, SocialMate handles it without upgrading.',
+    a: 'Yes. RSS import is available on SocialMate\'s free tier. On Publer, RSS feed automation is locked to paid plans. If you want to share blog posts or podcast episodes, import them from your feed and schedule them without upgrading.',
   },
 ]
 

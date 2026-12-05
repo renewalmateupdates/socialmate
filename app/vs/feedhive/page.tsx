@@ -200,7 +200,7 @@ export default function VsFeedHivePage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">7 platforms. 15+ AI tools. Free forever.</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate covers everything FeedHive does — plus Discord, Telegram, Mastodon, Bluesky, TikTok, and SOMA. No credit card required.
+            Discord, Telegram, Mastodon, Bluesky, TikTok and YouTube, plus SOMA on Pro. No credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

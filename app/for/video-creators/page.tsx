@@ -32,7 +32,7 @@ const PAIN_POINTS = [
   {
     icon: Clapperboard,
     problem: 'Managing TikTok, Twitter, and Discord separately for every video upload — three tabs, three captions, three times the effort.',
-    solution: 'One dashboard for all 8 platforms. Post the video from TikTok Studio, then share it to Discord, Bluesky and LinkedIn together from Compose.',
+    solution: 'One dashboard for all 8 platforms. Post the video from TikTok Studio, then upload it once in Compose for YouTube, Discord, Bluesky and LinkedIn together.',
   },
   {
     icon: PenLine,
@@ -58,7 +58,7 @@ const FEATURES = [
   },
   {
     title: 'Clips Studio (Twitch + YouTube)',
-    desc:  'Browse your Twitch clips via OAuth or paste a YouTube channel URL — no API key needed. Pick any clip and schedule a post about it in one click.',
+    desc:  'Browse your Twitch clips via OAuth or paste a YouTube channel URL — no API key needed. Pick any clip and it opens in Compose with the title and link, ready to schedule.',
     icon:  Gamepad2,
     live:  true,
     badge: 'Live now',
@@ -85,7 +85,7 @@ const FEATURES = [
   },
   {
     title: 'Cross-Platform Posting',
-    desc:  'Post to all 8 live platforms simultaneously — TikTok, YouTube, X/Twitter, Bluesky, Mastodon, Discord, Telegram, LinkedIn. Per-platform previews show exactly how each post will look.',
+    desc:  'Upload a video once in Compose and send it to YouTube, X, Bluesky, Mastodon, Discord, Telegram and LinkedIn together (X needs Pro). TikTok videos go out from TikTok Studio. Per-platform previews show how each post will look.',
     icon:  Rocket,
     live:  true,
     badge: 'Live now',
@@ -138,8 +138,12 @@ const PRICING = [
 
 const FAQ = [
   {
+    q: 'Can I schedule YouTube videos and Shorts?',
+    a: `Yes, free on every plan. Upload an MP4 or MOV of up to 50 MB in Compose, tick YouTube, add a title, answer the made-for-kids question and pick a time. A vertical or square video of up to 3 minutes becomes a Short. SocialMate sends up to ${YOUTUBE_UPLOADS_PER_DAY} uploads a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month per account.`,
+  },
+  {
     q: 'What video platforms does SocialMate support?',
-    a: 'TikTok is live with Production API approval (May 2026) — free for all users, up to 20 videos/month on the free plan, 60 on Pro, and 200 on Agency. Clips Studio lets you browse and schedule from Twitch (OAuth) and YouTube (channel URL, no API needed). You can also upload videos to YouTube from Compose, up to 30 a month (3 a day). Instagram is not available yet.',
+    a: 'TikTok is live with Production API approval (May 2026) — free for all users, up to 20 videos/month on the free plan, 60 on Pro, and 200 on Agency. Clips Studio lets you browse and schedule from Twitch (OAuth) and YouTube (channel URL, no API needed). You can also upload videos and Shorts to YouTube from Compose. Instagram is not available yet.',
   },
   {
     q: 'Can I schedule TikTok videos for free?',

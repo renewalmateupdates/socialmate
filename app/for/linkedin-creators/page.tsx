@@ -75,7 +75,7 @@ const PAIN_POINTS = [
   },
   {
     before: 'LinkedIn, Bluesky, and X all need separate posting sessions.',
-    after:  'Write once. Schedule to all 8 platforms simultaneously.',
+    after:  'Write once. Schedule LinkedIn, Bluesky, Mastodon, Discord and Telegram together (X on Pro).',
     icon: Rocket,
   },
   {
@@ -215,7 +215,7 @@ const FAQ = [
   },
   {
     q: 'What other platforms can I post to at the same time?',
-    a: 'All 8 live platforms: LinkedIn, Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, and YouTube. Write once, schedule everywhere in one compose window.',
+    a: 'Bluesky, Mastodon, Discord and Telegram from the same compose window, and X on Pro. A video post can go to YouTube from there too, and TikTok videos go out from TikTok Studio.',
   },
 ]
 

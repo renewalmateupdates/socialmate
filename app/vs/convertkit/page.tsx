@@ -36,7 +36,7 @@ const FAQ = [
   },
   {
     q: 'What makes SocialMate better for social media than ConvertKit?',
-    a: "SocialMate is purpose-built for social: bulk scheduling, 15+ AI writing tools, competitor tracking, post analytics, team collaboration, content repurposing, and cross-posting to 8 platforms in one click. ConvertKit does none of this — it is an email-first product.",
+    a: "SocialMate is purpose-built for social: bulk scheduling, 15+ AI writing tools, competitor tracking, post analytics, team collaboration, content repurposing, and cross-posting to 8 platforms from one dashboard (X needs Pro). ConvertKit does none of this — it is an email-first product.",
   },
 ]
 
@@ -106,7 +106,7 @@ export default function VsConvertkitPage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Social-first. 8 platforms, 7 free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Schedule to 8 platforms in one click</li>
+              <li>✅ Schedule to 8 platforms from one dashboard (X needs Pro)</li>
               <li>✅ 15+ AI writing and content tools</li>
               <li>✅ Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn</li>
               <li>✅ SIGIL link in bio — free, no branding</li>

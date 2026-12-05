@@ -30,7 +30,7 @@ const COMING_PLATFORMS = SOON_PLATFORMS
 const PAIN_POINTS = [
   {
     before: 'Spend 4 hours writing a post. Spend another hour promoting it across 6 apps. Exhausted.',
-    after:  'Write. Publish. SocialMate handles the promotion — all 8 platforms, scheduled automatically.',
+    after:  'Write. Publish. Import the post from your feed and schedule the promotion from one calendar.',
     icon:   Frown,
   },
   {
@@ -45,15 +45,15 @@ const PAIN_POINTS = [
   },
   {
     before: 'Post goes live. Twitter, LinkedIn, Bluesky, Discord — all manual. Takes 45 minutes.',
-    after:  'Paste your RSS feed once. Every new post auto-schedules to all platforms.',
+    after:  'Import it from your RSS feed, tick your platforms, and schedule one post to all of them.',
     icon:   Rocket,
   },
 ]
 
 const FEATURES = [
   {
-    title: 'RSS Import — Blog to Social, Automatically',
-    desc:  'Paste your blog RSS or Atom feed URL once. Every new post you publish automatically gets queued for social media promotion across all your connected platforms.',
+    title: 'RSS Import — Blog to Drafts',
+    desc:  'Paste your blog RSS or Atom feed URL, pick the posts you want to promote, and each one is saved as a draft with its title, summary and link.',
     icon:  Satellite,
     badge: 'Free',
   },
@@ -65,7 +65,7 @@ const FEATURES = [
   },
   {
     title: 'SOMA — Blog Repurposing on Autopilot',
-    desc:  'Upload your post or share your RSS. SOMA generates a full week of content from your blog: quotes, key points, questions, angles, teasers — platform-native for each channel. Run it once a week.',
+    desc:  'Give SOMA your post as a doc or pasted text. It generates a full week of content from your blog: quotes, key points, questions, angles, teasers — platform-native for each channel. Run it once a week.',
     icon:  Zap,
     badge: 'Pro',
   },
@@ -125,11 +125,11 @@ const PRICING = [
 const FAQ = [
   {
     q: 'How does the RSS import work?',
-    a: 'Go to your SocialMate dashboard and paste your blog\'s RSS or Atom feed URL (usually yourblog.com/feed or yourblog.com/rss). SocialMate polls it regularly and when it finds a new post, it creates a draft scheduled post in your queue — ready for you to review or auto-publish.',
+    a: 'Open RSS Import, paste your blog\'s RSS or Atom feed URL (usually yourblog.com/feed or yourblog.com/rss), and pick the posts you want. Each one is saved as a draft with its title, summary and link, ready to edit and schedule. Importing is something you start; nothing posts on its own.',
   },
   {
-    q: 'Can I customize the auto-generated social posts from RSS?',
-    a: 'Yes. Each RSS-imported post becomes a draft you can edit before it goes out. You can also let AI generate a fresh caption from the post title and summary.',
+    q: 'Can I edit posts imported from RSS?',
+    a: 'Yes. Each imported post is a draft you can edit before it goes out. You can also have AI write a fresh caption from the title and summary.',
   },
   {
     q: 'Does Bluesky actually get blog traffic?',
@@ -209,12 +209,12 @@ export default function BloggersPage() {
               <div className="text-center sm:text-left flex-1">
                 <p className="text-xs font-bold text-ink-muted uppercase tracking-widest mb-3">RSS Import</p>
                 <h2 className="text-xl sm:text-2xl font-extrabold mb-3">
-                  Paste your blog URL.<br />Get automatic social posts.
+                  Paste your feed URL.<br />Get drafts ready to schedule.
                 </h2>
                 <p className="text-ink-body text-sm leading-relaxed mb-4">
-                  SocialMate monitors your RSS feed. When you publish a new post,
-                  it automatically creates scheduled social media posts across all your
-                  connected platforms. No setup. No manual work. Just blog.
+                  Pick the posts you want to promote from your RSS or Atom feed.
+                  SocialMate saves each one as a draft with its title, summary and link,
+                  and you choose the platforms and the time.
                 </p>
                 <Link href="/signup"
                   className="inline-block bg-raised hover:bg-raised text-ink-high font-bold px-6 py-3 rounded-xl text-sm transition-all">
@@ -230,7 +230,7 @@ export default function BloggersPage() {
                 <p className="text-xs flex items-center gap-1.5"><PlatformGlyph id="linkedin" size={12} /> LinkedIn ✓</p>
                 <p className="text-xs flex items-center gap-1.5"><PlatformGlyph id="discord" size={12} /> Discord ✓</p>
                 <p className="text-xs mb-4 flex items-center gap-1.5"><PlatformGlyph id="telegram" size={12} /> Telegram ✓</p>
-                <p className="text-jade text-xs font-bold">✓ Auto-scheduled</p>
+                <p className="text-jade text-xs font-bold">✓ Saved to Drafts</p>
               </div>
             </div>
           </div>

@@ -11,7 +11,7 @@ import { CalendarDays, ClipboardList, PenLine, RefreshCw } from 'lucide-react'
 type Tone = 'Educational' | 'Inspirational' | 'Entertaining' | 'Promotional' | 'Mixed'
 type Goal = 'Grow followers' | 'Drive website traffic' | 'Build community' | 'Sell products' | 'Build authority'
 
-const ALL_PLATFORMS = ['Bluesky', 'Discord', 'TikTok', 'LinkedIn', 'X / Twitter', 'Mastodon', 'Telegram']
+const ALL_PLATFORMS = ['Bluesky', 'Discord', 'TikTok', 'YouTube', 'LinkedIn', 'X / Twitter', 'Mastodon', 'Telegram']
 const TONES: Tone[] = ['Educational', 'Inspirational', 'Entertaining', 'Promotional', 'Mixed']
 const GOALS: Goal[] = ['Grow followers', 'Drive website traffic', 'Build community', 'Sell products', 'Build authority']
 

@@ -296,7 +296,7 @@ export const AUDIENCES: Audience[] = [
       { icon: 'repeat', title: 'Reminders that rotate', body: 'Campaign mode cycles your tier perks, goals and join link on the days and times you choose until an end date.' },
       { icon: 'users', title: 'Announce in your patron Discord', body: 'Post announcements to your Discord server through the SocialMate bot, at the time you pick.' },
       { icon: 'radio', title: 'Go-live alerts', body: 'If you stream on Twitch, SocialMate posts your alert when you go live, once per stream.' },
-      { icon: 'send', title: 'One post, every platform', body: 'Send the same update everywhere at once instead of copying it around.' },
+      { icon: 'send', title: 'One post, many platforms', body: 'Send the same update to your connected text platforms at once instead of copying it around.' },
     ],
     steps: [
       'Create a free SocialMate account.',
@@ -323,20 +323,20 @@ export const AUDIENCES: Audience[] = [
   {
     slug: 'clippers',
     title: 'Free Scheduler for Twitch Clippers and Clip Channels',
-    description: 'Find the top clips on any public Twitch channel, schedule clip posts to X, Bluesky, Discord and more, and post clip videos to TikTok, across several channels. Free plan included; X needs Pro.',
+    description: 'Find the top clips on any public Twitch channel, schedule clip posts to X, Bluesky, Discord and more, and post clip videos to TikTok and YouTube, across several channels. Free plan included; X needs Pro.',
     eyebrow: 'For clippers and clip channels',
     h1: 'Find clips and schedule clip posts, free',
     answer: 'SocialMate shows the most-viewed clips on any public Twitch channel and turns one into a scheduled post with the clip link, for X, Bluesky, Mastodon, Discord, Telegram and LinkedIn. Clip videos you edit yourself go to TikTok through TikTok Studio and to YouTube from Compose, posted or scheduled. Paid plans connect several accounts on each platform, so one queue can run several clip channels.',
     features: [
       { icon: 'radio', title: 'Clips from any Twitch channel', body: 'Search a public Twitch channel and see its 20 most-viewed clips with thumbnails. The free plan includes 100 channel lookups a month, Pro 1,000.' },
       { icon: 'calendar', title: 'One click to a post', body: 'Pick a clip and Compose opens with its title and link filled in. Add your caption, choose platforms and a time.' },
-      { icon: 'send', title: 'Clip videos to TikTok', body: 'Upload a clip you edited and post it to TikTok publicly, or schedule it. The free plan includes 20 TikTok videos a month.' },
+      { icon: 'send', title: 'Clip videos to TikTok and Shorts', body: 'Upload a clip you edited to TikTok publicly, or to YouTube as a Short, now or on a schedule. The free plan includes 20 TikTok videos a month.' },
       { icon: 'sparkles', title: 'Trim and caption in the browser', body: 'Creator Studio trims a video, adds a caption on top and exports it, or makes a short GIF, without installing anything.' },
       { icon: 'users', title: 'Several channels, one queue', body: 'Pro connects up to 5 accounts on each platform and Agency up to 10, so each clip channel keeps its own account and one calendar shows them all.' },
     ],
     steps: [
       'Create a free SocialMate account.',
-      'Connect the accounts you post clips from, like X, Bluesky, Discord or TikTok.',
+      'Connect the accounts you post clips from, like X, Bluesky, Discord, TikTok or YouTube.',
       'Open Clips, search a Twitch channel and pick a clip.',
       'Write the caption, choose platforms and a time, then check the Queue.',
     ],
@@ -346,7 +346,7 @@ export const AUDIENCES: Audience[] = [
       'It does not post new clips on its own; you pick every one. Instagram Reels and Reddit are not available. A vertical clip of up to 3 minutes sent to YouTube becomes a Short. Posting to X needs the Pro plan.',
     ],
     faq: [
-      { q: 'Is there a free tool for Twitch clippers?', a: 'Yes. SocialMate\'s free plan includes 100 Twitch channel lookups a month and up to 250 scheduled posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus 20 TikTok videos. X needs Pro, $8 a month.' },
+      { q: 'Is there a free tool for Twitch clippers?', a: 'Yes. SocialMate\'s free plan includes 100 Twitch channel lookups a month and up to 250 scheduled posts a month to Bluesky, Discord, Telegram, Mastodon, LinkedIn and YouTube (up to 30 videos), plus 20 TikTok videos. X needs Pro, $8 a month.' },
       { q: 'Can SocialMate post new clips automatically?', a: 'No. You choose each clip, so nothing goes out under your name that you did not pick.' },
       { q: 'Can I post the same clip to TikTok and X?', a: 'Yes, in two steps: the link post goes out from Compose, and the video goes to TikTok from TikTok Studio.' },
       { q: 'Can I run more than one clip channel?', a: 'Yes. The free plan connects 1 account per platform, Pro up to 5 and Agency up to 10.' },
@@ -360,7 +360,7 @@ export const AUDIENCES: Audience[] = [
   {
     slug: 'vtubers',
     title: 'Free Post Scheduler and Go-Live Alerts for VTubers',
-    description: 'Schedule stream announcements, post a go-live alert the moment your Twitch stream starts, and share clips on X, Bluesky, Discord and TikTok. Free plan included; X needs Pro.',
+    description: 'Schedule stream announcements, post a go-live alert the moment your Twitch stream starts, and share clips on X, Bluesky, Discord, TikTok and YouTube. Free plan included; X needs Pro.',
     eyebrow: 'For VTubers',
     h1: 'Schedule your stream posts and go-live alerts, free',
     answer: 'SocialMate schedules your stream announcements to X, Bluesky, Discord, Telegram, Mastodon and LinkedIn, posts an alert when your Twitch stream starts, and sends clip videos to TikTok and YouTube. Write the week\'s posts in one sitting and get back to your model and your stream. The free plan covers 250 posts a month; X needs Pro.',
@@ -383,7 +383,7 @@ export const AUDIENCES: Audience[] = [
       'Instagram and Reddit are not available. YouTube takes video uploads, not community posts or streams. Posting to X needs the Pro plan.',
     ],
     faq: [
-      { q: 'Is there a free scheduler for VTubers?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok videos. X needs Pro, $8 a month.' },
+      { q: 'Is there a free scheduler for VTubers?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok and YouTube videos. X needs Pro, $8 a month.' },
       { q: 'Can it post when I go live?', a: 'Yes, for Twitch. The free plan includes one go-live alert, Pro up to 5 and Agency up to 10.' },
       { q: 'Can my mod post for me without my password?', a: 'Yes. Invite them as an Editor. They schedule to your connected accounts from their own login.' },
     ],
@@ -477,7 +477,7 @@ export const AUDIENCES: Audience[] = [
       { icon: 'calendar', title: 'New work, on time', body: 'Queue a post for every finished piece, chapter or episode, timed for when your audience is online.' },
       { icon: 'repeat', title: 'Shop and commission reminders', body: 'Campaign mode rotates your shop items, commission status and support link on the days you choose until an end date.' },
       { icon: 'users', title: 'Your Discord, kept in the loop', body: 'Announce drops in your Discord server through the SocialMate bot, at the time you pick.' },
-      { icon: 'send', title: 'One post, every platform', body: 'Send the same update everywhere at once instead of copying it seven times.' },
+      { icon: 'send', title: 'One post, many platforms', body: 'Send the same update, picture and all, to Bluesky, Mastodon, Discord and your other platforms at once.' },
     ],
     steps: [
       'Create a free SocialMate account.',
@@ -491,7 +491,7 @@ export const AUDIENCES: Audience[] = [
       'Instagram, Facebook and Pinterest are not available. Posting to X needs the Pro plan.',
     ],
     faq: [
-      { q: 'Is there a free scheduler for Ko-fi creators?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok videos. X needs Pro, $8 a month.' },
+      { q: 'Is there a free scheduler for Ko-fi creators?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok and YouTube videos. X needs Pro, $8 a month.' },
       { q: 'Can SocialMate post to my Ko-fi page?', a: 'No. It schedules the posts on other platforms that send people to your page.' },
       { q: 'Can I keep a "commissions open" post going every week?', a: 'Yes. Campaign mode repeats up to 20 messages on the days you choose, for up to 26 weeks.' },
     ],
@@ -510,13 +510,13 @@ export const AUDIENCES: Audience[] = [
     answer: 'SocialMate schedules your build progress, photo sets and convention plans to Bluesky, X, Mastodon, Discord, Telegram and LinkedIn, and posts videos to TikTok and YouTube. Write a week of posts after a shoot and they go out while you sew. The free plan covers 250 posts a month; X needs Pro.',
     features: [
       { icon: 'image', title: 'Photo posts', body: 'Attach photos to a post and send it to Bluesky, X, Mastodon, Discord and Telegram at once.' },
-      { icon: 'send', title: 'Transformation videos to TikTok', body: 'Upload a video and post it to TikTok publicly, or schedule it. The free plan includes 20 TikTok videos a month.' },
+      { icon: 'send', title: 'Transformation videos to TikTok and YouTube', body: 'Upload a video to TikTok publicly or to YouTube, now or on a schedule. The free plan includes 20 TikTok videos a month.' },
       { icon: 'repeat', title: 'Con countdowns', body: 'Campaign mode rotates "see you at the con" posts, your panel time and your shop link until the event ends.' },
       { icon: 'calendar', title: 'Build progress, spaced out', body: 'Queue a build log over several days instead of dumping it all at once.' },
     ],
     steps: [
       'Create a free SocialMate account.',
-      'Connect Bluesky, X, TikTok or your Discord server.',
+      'Connect Bluesky, X, TikTok, YouTube or your Discord server.',
       'Write a post, attach photos and pick a time.',
       'Check the Calendar to see the week laid out.',
     ],
@@ -526,7 +526,7 @@ export const AUDIENCES: Audience[] = [
       'Posting to X needs the Pro plan.',
     ],
     faq: [
-      { q: 'Is there a free scheduler for cosplayers?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus 20 TikTok videos. X needs Pro, $8 a month.' },
+      { q: 'Is there a free scheduler for cosplayers?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus 20 TikTok videos and YouTube uploads. X needs Pro, $8 a month.' },
       { q: 'Does it post to Instagram?', a: 'Not yet. Instagram needs Meta\'s app review, which SocialMate has not passed yet. It posts to Bluesky, X, TikTok, YouTube, Mastodon, Discord, Telegram and LinkedIn.' },
       { q: 'Can I schedule a TikTok video?', a: 'Yes. Upload it in TikTok Studio, pick the privacy and the time, and it posts on schedule.' },
     ],
@@ -579,12 +579,12 @@ export const AUDIENCES: Audience[] = [
     description: 'Schedule art posts, commission openings and shop drops to Bluesky, X, Mastodon, Discord, Telegram, TikTok and YouTube. Free plan included; X needs Pro.',
     eyebrow: 'For artists and illustrators',
     h1: 'Schedule your art posts, free',
-    answer: 'SocialMate schedules your finished pieces, works in progress and commission openings to Bluesky, X, Mastodon, Discord, Telegram and LinkedIn, and posts process videos to TikTok. Post when your audience is awake, not when you finally put the pen down. The free plan covers 250 posts a month; X needs Pro.',
+    answer: 'SocialMate schedules your finished pieces, works in progress and commission openings to Bluesky, X, Mastodon, Discord, Telegram and LinkedIn, and posts process videos to TikTok and YouTube. Post when your audience is awake, not when you finally put the pen down. The free plan covers 250 posts a month; X needs Pro.',
     features: [
       { icon: 'image', title: 'Image posts everywhere', body: 'Attach your art and send it to Bluesky, X, Mastodon, Discord and Telegram at once.' },
       { icon: 'clock', title: 'Post while you sleep', body: 'Schedule for the hours your followers are online, in any time zone.' },
       { icon: 'repeat', title: 'Commissions open, on repeat', body: 'Campaign mode rotates your commission sheet, shop link and slot count until you close them.' },
-      { icon: 'send', title: 'Process videos to TikTok', body: 'Upload a speedpaint or timelapse and post it to TikTok publicly, or schedule it.' },
+      { icon: 'send', title: 'Process videos to TikTok and Shorts', body: 'Upload a speedpaint or timelapse to TikTok publicly, or to YouTube as a Short, now or on a schedule.' },
     ],
     steps: [
       'Create a free SocialMate account.',
@@ -598,7 +598,7 @@ export const AUDIENCES: Audience[] = [
       'Posting to X needs the Pro plan.',
     ],
     faq: [
-      { q: 'Is there a free scheduler for artists on Bluesky?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Mastodon, Discord, Telegram and LinkedIn, plus TikTok videos. X needs Pro, $8 a month.' },
+      { q: 'Is there a free scheduler for artists on Bluesky?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Mastodon, Discord, Telegram and LinkedIn, plus TikTok and YouTube videos. X needs Pro, $8 a month.' },
       { q: 'Can I post the same piece to Bluesky and Mastodon at once?', a: 'Yes. Pick both in Compose and the image goes to each.' },
       { q: 'Does it post to Instagram or Pinterest?', a: 'Not yet. Instagram needs Meta\'s app review, and Pinterest did not approve SocialMate\'s application.' },
     ],
@@ -831,7 +831,7 @@ export const AUDIENCES: Audience[] = [
       { icon: 'thread', title: 'Devlogs as real threads', body: 'Post a devlog as a thread to Bluesky, Mastodon or X right away, each part replying to the one before.' },
       { icon: 'users', title: 'Your Discord community', body: 'Post patch notes and playtest calls to your Discord server through the SocialMate bot, at the time you pick.' },
       { icon: 'repeat', title: 'Wishlist reminders that rotate', body: 'Campaign mode rotates your store link, trailer and a new screenshot on the days you choose until launch day.' },
-      { icon: 'send', title: 'Gameplay clips to TikTok', body: 'Upload a clip and post it to TikTok publicly, or schedule it. The free plan includes 20 TikTok videos a month.' },
+      { icon: 'send', title: 'Gameplay clips to TikTok and YouTube', body: 'Upload a clip to TikTok publicly or to YouTube, now or on a schedule. The free plan includes 20 TikTok videos a month.' },
     ],
     steps: [
       'Create a free SocialMate account.',
@@ -845,7 +845,7 @@ export const AUDIENCES: Audience[] = [
       'Posting to X needs the Pro plan.',
     ],
     faq: [
-      { q: 'Is there a free social media scheduler for indie game developers?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Mastodon, Discord, Telegram and LinkedIn, plus 20 TikTok videos. X needs Pro, $8 a month.' },
+      { q: 'Is there a free social media scheduler for indie game developers?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Mastodon, Discord, Telegram and LinkedIn, plus 20 TikTok videos and YouTube uploads. X needs Pro, $8 a month.' },
       { q: 'Can I schedule #screenshotsaturday posts?', a: 'Yes. Write the post with your screenshot and the tag, pick Saturday and a time, and it goes out on its own.' },
       { q: 'Does it post to game development Mastodon servers?', a: 'Yes. It posts to any Mastodon instance you have an account on.' },
     ],
@@ -1038,21 +1038,21 @@ export const AUDIENCES: Audience[] = [
   {
     slug: 'esports-teams',
     title: 'Social Media Scheduler for Esports Teams and Gaming Communities',
-    description: 'Schedule match-day posts to X, Bluesky and TikTok and announcements to your Discord server and Telegram, with start times in every fan\'s time zone. Free plan included; X needs Pro.',
+    description: 'Schedule match-day posts to X and Bluesky, highlights to TikTok and YouTube, and announcements to Discord and Telegram, with start times in every fan\'s time zone. Free plan included; X needs Pro.',
     eyebrow: 'For esports teams and gaming communities',
     h1: 'Match day, posted on time everywhere',
-    answer: 'SocialMate schedules your match announcements, roster news and results to X, Bluesky, Mastodon and TikTok, and to your Discord server and Telegram channel, from one place. Discord timestamps show start times in each fan\'s own time zone. The free plan covers 250 posts a month and 2 seats; X needs Pro.',
+    answer: 'SocialMate schedules your match announcements, roster news and results to X, Bluesky, Mastodon and TikTok, highlight videos to YouTube, and to your Discord server and Telegram channel, from one place. Discord timestamps show start times in each fan\'s own time zone. The free plan covers 250 posts a month and 2 seats; X needs Pro.',
     features: [
       { icon: 'calendar', title: 'Match day, planned ahead', body: 'Schedule the hype post, the lineup and the start-time reminder before the match, so your team can focus on playing.' },
       { icon: 'users', title: 'Your Discord server', body: 'Announcements go to the channel you pick through the SocialMate bot, with images.' },
       { icon: 'clock', title: 'Start times for every region', body: 'The free Discord timestamp generator shows match times in each fan\'s own time zone.' },
-      { icon: 'send', title: 'Clips to TikTok', body: 'Upload a highlight in TikTok Studio and post it now or schedule it.' },
+      { icon: 'send', title: 'Clips to TikTok and YouTube', body: 'Upload a highlight in TikTok Studio, or to YouTube from Compose, and post it now or schedule it.' },
       { icon: 'reply', title: 'Seats for your social team', body: 'The free plan has 2 seats, Pro 5 and Agency 15, and owners can approve teammates\' posts on Pro and Agency.' },
     ],
     steps: [
       'Create a free SocialMate account.',
       'Connect X or Bluesky and add the SocialMate bot to your Discord server.',
-      'Schedule match-day posts in Compose, and highlights in TikTok Studio.',
+      'Schedule match-day posts in Compose, and highlights in TikTok Studio or to YouTube from Compose.',
       'Invite your social team as Editors.',
     ],
     limits: [
@@ -1076,7 +1076,7 @@ export const AUDIENCES: Audience[] = [
     description: 'Schedule the posts that send supporters to your Buy Me a Coffee page, on X, Bluesky, Mastodon, Telegram, Discord and LinkedIn. Free plan included; X needs Pro.',
     eyebrow: 'For Buy Me a Coffee creators',
     h1: 'Schedule the posts that bring supporters to your page',
-    answer: 'SocialMate schedules the posts that point people to your Buy Me a Coffee page, on X, Bluesky, Mastodon, Telegram, Discord and LinkedIn, plus TikTok videos. It does not post to Buy Me a Coffee or connect to your account there. The free plan covers 250 posts a month; X needs Pro.',
+    answer: 'SocialMate schedules the posts that point people to your Buy Me a Coffee page, on X, Bluesky, Mastodon, Telegram, Discord and LinkedIn, plus TikTok and YouTube videos. It does not post to Buy Me a Coffee or connect to your account there. The free plan covers 250 posts a month; X needs Pro.',
     features: [
       { icon: 'calendar', title: 'Thank-yous and updates on time', body: 'Queue your new-post announcements and supporter thank-yous for the times your audience is online.' },
       { icon: 'repeat', title: 'Rotate your asks', body: 'Campaign mode cycles up to 20 messages, like your page link, a membership or a new extra, until an end date.' },
@@ -1095,7 +1095,7 @@ export const AUDIENCES: Audience[] = [
     ],
     faq: [
       { q: 'Can SocialMate post to Buy Me a Coffee?', a: 'No. It schedules the posts on other platforms that send people to your page.' },
-      { q: 'Is there a free scheduler for promoting a Buy Me a Coffee page?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Mastodon, Telegram, Discord and LinkedIn, plus TikTok videos. X needs Pro, $8 a month.' },
+      { q: 'Is there a free scheduler for promoting a Buy Me a Coffee page?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Mastodon, Telegram, Discord and LinkedIn, plus TikTok and YouTube videos. X needs Pro, $8 a month.' },
     ],
     related: [
       { href: '/for/ko-fi-creators', label: 'Promote a Ko-fi page' },

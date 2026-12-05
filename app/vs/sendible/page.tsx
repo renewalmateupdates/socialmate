@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',          sendible: '$29/month (Creator)',      socialmate: '$0 — free forever'       },
   { feature: 'Free plan',               sendible: '❌ None',                   socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',  sendible: '1 user',                   socialmate: '2 users free'            },
-  { feature: 'Profiles on starting plan', sendible: '6 profiles',             socialmate: 'No hard cap (free tier)' },
+  { feature: 'Profiles on starting plan', sendible: '6 profiles',             socialmate: '1 per platform (free tier)' },
   { feature: 'Pricing model',           sendible: 'Agency-tiered',            socialmate: 'Flat rate'               },
   { feature: 'Discord support',         sendible: '❌',                        socialmate: '✅'                      },
   { feature: 'Telegram support',        sendible: '❌',                        socialmate: '✅'                      },

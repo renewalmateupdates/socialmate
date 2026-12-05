@@ -107,8 +107,8 @@ export default function VsBeehiivPage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">8-platform social OS. 7 platforms free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Schedule to 8 platforms simultaneously</li>
-              <li>✅ 15+ AI writing tools free</li>
+              <li>✅ Schedule to 8 platforms from one dashboard (X needs Pro)</li>
+              <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn</li>
               <li>✅ Bulk scheduling, SIGIL link in bio</li>
               <li>✅ Competitor tracking and analytics built in</li>

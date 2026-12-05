@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',            missinglettr: '$19/month (Solo)',             socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 missinglettr: '❌ None',                       socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',    missinglettr: '1 user',                       socialmate: '2 users free'            },
-  { feature: 'Social accounts (starter)', missinglettr: '4 accounts',                  socialmate: 'No hard cap (free tier)' },
+  { feature: 'Social accounts (starter)', missinglettr: '4 accounts',                  socialmate: '1 per platform (free tier)' },
   { feature: 'Auto drip campaigns',       missinglettr: '✅ Core feature',              socialmate: 'Evergreen recycling'     },
   { feature: 'Evergreen recycling',       missinglettr: 'Limited',                      socialmate: '✅ Free'                 },
   { feature: 'Discord support',           missinglettr: '❌',                            socialmate: '✅'                      },

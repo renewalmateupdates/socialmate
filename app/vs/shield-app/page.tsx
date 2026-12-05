@@ -124,7 +124,7 @@ export default function VsShieldAppPage() {
               <li>✅ Schedules LinkedIn posts via official API</li>
               <li>✅ Content DNA analytics dashboard</li>
               <li>✅ Bluesky, X, TikTok, YouTube, Discord, Telegram, Mastodon</li>
-              <li>✅ 12 AI writing tools free</li>
+              <li>✅ 12 AI writing tools, 50 credits a month free</li>
               <li>✅ No separate analytics tool needed</li>
               <li>✅ Pro plan $8/month for everything</li>
             </ul>

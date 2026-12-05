@@ -108,7 +108,7 @@ const event = JSON.parse(raw)`}
         {/* Zapier guide */}
         <section>
           <h2 className="text-xl font-bold mb-1">Connecting to Zapier</h2>
-          <p className="text-xs text-gray-500 mb-4">Webhooks by Zapier is available on Zapier's free plan.</p>
+          <p className="text-xs text-gray-500 mb-4">Webhooks by Zapier needs a paid Zapier plan (Professional or higher). Make and n8n can receive the same webhook.</p>
           <ol className="list-decimal list-inside space-y-2 text-gray-300 text-sm leading-relaxed">
             <li>In Zapier, create a new Zap. Choose <strong>"Webhooks by Zapier"</strong> as the trigger.</li>
             <li>Select <strong>Catch Hook</strong>. Copy the provided webhook URL.</li>
