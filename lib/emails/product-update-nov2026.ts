@@ -22,8 +22,8 @@ import { PLAN_AI_CREDITS, PLAN_POST_LIMITS, PLAN_PRICES } from '@/lib/plan'
  */
 
 export const UPDATE_EVENT = 'product_update_nov2026_email'
-/** Recorded for anyone who replies "unsubscribe" to a note like this one. Every send skips them. */
-export const UNSUBSCRIBED_EVENT = 'email_unsubscribed'
+// "unsubscribe" replies: every send skips them.
+export { UNSUBSCRIBED_EVENT } from '@/lib/email-events'
 export const UPDATE_CONFIRM = 'send the november update email'
 export const UPDATE_SUBJECT = 'What changed in SocialMate, and one question for you'
 
