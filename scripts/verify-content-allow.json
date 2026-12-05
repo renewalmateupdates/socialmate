@@ -39,7 +39,6 @@
     { "rule": "plan-limit", "file": "app/vs/metricool/page.tsx", "contains": "50 post/month cap on free plan", "reason": "Metricool's free plan, in its column." },
     { "rule": "plan-limit", "file": "app/vs/pallyy/page.tsx", "contains": "15 posts/month hard cap", "reason": "Pallyy's free plan, in its column." },
     { "rule": "plan-limit", "file": "app/vs/postplanner/page.tsx", "contains": "10 posts/month cap", "reason": "Post Planner's free plan, in its column." },
-    { "rule": "plan-limit", "file": "lib/inngest.ts", "contains": "10x the free plan", "reason": "Pro's 500 AI credits a month, compared with Free's 50, in an upgrade email." },
 
     { "rule": "plan-price", "file": "app/vs/eclincher/page.tsx", "contains": "Agency plan is $425", "reason": "eClincher's own plans." },
     { "rule": "plan-price", "file": "app/vs/onlypult/page.tsx", "contains": "The Agency plan is $97", "reason": "Onlypult's own plan." },

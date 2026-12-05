@@ -19,7 +19,7 @@ import {
   collectSavedDoc, countOpenSlots, latestInsights, runSomaGeneration,
   type InsightsSource, type QueuedPost, type SavedDocResult, type SomaRunResult,
 } from '@/lib/soma-generate'
-import { normalizePlan } from '@/lib/plan'
+import { normalizePlan, PLAN_AI_CREDITS, PLAN_PRICES, PLAN_SEATS, PLAN_X_POSTS } from '@/lib/plan'
 import { REPLY_TO, sendMailOrThrow, logIfRejected } from '@/lib/mail'
 import { recordFunnel } from '@/lib/usage'
 import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
@@ -1054,11 +1054,11 @@ export const onboardingSequence = inngest.createFunction(
               <p style="font-size:12px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin:0 0 16px;">What's waiting for you</p>
               <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
                 <span style="color:#7C3AED;font-weight:700;font-size:15px;flex-shrink:0;">✓</span>
-                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;">Schedule posts to <strong style="color:#ffffff;">8 live platforms</strong> — Bluesky, Discord, Telegram, Mastodon, X/Twitter, TikTok, YouTube, LinkedIn</span>
+                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;">Schedule posts to <strong style="color:#ffffff;">8 live platforms</strong> — Bluesky, Discord, Telegram, Mastodon, X/Twitter (Pro), TikTok, YouTube, LinkedIn</span>
               </div>
               <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
                 <span style="color:#7C3AED;font-weight:700;font-size:15px;flex-shrink:0;">✓</span>
-                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;"><strong style="color:#ffffff;">15+ AI content tools</strong> — captions, hooks, threads, hashtags and more (50 free credits/month)</span>
+                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;"><strong style="color:#ffffff;">15+ AI content tools</strong> — captions, hooks, threads, hashtags and more (${PLAN_AI_CREDITS.free} free credits/month)</span>
               </div>
               <div style="display:flex;align-items:flex-start;gap:12px;">
                 <span style="color:#7C3AED;font-weight:700;font-size:15px;flex-shrink:0;">✓</span>
@@ -1162,7 +1162,7 @@ export const onboardingSequence = inngest.createFunction(
               Write My First Post →
             </a>
             <p style="font-size:13px;color:#52525b;line-height:1.6;margin:0;">
-              Takes less than a minute. Use the AI caption tool if you need a starting point — it's free on every plan.
+              Takes less than a minute. Use the AI caption tool if you need a starting point. It costs 5 credits, and the free plan gets ${PLAN_AI_CREDITS.free} a month.
             </p>
             <p style="font-size:13px;color:#71717a;margin:24px 0 0;">— Joshua, Founder of SocialMate</p>
           </div>
@@ -1283,7 +1283,7 @@ export const onboardingSequence = inngest.createFunction(
             <!-- Credits note -->
             <div style="background:#1a0a2e;border:1px solid #2d1b69;border-radius:12px;padding:16px 20px;margin-bottom:28px;">
               <p style="font-size:13px;color:#c4b5fd;margin:0;line-height:1.6;">
-                Each tool costs <strong style="color:#ffffff;">1–5 credits</strong>. Free plan gives you <strong style="color:#ffffff;">50 credits/month</strong> — enough to create a solid week of content. On Pro ($8/mo) you get <strong style="color:#ffffff;">500 credits</strong>. Most users build 3–4 months of posts in one sitting.
+                Each of these costs <strong style="color:#ffffff;">5 credits</strong> (the Thread Builder is 10). The free plan gives you <strong style="color:#ffffff;">${PLAN_AI_CREDITS.free} credits a month</strong>. On Pro ($${PLAN_PRICES.pro.monthly}/mo) you get <strong style="color:#ffffff;">${PLAN_AI_CREDITS.pro}</strong>.
               </p>
             </div>
 
@@ -1371,26 +1371,26 @@ export const onboardingSequence = inngest.createFunction(
 
             <!-- Pro features -->
             <div style="background:#111111;border:1px solid #222222;border-radius:14px;padding:24px;margin-bottom:28px;">
-              <p style="font-size:12px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin:0 0 16px;">Pro Plan — $8/month</p>
+              <p style="font-size:12px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin:0 0 16px;">Pro Plan — $${PLAN_PRICES.pro.monthly}/month</p>
 
               <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
                 <span style="color:#7C3AED;font-weight:700;font-size:15px;flex-shrink:0;">✓</span>
-                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;"><strong style="color:#ffffff;">500 AI credits/month</strong> — 10x the free plan</span>
+                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;"><strong style="color:#ffffff;">${PLAN_AI_CREDITS.pro} AI credits/month</strong> — 10x the free plan</span>
               </div>
               <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
                 <span style="color:#7C3AED;font-weight:700;font-size:15px;flex-shrink:0;">✓</span>
-                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;"><strong style="color:#ffffff;">5 team seats</strong> — bring your collaborators</span>
+                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;"><strong style="color:#ffffff;">${PLAN_SEATS.pro} team seats</strong> — bring your collaborators</span>
               </div>
               <div style="display:flex;align-items:flex-start;gap:12px;">
                 <span style="color:#7C3AED;font-weight:700;font-size:15px;flex-shrink:0;">✓</span>
-                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;"><strong style="color:#ffffff;">200 X/Twitter posts/month</strong> instead of 50</span>
+                <span style="font-size:14px;color:#d4d4d8;line-height:1.5;"><strong style="color:#ffffff;">${PLAN_X_POSTS.pro} X/Twitter posts/month</strong> (the free plan includes none)</span>
               </div>
             </div>
 
             <!-- Price callout -->
             <div style="background:#0f1a0f;border:1px solid #1a3a1a;border-radius:12px;padding:16px 20px;margin-bottom:28px;">
               <p style="font-size:13px;color:#86efac;margin:0;line-height:1.6;">
-                Pro is <strong style="color:#ffffff;">$5/month</strong> — less than a coffee. What competitors charge $99/month for, we give you for $5.
+                Pro is <strong style="color:#ffffff;">$${PLAN_PRICES.pro.monthly}/month</strong>. What competitors charge $99/month for, we give you for $${PLAN_PRICES.pro.monthly}.
               </p>
             </div>
 
