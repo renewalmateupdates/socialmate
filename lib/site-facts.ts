@@ -255,9 +255,9 @@ export const PLATFORMS: PlatformFacts[] = [
   },
   {
     id: 'discord', name: 'Discord', minPlan: 'free', charLimit: 2000,
-    text: true, maxImages: 10, video: false, threads: false, analytics: false, inbox: true,
+    text: true, maxImages: 10, video: true, threads: false, analytics: false, inbox: true,
     connect: 'the SocialMate bot, added to a server you manage',
-    notes: 'Posts to the channel you pick, with up to 10 attached files.',
+    notes: 'Posts to the channel you pick, with up to 10 attached files. Discord takes uploads of up to 20 MB on servers without boosts, so a larger video is refused.',
   },
   {
     id: 'telegram', name: 'Telegram', minPlan: 'free', charLimit: 4096,
@@ -267,7 +267,7 @@ export const PLATFORMS: PlatformFacts[] = [
   },
   {
     id: 'mastodon', name: 'Mastodon', minPlan: 'free', charLimit: 500,
-    text: true, maxImages: 4, video: false, threads: true, analytics: true, inbox: true,
+    text: true, maxImages: 4, video: true, threads: true, analytics: true, inbox: true,
     connect: 'sign-in on your own instance',
     notes: 'Any instance. Favourites, boosts and replies sync into Analytics.',
   },

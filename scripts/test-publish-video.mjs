@@ -249,6 +249,101 @@ test('LinkedIn: a processing error fails the post', async () => {
   await assert.rejects(uploadLinkedInVideo('tok', 'urn:li:person:abc', clip(10), Date.now() + 10_000), /LinkedIn could not process this video \(CLIENT_ERROR\)/)
 })
 
+// ── Mastodon, Telegram, Discord ──────────────────────────────────────────────
+// A stand-in database: each table answers with one row.
+const dbWith = rows => ({
+  getSupabaseAdmin: () => ({
+    from: table => {
+      const q = {
+        select: () => q, eq: () => q, is: () => q, order: () => q, limit: () => q,
+        maybeSingle: async () => ({ data: rows[table] ?? null, error: null }),
+      }
+      return q
+    },
+  }),
+})
+const videoBytes = { body: 'x', headers: { 'content-type': 'video/mp4' } }
+const mastodonRows = { connected_accounts: { access_token: 'tok', platform_user_id: '1@masto.example' } }
+
+test('Mastodon: a video is attached only after the instance finishes processing it', async () => {
+  const { publishToMastodon } = load('lib/publish/mastodon.ts', { '@/lib/supabase-admin': dbWith(mastodonRows) })
+  let polls = 0
+  const calls = mockFetch(({ url, method }) => {
+    if (url === 'https://s/v.mp4') return videoBytes
+    if (url.endsWith('/api/v2/media')) return { status: 202, body: { id: 'm1' } }
+    if (url.endsWith('/api/v1/media/m1')) return { status: ++polls < 2 ? 206 : 200, body: { id: 'm1' } }
+    if (url.endsWith('/api/v1/statuses') && method === 'POST') return { body: { id: 's1' } }
+    return { status: 404 }
+  })
+  assert.equal(await publishToMastodon('u', 'hello', null, undefined, ['https://s/v.mp4']), 's1')
+  assert.equal(polls, 2)
+  const status = JSON.parse(calls.at(-1).body)
+  assert.deepEqual(status.media_ids, ['m1'])
+})
+
+test('Mastodon: a refused video fails the post instead of sending the text alone', async () => {
+  const { publishToMastodon } = load('lib/publish/mastodon.ts', { '@/lib/supabase-admin': dbWith(mastodonRows) })
+  const calls = mockFetch(({ url }) => {
+    if (url === 'https://s/v.mp4') return videoBytes
+    return { status: 422, body: { error: 'File is too big' } }
+  })
+  await assert.rejects(publishToMastodon('u', 'hello', null, undefined, ['https://s/v.mp4']), /Mastodon would not take the file: File is too big/)
+  assert.equal(calls.filter(c => c.url.endsWith('/api/v1/statuses')).length, 0)
+})
+
+test('Mastodon: still processing at the deadline asks for a retry', async () => {
+  const { uploadMastodonMedia } = load('lib/publish/mastodon.ts')
+  mockFetch(({ url }) => (url.endsWith('/api/v2/media') ? { status: 202, body: { id: 'm2' } } : { status: 206, body: {} }))
+  await assert.rejects(
+    uploadMastodonMedia('masto.example', 'tok', new Blob(['x']), 'v.mp4', Date.now() + 100, 40),
+    err => err.name === 'VideoStillProcessing' && /Mastodon is still processing/.test(err.message),
+  )
+})
+
+const telegramRows = { connected_accounts: { access_token: 'bot' }, post_destinations: { destination_id: '-100' } }
+
+test('Telegram: a video is uploaded, not fetched by address (that path stops at 20 MB)', async () => {
+  const { publishToTelegram } = load('lib/publish/telegram.ts', { '@/lib/supabase-admin': dbWith(telegramRows) })
+  const calls = mockFetch(({ url }) => (url === 'https://s/v.mp4' ? videoBytes : { body: { ok: true, result: { message_id: 7 } } }))
+  assert.equal(await publishToTelegram('u', 'clip', undefined, ['https://s/v.mp4']), '7')
+  const send = calls.at(-1)
+  assert.match(send.url, /\/botbot\/sendVideo$/)
+  assert.ok(send.body instanceof FormData)
+  assert.equal(send.body.get('chat_id'), '-100')
+  assert.equal(send.body.get('caption'), 'clip')
+  assert.equal(send.body.get('video').name, 'video.mp4')
+})
+
+test('Telegram: a photo still goes by address, and a mixed group uploads its video', async () => {
+  const { publishToTelegram } = load('lib/publish/telegram.ts', { '@/lib/supabase-admin': dbWith(telegramRows) })
+  const calls = mockFetch(({ url }) => (url === 'https://s/v.mp4' ? videoBytes : { body: { ok: true, result: { message_id: 8 } } }))
+  await publishToTelegram('u', 'pic', undefined, ['https://s/a.png'])
+  assert.match(calls.at(-1).url, /\/sendPhoto$/)
+  assert.equal(JSON.parse(calls.at(-1).body).photo, 'https://s/a.png')
+
+  globalThis.fetch = realFetch
+  const group = mockFetch(({ url }) => (url === 'https://s/v.mp4' ? videoBytes : { body: { ok: true, result: [{ message_id: 9 }] } }))
+  await publishToTelegram('u', 'both', undefined, ['https://s/a.png', 'https://s/v.mp4'])
+  const send = group.at(-1)
+  assert.match(send.url, /\/sendMediaGroup$/)
+  const media = JSON.parse(send.body.get('media'))
+  assert.deepEqual(media.map(m => [m.type, m.media]), [['photo', 'https://s/a.png'], ['video', 'attach://file1']])
+  assert.ok(send.body.get('file1'))
+})
+
+const discordRows = { post_destinations: { destination_id: '123456789012345678' } }
+
+test('Discord: a video that cannot be read fails the post; too large says what to do', async () => {
+  process.env.DISCORD_BOT_TOKEN = 'test-token'
+  const { publishToDiscord } = load('lib/publish/discord.ts', { '@/lib/supabase-admin': dbWith(discordRows) })
+  let calls = mockFetch(() => ({ status: 503, body: {} }))
+  await assert.rejects(publishToDiscord('u', 'clip', undefined, ['https://s/v.mp4']), /Could not read the video file for Discord.*503/)
+  assert.equal(calls.filter(c => c.url.includes('discord.com')).length, 0)
+
+  calls = mockFetch(({ url }) => (url === 'https://s/v.mp4' ? videoBytes : { status: 400, body: { code: 40005, message: 'Request entity too large' } }))
+  await assert.rejects(publishToDiscord('u', 'clip', undefined, ['https://s/v.mp4']), /uploads up to 20 MB/)
+})
+
 // ── publishToAll ─────────────────────────────────────────────────────────────
 function slowPublisher(name, ms, log) {
   return async () => { log.push(`start ${name}`); await new Promise(r => setTimeout(r, ms)); log.push(`end ${name}`); return `${name}-id` }

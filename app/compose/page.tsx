@@ -55,7 +55,7 @@ const PLATFORMS = [
 
 // Platforms that process a video before it appears (lib/publish/video.ts).
 // Until Nov 2026 their publishers dropped video and posted the text alone.
-const VIDEO_PROCESSED_ON: Record<string, string> = { twitter: 'X', linkedin: 'LinkedIn', bluesky: 'Bluesky', instagram: 'Instagram', threads: 'Threads' }
+const VIDEO_PROCESSED_ON: Record<string, string> = { twitter: 'X', linkedin: 'LinkedIn', bluesky: 'Bluesky', mastodon: 'Mastodon', instagram: 'Instagram', threads: 'Threads' }
 
 // Built, waiting on Meta App Review (Instagram, Facebook, Threads) or Google's
 // verification (YouTube). Offered here only once connected, or to everyone after
@@ -2742,7 +2742,7 @@ function ComposeInner() {
                       </span>
                     )}
                     <span className="text-xs text-gray-400 dark:text-gray-500">
-                      Images: JPEG, PNG, GIF, WebP · Video (MP4 or MOV, up to 50 MB): X, LinkedIn, Bluesky, Discord, Telegram, Mastodon, YouTube
+                      Images: JPEG, PNG, GIF, WebP · Video (MP4 or MOV, up to 50 MB): X, LinkedIn, Bluesky, Discord, Telegram, Mastodon, YouTube. Discord takes up to 20 MB unless the server is boosted.
                     </span>
                   </div>
 
