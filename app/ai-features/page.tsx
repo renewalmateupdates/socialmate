@@ -490,7 +490,7 @@ function Section({ title, tools, plan }: { title: string; tools: any[]; plan: st
 
 export default function AIFeaturesPage() {
   const router = useRouter()
-  const { credits, setCredits, applyCredits, creditsTotal, plan } = useWorkspace()
+  const { credits, setCredits, applyCredits, plan } = useWorkspace()
   const { t } = useI18n()
   const [loading, setLoading] = useState(true)
 
@@ -526,7 +526,9 @@ export default function AIFeaturesPage() {
               'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700'
             }`}>
               <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide">{t('app_ai_features.ai_credits')}</p>
-              <p className="text-xl font-extrabold text-gray-900 dark:text-gray-100">{credits} <span className="text-sm font-semibold text-gray-400 dark:text-gray-500">/ {creditsTotal}</span></p>
+              {/* Everything spendable. No "of N": monthly, earned and purchased
+                  credits add up past any single plan number. */}
+              <p className="text-xl font-extrabold text-gray-900 dark:text-gray-100">{credits.toLocaleString('en-US')}</p>
               {plan === 'free' && (
                 <Link href="/settings?tab=Plan" className="text-xs font-bold text-black dark:text-white hover:underline">
                   {t('app_ai_features.get_more_credits')}

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import AppPageSkeleton from '@/components/AppPageSkeleton'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
+import { PLAN_AI_CREDITS, PLAN_CREDIT_BANK } from '@/lib/plan'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import UpgradeNudge from '@/components/UpgradeNudge'
 import { useI18n } from '@/contexts/I18nContext'
@@ -51,7 +52,10 @@ const X_BOOSTER_PACKS = [
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
 
 function SettingsInner() {
-  const { plan } = useWorkspace()
+  const { plan, monthlyCredits, loading: workspaceLoading } = useWorkspace()
+  // The balance and the plan's monthly amount, as the sidebar shows them.
+  const monthlyLimit = PLAN_AI_CREDITS[plan]
+  const monthlyPct = Math.max(0, Math.min((monthlyCredits / monthlyLimit) * 100, 100))
   const router = useRouter()
   const searchParams = useSearchParams()
   const { t: tSettings } = useI18n()
@@ -818,16 +822,16 @@ function SettingsInner() {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-gray-500 dark:text-gray-400">{tSettings('app_settings.plan_tab.monthly_credits')}</span>
                   <span className="text-xs font-bold">
-                    {plan === 'free' ? '100 / 100' : plan === 'pro' ? '500 / 500' : '2,000 / 2,000'}
+                    {workspaceLoading ? '…' : `${monthlyCredits.toLocaleString('en-US')} / ${monthlyLimit.toLocaleString('en-US')}`}
                   </span>
                 </div>
                 <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2 mb-4">
-                  <div className="bg-black h-2 rounded-full" style={{ width: '100%' }} />
+                  <div className="bg-black dark:bg-white h-2 rounded-full" style={{ width: workspaceLoading ? '0%' : `${monthlyPct}%` }} />
                 </div>
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-xs text-gray-500 dark:text-gray-400">{tSettings('app_settings.plan_tab.credit_bank')}</span>
                   <span className="text-xs font-bold">
-                    {plan === 'free' ? '150' : plan === 'pro' ? '750' : '3,000'}
+                    {workspaceLoading ? '…' : PLAN_CREDIT_BANK[plan].toLocaleString('en-US')}
                   </span>
                 </div>
                 <div className="border-t border-gray-100 pt-5">

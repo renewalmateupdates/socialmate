@@ -128,8 +128,8 @@ export const BILLING = {
 
 /**
  * The Stripe prices that charge the plan amounts above. Checkout screens and
- * the webhook each keep their own copy; scripts/test-site-facts.mjs fails if
- * any of them names a different ID.
+ * the webhook each keep their own copy; scripts/verify-site-content.mjs (in
+ * `npm test`) fails if any of them names a different ID.
  */
 export const STRIPE_PLAN_PRICE_IDS = {
   proMonthly: 'price_1U3jSI7OMwDowUuUm0oMEpiT',

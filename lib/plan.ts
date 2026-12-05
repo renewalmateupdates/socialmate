@@ -72,7 +72,8 @@ export const PLAN_SEATS: Record<PlanTier, number> = {
 
 // Monthly AI credits, and the most a monthly balance can roll up to.
 // app/api/stripe/webhook and app/api/cron/reset-credits keep their own copies
-// (both are ask-first files); scripts/test-site-facts.mjs fails if they differ.
+// (both are ask-first files); scripts/verify-site-content.mjs (in `npm test`)
+// fails if the monthly numbers differ.
 export const PLAN_AI_CREDITS: Record<PlanTier, number> = {
   free:   50,
   pro:    500,
@@ -102,7 +103,7 @@ export const PLAN_TIKTOK_VIDEOS: Record<PlanTier, number> = {
 
 // X posts per month. Free is 0 because X bills SocialMate per post.
 // lib/publish/twitter.ts keeps its own copy (publish pipeline, ask-first);
-// scripts/test-site-facts.mjs fails if it differs.
+// scripts/verify-site-content.mjs (in `npm test`) fails if it differs.
 export const PLAN_X_POSTS: Record<PlanTier, number> = {
   free:   0,
   pro:    150,
