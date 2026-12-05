@@ -978,6 +978,19 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 
 **Pick up here (updated Dec 4, 2026).** #786 through #905 are merged.
 
+**Dec 4, night: video to Telegram, Mastodon and Discord.** Found while writing
+about cross-posting: no video had ever been posted to any of the three (17
+video posts, all to YouTube, LinkedIn, X and Bluesky).
+- Mastodon posted before the instance finished processing (v2 media answers
+  202; the code waited on 206), and dropped a refused video and sent the text
+  alone. It waits now (`uploadMastodonMedia`).
+- Telegram got videos by address, which stops at 20 MB. They are uploaded now
+  (50 MB).
+- Discord takes 20 MB on servers without boosts: the refusal says so, and
+  Compose says it under the attach button.
+- Tested against mocked APIs only (`scripts/test-publish-video.mjs`). One real
+  video to a Mastodon, Telegram and Discord account is still the proof.
+
 **Dec 4: YouTube is open to everyone (#904, #905).** Google approved the OAuth
 verification for `youtube.readonly` and `youtube.upload` (project
 socialmate-youtube-engine), and Joshua asked for users to be able to use it.

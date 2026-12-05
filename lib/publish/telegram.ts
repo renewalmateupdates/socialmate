@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { fetchVideo, isVideoUrl } from './video'
 
 
 const MAX_TELEGRAM_LENGTH      = 4096
@@ -78,28 +79,39 @@ export async function publishToTelegram(
 
   // If media attached, use sendPhoto / sendVideo / sendMediaGroup
   if (mediaUrls && mediaUrls.length > 0) {
-    const isVideo   = (url: string) => /\.(mp4|mov|avi|webm)/i.test(url.split('?')[0])
     const caption   = content.slice(0, MAX_TELEGRAM_CAPTION_LEN)
+
+    // Telegram fetches a file given by address only up to 20 MB, but takes an
+    // upload of up to 50 MB (core.telegram.org/bots/api, "Sending files"). So
+    // videos are uploaded, and photos stay by address.
+    const videoFile = async (url: string) => {
+      const video = await fetchVideo(url)
+      const ext   = video.contentType === 'video/quicktime' ? 'mov' : video.contentType === 'video/webm' ? 'webm' : 'mp4'
+      return { blob: new Blob([video.bytes], { type: video.contentType }), name: `video.${ext}` }
+    }
 
     if (mediaUrls.length === 1) {
       // Single media — sendPhoto or sendVideo
       const url      = mediaUrls[0]
-      const endpoint = isVideo(url) ? 'sendVideo' : 'sendPhoto'
-      const field    = isVideo(url) ? 'video'     : 'photo'
+      let endpoint   = 'sendPhoto'
+      let request: RequestInit = {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ chat_id: chatId, photo: url, caption, parse_mode: 'HTML' }),
+      }
+      if (isVideoUrl(url)) {
+        const { blob, name } = await videoFile(url)
+        const form = new FormData()
+        form.append('chat_id', chatId)
+        form.append('caption', caption)
+        form.append('parse_mode', 'HTML')
+        form.append('supports_streaming', 'true')
+        form.append('video', blob, name)
+        endpoint = 'sendVideo'
+        request  = { method: 'POST', body: form }
+      }
 
-      const res = await fetch(
-        `https://api.telegram.org/bot${botToken}/${endpoint}`,
-        {
-          method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id:    chatId,
-            [field]:    url,
-            caption,
-            parse_mode: 'HTML',
-          }),
-        }
-      )
+      const res = await fetch(`https://api.telegram.org/bot${botToken}/${endpoint}`, request)
 
       if (!res.ok) {
         const err    = await res.json().catch(() => ({}))
@@ -114,20 +126,31 @@ export async function publishToTelegram(
       return messageId
 
     } else {
-      // Multiple media — sendMediaGroup (up to 10)
-      const mediaGroup = mediaUrls.slice(0, 10).map((url, i) => ({
-        type:       isVideo(url) ? 'video' : 'photo',
-        media:      url,
-        ...(i === 0 ? { caption, parse_mode: 'HTML' } : {}),
-      }))
+      // Multiple media — sendMediaGroup (up to 10). A video goes along as an
+      // upload that the list names with attach://.
+      const items = mediaUrls.slice(0, 10)
+      const form = new FormData()
+      const mediaGroup: Record<string, string>[] = []
+      let uploads = 0
+      for (let i = 0; i < items.length; i++) {
+        const video = isVideoUrl(items[i])
+        let media = items[i]
+        if (video) {
+          const { blob, name } = await videoFile(items[i])
+          form.append(`file${i}`, blob, name)
+          media = `attach://file${i}`
+          uploads++
+        }
+        mediaGroup.push({ type: video ? 'video' : 'photo', media, ...(i === 0 ? { caption, parse_mode: 'HTML' } : {}) })
+      }
+      form.append('chat_id', chatId)
+      form.append('media', JSON.stringify(mediaGroup))
 
       const res = await fetch(
         `https://api.telegram.org/bot${botToken}/sendMediaGroup`,
-        {
-          method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chatId, media: mediaGroup }),
-        }
+        uploads > 0
+          ? { method: 'POST', body: form }
+          : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, media: mediaGroup }) },
       )
 
       if (!res.ok) {
