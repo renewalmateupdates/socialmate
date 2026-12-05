@@ -135,7 +135,6 @@ function checkGuardedCopies() {
   }
   expect('app/api/stripe/webhook/route.ts', 'const PLAN_CREDITS', 'aiCreditsPerMonth')
   expect('app/api/cron/reset-credits/route.ts', 'const PLAN_CREDITS', 'aiCreditsPerMonth')
-  expect('lib/inngest.ts', 'const CREDIT_MAP', 'aiCreditsPerMonth')
   expect('lib/publish/twitter.ts', 'const TWITTER_QUOTA', 'xPostsPerMonth')
   expect('app/api/accounts/twitter/quota/route.ts', 'const limits', 'xPostsPerMonth')
   // /api/tiktok/post kept its own PLAN_TIKTOK_QUOTA until Nov 28, 2026; it reads

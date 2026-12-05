@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import IrisClient from './IrisClient'
 import { getSignedInUser } from '@/lib/mfa'
+import { irisRecipients } from '@/lib/email-optouts'
 
 export default async function IrisPage() {
   const cookieStore = await cookies()
@@ -24,14 +25,13 @@ export default async function IrisPage() {
 
   const admin = getSupabaseAdmin()
 
-  // Opted-in recipient count. IRIS is opted-in BY DEFAULT, so legacy rows whose
-  // flag was never set (NULL) still receive the dispatch. Match the send route +
-  // cron (include true AND null); only an explicit false opts out. Using
-  // .eq('iris_opt_in', true) here undercounted and disagreed with what actually sent.
-  const { count: optinCount } = await admin
-    .from('user_settings')
-    .select('*', { count: 'exact', head: true })
-    .or('iris_opt_in.eq.true,iris_opt_in.is.null')
+  // The count is the list the send itself uses (lib/email-optouts.ts).
+  let recipientCount = 0
+  try {
+    recipientCount = (await irisRecipients(admin)).length
+  } catch (e) {
+    console.warn('[admin/iris] recipient count failed:', e instanceof Error ? e.message : e)
+  }
 
   // Recent dispatches
   const { data: dispatches } = await admin
@@ -44,7 +44,7 @@ export default async function IrisPage() {
 
   return (
     <IrisClient
-      recipientCount={optinCount ?? 0}
+      recipientCount={recipientCount}
       dispatches={dispatches ?? []}
       nextEdition={nextEdition}
     />

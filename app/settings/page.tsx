@@ -114,6 +114,8 @@ function SettingsInner() {
   })
   const [notifSaving, setNotifSaving]     = useState<string | null>(null)
   const [notifSaved, setNotifSaved]       = useState<string | null>(null)
+  // Which switch failed to save: a notification key, or 'iris'.
+  const [toggleError, setToggleError]     = useState<string | null>(null)
   const [copiedLink, setCopiedLink]                   = useState(false)
   const [confirmDeletePosts, setConfirmDeletePosts]   = useState(false)
   const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false)
@@ -389,9 +391,16 @@ function SettingsInner() {
     const newVal = !irisOptIn
     setIrisOptIn(newVal)
     setIrisSaving(true)
+    setToggleError(null)
     const { data: { user } } = await supabase.auth.getUser()
     if (user) {
-      await supabase.from('user_settings').update({ iris_opt_in: newVal }).eq('user_id', user.id)
+      // A failed save must not look like a "no" that was kept.
+      const { error } = await supabase.from('user_settings').update({ iris_opt_in: newVal }).eq('user_id', user.id)
+      if (error) {
+        console.warn('[settings] newsletter choice not saved:', error.message)
+        setIrisOptIn(!newVal)
+        setToggleError('iris')
+      }
     }
     setIrisSaving(false)
   }
@@ -401,9 +410,17 @@ function SettingsInner() {
     const updated = { ...notifications, [key]: newVal }
     setNotifications(updated)
     setNotifSaving(key)
+    setToggleError(null)
     const { data: { user } } = await supabase.auth.getUser()
     if (user) {
-      await supabase.from('user_settings').update({ notification_prefs: updated }).eq('user_id', user.id)
+      const { error } = await supabase.from('user_settings').update({ notification_prefs: updated }).eq('user_id', user.id)
+      if (error) {
+        console.warn('[settings] notification choice not saved:', error.message)
+        setNotifications(notifications)
+        setNotifSaving(null)
+        setToggleError(key)
+        return
+      }
     }
     setNotifSaving(null)
     setNotifSaved(key)
@@ -1138,9 +1155,9 @@ function SettingsInner() {
                 {([
                   { key: 'post_published' as const, label: 'Email me when a post publishes successfully', desc: 'Get notified every time a scheduled post goes live' },
                   { key: 'post_failed'    as const, label: 'Email me when a post fails to publish',      desc: 'Get notified so you can retry or reschedule'       },
-                  { key: 'credits_low'    as const, label: 'Email me when I have fewer than 10 credits', desc: 'Avoid running out of AI credits unexpectedly'       },
+                  { key: 'credits_low'    as const, label: 'Tell me when I have fewer than 10 credits', desc: 'A notification in the app, not an email'            },
                   { key: 'team_joined'    as const, label: 'Email me when a team member joins',          desc: 'Know when someone accepts your workspace invite'   },
-                  { key: 'weekly_digest'      as const, label: 'Send me a weekly digest of my activity',          desc: 'Every Monday: posts published, credits used, stats'             },
+                  { key: 'weekly_digest'      as const, label: 'Send me a weekly digest of my activity',          desc: 'Sundays: what you published and what is scheduled next. Turning the newsletter off stops this too' },
                   { key: 'performance_alerts' as const, label: 'Alert me when a post is taking off',              desc: 'Notify me when a post reaches 50+ engagements or 2× my average' },
                 ] as { key: keyof typeof notifications; label: string; desc: string }[]).map(item => (
                   <div key={item.key} className="flex items-center justify-between py-3 border-b border-gray-50 dark:border-gray-800 last:border-0">
@@ -1152,6 +1169,9 @@ function SettingsInner() {
                       )}
                       {notifSaved === item.key && notifSaving !== item.key && (
                         <p className="text-xs text-green-500 mt-1">{tSettings('app_settings.notifications_tab.saved')}</p>
+                      )}
+                      {toggleError === item.key && (
+                        <p role="alert" className="text-xs text-red-500 mt-1">{tSettings('app_settings.profile_tab.save_failed')}</p>
                       )}
                     </div>
                     <button
@@ -1181,6 +1201,7 @@ function SettingsInner() {
                   <p className="text-sm font-bold">{tSettings('app_settings.notifications_tab.iris_label')}</p>
                   <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{tSettings('app_settings.notifications_tab.iris_detail')}</p>
                   {irisSaving && <p className="text-xs text-gray-400 mt-1">{tSettings('app_settings.notifications_tab.saving')}</p>}
+                  {toggleError === 'iris' && <p role="alert" className="text-xs text-red-500 mt-1">{tSettings('app_settings.profile_tab.save_failed')}</p>}
                 </div>
                 <button
                   role="switch"

@@ -129,10 +129,13 @@ test('both automated senders leave out everyone who said no', () => {
   const newsletter = inngest.slice(inngest.indexOf('export const irisAutoDispatch'), inngest.indexOf('export const adminHealthAlert'))
   assert.match(comeback, /emailOptOutIds\(db\)/)
   assert.match(comeback, /!optOut\.has\(u\.id\)/)
-  assert.match(newsletter, /emailOptOutIds\(db\)/)
-  assert.match(newsletter, /irisAudience\(/)
+  assert.match(newsletter, /irisRecipients\(db\)/)
   assert.match(newsletter, /changesSince\(now\)/)
-  assert.match(read('lib/email-optouts.ts'), /UNSUBSCRIBED_EVENT/)
+  const optouts = read('lib/email-optouts.ts')
+  const recipients = optouts.slice(optouts.indexOf('export async function irisRecipients'))
+  assert.match(recipients, /emailOptOutIds\(db\)/)
+  assert.match(recipients, /irisAudience\(/)
+  assert.match(optouts, /UNSUBSCRIBED_EVENT/)
 })
 
 test('no email or draft announces what is meant to stay quiet', () => {

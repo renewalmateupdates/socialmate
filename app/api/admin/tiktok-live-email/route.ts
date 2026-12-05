@@ -5,6 +5,7 @@ import { lifecycleEmail } from '@/lib/lifecycle-emails'
 import { REPLY_TO } from '@/lib/mail'
 import { BULK_BATCH_SIZE, bulkSentLast24h, runBulkSend, sendOrThrow } from '@/lib/bulk-email'
 import { isInternalEmail } from '@/lib/internal-accounts'
+import { emailOptOutIds } from '@/lib/email-optouts'
 
 // One-shot announcement for the day TikTok clears SocialMate's content sharing
 // audit, to everyone outside the team who has connected TikTok.
@@ -60,10 +61,11 @@ function tiktokLiveHtml(name: string, tiktokOnly: boolean): string {
 async function audience(): Promise<{ targets: Target[]; alreadySent: number }> {
   const admin = getSupabaseAdmin()
 
-  const [{ data: authData, error: authError }, connected, sent] = await Promise.all([
+  const [{ data: authData, error: authError }, connected, sent, optOut] = await Promise.all([
     admin.auth.admin.listUsers({ perPage: 1000 }),
     admin.from('connected_accounts').select('user_id, platform'),
     admin.from('usage_events').select('user_id').eq('event_type', EVENT),
+    emailOptOutIds(admin),
   ])
   if (authError) console.warn('[tiktok-live-email] listUsers failed:', authError.message)
   if (connected.error) console.warn('[tiktok-live-email] connected_accounts read failed:', connected.error.message)
@@ -80,7 +82,8 @@ async function audience(): Promise<{ targets: Target[]; alreadySent: number }> {
   const targets: Target[] = []
   let alreadySent = 0
   for (const u of authData?.users ?? []) {
-    if (!u.email || isInternalEmail(u.email)) continue
+    // Anyone who said no to our email is left out (lib/email-optouts.ts).
+    if (!u.email || isInternalEmail(u.email) || optOut.has(u.id)) continue
     const platforms = platformsByUser.get(u.id)
     if (!platforms?.has('tiktok')) continue
     if (hasBeenSent.has(u.id)) { alreadySent++; continue }

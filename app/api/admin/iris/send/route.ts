@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { listAllAuthUsers, oldestFirst, selectAll } from '@/lib/admin-metrics'
+import { irisRecipients } from '@/lib/email-optouts'
 import { buildIrisEmailHtml as buildHtml } from '@/lib/iris-email'
 import { Resend } from 'resend'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
@@ -47,31 +47,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ html: bodyHtml, edition })
   }
 
-  // Fetch all opted-in user IDs. Opted in BY DEFAULT: include true AND null —
-  // .eq('iris_opt_in', true) silently drops legacy rows whose flag was never set.
-  // Only an explicit false opts out.
-  //
-  // Both reads page (lib/admin-metrics.ts). One request returns at most 1,000
-  // rows, so an unpaged read would quietly stop mailing everyone past that.
-  let optins: { user_id: string }[]
-  let authUsers: Awaited<ReturnType<typeof listAllAuthUsers>>
+  // The same list the weekly job uses: confirmed, on the newsletter list, and
+  // never said no (lib/email-optouts.ts). A failed read sends nothing.
+  let emails: string[]
   try {
-    ;[optins, authUsers] = await Promise.all([
-      selectAll<{ user_id: string }>('user_settings', () => oldestFirst(admin
-        .from('user_settings')
-        .select('user_id')
-        .or('iris_opt_in.eq.true,iris_opt_in.is.null'))),
-      listAllAuthUsers(admin),
-    ])
+    emails = await irisRecipients(admin)
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 })
   }
-
-  const optedInIds = new Set(optins.map(r => r.user_id))
-
-  const emails = authUsers
-    .filter(u => u.email && optedInIds.has(u.id))
-    .map(u => u.email!)
 
   if (emails.length === 0) {
     return NextResponse.json({ error: 'No opted-in recipients found' }, { status: 400 })

@@ -976,7 +976,21 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 5, 2026).** #786 through #911 are merged.
+**Pick up here (updated Dec 5, 2026).** #786 through #912 are merged.
+
+**Dec 5: automatic emails skip people who said no (#912).** An unticked
+newsletter or an "unsubscribe" reply now stops the weekly digest, the
+"stopped posting" check-ins, the sign-up tips after day 0 (the day-1 note in
+the app still shows), the monthly credits email and every admin one-off and
+newsletter route (`lib/email-optouts.ts`; `scripts/test-email-optouts.mjs`
+fails on a new list sender that doesn't ask).
+- The monthly credits email goes only to confirmed outside accounts, no longer
+  says credits "just reset" (they refill 30 days after each account's last
+  refill), and runs at 23:45 UTC on the 1st, like the newsletter.
+- Settings: the low-credits switch says it's an in-app note and now turns it
+  off; a switch that fails to save no longer says "Saved".
+- **Open (Joshua's call):** turn the monthly credits email off. It tells ~260
+  people their plan's number, and Resend's free plan sends 100 a day.
 
 **Dec 5: the sign-up emails quoted old prices (#911).** The day-7 email told
 every new account Pro was $5 (it's $8) with 200 X posts "instead of 50" (150;

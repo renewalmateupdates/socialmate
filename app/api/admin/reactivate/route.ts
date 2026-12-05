@@ -6,6 +6,7 @@ import { REPLY_TO } from '@/lib/mail'
 import { BULK_BATCH_SIZE, bulkSentLast24h, runBulkSend, sendOrThrow } from '@/lib/bulk-email'
 import { isInternalEmail } from '@/lib/internal-accounts'
 import { loadAccountFacts, oldestFirst, selectAll } from '@/lib/admin-metrics'
+import { emailOptOutIds } from '@/lib/email-optouts'
 
 // One-shot reactivation for accounts that signed up and never connected a
 // platform.
@@ -93,10 +94,11 @@ function reactivationHtml(name: string): string {
 async function audience(): Promise<{ targets: Target[]; alreadySent: number; tooNew: number }> {
   const admin = getSupabaseAdmin()
 
-  const [facts, sent] = await Promise.all([
+  const [facts, sent, optOut] = await Promise.all([
     loadAccountFacts(admin),
     selectAll<{ user_id: string }>('usage_events', () =>
       oldestFirst(admin.from('usage_events').select('user_id').eq('event_type', EVENT))),
+    emailOptOutIds(admin),
   ])
 
   const hasConnected = facts.connected
@@ -112,6 +114,8 @@ async function audience(): Promise<{ targets: Target[]; alreadySent: number; too
     // never connected a platform, so filtering on ADMIN_EMAIL alone meant this
     // one-shot send would have gone to Joshua three times.
     if (!u.email || isInternalEmail(u.email)) continue
+    // Never confirmed, or said no to our email (lib/email-optouts.ts).
+    if (!u.email_confirmed_at || optOut.has(u.id)) continue
     if (hasConnected.has(u.id) || hasPublished.has(u.id)) continue
     if (hasBeenSent.has(u.id)) { alreadySent++; continue }
 
