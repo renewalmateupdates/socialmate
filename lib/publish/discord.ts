@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { isVideoUrl } from './video'
 
 
 const MAX_DISCORD_LENGTH = 2000
@@ -22,11 +23,14 @@ async function buildBody(content: string, mediaUrls?: string[]): Promise<{ body:
     for (let i = 0; i < Math.min(mediaUrls.length, 10); i++) {
       try {
         const mediaRes = await fetch(mediaUrls[i])
+        if (!mediaRes.ok) throw new Error(`could not read the file (HTTP ${mediaRes.status})`)
         const blob     = await mediaRes.blob()
         const ext      = mediaUrls[i].split('?')[0].split('.').pop() || 'jpg'
         form.append(`files[${i}]`, blob, `attachment_${i}.${ext}`)
       } catch (fetchErr) {
         console.warn(`[Discord] Failed to fetch media ${i}:`, fetchErr)
+        // A video is the post: its text alone is not what was asked for.
+        if (isVideoUrl(mediaUrls[i])) throw new Error(`Could not read the video file for Discord: ${(fetchErr as Error).message}`)
       }
     }
     // Let fetch set the multipart boundary itself.
@@ -144,6 +148,11 @@ export async function publishToDiscord(
 
   console.error(`[Discord] ${viaBot ? 'Channel post' : 'Webhook'} failed (${res.status}):`, errText.slice(0, 500))
 
+  // 40005 = "Request entity too large": Discord's upload limit, 20 MB on a
+  // server without boosts (docs.discord.com/developers/reference).
+  if (res.status === 413 || errCode === 40005) {
+    throw new Error('Discord would not take a file this large. A server without boosts takes uploads up to 20 MB, so send a smaller file or untick Discord.')
+  }
   if (res.status === 404) {
     throw new Error(viaBot
       ? 'That Discord channel no longer exists. Pick a different channel on the Accounts page.'
