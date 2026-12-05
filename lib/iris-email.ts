@@ -1,6 +1,10 @@
 // Shared HTML builder for The IRIS Dispatch newsletter.
 // Used by both the manual admin compose route and the fully-automated send cron.
 
+export function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
 export function buildIrisEmailHtml(params: {
   edition: number
   subject: string
@@ -9,6 +13,9 @@ export function buildIrisEmailHtml(params: {
   realNumbers: string
   whatsNext: string
   closing: string
+  creatorTip?: string
+  /** Shown under "what shipped" as the link to the full list. */
+  changelogUrl?: string
   recipientEmail?: string
 }): string {
   const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -19,6 +26,28 @@ export function buildIrisEmailHtml(params: {
   function nl2br(s: string) {
     return s.replace(/\n/g, '<br />')
   }
+
+  // A box with nothing in it is left out, header and all.
+  function box(label: string, body: string, bg: string, border: string, ink: string, extra = '') {
+    if (!body.trim()) return ''
+    return `
+            <div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:22px 26px;margin-bottom:20px;">
+              <div style="font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:${ink};margin-bottom:12px;">${label}</div>
+              <div style="font-size:14px;color:#374151;line-height:1.75;">${nl2br(body)}</div>${extra}
+            </div>`
+  }
+
+  const changelogLink = params.changelogUrl
+    ? `
+              <div style="font-size:13px;margin-top:10px;"><a href="${params.changelogUrl}" style="color:#b45309;">Everything that changed →</a></div>`
+    : ''
+
+  const boxes = [
+    box('🔨 &nbsp; WHAT SHIPPED', params.whatShipped, '#fffbeb', '#fde68a', '#92400e', changelogLink),
+    box('💡 &nbsp; CREATOR TIP', params.creatorTip ?? '', '#eff6ff', '#bfdbfe', '#1e3a8a'),
+    box('📊 &nbsp; REAL NUMBERS', params.realNumbers, '#f0fdf4', '#bbf7d0', '#14532d'),
+    box("🚀 &nbsp; WHAT'S NEXT", params.whatsNext, '#faf5ff', '#e9d5ff', '#581c87'),
+  ].join('')
 
   return `<!DOCTYPE html>
 <html>
@@ -44,24 +73,7 @@ export function buildIrisEmailHtml(params: {
 
             <!-- Intro -->
             <p style="font-size:16px;color:#111827;line-height:1.75;margin:0 0 32px;">${nl2br(params.intro)}</p>
-
-            <!-- What Shipped -->
-            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:22px 26px;margin-bottom:20px;">
-              <div style="font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:#92400e;margin-bottom:12px;">🔨 &nbsp; WHAT SHIPPED</div>
-              <div style="font-size:14px;color:#374151;line-height:1.75;">${nl2br(params.whatShipped)}</div>
-            </div>
-
-            <!-- Real Numbers -->
-            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:22px 26px;margin-bottom:20px;">
-              <div style="font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:#14532d;margin-bottom:12px;">📊 &nbsp; REAL NUMBERS</div>
-              <div style="font-size:14px;color:#374151;line-height:1.75;">${nl2br(params.realNumbers)}</div>
-            </div>
-
-            <!-- What's Next -->
-            <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:12px;padding:22px 26px;margin-bottom:28px;">
-              <div style="font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:#581c87;margin-bottom:12px;">🚀 &nbsp; WHAT'S NEXT</div>
-              <div style="font-size:14px;color:#374151;line-height:1.75;">${nl2br(params.whatsNext)}</div>
-            </div>
+${boxes}
 
             <!-- Closing -->
             <p style="font-size:15px;color:#374151;line-height:1.75;margin:0 0 32px;">${nl2br(params.closing)}</p>
@@ -74,7 +86,7 @@ export function buildIrisEmailHtml(params: {
             <!-- Footer -->
             <div style="border-top:1px solid #f3f4f6;padding-top:24px;text-align:center;">
               <p style="font-size:12px;color:#9ca3af;margin:0 0 8px;">
-                You're receiving this because you opted in to The IRIS Dispatch on SocialMate.
+                You're receiving this because you have a SocialMate account.
               </p>
               <p style="font-size:12px;color:#9ca3af;margin:0 0 6px;">
                 <a href="${unsubscribeUrl}" style="color:#d97706;text-decoration:underline;font-weight:600;">Unsubscribe</a>

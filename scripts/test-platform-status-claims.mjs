@@ -141,7 +141,7 @@ test('SOMA is never sold as part of the free start', () => {
 function readerLines() {
   const out = []
   for (const p of SOURCES) {
-    if (/^app\/(admin|api|changelog)\//.test(p)) continue
+    if (/^app\/(admin|api|changelog)\//.test(p) || p === 'lib/changelog.ts') continue
     read(p).split(/\r?\n/).forEach((line, i) => {
       if (!isComment(line)) out.push({ where: `${p}:${i + 1}`, line })
     })

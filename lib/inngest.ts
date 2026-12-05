@@ -2,7 +2,10 @@ import { Inngest } from 'inngest'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { Resend } from 'resend'
 import { SOMA_MONTHLY_CREDITS } from '@/lib/soma-costs'
-import { buildIrisEmailHtml } from '@/lib/iris-email'
+import { buildIrisEmailHtml, escapeHtml } from '@/lib/iris-email'
+import { CHANGELOG_URL, NEXT_TEXT, changesSince, irisAudience, irisNumbers, irisPrompt, numbersText, shippedText, wordsFrom } from '@/lib/iris-dispatch'
+import { emailOptOutIds } from '@/lib/email-optouts'
+import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
 import { lifecycleEmail, getActivationState } from '@/lib/lifecycle-emails'
 import {
   getRecentMembers,
@@ -2966,9 +2969,11 @@ export const comebackEmails = inngest.createFunction(
     const now = Date.now()
 
     const users = await step.run('fetch-users', async () => {
-      const authUsers = await listAllAuthUsers(getSupabaseAdmin())
+      const db = getSupabaseAdmin()
+      const [authUsers, optOut] = await Promise.all([listAllAuthUsers(db), emailOptOutIds(db)])
       return authUsers
-        .filter(u => u.email && u.last_sign_in_at)
+        // No check-in for anyone who said no (lib/email-optouts.ts).
+        .filter(u => u.email && u.last_sign_in_at && !optOut.has(u.id))
         .map(u => ({
           email: u.email!,
           name: (u.user_metadata?.full_name as string || u.email!.split('@')[0]),
@@ -2998,11 +3003,11 @@ export const comebackEmails = inngest.createFunction(
                 You signed up for SocialMate and then... life happened. We get it.
               </p>
               <p style="font-size:15px;color:#a1a1aa;line-height:1.7;margin:0 0 24px;">
-                Here's the thing — scheduling your content takes 5 minutes a week with SocialMate. The AI tools do most of the heavy lifting. You just show up and pick what to post.
+                Here's the thing: you can queue a week of posts in one sitting, and the AI tools can draft captions and hooks for you to edit.
               </p>
               <div style="background:#111111;border:1px solid #222222;border-radius:12px;padding:20px;margin-bottom:28px;">
                 <p style="font-size:13px;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">What you left on the table</p>
-                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">✦ AI captions + hooks — write your post in 10 seconds</p>
+                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">✦ AI captions and hooks to start from</p>
                 <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">✦ One calendar for 8 platforms — Bluesky, TikTok, YouTube, Discord, Telegram, Mastodon, LinkedIn, and X on Pro</p>
                 <p style="font-size:14px;color:#d4d4d8;margin:0;">✦ SOMA (Pro) — drafts a week of posts from your doc, in your voice</p>
               </div>
@@ -3031,13 +3036,13 @@ export const comebackEmails = inngest.createFunction(
                 You haven't been back in two weeks. That's okay. Life is busy and you're probably building something worth talking about.
               </p>
               <p style="font-size:15px;color:#a1a1aa;line-height:1.7;margin:0 0 24px;">
-                Here's what's new since you left — TikTok scheduling is fully live, we launched 8 AI agents that post for you, and there's a creator monetization hub where your audience can support you directly.
+                Here's some of what you can do in SocialMate now, free plan included.
               </p>
               <div style="background:#111111;border:1px solid #222222;border-radius:12px;padding:20px;margin-bottom:28px;">
-                <p style="font-size:13px;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">What's new</p>
-                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">🎵 TikTok scheduling is live — schedule directly to TikTok</p>
-                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">🤖 8 AI agents — newsletter, repurpose, inbox, trend scout, and more</p>
-                <p style="font-size:14px;color:#d4d4d8;margin:0;">💸 Creator Monetization Hub — tip jar + fan subscriptions, 0% platform cut</p>
+                <p style="font-size:13px;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">Worth a look</p>
+                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">▶️ Upload and schedule YouTube videos (${YOUTUBE_UPLOADS_PER_DAY} a day, ${YOUTUBE_UPLOADS_PER_MONTH} a month)</p>
+                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">🎵 Post a TikTok now, or schedule it, from TikTok Studio</p>
+                <p style="font-size:14px;color:#d4d4d8;margin:0;">🖼️ Make quote cards and resize images with the free tools</p>
               </div>
               <a href="${appUrl}/dashboard" style="display:inline-block;background:#7C3AED;color:#ffffff;font-size:14px;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:28px;">Come back and take a look →</a>
               <p style="font-size:13px;color:#52525b;">— Joshua, Founder of SocialMate</p>
@@ -3071,6 +3076,7 @@ export const comebackEmails = inngest.createFunction(
               </p>
               <a href="${appUrl}/dashboard" style="display:inline-block;background:#7C3AED;color:#ffffff;font-size:14px;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:28px;">Log back in →</a>
               <p style="font-size:13px;color:#52525b;line-height:1.6;">— Joshua, Founder of SocialMate<br><span style="font-size:12px;color:#3f3f46;">After this I'll leave you alone. Promise.</span></p>
+              <p style="font-size:11px;color:#3f3f46;margin-top:16px;">Reply "unsubscribe" and I won't send you anything like this again.</p>
             </div>`,
           }))
         } catch { /* non-fatal */ }
@@ -3082,8 +3088,10 @@ export const comebackEmails = inngest.createFunction(
 )
 
 // ─── IRIS Auto-Dispatch — Sunday 23:45 UTC ────────────────────────────────────
-// Fully automated: generates the newsletter via Gemini AND sends it to all
-// opted-in users via Resend. No admin review step — Joshua just gets an FYI.
+// Fully automated: writes the newsletter and sends it to everyone on the list
+// via Resend. No admin review step, Joshua just gets an FYI. "What shipped"
+// comes from the changelog and the numbers from the database
+// (lib/iris-dispatch.ts); the model only writes the words around them.
 //
 // Why 23:45: Resend's free plan allows 100 emails per UTC day and this send is
 // far past that, so other email is refused from then until midnight UTC,
@@ -3093,52 +3101,25 @@ export const irisAutoDispatch = inngest.createFunction(
   { id: 'iris-auto-dispatch', name: 'IRIS Auto-Dispatch', retries: 1 },
   { cron: '45 23 * * 0' },
   async ({ step }) => {
-    const minus7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-
-    const weekData = await step.run('gather-week-data', async () => {
-      const db = getSupabaseAdmin()
-      const [signupsRes, postsRes, tiktokRes, blogRes] = await Promise.all([
-        db.from('workspaces').select('id', { count: 'exact', head: true }).eq('is_personal', true).gte('created_at', minus7d),
-        db.from('posts').select('id', { count: 'exact', head: true }).eq('status', 'published').gte('published_at', minus7d),
-        db.from('tiktok_posts').select('id', { count: 'exact', head: true }).eq('status', 'published').gte('created_at', minus7d),
-        db.from('blog_posts').select('title').order('published_at', { ascending: false }).limit(3),
-      ])
-      return {
-        newSignups:     signupsRes.count ?? 0,
-        postsPublished: postsRes.count ?? 0,
-        tiktokPosts:    tiktokRes.count ?? 0,
-        recentBlogs:    (blogRes.data ?? []).map((p: { title: string }) => p.title),
-      }
+    const facts = await step.run('gather-week-data', async () => {
+      const now = new Date()
+      const changes = changesSince(now)
+      const numbers = numbersText(await irisNumbers(getSupabaseAdmin(), now))
+      return { changes, shipped: shippedText(changes), numbers }
     })
 
     const draft = await step.run('generate-draft', async () => {
-      const model = geminiLongModel(process.env.GEMINI_API_KEY!)
-      const result = await model.generateContent(`You are writing the IRIS Dispatch — a weekly creator newsletter from SocialMate. Write in Joshua's authentic voice: bootstrapped solo founder, genuinely cares about creators, no corporate fluff.
-
-Platform stats this week:
-- New signups: ${weekData.newSignups}
-- Posts published by users: ${weekData.postsPublished}
-- TikTok posts: ${weekData.tiktokPosts}
-- Recent blog posts: ${weekData.recentBlogs.join(', ')}
-
-Write a complete newsletter with these fields:
-- subject: punchy email subject line (no emoji spam, 1 emoji max)
-- intro: 2-3 sentences, punchy opener that feels personal (NOT "Hey creators!" — more like a friend writing to you)
-- creator_tip: One high-value actionable tip for growing on social media
-- what_shipped: 3-4 bullet points of recent SocialMate features/improvements (draw from: SOMA, AI agents, TikTok live, Creator Monetization Hub, calendar, analytics, etc.)
-- real_numbers: 1-2 sentences about growth/usage using the stats above
-- whats_next: 2-3 sentences teasing what's coming (vague but exciting — chrome extension, loyalty badges, community features, etc.)
-- closing: 1-2 sentence personal sign-off from Joshua
-
-Return ONLY valid JSON (no markdown, no code blocks): {"subject":"...","intro":"...","creator_tip":"...","what_shipped":"...","real_numbers":"...","whats_next":"...","closing":"..."}`)
-
-      const text = result.response.text().trim()
-      const jsonMatch = text.match(/\{[\s\S]*\}/)
-      if (!jsonMatch) return null
-      try { return JSON.parse(jsonMatch[0]) } catch { return null }
+      let raw: string | null = null
+      try {
+        const model = geminiLongModel(process.env.GEMINI_API_KEY!)
+        const result = await model.generateContent(irisPrompt(facts.changes, facts.numbers))
+        raw = result.response.text()
+      } catch (err) {
+        // The facts don't need the model, so they go out with plain words.
+        console.error('[iris] the model did not answer:', err)
+      }
+      return wordsFrom(raw, facts.changes)
     })
-
-    if (!draft) return { success: false, reason: 'generation_failed' }
 
     const result = await step.run('send-dispatch', async () => {
       const db = getSupabaseAdmin()
@@ -3146,42 +3127,52 @@ Return ONLY valid JSON (no markdown, no code blocks): {"subject":"...","intro":"
       const { count } = await db.from('iris_dispatches').select('*', { count: 'exact', head: true })
       const edition = (count ?? 0) + 1
 
-      const whatShipped = [draft.what_shipped, draft.creator_tip ? `\n\n💡 Creator tip: ${draft.creator_tip}` : ''].join('')
-
-      const bodyHtml = buildIrisEmailHtml({
-        edition,
-        subject: draft.subject,
-        intro: draft.intro,
-        whatShipped,
-        realNumbers: draft.real_numbers ?? '',
-        whatsNext: draft.whats_next ?? '',
-        closing: draft.closing ?? '',
-      })
-
       // Opted in BY DEFAULT: include true AND null. .eq('iris_opt_in', true) silently
       // dropped legacy rows whose flag was never set (NULL), so opted-in-by-default users
-      // (incl. the admin account) never received it. Only an explicit false opts out.
-      const { data: optins } = await db.from('user_settings').select('user_id').or('iris_opt_in.eq.true,iris_opt_in.is.null')
-      const optedInIds = new Set((optins ?? []).map((r: { user_id: string }) => r.user_id))
-
-      const authUsers = await listAllAuthUsers(db)
-      const emails = authUsers
-        .filter(u => u.email && optedInIds.has(u.id))
-        .map(u => u.email!)
+      // (incl. the admin account) never received it. Anyone who said no anywhere is
+      // left out below (lib/email-optouts.ts).
+      const [list, optOut, authUsers] = await Promise.all([
+        selectAll<{ user_id: string }>('newsletter list', () =>
+          db.from('user_settings').select('user_id').or('iris_opt_in.eq.true,iris_opt_in.is.null').order('user_id', { ascending: true })),
+        emailOptOutIds(db),
+        listAllAuthUsers(db),
+      ])
+      const emails = irisAudience(authUsers, list.map(r => r.user_id), optOut)
 
       if (emails.length === 0) return { success: false as const, reason: 'no_recipients', edition: 0, sent: 0, total: 0 }
 
-      await db.from('iris_dispatches').insert({
+      const words = {
         edition,
         subject: draft.subject,
         intro: draft.intro,
-        what_shipped: whatShipped,
-        real_numbers: draft.real_numbers ?? null,
-        whats_next: draft.whats_next ?? null,
-        closing: draft.closing ?? null,
-        body_html: bodyHtml,
+        whatShipped: facts.shipped,
+        creatorTip: draft.tip,
+        realNumbers: facts.numbers,
+        whatsNext: NEXT_TEXT,
+        closing: draft.closing,
+        changelogUrl: CHANGELOG_URL,
+      }
+      // Plain text going into HTML.
+      const html = {
+        ...words,
+        intro: escapeHtml(words.intro),
+        whatShipped: escapeHtml(words.whatShipped),
+        creatorTip: escapeHtml(words.creatorTip),
+        closing: escapeHtml(words.closing),
+      }
+
+      const { data: row, error: rowError } = await db.from('iris_dispatches').insert({
+        edition,
+        subject: words.subject,
+        intro: words.intro,
+        what_shipped: words.creatorTip ? `${words.whatShipped}\n\n💡 Creator tip: ${words.creatorTip}` : words.whatShipped,
+        real_numbers: words.realNumbers || null,
+        whats_next: words.whatsNext,
+        closing: words.closing,
+        body_html: buildIrisEmailHtml(html),
         recipient_count: emails.length,
-      })
+      }).select('id').single()
+      if (rowError) console.warn('[iris] could not record the dispatch:', rowError.message)
 
       const resend = getResend()
       let sent = 0
@@ -3196,22 +3187,19 @@ Return ONLY valid JSON (no markdown, no code blocks): {"subject":"...","intro":"
             from: 'Joshua @ SocialMate <noreply@socialmate.studio>',
             replyTo: REPLY_TO,
             to,
-            subject: draft.subject,
-            html: buildIrisEmailHtml({
-              edition,
-              subject: draft.subject,
-              intro: draft.intro,
-              whatShipped,
-              realNumbers: draft.real_numbers ?? '',
-              whatsNext: draft.whats_next ?? '',
-              closing: draft.closing ?? '',
-              recipientEmail: to,
-            }),
+            subject: words.subject,
+            html: buildIrisEmailHtml({ ...html, recipientEmail: to }),
           }))))
           if (!error) sent += chunk.length
         } catch (err) {
           console.error('IRIS auto-dispatch batch send error:', err)
         }
+      }
+
+      // The record says what Resend took, not what we tried to send.
+      if (row) {
+        const { error } = await db.from('iris_dispatches').update({ recipient_count: sent }).eq('id', row.id)
+        if (error) console.warn('[iris] could not record the count:', error.message)
       }
 
       return { success: true as const, edition, sent, total: emails.length }
@@ -3227,8 +3215,8 @@ Return ONLY valid JSON (no markdown, no code blocks): {"subject":"...","intro":"
           subject: `✅ IRIS Dispatch #${result.edition} sent automatically — ${draft.subject}`,
           html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;background:#f9fafb;">
             <h2 style="color:#111;margin:0 0 8px;">IRIS Dispatch #${result.edition} sent</h2>
-            <p style="color:#6b7280;font-size:14px;margin:0 0 16px;">Sent automatically to ${result.sent}/${result.total} opted-in subscribers. No action needed.</p>
-            <p style="color:#374151;font-size:14px;"><strong>Subject:</strong> ${draft.subject}</p>
+            <p style="color:#6b7280;font-size:14px;margin:0 0 16px;">Resend took ${result.sent} of ${result.total} subscribers. ${facts.changes.length} changelog ${facts.changes.length === 1 ? 'item' : 'items'} this week.${draft.fellBack ? ' Plain words stood in for some of the AI text.' : ''}</p>
+            <p style="color:#374151;font-size:14px;"><strong>Subject:</strong> ${escapeHtml(draft.subject)}</p>
           </div>`,
         }))
       })

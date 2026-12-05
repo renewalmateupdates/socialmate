@@ -1,6 +1,6 @@
 {
   "allow": [
-    { "file": "app/changelog/page.tsx", "reason": "A dated record of what shipped and what it cost at the time. Old prices and counts there are history, not claims." },
+    { "file": "lib/changelog.ts", "reason": "A dated record of what shipped and what it cost at the time. Old prices and counts there are history, not claims." },
     { "file": "app/roadmap/RoadmapClient.tsx", "reason": "Dated roadmap entries describe what was true on their date." },
     { "rule": "plan-price", "file": "app/pricing/page.tsx", "contains": "Pro ($40/mo) adds a custom domain", "reason": "White Label Pro add-on." },
     { "rule": "plan-price", "file": "app/for/agencies/page.tsx", "contains": "Pro ($40/mo add-on)", "reason": "White Label Pro add-on." },
