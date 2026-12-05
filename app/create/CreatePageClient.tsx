@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
+import { SUPPORT_EMAIL } from '@/lib/contact'
 
 function platformIconId(id: string) {
   return id.startsWith('instagram') ? 'instagram' : id
@@ -275,7 +276,7 @@ export default function CreatePageClient() {
 
   // Notify state
   const [filterEmail, setFilterEmail] = useState('')
-  const [filterNotifyState, setFilterNotifyState] = useState<'idle' | 'loading' | 'done'>('idle')
+  const [filterNotifyState, setFilterNotifyState] = useState<'idle' | 'loading' | 'done' | 'failed'>('idle')
 
   // Refs
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -682,18 +683,20 @@ export default function CreatePageClient() {
   // ── Notify me ────────────────────────────────────────────────────────────────
 
   async function handleFilterNotify() {
-    if (!filterEmail.trim() || filterNotifyState !== 'idle') return
+    if (!filterEmail.trim() || filterNotifyState === 'loading' || filterNotifyState === 'done') return
     setFilterNotifyState('loading')
     try {
-      await fetch('/api/feature-requests', {
+      const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'Creator Studio filters — notify me', email: filterEmail.trim() }),
+        body: JSON.stringify({ type: 'feature', message: 'Creator Studio filters: notify me', email: filterEmail.trim() }),
       })
-    } catch {
-      // non-fatal
+      if (!res.ok) throw new Error(`feedback returned ${res.status}`)
+      setFilterNotifyState('done')
+    } catch (err) {
+      console.error(err)
+      setFilterNotifyState('failed')
     }
-    setFilterNotifyState('done')
   }
 
   // ── Platform tab switching ────────────────────────────────────────────────────
@@ -1423,6 +1426,9 @@ export default function CreatePageClient() {
                     {filterNotifyState === 'loading' ? '...' : 'Notify me'}
                   </button>
                 </div>
+              )}
+              {filterNotifyState === 'failed' && (
+                <p role="alert" className="text-xs text-red-400 mt-1">That did not save. Try again, or email {SUPPORT_EMAIL}.</p>
               )}
             </div>
 

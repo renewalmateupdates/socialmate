@@ -958,6 +958,17 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   and 6, so the day the counts moved its honest examples read as claims. The
   examples follow the real counts now.
 
+**From: December 4, 2026: the idea boxes had saved nothing**
+
+- **A call to the database made by hand is invisible to the schema audit.**
+  `/api/feature-requests` posted to the REST address with a `message` column
+  the table never had and answered success, so every idea from /roadmap and
+  every "notify me" on /create was lost. Both go to the feedback inbox now
+  (type `feature`), and `scripts/test-feedback-forms.mjs` fails on a raw
+  `/rest/v1/` call.
+- **A field a form shows is a field the route keeps.** The feedback widget's
+  email box was dropped for anyone signed out, so no reply could reach them.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added
