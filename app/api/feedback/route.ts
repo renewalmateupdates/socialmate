@@ -8,6 +8,9 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { getSignedInUser } from '@/lib/mfa'
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
+// What a visitor typed goes into the admin's email as text, never as markup.
+const escapeHtml = (s: string) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 // ── GET — admin fetch all feedback ─────────────────────────────────────────
 export async function GET(_req: NextRequest) {
@@ -63,17 +66,22 @@ export async function POST(req: NextRequest) {
 
   const { data: { user } } = await getSignedInUser(supabase)
 
-  const { type, message } = await req.json()
+  const { type, message, email } = await req.json()
 
   if (!type || !message?.trim()) {
     return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
   }
 
+  // The address they typed, so a reply can reach a visitor who isn't signed in
+  // (or who wants it somewhere else); otherwise the account's.
+  const typed = typeof email === 'string' ? email.trim().slice(0, 320) : ''
+  const from = typed.includes('@') ? typed : user?.email ?? null
+
   const { error } = await supabase.from('feedback').insert({
     user_id: user?.id ?? null,
     type,
     message: message.trim(),
-    email: user?.email ?? null,
+    email: from,
   })
 
   if (error) {
@@ -83,16 +91,16 @@ export async function POST(req: NextRequest) {
 
   // Email + push notification — non-fatal, never block the user response
   try {
-    await logIfRejected('api/feedback:85', getResend().emails.send({
+    await logIfRejected('api/feedback:notify', getResend().emails.send({
       from: 'SocialMate <hello@socialmate.studio>',
       replyTo: REPLY_TO,
       to: 'renewalmate.updates@gmail.com',
-      subject: `[${type.toUpperCase()}] New feedback from ${user?.email ?? 'anonymous'}`,
+      subject: `[${type.toUpperCase()}] New feedback from ${from ?? 'anonymous'}`,
       html: `
-        <p><strong>Type:</strong> ${type}</p>
-        <p><strong>From:</strong> ${user?.email ?? 'Not logged in'}</p>
+        <p><strong>Type:</strong> ${escapeHtml(type)}</p>
+        <p><strong>From:</strong> ${escapeHtml(from ?? 'no address')}${user ? '' : ' (not signed in)'}</p>
         <p><strong>Message:</strong></p>
-        <blockquote style="border-left:3px solid #f59e0b;padding-left:12px;margin:12px 0;color:#374151">${message.trim()}</blockquote>
+        <blockquote style="border-left:3px solid #f59e0b;padding-left:12px;margin:12px 0;color:#374151">${escapeHtml(message.trim())}</blockquote>
         <p><a href="https://socialmate.studio/admin/feedback">View in Admin</a></p>
       `,
     }))

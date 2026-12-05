@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+/**
+ * Tests that what people type into our feedback forms is actually kept.
+ *
+ * Dec 4, 2026: the ideas box on /roadmap and the "notify me" box on /create
+ * posted to a route that inserted a column the table never had, and answered
+ * success, so every one was lost. The schema audit could not see it, because
+ * the route called the database's REST address by hand. The same day: the
+ * feedback widget's email box was dropped for visitors who weren't signed in.
+ *
+ *   node scripts/test-feedback-forms.mjs
+ */
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const require = createRequire(join(root, 'package.json'))
+const ts = require('typescript')
+const read = p => readFileSync(join(root, p), 'utf8')
+
+function loadFeedbackRoute({ user = null, insertError = null } = {}) {
+  const saved = []
+  const sent = []
+  const stubs = {
+    'next/server': { NextResponse: { json: (body, init) => ({ status: init?.status ?? 200, body }) } },
+    'next/headers': { cookies: async () => ({ getAll: () => [], set: () => {} }) },
+    '@supabase/ssr': {
+      createServerClient: () => ({
+        from: table => ({ insert: async row => { saved.push({ table, row }); return { error: insertError } } }),
+      }),
+    },
+    resend: { Resend: class { emails = { send: async mail => { sent.push(mail); return {} } } } },
+    '@/lib/admin-auth': { requireAdmin: async () => null },
+    '@/lib/supabase-admin': {
+      getSupabaseAdmin: () => ({ from: () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }) }) }) }),
+    },
+    '@/lib/mail': { REPLY_TO: 'reply@example.com', logIfRejected: async (_label, p) => p },
+    '@/lib/mfa': { getSignedInUser: async () => ({ data: { user } }) },
+  }
+  const { outputText } = ts.transpileModule(read('app/api/feedback/route.ts'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  })
+  const mod = { exports: {} }
+  new Function('module', 'exports', 'require', outputText)(mod, mod.exports, name => {
+    assert.ok(name in stubs, `no stub for ${name}`)
+    return stubs[name]
+  })
+  return { post: body => mod.exports.POST({ json: async () => body }), saved, sent }
+}
+
+test("a signed-out visitor's address is kept, so a reply can reach them", async () => {
+  const route = loadFeedbackRoute()
+  const res = await route.post({ type: 'feature', message: ' Add polls ', email: ' fan@example.com ' })
+  assert.equal(res.status, 200)
+  assert.deepEqual(route.saved, [{ table: 'feedback', row: { user_id: null, type: 'feature', message: 'Add polls', email: 'fan@example.com' } }])
+  assert.match(route.sent[0].html, /fan@example\.com \(not signed in\)/)
+})
+
+test("a signed-in person keeps their account's address unless they typed another", async () => {
+  const route = loadFeedbackRoute({ user: { id: 'u1', email: 'account@example.com' } })
+  await route.post({ type: 'bug', message: 'x' })
+  await route.post({ type: 'bug', message: 'x', email: 'other@example.com' })
+  await route.post({ type: 'bug', message: 'x', email: 'not an address' })
+  assert.deepEqual(route.saved.map(s => [s.row.user_id, s.row.email]),
+    [['u1', 'account@example.com'], ['u1', 'other@example.com'], ['u1', 'account@example.com']])
+})
+
+test('what a visitor types reaches the admin email as text, not markup', async () => {
+  const route = loadFeedbackRoute()
+  await route.post({ type: 'general', message: '<a href="https://example.com">reset your password</a>' })
+  assert.ok(!route.sent[0].html.includes('<a href="https://example.com"'))
+  assert.match(route.sent[0].html, /&lt;a href=&quot;https:\/\/example\.com&quot;&gt;/)
+})
+
+test('a failed save answers with an error and sends nothing', async () => {
+  const route = loadFeedbackRoute({ insertError: { message: 'nope' } })
+  const res = await route.post({ type: 'feature', message: 'x' })
+  assert.equal(res.status, 500)
+  assert.equal(route.sent.length, 0)
+})
+
+test('both idea forms use the feedback inbox and admit a failure', () => {
+  for (const file of ['app/roadmap/RoadmapClient.tsx', 'app/create/CreatePageClient.tsx']) {
+    const src = read(file)
+    assert.match(src, /fetch\('\/api\/feedback'/, file)
+    assert.match(src, /type:\s*'feature'/, file)
+    assert.match(src, /if \(!res\.ok\) throw/, file)
+    assert.ok(!src.includes('/api/feature-requests'), file)
+  }
+})
+
+function sources(dir) {
+  return readdirSync(join(root, dir)).flatMap(name => {
+    const rel = `${dir}/${name}`
+    if (statSync(join(root, rel)).isDirectory()) return sources(rel)
+    return /\.(ts|tsx)$/.test(name) ? [rel] : []
+  })
+}
+
+test('no code calls the database by hand, where the schema audit cannot see its columns', () => {
+  const byHand = ['app', 'lib', 'components', 'hooks', 'contexts']
+    .flatMap(sources)
+    .filter(file => read(file).includes('/rest/v1/'))
+  assert.deepEqual(byHand, [], 'use supabase.from(), which scripts/audit-schema-drift.py reads')
+})

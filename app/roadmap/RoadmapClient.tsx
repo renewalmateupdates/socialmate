@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { ChevronDown, HeartHandshake } from 'lucide-react'
+import { SUPPORT_EMAIL } from '@/lib/contact'
 
 type RoadmapItem = {
   date?:    string  // 'YYYY-MM' — when this shipped. Backfilled from git history; add one to every new entry.
@@ -232,6 +233,7 @@ export default function RoadmapClient() {
   const [feedbackText, setFeedbackText]   = useState('')
   const [feedbackEmail, setFeedbackEmail] = useState('')
   const [feedbackSent, setFeedbackSent]   = useState(false)
+  const [feedbackFailed, setFeedbackFailed] = useState(false)
   const [sending, setSending]             = useState(false)
 
   // Sections start open except Shipped — 142 items is a wall of text nobody
@@ -244,20 +246,25 @@ export default function RoadmapClient() {
   async function submitRequest() {
     if (!feedbackText.trim()) return
     setSending(true)
+    setFeedbackFailed(false)
     try {
-      await fetch('/api/feature-requests', {
+      const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          type:    'feature',
           message: feedbackText.trim(),
-          email:   feedbackEmail.trim() || null,
+          email:   feedbackEmail.trim() || undefined,
         }),
       })
+      // A refused save must not thank anyone: this form lost every idea that way.
+      if (!res.ok) throw new Error(`feedback returned ${res.status}`)
       setFeedbackSent(true)
       setFeedbackText('')
       setFeedbackEmail('')
-    } catch {
-      setFeedbackSent(true)
+    } catch (err) {
+      console.error(err)
+      setFeedbackFailed(true)
     } finally {
       setSending(false)
     }
@@ -418,6 +425,11 @@ export default function RoadmapClient() {
               className="bg-amber-500 text-void text-sm font-bold px-6 py-2.5 rounded-xl hover:opacity-80 transition-all disabled:opacity-40">
               {sending ? 'Sending...' : 'Submit idea →'}
             </button>
+            {feedbackFailed && (
+              <p role="alert" className="text-xs text-red-500">
+                That did not send. Your idea is still here, so try again, or email {SUPPORT_EMAIL}.
+              </p>
+            )}
           </div>
         )}
       </div>
