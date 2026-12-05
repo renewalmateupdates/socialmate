@@ -45,6 +45,9 @@ export function plainText(text) {
   return text
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    // Inline formatting hides a claim from the rules: "Pro is <strong>$5/month
+    // </strong>" sat in the day-7 sign-up email until Dec 5, 2026.
+    .replace(/<\/?(?:strong|b|em|i|u|span|mark|small|sup)\b[^<>]*>/gi, '')
     .replace(/&apos;|&#39;|&rsquo;/g, "'")
     .replace(/&quot;|&ldquo;|&rdquo;/g, '"')
     .replace(/&amp;/g, '&')

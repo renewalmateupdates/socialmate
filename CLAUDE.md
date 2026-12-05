@@ -976,7 +976,14 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 5, 2026).** #786 through #910 are merged.
+**Pick up here (updated Dec 5, 2026).** #786 through #911 are merged.
+
+**Dec 5: the sign-up emails quoted old prices (#911).** The day-7 email told
+every new account Pro was $5 (it's $8) with 200 X posts "instead of 50" (150;
+Free has none), and the day-3 email claimed what "most users" do. Numbers come
+from `lib/plan.ts` now. `verify:content` had read the file and missed it
+because the price sat inside `<strong>`; it strips inline tags first now.
+`scripts/test-signup-emails.mjs` holds the sequence.
 
 **Dec 5: Settings shows the real credit balance (#910).** The AI Credits box
 printed typed numbers ("100 / 100" for Free, a bank of 150). It shows the
