@@ -15,7 +15,7 @@ const COMPARISON = [
   { feature: 'TikTok scheduling',           mailchimp: '❌',                           socialmate: '✅ Free (20 videos/mo)'   },
   { feature: 'LinkedIn scheduling',         mailchimp: '⚠️ Basic only',              socialmate: '✅ Free'                   },
   { feature: 'Bulk scheduling',             mailchimp: '❌',                           socialmate: '✅ Free'                   },
-  { feature: 'AI writing tools',            mailchimp: 'Email copy AI (paid)',        socialmate: '15+ social AI tools free' },
+  { feature: 'AI writing tools',            mailchimp: 'Email copy AI (paid)',        socialmate: '15+ social AI tools, 50 credits a month free' },
   { feature: 'Content calendar',            mailchimp: '❌ No visual calendar',       socialmate: '✅ Full calendar UI'       },
   { feature: 'Link in bio (SIGIL)',          mailchimp: '❌',                           socialmate: '✅ Free'                   },
   { feature: 'Analytics',                   mailchimp: 'Email analytics only',        socialmate: '✅ Social analytics free'  },
@@ -118,10 +118,10 @@ export default function VsMailchimpPage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Built for social. 8 platforms, 7 free. 15+ AI tools.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Schedule to 8 platforms simultaneously</li>
+              <li>✅ Schedule to 8 platforms from one dashboard (X needs Pro)</li>
               <li>✅ Discord + Telegram + Bluesky + Mastodon + TikTok + YouTube</li>
               <li>✅ Visual content calendar, bulk scheduling</li>
-              <li>✅ 15+ AI writing tools free</li>
+              <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Social analytics built in</li>
               <li>✅ No credit card required</li>
             </ul>

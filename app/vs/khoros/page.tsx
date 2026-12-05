@@ -168,7 +168,7 @@ export default function VsKhorosPage() {
               {
                 n: '3',
                 title: 'SOMA generates content — Khoros just publishes it',
-                desc: "Khoros is an excellent publishing and community management tool. But you still have to write the content. SocialMate's SOMA ingests your brand context and autonomously generates a full week of platform-native posts — one run covers LinkedIn, Discord, TikTok, X, and more. The content creation layer doesn't exist in Khoros.",
+                desc: "Khoros is an excellent publishing and community management tool. But you still have to write the content. SocialMate's SOMA ingests your brand context and autonomously generates a full week of platform-native posts (Pro) — one run covers LinkedIn, Discord, Bluesky, X, and more. The content creation layer doesn't exist in Khoros.",
               },
               {
                 n: '4',

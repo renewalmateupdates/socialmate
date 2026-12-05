@@ -11,7 +11,7 @@ const COMPARISON = [
   { feature: 'Free plan',                 statusbrew: '❌ None',                   socialmate: '✅ Free forever'         },
   { feature: 'Free trial',                statusbrew: '14-day trial only',         socialmate: 'Free forever, no trial'  },
   { feature: 'Users on starting plan',    statusbrew: '1 user',                    socialmate: '2 users free'            },
-  { feature: 'Social accounts (starter)', statusbrew: '5 profiles',                socialmate: 'No hard cap (free tier)' },
+  { feature: 'Social accounts (starter)', statusbrew: '5 profiles',                socialmate: '1 per platform (free tier)' },
   { feature: 'Target audience',           statusbrew: 'Enterprises, agencies',     socialmate: 'Creators, small teams'   },
   { feature: 'Discord support',           statusbrew: '❌',                        socialmate: '✅'                      },
   { feature: 'Telegram support',          statusbrew: '❌',                        socialmate: '✅'                      },

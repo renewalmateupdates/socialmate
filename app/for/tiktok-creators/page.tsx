@@ -6,6 +6,7 @@ import { useI18n } from '@/contexts/I18nContext'
 import { AlarmClock, Banknote, Bot, CalendarDays, Clapperboard, Music2, PenLine, Rocket, Smartphone } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 import { SOON_PLATFORMS } from '@/lib/site-facts'
+import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
 import { Globe } from 'lucide-react'
 
 
@@ -14,43 +15,37 @@ function PlatformGlyph({ id, size = 16, className = '' }: { id: string; size?: n
   return <PlatformIcon name={id} size={size} className={className} />
 }
 
+const FAQ = [
+  {
+    q: 'Is TikTok scheduling really free on SocialMate?',
+    a: "Yes. TikTok scheduling is free on every SocialMate plan including the free tier. Unlike X/Twitter which charges $0.01 per tweet (because the API is paid), TikTok's Content Posting API has no per-post cost. We pass that saving directly to you — zero extra charge.",
+  },
+  {
+    q: 'What is the TikTok video limit per month?',
+    a: 'Free plan: 20 TikTok videos per month. Pro ($8/month): 60 videos per month. Agency ($29/month): 200 videos per month. These are generous limits based on realistic posting schedules. The cost to us is only Supabase storage egress (~$0.09/GB), not a per-post API charge.',
+  },
+  {
+    q: 'Do I need a TikTok Pro or Business account to use SocialMate?',
+    a: "No Pro or Business account required. SocialMate uses TikTok's Content Posting API which works with standard personal TikTok accounts. Just connect your account at /accounts and you're ready to schedule.",
+  },
+  {
+    q: 'How does SocialMate post to TikTok?',
+    a: "SocialMate uses TikTok's official Content Posting API, approved for production. TikTok has also approved SocialMate for direct posting. When you schedule a video, SocialMate stores it securely and posts it to your TikTok profile at the time you picked, with the privacy setting you chose. No third-party workarounds.",
+  },
+  {
+    q: 'Can I post the same video to YouTube Shorts?',
+    a: `Yes. TikTok videos go out from TikTok Studio. For YouTube, upload the same clip in Compose, tick YouTube, add a title, answer the made-for-kids question and pick a time. A vertical or square video of up to 3 minutes becomes a Short. Use your original file rather than a download with a TikTok watermark. It is free on every plan, up to ${YOUTUBE_UPLOADS_PER_DAY} uploads a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month per account.`,
+  },
+]
+
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'Is TikTok scheduling really free on SocialMate?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: "Yes. TikTok scheduling is free on every SocialMate plan including the free tier. Unlike X/Twitter which charges $0.01 per tweet (because the API is paid), TikTok's Content Posting API has no per-post cost. We pass that saving directly to you — zero extra charge.",
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'What is the TikTok video limit per month?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Free plan: 20 TikTok videos per month. Pro ($8/month): 60 videos per month. Agency ($29/month): 200 videos per month. These are generous limits based on realistic posting schedules. The cost to us is only Supabase storage egress (~$0.09/GB), not a per-post API charge.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Do I need a TikTok Pro or Business account to use SocialMate?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: "No Pro or Business account required. SocialMate uses TikTok's Content Posting API which works with standard personal TikTok accounts. Just connect your account at /accounts and you're ready to schedule.",
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'How does SocialMate post to TikTok?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: "SocialMate uses TikTok's official Content Posting API, approved for production. TikTok has also approved SocialMate for direct posting. When you schedule a video, SocialMate stores it securely and posts it to your TikTok profile at the time you picked, with the privacy setting you chose. No third-party workarounds.",
-      },
-    },
-  ],
+  mainEntity: FAQ.map(f => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
 }
 
 const LIVE_PLATFORMS = [
@@ -74,7 +69,7 @@ const PAIN_POINTS = [
   },
   {
     before: 'Manage TikTok in one app, Bluesky in another, Discord in a third. Five tabs, all chaos.',
-    after:  'One dashboard. All 8 platforms. Schedule once, post everywhere.',
+    after:  'One dashboard for all 8 platforms: TikTok from its own Studio, everything else from Compose, one calendar.',
     icon:   Smartphone,
   },
   {
@@ -108,7 +103,7 @@ const FEATURES = [
   },
   {
     title: 'Cross-Platform Posting',
-    desc:  'Post TikTok videos from TikTok Studio, and everything else, YouTube videos included, from one compose window. Bluesky, X, Mastodon, Discord, Telegram and LinkedIn go out together.',
+    desc:  'Post TikTok videos from TikTok Studio, then upload the same clip in Compose and it goes to YouTube as a Short. Bluesky, X, Mastodon, Discord, Telegram and LinkedIn go out from there too.',
     icon:  Rocket,
     live:  true,
     badge: 'Live now',
@@ -385,24 +380,7 @@ export default function TikTokCreatorsPage() {
           <p className="text-center text-xs font-bold text-ink-muted uppercase tracking-widest mb-3">{t('for_tiktok.faq_eyebrow')}</p>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-center mb-12">{t('for_tiktok.faq_title')}</h2>
           <div className="space-y-6">
-            {[
-              {
-                q: 'Is TikTok scheduling really free on SocialMate?',
-                a: "Yes. TikTok scheduling is free on every SocialMate plan including the free tier. Unlike X/Twitter which charges $0.01 per tweet (because the API is paid), TikTok's Content Posting API has no per-post cost. We pass that saving directly to you — zero extra charge.",
-              },
-              {
-                q: 'What is the TikTok video limit per month?',
-                a: 'Free plan: 20 TikTok videos per month. Pro ($8/month): 60 videos per month. Agency ($29/month): 200 videos per month. These are generous limits based on realistic posting schedules. The cost to us is only Supabase storage egress (~$0.09/GB), not a per-post API charge.',
-              },
-              {
-                q: 'Do I need a TikTok Pro or Business account?',
-                a: "No Pro or Business account required. SocialMate uses TikTok's Content Posting API which works with standard personal TikTok accounts. Just connect your account at /accounts and you're ready to schedule.",
-              },
-              {
-                q: 'How does SocialMate post to TikTok?',
-                a: "SocialMate uses TikTok's official Content Posting API, approved for production. TikTok has also approved SocialMate for direct posting. When you schedule a video, SocialMate stores it securely and posts it to your TikTok profile at the time you picked, with the privacy setting you chose. No third-party workarounds.",
-              },
-            ].map((item, i) => (
+            {FAQ.map((item, i) => (
               <div key={i} className="border-b border-edge pb-6 last:border-0">
                 <h3 className="text-sm font-extrabold mb-2">{item.q}</h3>
                 <p className="text-sm text-ink-body leading-relaxed">{item.a}</p>

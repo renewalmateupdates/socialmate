@@ -32,7 +32,7 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate replace Planly?',
-    a: 'Yes for most use cases. SocialMate covers TikTok, Instagram scheduling plans, plus platforms Planly does not support at all: Discord, Telegram, Mastodon, and Bluesky. SocialMate also includes 15+ AI tools on the free tier, bulk scheduling, link in bio, and RSS import — all free. The main gap is Instagram (in-progress API application) and Facebook (planned).',
+    a: 'Yes for most use cases. SocialMate covers TikTok and YouTube, plus platforms Planly does not support at all: Discord, Telegram, Mastodon, and Bluesky. SocialMate also includes 15+ AI tools on the free tier, bulk scheduling, link in bio, and RSS import — all free. The main gaps are Instagram and Facebook, which SocialMate does not post to yet.',
   },
   {
     q: 'Is Planly better for TikTok than SocialMate?',
@@ -153,7 +153,7 @@ export default function VsPlanlyPage() {
               {
                 n: '2',
                 title: 'Your audience is on Discord and Telegram too',
-                desc: 'Planly supports the mainstream platforms — TikTok, Instagram, Facebook, Twitter, LinkedIn, Pinterest. It does not support Discord, Telegram, Mastodon, or Bluesky. If any part of your community lives on these platforms, Planly cannot reach them. SocialMate covers all six simultaneously.',
+                desc: 'Planly supports the mainstream platforms — TikTok, Instagram, Facebook, Twitter, LinkedIn, Pinterest. It does not support Discord, Telegram, Mastodon, or Bluesky. If any part of your community lives on these platforms, Planly cannot reach them. SocialMate posts to all four from one compose window.',
               },
               {
                 n: '3',

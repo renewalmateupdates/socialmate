@@ -9,7 +9,7 @@ const COMPARISON = [
   { feature: 'Primary focus',             notion: 'Docs, wikis, databases',        socialmate: 'Social media scheduling'  },
   { feature: 'Social media scheduling',   notion: '❌ Cannot post to platforms',   socialmate: '✅ 8 platforms'            },
   { feature: 'Content calendar',          notion: 'Manual tracking only',          socialmate: '✅ Live calendar + scheduler' },
-  { feature: 'AI writing tools',          notion: 'Notion AI ($10/month add-on)',  socialmate: '15+ social tools free'    },
+  { feature: 'AI writing tools',          notion: 'Notion AI ($10/month add-on)',  socialmate: '15+ social AI tools, 50 credits a month free' },
   { feature: 'Publish to Bluesky',        notion: '❌',                             socialmate: '✅'                       },
   { feature: 'Publish to Discord',        notion: '❌',                             socialmate: '✅'                       },
   { feature: 'Publish to TikTok',         notion: '❌',                             socialmate: '✅'                       },
@@ -29,7 +29,7 @@ const FAQ = [
   },
   {
     q: 'Why do creators use Notion as a social media tool?',
-    a: "Many creators use Notion to track content ideas, write drafts, and manage an editorial calendar. But Notion cannot actually publish that content. You end up manually copying posts from Notion into each platform — which defeats the purpose of having a system. SocialMate is what actually publishes the content across all 8 platforms at once.",
+    a: "Many creators use Notion to track content ideas, write drafts, and manage an editorial calendar. But Notion cannot actually publish that content. You end up manually copying posts from Notion into each platform — which defeats the purpose of having a system. SocialMate is what actually publishes it, across 8 platforms, on the schedule you set.",
   },
   {
     q: 'Can I use both Notion and SocialMate?',
@@ -78,7 +78,7 @@ export default function VsNotionhqPage() {
             SocialMate vs Notion
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            Notion helps you plan content. SocialMate actually publishes it — to 8 platforms at once. Stop manually copying posts and let automation do the work.
+            Notion helps you plan content. SocialMate actually publishes it, to 8 platforms, on schedule. Stop manually copying posts and let automation do the work.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -109,7 +109,7 @@ export default function VsNotionhqPage() {
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Live calendar with actual scheduling</li>
               <li>✅ Auto-publishes to 8 platforms on schedule</li>
-              <li>✅ 15+ AI writing tools — no extra charge</li>
+              <li>✅ 15+ AI writing tools, 50 credits a month free</li>
               <li>✅ Bulk scheduling for months of content at once</li>
               <li>✅ Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn</li>
               <li>✅ No credit card required</li>

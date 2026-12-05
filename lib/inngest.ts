@@ -3003,8 +3003,8 @@ export const comebackEmails = inngest.createFunction(
               <div style="background:#111111;border:1px solid #222222;border-radius:12px;padding:20px;margin-bottom:28px;">
                 <p style="font-size:13px;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">What you left on the table</p>
                 <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">✦ AI captions + hooks — write your post in 10 seconds</p>
-                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">✦ Schedule to 8 platforms at once — Bluesky, X, TikTok, YouTube, Discord, Telegram, Mastodon, LinkedIn</p>
-                <p style="font-size:14px;color:#d4d4d8;margin:0;">✦ SOMA — your AI content agent that posts for you on autopilot</p>
+                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">✦ One calendar for 8 platforms — Bluesky, TikTok, YouTube, Discord, Telegram, Mastodon, LinkedIn, and X on Pro</p>
+                <p style="font-size:14px;color:#d4d4d8;margin:0;">✦ SOMA (Pro) — drafts a week of posts from your doc, in your voice</p>
               </div>
               <a href="${appUrl}/compose" style="display:inline-block;background:#7C3AED;color:#ffffff;font-size:14px;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:28px;">Schedule one post right now →</a>
               <p style="font-size:13px;color:#52525b;">— Joshua, Founder of SocialMate</p>

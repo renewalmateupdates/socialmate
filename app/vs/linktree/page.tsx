@@ -108,8 +108,8 @@ export default function VsLinktreePage() {
             <p className="font-extrabold text-lg mb-2">SIGIL link in bio + full Creator OS. Free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ SIGIL link in bio — free with analytics + QR</li>
-              <li>✅ Schedule to 8 platforms simultaneously (X needs Pro)</li>
-              <li>✅ 15+ AI writing tools on free tier</li>
+              <li>✅ Schedule to 8 platforms from one dashboard (X needs Pro)</li>
+              <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ No Linktree branding — your page, your brand</li>
               <li>✅ Competitor tracking, bulk scheduling, inbox</li>
               <li>✅ No credit card required</li>
@@ -147,7 +147,7 @@ export default function VsLinktreePage() {
               {
                 n: '2',
                 title: 'A link page alone does not grow your audience',
-                desc: 'Linktree is a destination, not a growth engine. To drive traffic to that destination, you still need to post content. SocialMate gives you the link page and the scheduler to keep posting across 7 platforms simultaneously (X needs Pro) — both in one free product.',
+                desc: 'Linktree is a destination, not a growth engine. To drive traffic to that destination, you still need to post content. SocialMate gives you the link page and the scheduler to keep posting across 7 free platforms from one calendar (X needs Pro) — both in one free product.',
               },
               {
                 n: '3',

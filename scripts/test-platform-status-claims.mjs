@@ -11,6 +11,12 @@
  * /best-times filed TikTok and X under "Planned". About 20 /vs pages listed
  * SOMA with "starting free", and SOMA comes with Pro.
  *
+ * Dec 4, 2026, with YouTube newly open: pages said one post goes to all eight
+ * platforms at once (TikTok posts from TikTok Studio, YouTube takes video
+ * only), that SOMA writes TikTok content (it doesn't), that a free account
+ * has no cap on connected accounts (it's one a platform), and that RSS import
+ * schedules new posts by itself (it saves drafts when you import).
+ *
  *   node scripts/test-platform-status-claims.mjs
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -112,7 +118,7 @@ test('Free is not sold as every AI tool', () => {
   const hits = []
   for (const p of SOURCES.filter(f => f.startsWith('app/vs/'))) {
     read(p).split(/\r?\n/).forEach((line, i) => {
-      if (/15\+ (AI )?tools free|AI tools on free tier|includes 15\+ AI tools free/i.test(line)) hits.push(`${p}:${i + 1}`)
+      if (/15\+ (social )?(AI )?(writing )?tools (free|on free tier)|\d+ AI writing tools free|AI tools on free tier|includes 15\+ AI tools free/i.test(line)) hits.push(`${p}:${i + 1}`)
     })
   }
   assert.deepEqual(hits, [])
@@ -129,4 +135,52 @@ test('SOMA is never sold as part of the free start', () => {
     })
   }
   assert.deepEqual(hits, [])
+})
+
+/** Lines a reader sees, in every source file but the history and admin screens. */
+function readerLines() {
+  const out = []
+  for (const p of SOURCES) {
+    if (/^app\/(admin|api|changelog)\//.test(p)) continue
+    read(p).split(/\r?\n/).forEach((line, i) => {
+      if (!isComment(line)) out.push({ where: `${p}:${i + 1}`, line })
+    })
+  }
+  return out
+}
+const shown = hit => `${hit.where}: ${hit.line.trim().slice(0, 160)}`
+
+// TikTok posts from TikTok Studio only and YouTube takes video only, so no
+// single post reaches every platform at once.
+const VERB = String.raw`(schedul|post|publish|send|cross-post|distribut)\w*`
+const MANY = String.raw`(all (8|eight)( live)? platforms|\b[78] (other )?(social )?(live |free )?platforms|every platform|all platforms|all your connected platforms)`
+const ONCE = String.raw`(at once|simultaneously|in one (click|action|go)|in a single click)`
+const ALL_AT_ONCE = [
+  new RegExp(`${VERB}[^.\n]{0,60}${MANY}[^.\n]{0,60}${ONCE}`, 'i'),
+  new RegExp(`${VERB}[^.\n]{0,60}${ONCE}[^.\n]{0,40}${MANY}`, 'i'),
+  new RegExp(`${ONCE}[^.\n]{0,20}${VERB}[^.\n]{0,40}${MANY}`, 'i'),
+]
+
+test('nothing says one post reaches every platform at once', () => {
+  assert.ok(ALL_AT_ONCE.some(re => re.test('Schedule to 8 platforms simultaneously')))
+  assert.ok(ALL_AT_ONCE.some(re => re.test('cross-posting to 8 platforms in one click')))
+  assert.ok(!ALL_AT_ONCE.some(re => re.test('Schedule to 8 platforms from one dashboard (X needs Pro)')))
+  assert.deepEqual(readerLines().filter(h => ALL_AT_ONCE.some(re => re.test(h.line))).map(shown), [])
+})
+
+test('SOMA is never said to write for TikTok or YouTube', () => {
+  const claim = /\bSOMA\b[^\n]{0,220}\b(TikTok (hooks|ideas|content|captions|posts|scripts)|YouTube (ideas|content|descriptions|posts|scripts)|and (TikTok|YouTube)\b|(TikTok|YouTube), )/i
+  const negated = /takes video|not write|isn.t listed|isn&apos;t listed|dropped|left out|does not write/i
+  assert.deepEqual(readerLines().filter(h => claim.test(h.line) && !negated.test(h.line)).map(shown), [])
+})
+
+test('a free account is never said to have no cap on accounts', () => {
+  assert.deepEqual(readerLines().filter(h => /No hard cap \(free tier\)/i.test(h.line)).map(shown), [])
+})
+
+test('RSS import is never said to post or schedule by itself', () => {
+  const claim = /RSS[^\n]{0,160}\b(automatically (creates?|posts?|schedules?|queues?)|auto-?(post|schedul|share|pull|publish)|scheduled[^\n]{0,60}automatically)/i
+  const negated = /does not post on its own|nothing posts on its own|related: \[/i
+  assert.ok(claim.test('RSS import turns your blog into scheduled social posts automatically.'))
+  assert.deepEqual(readerLines().filter(h => claim.test(h.line) && !negated.test(h.line)).map(shown), [])
 })

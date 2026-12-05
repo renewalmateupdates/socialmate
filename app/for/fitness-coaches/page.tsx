@@ -35,7 +35,7 @@ const PAIN_POINTS = [
   },
   {
     before: 'Post the same transformation photo caption on TikTok, then retype it for X, then Bluesky.',
-    after:  'Write once. Schedule to every platform at once. Same content, zero repetition.',
+    after:  'Write once, tick your platforms, and it goes to all of them at your time. TikTok videos go from TikTok Studio, on the same calendar.',
     icon: RefreshCw,
   },
   {
@@ -56,7 +56,7 @@ const FEATURES = [
     title: 'SOMA AI Writes Your Content',
     desc:  'Tell SOMA your niche — fat loss coaching, powerlifting, yoga, whatever — and it generates a week of on-brand posts. Captions, hooks, CTAs, all of it.',
     icon:  Bot,
-    badge: 'Free',
+    badge: 'Pro',
   },
   {
     title: 'TikTok Scheduling',

@@ -15,7 +15,8 @@ const COMPARISON = [
   { feature: 'Schedule to X / Twitter',     tiktoknative: '❌',                         socialmate: '✅ (Pro+)'                       },
   { feature: 'TikTok Script AI Generator',  tiktoknative: '❌',                         socialmate: '✅ 5 credits'              },
   { feature: 'AI caption tools',            tiktoknative: '❌',                         socialmate: '15+ tools, 50 credits/mo free'            },
-  { feature: 'Bulk scheduling',             tiktoknative: '❌',                         socialmate: '✅ Free'                   },
+  { feature: 'Schedule to YouTube',         tiktoknative: '❌',                         socialmate: '✅ (video uploads)'        },
+  { feature: 'Bulk scheduling (text posts)', tiktoknative: '❌',                        socialmate: '✅ Free'                   },
   { feature: 'Content calendar',            tiktoknative: 'TikTok-only calendar',       socialmate: '✅ All 8 platforms'        },
   { feature: 'Link in bio (SIGIL)',          tiktoknative: '❌',                         socialmate: '✅ Free'                   },
   { feature: 'Competitor tracking',         tiktoknative: '❌',                         socialmate: '✅ Free (3 accounts)'     },
@@ -25,11 +26,11 @@ const COMPARISON = [
 const FAQ = [
   {
     q: "Does TikTok have a built-in scheduler?",
-    a: "Yes. TikTok Business Suite and TikTok Studio allow you to schedule posts up to 10 days in advance — but only to TikTok. You cannot use it to schedule content for Discord, LinkedIn, Bluesky, or any other platform.",
+    a: "Yes. TikTok's own tools let you schedule videos ahead of time, but only to TikTok. You cannot use them to schedule content for YouTube, Discord, LinkedIn, Bluesky, or any other platform.",
   },
   {
     q: 'Why use SocialMate instead of TikTok Studio?',
-    a: "If TikTok is your only platform, TikTok Studio is a reasonable free option. But most creators who post on TikTok also have communities on Discord, LinkedIn, Bluesky, Telegram, and Mastodon. SocialMate lets you schedule to all 8 platforms simultaneously — plus you get a TikTok Script AI generator, 15+ other AI tools, bulk scheduling, and analytics.",
+    a: "If TikTok is your only platform, TikTok Studio is a reasonable free option. SocialMate helps when you also post to YouTube, Discord, LinkedIn, Bluesky, Telegram or Mastodon: TikTok videos go out from its TikTok Studio, everything else from Compose, and it all shows on one calendar. You also get a TikTok Script AI generator, 15+ other AI tools, and analytics.",
   },
   {
     q: 'Does SocialMate support TikTok scheduling?',
@@ -72,13 +73,13 @@ export default function VsTiktokSchedulerPage() {
       <div className="max-w-5xl mx-auto px-6 py-12">
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-raised border border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated June 2026 — TikTok Production API Live
+            Updated December 2026 — TikTok Production API Live
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
             SocialMate vs TikTok Native Scheduler
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            TikTok Studio only schedules to TikTok. SocialMate schedules TikTok plus 7 other platforms — with a TikTok Script AI generator, bulk scheduling, and analytics. Free.
+            TikTok Studio only schedules to TikTok. SocialMate schedules TikTok plus 7 other platforms, YouTube included — with a TikTok Script AI generator and analytics. Free to start.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -96,7 +97,7 @@ export default function VsTiktokSchedulerPage() {
             <p className="font-extrabold text-lg mb-2 text-ink-high">Free TikTok-only scheduling</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Free and built into TikTok</li>
-              <li>✅ Schedule up to 10 days in advance</li>
+              <li>✅ Schedules TikTok videos ahead of time</li>
               <li>❌ TikTok only — no other platforms</li>
               <li>❌ No AI caption or script tools</li>
               <li>❌ No bulk scheduling</li>
@@ -110,7 +111,7 @@ export default function VsTiktokSchedulerPage() {
               <li>✅ TikTok scheduling (Production API approved)</li>
               <li>✅ YouTube, Discord, LinkedIn, Bluesky, Telegram, Mastodon, X</li>
               <li>✅ TikTok Script AI Generator built in</li>
-              <li>✅ 15+ AI tools, bulk scheduling</li>
+              <li>✅ 15+ AI tools, bulk scheduling for text posts</li>
               <li>✅ SIGIL link in bio, analytics, competitor tracking</li>
               <li>✅ No credit card required</li>
             </ul>
@@ -142,7 +143,7 @@ export default function VsTiktokSchedulerPage() {
               {
                 n: '1',
                 title: 'Your audience is not only on TikTok',
-                desc: "TikTok creators often have Discord servers, LinkedIn profiles, Bluesky followings, and Telegram channels. TikTok Studio ignores all of them. SocialMate lets you announce your new TikTok video to all those communities simultaneously — without extra effort.",
+                desc: "TikTok creators often have Discord servers, LinkedIn profiles, Bluesky followings, and Telegram channels. TikTok Studio ignores all of them. In SocialMate, one Compose post announces your new video to all of those at once, and the clip itself can go to YouTube as a Short.",
               },
               {
                 n: '2',
@@ -151,13 +152,13 @@ export default function VsTiktokSchedulerPage() {
               },
               {
                 n: '3',
-                title: 'Bulk schedule a month of TikToks at once',
-                desc: "TikTok Studio lets you schedule one post at a time, up to 10 days out. SocialMate's bulk scheduler lets you upload a CSV of months of content and schedule all of it in one session. For creators batching content on weekends, this is a game changer.",
+                title: 'Queue the posts around every video',
+                desc: "SocialMate's bulk scheduler lets you upload a spreadsheet of text posts and queue them in one sitting: teasers before a video, links and reminders after it. TikTok videos themselves are scheduled one at a time in TikTok Studio.",
               },
               {
                 n: '4',
                 title: 'Platform independence matters',
-                desc: "Building your entire content workflow around a tool that TikTok can change, remove, or restrict at any time creates risk. SocialMate is an independent scheduler that calls TikTok's official Production API — your workflow stays stable regardless of what TikTok changes in their Studio.",
+                desc: "If your whole content plan lives inside one app, it changes whenever that app does. SocialMate keeps your calendar, captions and other platforms in one place, and posts to TikTok through TikTok's official API.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-raised border border-edge rounded-2xl hover:border-edge transition-all">
@@ -186,7 +187,7 @@ export default function VsTiktokSchedulerPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">TikTok is just one platform. Reach all 8.</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            TikTok + 7 more platforms (X needs Pro), AI Script Generator, bulk scheduling — completely free to start.
+            TikTok + 7 more platforms (X needs Pro), YouTube included, AI Script Generator — free to start.
           </p>
           <Link href="/signup" className="inline-block bg-amber/10 text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

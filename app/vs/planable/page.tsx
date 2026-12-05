@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',            planable: '$11/month per workspace',  socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 planable: '50 posts LIFETIME total',  socialmate: '250 posts / month'       },
-  { feature: 'Post limits',               planable: '50 posts then forced pay', socialmate: 'None'                    },
+  { feature: 'Post limits',               planable: '50 posts then forced pay', socialmate: '250/mo free, 1,000 on Pro' },
   { feature: 'Pricing model',             planable: 'Per workspace',            socialmate: 'Flat rate'               },
   { feature: 'Platforms supported',       planable: '8+',                       socialmate: '8 live'                  },
   { feature: 'Discord support',           planable: '❌',                        socialmate: '✅'                      },
@@ -17,7 +17,7 @@ const COMPARISON = [
   { feature: 'Mastodon support',          planable: '❌',                        socialmate: '✅'                      },
   { feature: 'Bluesky support',           planable: '❌',                        socialmate: '✅'                      },
   { feature: 'AI writing tools',          planable: 'Basic AI (paid)',           socialmate: '15+ tools included'       },
-  { feature: 'Approval workflows',        planable: '✅ (paid plans)',           socialmate: 'In development'          },
+  { feature: 'Approval workflows',        planable: '✅ (paid plans)',           socialmate: '✅ On Agency'             },
   { feature: 'Bulk scheduling',           planable: 'Paid plans',               socialmate: '✅ Free'                  },
   { feature: 'RSS import',                planable: '❌',                        socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',       planable: '❌',                        socialmate: '✅ Free'                  },

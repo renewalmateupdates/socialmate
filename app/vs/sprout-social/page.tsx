@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',          sprout: '$249/month (Standard)',      socialmate: '$0 — free forever'       },
   { feature: 'Free plan',               sprout: '❌ None',                     socialmate: '✅ Free forever'         },
-  { feature: 'Profiles on base plan',   sprout: '5 profiles',                 socialmate: 'No hard cap (free tier)' },
+  { feature: 'Profiles on base plan',   sprout: '5 profiles',                 socialmate: '1 per platform (free tier)' },
   { feature: 'Users on base plan',      sprout: '1 user',                     socialmate: '2 users free'            },
   { feature: 'Pricing model',           sprout: 'Per user + per profile',     socialmate: 'Flat rate'               },
   { feature: 'Additional profiles',     sprout: '$25/profile/month extra',    socialmate: 'Included'                },

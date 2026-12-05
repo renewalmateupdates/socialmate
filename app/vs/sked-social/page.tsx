@@ -169,7 +169,7 @@ export default function VsSkedSocial() {
             Sked Social is a solid tool for agencies that live in Instagram and need auto-publish for Stories. The collaboration features are genuinely well-built for small agency teams.
           </p>
           <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            The problem is depth vs. breadth. Sked Social is deep on Instagram workflows but narrow on platform support and feature set relative to its price. SocialMate ships AI tools, competitor tracking, evergreen recycling, and 16-platform support — for free.
+            The problem is depth vs. breadth. Sked Social is deep on Instagram workflows but narrow on platform support and feature set relative to its price. SocialMate ships AI tools, competitor tracking, evergreen recycling and 8 live platforms (7 free, X on Pro).
           </p>
           <p className="text-sm text-ink-muted leading-relaxed">
             For most creators and small agencies, SocialMate is the better value. SocialMate now supports TikTok natively (Production API, free for all users), Clips Studio for Twitch and YouTube, and GIF export — features Sked Social doesn&#39;t offer at any price tier. If Instagram is literally your only platform and you need Story auto-publish today, Sked Social is worth a trial while Instagram support lands in SocialMate.

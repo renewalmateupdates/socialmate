@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',            agorapulse: '$49/month (Standard)',        socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 agorapulse: '❌ None',                      socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',    agorapulse: '2 users',                     socialmate: '2 users free'            },
-  { feature: 'Social accounts (starter)', agorapulse: '10 accounts',                 socialmate: 'No hard cap (free tier)' },
+  { feature: 'Social accounts (starter)', agorapulse: '10 accounts',                 socialmate: '1 per platform (free tier)' },
   { feature: 'Target audience',           agorapulse: 'Agencies',                    socialmate: 'Creators & small teams'  },
   { feature: 'Pricing complexity',        agorapulse: 'Per-user + per-profile',      socialmate: 'Flat rate'               },
   { feature: 'Discord support',           agorapulse: '❌',                           socialmate: '✅'                      },

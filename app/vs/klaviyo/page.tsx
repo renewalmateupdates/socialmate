@@ -9,7 +9,7 @@ const COMPARISON = [
   { feature: 'Primary focus',            klaviyo: 'Email & SMS marketing',         socialmate: 'Social media scheduling'  },
   { feature: 'Social media scheduling',  klaviyo: '❌ Not included',               socialmate: '✅ 8 platforms'           },
   { feature: 'Email campaigns',          klaviyo: '✅ Core feature',               socialmate: '❌ Not included'          },
-  { feature: 'AI writing tools',         klaviyo: 'AI subject line suggestions',   socialmate: '15+ social AI tools free' },
+  { feature: 'AI writing tools',         klaviyo: 'AI subject line suggestions',   socialmate: '15+ social AI tools, 50 credits a month free' },
   { feature: 'Discord support',          klaviyo: '❌',                             socialmate: '✅'                      },
   { feature: 'Telegram support',         klaviyo: '❌',                             socialmate: '✅'                      },
   { feature: 'Bluesky support',          klaviyo: '❌',                             socialmate: '✅'                      },
@@ -107,8 +107,8 @@ export default function VsKlaviyoPage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Social media, AI tools, 8 platforms. 7 of them free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Schedule to 8 platforms simultaneously</li>
-              <li>✅ 15+ AI writing tools on free tier</li>
+              <li>✅ Schedule to 8 platforms from one dashboard (X needs Pro)</li>
+              <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn</li>
               <li>✅ Bulk scheduling, competitor tracking, SIGIL</li>
               <li>✅ No credit card required</li>

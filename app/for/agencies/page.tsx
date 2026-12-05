@@ -72,7 +72,7 @@ const FEATURES = [
   },
   {
     title: 'Clips Studio',
-    desc:  'Manage Twitch and YouTube clip distribution for streamer clients. Browse, caption, and schedule clips to every platform in minutes.',
+    desc:  'Manage Twitch and YouTube clip distribution for streamer clients. Browse clips, send any of them to Compose with the link filled in, and schedule the posts in minutes.',
     icon:  Clapperboard,
     badge: 'Live now',
   },

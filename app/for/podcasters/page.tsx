@@ -53,7 +53,7 @@ const PAIN_POINTS = [
 const FEATURES = [
   {
     title: 'Episode Launch Scheduler',
-    desc:  'Schedule episode drop announcements to all 8 platforms at once (X needs Pro). Set it before you publish and it fires automatically when your episode goes live.',
+    desc:  'Schedule your episode announcement to Bluesky, LinkedIn, Mastodon, Discord and Telegram in one go (X needs Pro), and your clips to YouTube and TikTok. Set it ahead and it goes out at the time you picked.',
     icon:  Rocket,
     badge: 'Free',
   },

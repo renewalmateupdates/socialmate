@@ -109,7 +109,7 @@ export default function VsCreatorstudioPage() {
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ TikTok, YouTube, Discord, Telegram, Bluesky, LinkedIn</li>
               <li>✅ Mastodon, X/Twitter, and more coming</li>
-              <li>✅ 15+ AI writing tools on free tier</li>
+              <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Bulk scheduling, competitor tracking, analytics</li>
               <li>✅ SIGIL link in bio — free</li>
               <li>✅ No credit card required</li>

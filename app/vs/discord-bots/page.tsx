@@ -108,7 +108,7 @@ export default function VsDiscordBotsPage() {
             <p className="font-extrabold text-lg mb-2">No code. 8 platforms, 7 free. AI tools.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Connect Discord in 2 clicks — no bot setup</li>
-              <li>✅ Schedule to 7 other platforms simultaneously</li>
+              <li>✅ Schedule to 7 other platforms from the same dashboard (X needs Pro)</li>
               <li>✅ Visual calendar UI — no slash commands needed</li>
               <li>✅ 15+ AI writing tools included free</li>
               <li>✅ Bulk scheduling, analytics, word filter</li>

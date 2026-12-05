@@ -174,7 +174,7 @@ export default function VsCircleboomPage() {
               {
                 n: '4',
                 title: 'SOMA generates content across all your platforms automatically',
-                desc: 'SocialMate\'s SOMA AI system writes a full week of posts for every connected platform — including X, LinkedIn, and TikTok. Define your voice once and SOMA handles the rest. Circleboom has AI writing tools but no autonomous content generation system.',
+                desc: 'SocialMate\'s SOMA AI system, on Pro, writes a week of text posts for Bluesky, X, Mastodon, Discord, Telegram and LinkedIn. Define your voice once and SOMA handles the rest. Circleboom has AI writing tools but no autonomous content generation system.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

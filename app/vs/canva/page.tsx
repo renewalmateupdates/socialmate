@@ -155,7 +155,7 @@ export default function VsCanvaPage() {
               {
                 n: '2',
                 title: 'No Discord, Telegram, or Bluesky — major platforms left out',
-                desc: "If your community lives on Discord, Telegram, or Bluesky, Canva cannot help you post there at all. SocialMate supports all three on the free plan alongside TikTok and Mastodon, with X/Twitter on Pro.",
+                desc: "If your community lives on Discord, Telegram, or Bluesky, Canva cannot help you post there at all. SocialMate supports all three on the free plan alongside TikTok, YouTube and Mastodon, with X/Twitter on Pro.",
               },
               {
                 n: '3',

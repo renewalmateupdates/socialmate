@@ -37,7 +37,7 @@ export default function VsAuthoredUpPage() {
         'Your team is large: AuthoredUp bills per profile and lets you invite unlimited members.',
       ]}
       weWin={[
-        { title: 'More than LinkedIn', desc: 'Schedule the same post to LinkedIn, X, Bluesky, Mastodon, Discord and Telegram at once, and TikTok video from TikTok Studio.' },
+        { title: 'More than LinkedIn', desc: 'Schedule the same post to LinkedIn, X, Bluesky, Mastodon, Discord and Telegram at once, plus video to TikTok (from TikTok Studio) and YouTube.' },
         { title: 'No extension needed', desc: 'SocialMate schedules from the web app in any browser, so posts go out whether or not your computer is on.' },
         { title: 'Free formatter, free plan', desc: `Bold, italics and bullets that survive LinkedIn's paste come from a free tool with no signup, and the free plan schedules ${SM.freePosts} posts a month.` },
       ]}

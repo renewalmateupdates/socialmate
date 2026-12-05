@@ -174,7 +174,7 @@ export default function VsSocialReportPage() {
               {
                 n: '4',
                 title: 'SOMA autonomously generates content Social Report cannot',
-                desc: "Social Report helps you schedule what you write. SOMA generates what to write. Define your brand context, connect your platforms, set a schedule — and SOMA creates platform-native posts for the full week automatically. LinkedIn posts formatted for the algorithm. Discord announcements. TikTok hooks. All generated from one ingestion run. Social Report has no equivalent.",
+                desc: "Social Report helps you schedule what you write. SOMA generates what to write. Define your brand context, connect your platforms, set a schedule — and SOMA creates platform-native posts for the full week automatically. LinkedIn posts formatted for the algorithm. Discord announcements. Bluesky posts. All generated from one ingestion run. Social Report has no equivalent.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',            loomly: '$32/month (Base)',           socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 loomly: '❌ None',                     socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',    loomly: '2 users',                    socialmate: '2 users free'            },
-  { feature: 'Social accounts (starter)', loomly: '10 accounts',                socialmate: 'No hard cap (free tier)' },
+  { feature: 'Social accounts (starter)', loomly: '10 accounts',                socialmate: '1 per platform (free tier)' },
   { feature: 'Pricing model',             loomly: 'Per workspace (base)',       socialmate: 'Flat rate'               },
   { feature: 'Multi-brand cost',          loomly: 'Extra per workspace',        socialmate: 'Included free'           },
   { feature: 'Discord support',           loomly: '❌',                          socialmate: '✅'                      },
