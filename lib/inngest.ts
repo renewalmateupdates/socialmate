@@ -1068,7 +1068,7 @@ export const onboardingSequence = inngest.createFunction(
 
             <!-- CTA -->
             <div style="margin-bottom:32px;">
-              <a href="${appUrl}/settings" style="display:inline-block;background:#7C3AED;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:12px;letter-spacing:-0.2px;">
+              <a href="${appUrl}/accounts" style="display:inline-block;background:#7C3AED;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:12px;letter-spacing:-0.2px;">
                 Connect your first account →
               </a>
             </div>
@@ -1407,7 +1407,7 @@ export const onboardingSequence = inngest.createFunction(
               <p style="font-size:13px;color:#a1a1aa;line-height:1.6;margin:0 0 10px;">
                 Every week I send out the IRIS Dispatch — creator tips, product updates, and what we're shipping next. You're opted in by default. Manage it anytime in settings.
               </p>
-              <a href="${appUrl}/settings" style="font-size:13px;color:#7C3AED;font-weight:600;text-decoration:none;">Newsletter preferences →</a>
+              <a href="${appUrl}/settings?tab=Notifications" style="font-size:13px;color:#7C3AED;font-weight:600;text-decoration:none;">Newsletter preferences →</a>
             </div>
 
             <!-- Divider -->
@@ -1497,7 +1497,7 @@ export const creditLowChecker = inngest.createFunction(
             type:    'credit_low',
             title:   'Credits Running Low',
             body:    `You have ${total} AI credit${total !== 1 ? 's' : ''} remaining. Top up to keep creating.`,
-            link:    '/settings?tab=Credits',
+            link:    '/settings?tab=Plan',
           },
         })
       }

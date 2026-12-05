@@ -88,8 +88,10 @@ function SettingsInner() {
   const [bio, setBio]                   = useState('')
 
   // Any capitalization: links and stored notifications say ?tab=plan, and an
-  // exact match sent them to Profile, away from what the link promised.
-  const tabFromUrl  = searchParams.get('tab')?.toLowerCase()
+  // exact match sent them to Profile, away from what the link promised. The
+  // "credits running low" notices stored before Dec 5, 2026 say ?tab=Credits.
+  const rawTab      = searchParams.get('tab')?.toLowerCase()
+  const tabFromUrl  = rawTab === 'credits' ? 'plan' : rawTab
   const [activeTab, setActiveTab] = useState(
     ALL_TABS.find(tab => tab.toLowerCase() === tabFromUrl) ?? 'Profile'
   )

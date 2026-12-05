@@ -976,7 +976,20 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 5, 2026).** #786 through #909 are merged.
+**Pick up here (updated Dec 5, 2026).** #786 through #910 are merged.
+
+**Dec 5: Settings shows the real credit balance (#910).** The AI Credits box
+printed typed numbers ("100 / 100" for Free, a bank of 150). It shows the
+monthly balance against `PLAN_AI_CREDITS` now, and the AI tools page shows the
+balance without "/ 75". Also fixed: the low-credits notice (`?tab=Credits`),
+the welcome email's "Connect your first account" and a SOMA connect link all
+opened Settings > Profile. `scripts/test-settings-screen.mjs` holds it, and
+fails on any link to a settings tab that doesn't exist.
+- **Open (Joshua's call):** /pricing says monthly credits bank up to
+  75 / 750 / 3,000, and the terms say they don't roll over. The code agrees
+  with the terms: the daily reset sets `monthly_credits_remaining` back to the
+  plan amount for every account (all 330 have the column). Either make the
+  reset bank them (credit logic: ask first) or drop the claim from /pricing.
 
 **Dec 5: the newsletter says only what happened, and "no" is honored
 (#909).** Joshua's June 13 ask for IRIS: "what shipped" from real changes.

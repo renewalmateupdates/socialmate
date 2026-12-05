@@ -350,8 +350,8 @@ export default function NewSomaProjectPage() {
               ) : availablePlatforms.length === 0 ? (
                 <div className="rounded-xl bg-gray-800/60 border border-gray-700 px-4 py-5 text-center">
                   <p className="text-sm text-gray-400 mb-2">No platforms connected yet.</p>
-                  <Link href="/settings?tab=accounts" className="text-xs text-amber-400 hover:text-amber-300 font-semibold">
-                    Connect a platform in Settings →
+                  <Link href="/accounts" className="text-xs text-amber-400 hover:text-amber-300 font-semibold">
+                    Connect a platform →
                   </Link>
                 </div>
               ) : (
