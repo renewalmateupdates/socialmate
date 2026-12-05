@@ -5,6 +5,7 @@ import { REPLY_TO } from '@/lib/mail'
 import { BULK_BATCH_SIZE, bulkSentLast24h, runBulkSend, sendOrThrow } from '@/lib/bulk-email'
 import { isInternalEmail } from '@/lib/internal-accounts'
 import { unblockedHtml, UNBLOCKED_SUBJECT } from '@/lib/emails/unblocked'
+import { emailOptOutIds } from '@/lib/email-optouts'
 
 // One-shot note to the accounts that PR #610 unblocked.
 //
@@ -38,10 +39,11 @@ interface Target { id: string; email: string; name: string; platform: string; si
 async function audience(): Promise<{ targets: Target[]; alreadySent: number }> {
   const admin = getSupabaseAdmin()
 
-  const [cohort, sent, profiles] = await Promise.all([
+  const [cohort, sent, profiles, optOut] = await Promise.all([
     admin.from('usage_events').select('user_id, metadata').eq('event_type', COHORT),
     admin.from('usage_events').select('user_id').eq('event_type', EVENT),
     admin.from('profiles').select('id, email, full_name'),
+    emailOptOutIds(admin),
   ])
 
   // A query naming a column that does not exist returns an error and null data.
@@ -62,7 +64,8 @@ async function audience(): Promise<{ targets: Target[]; alreadySent: number }> {
     seen.add(row.user_id)
 
     const p = byId.get(row.user_id)
-    if (!p?.email || isInternalEmail(p.email)) continue
+    // Anyone who said no to our email is left out (lib/email-optouts.ts).
+    if (!p?.email || isInternalEmail(p.email) || optOut.has(row.user_id)) continue
     if (hasBeenSent.has(row.user_id)) { alreadySent++; continue }
 
     const md = (row.metadata ?? {}) as { platforms?: string[]; signed_up?: string }

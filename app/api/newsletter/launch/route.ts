@@ -6,6 +6,7 @@ import { cookies } from 'next/headers'
 import { Resend } from 'resend'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { listAllAuthUsers } from '@/lib/admin-metrics'
+import { emailOptOutIds } from '@/lib/email-optouts'
 import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST(req: NextRequest) {
@@ -25,11 +26,12 @@ export async function POST(req: NextRequest) {
   // Get all users from Supabase auth (service role)
   const adminDb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
-  // We'll send to ALL users for the launch email (they signed up, they should know it launched)
-  // Every account, not the first 1,000 (lib/admin-metrics.ts).
+  // Every confirmed account that hasn't said no to our email
+  // (lib/email-optouts.ts), not the first 1,000 (lib/admin-metrics.ts).
   let users: Awaited<ReturnType<typeof listAllAuthUsers>>
   try {
-    users = await listAllAuthUsers(adminDb)
+    const [all, optOut] = await Promise.all([listAllAuthUsers(adminDb), emailOptOutIds(adminDb)])
+    users = all.filter(u => u.email_confirmed_at && !optOut.has(u.id))
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 })
   }

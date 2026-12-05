@@ -3,8 +3,10 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { Resend } from 'resend'
 import { SOMA_MONTHLY_CREDITS } from '@/lib/soma-costs'
 import { buildIrisEmailHtml, escapeHtml } from '@/lib/iris-email'
-import { CHANGELOG_URL, NEXT_TEXT, changesSince, irisAudience, irisNumbers, irisPrompt, numbersText, shippedText, wordsFrom } from '@/lib/iris-dispatch'
-import { emailOptOutIds } from '@/lib/email-optouts'
+import { CHANGELOG_URL, NEXT_TEXT, changesSince, irisNumbers, irisPrompt, numbersText, shippedText, wordsFrom } from '@/lib/iris-dispatch'
+import { emailOptOutIds, hasOptedOut, dripRecipient, irisRecipients } from '@/lib/email-optouts'
+import { runBulkSend, sendOrThrow } from '@/lib/bulk-email'
+import { isInternalEmail } from '@/lib/internal-accounts'
 import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
 import { lifecycleEmail, getActivationState } from '@/lib/lifecycle-emails'
 import {
@@ -19,7 +21,8 @@ import {
   collectSavedDoc, countOpenSlots, latestInsights, runSomaGeneration,
   type InsightsSource, type QueuedPost, type SavedDocResult, type SomaRunResult,
 } from '@/lib/soma-generate'
-import { normalizePlan, PLAN_AI_CREDITS, PLAN_PRICES, PLAN_SEATS, PLAN_X_POSTS } from '@/lib/plan'
+import { normalizePlan, PLAN_AI_CREDITS, PLAN_POST_LIMITS, PLAN_PRICES, PLAN_SEATS, PLAN_X_POSTS } from '@/lib/plan'
+import { scheduleWindowLabel } from '@/lib/post-limits'
 import { REPLY_TO, sendMailOrThrow, logIfRejected } from '@/lib/mail'
 import { recordFunnel } from '@/lib/usage'
 import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
@@ -374,8 +377,11 @@ export const weeklyDigest = inngest.createFunction(
 
       if (!weekPosts || weekPosts.length === 0) return { weekPosts: [], scheduledPosts: [], settingsRows: [], allUserIds: [] }
 
+      // Nobody who said no to our email gets the digest either
+      // (lib/email-optouts.ts). A failed read throws, so the step retries.
+      const optOut = await emailOptOutIds(supabase)
       const userIdSet = new Set<string>(weekPosts.map((p: any) => p.user_id))
-      const allUserIds = Array.from(userIdSet)
+      const allUserIds = Array.from(userIdSet).filter(id => !optOut.has(id))
 
       // Scheduled posts in next 7 days — for "coming up" count
       const { data: scheduledPosts } = await supabase
@@ -580,7 +586,7 @@ export const weeklyDigest = inngest.createFunction(
     <!-- Footer -->
     <p style="font-size:11px;color:#444;line-height:1.6;margin:0;">
       You're receiving this because you published posts on SocialMate this week.<br>
-      <a href="${appUrl}/settings?tab=Notifications" style="color:#555;">Unsubscribe from weekly digest</a>
+      <a href="${appUrl}/settings?tab=Notifications" style="color:#555;">Unsubscribe from weekly digest</a>, or reply "unsubscribe".
     </p>
   </div>
 </body>
@@ -1121,6 +1127,10 @@ export const onboardingSequence = inngest.createFunction(
 
       if ((count ?? 0) > 0) return // already activated — skip nudge
 
+      // Read before the notification is written, so a retry after a failed
+      // read can't add a second one.
+      const saidNo = await hasOptedOut(db, profile.id)
+
       // Send in-app notification.
       //
       // Was inserting `body` and `href`; the table has neither (it is
@@ -1135,6 +1145,9 @@ export const onboardingSequence = inngest.createFunction(
         data:    { href: '/compose' },
       })
       if (notifErr) console.warn('[onboarding] day1 notification insert failed:', notifErr.message)
+
+      // The note in the app is all someone who said no to email gets.
+      if (saidNo) return
 
       // Send email nudge
       await logIfRejected('lib/inngest:1106', getResend().emails.send({
@@ -1165,6 +1178,7 @@ export const onboardingSequence = inngest.createFunction(
               Takes less than a minute. Use the AI caption tool if you need a starting point. It costs 5 credits, and the free plan gets ${PLAN_AI_CREDITS.free} a month.
             </p>
             <p style="font-size:13px;color:#71717a;margin:24px 0 0;">— Joshua, Founder of SocialMate</p>
+            <p style="font-size:11px;color:#52525b;margin:12px 0 0;">Reply "unsubscribe" to stop these emails.</p>
           </div>
           </div>
         `,
@@ -1179,8 +1193,11 @@ export const onboardingSequence = inngest.createFunction(
     // connected a single account is selling the second step to a person still
     // stuck on the first, and it reads like we are not paying attention.
     await step.run('send-day3-email', async () => {
-      const state = await getActivationState(email)
-      if (state.userId && !state.hasConnected) {
+      // Nothing for a deleted account, or one that said no to our email.
+      const userId = await dripRecipient(getSupabaseAdmin(), email)
+      if (!userId) return
+      const state = await getActivationState(email, userId)
+      if (!state.hasConnected) {
         await logIfRejected('lib/inngest:1150', getResend().emails.send({
           from: 'Joshua @ SocialMate <joshua@socialmate.studio>',
           replyTo: REPLY_TO,
@@ -1298,7 +1315,7 @@ export const onboardingSequence = inngest.createFunction(
             <hr style="border:none;border-top:1px solid #222222;margin:28px 0;" />
 
             <p style="font-size:13px;color:#71717a;line-height:1.7;margin:0;">— Joshua, Founder of SocialMate</p>
-            <p style="font-size:11px;color:#3f3f46;margin:12px 0 0;">You're receiving this because you signed up at socialmate.studio.</p>
+            <p style="font-size:11px;color:#3f3f46;margin:12px 0 0;">You're receiving this because you signed up at socialmate.studio. Reply "unsubscribe" to stop these emails.</p>
 
           </div>
           </div>
@@ -1314,8 +1331,10 @@ export const onboardingSequence = inngest.createFunction(
     // a soft upgrade nudge is the wrong ask — nothing has been delivered yet to
     // upgrade from. Ask what got in the way instead.
     await step.run('send-day7-email', async () => {
-      const state = await getActivationState(email)
-      if (state.userId && !state.hasConnected) {
+      const userId = await dripRecipient(getSupabaseAdmin(), email)
+      if (!userId) return
+      const state = await getActivationState(email, userId)
+      if (!state.hasConnected) {
         await logIfRejected('lib/inngest:1285', getResend().emails.send({
           from: 'Joshua @ SocialMate <joshua@socialmate.studio>',
           replyTo: REPLY_TO,
@@ -1418,7 +1437,7 @@ export const onboardingSequence = inngest.createFunction(
               Either way, I'm glad you're here. Reply anytime — I read every email.
             </p>
             <p style="font-size:13px;color:#71717a;margin:0;">— Joshua, Founder of SocialMate</p>
-            <p style="font-size:11px;color:#3f3f46;margin:12px 0 0;">You're receiving this because you signed up at socialmate.studio.</p>
+            <p style="font-size:11px;color:#3f3f46;margin:12px 0 0;">You're receiving this because you signed up at socialmate.studio. Reply "unsubscribe" to stop these emails.</p>
 
           </div>
           </div>
@@ -1445,7 +1464,7 @@ export const creditLowChecker = inngest.createFunction(
       // Fetch all user_settings rows and filter in JS to avoid complex DB expressions
       const { data, error } = await getSupabaseAdmin()
         .from('user_settings')
-        .select('user_id, monthly_credits_remaining, ai_credits_remaining, earned_credits, paid_credits')
+        .select('user_id, monthly_credits_remaining, ai_credits_remaining, earned_credits, paid_credits, notification_prefs')
 
       if (error) {
         console.error('[CreditLowChecker] Failed to query user_settings:', error.message)
@@ -1453,6 +1472,8 @@ export const creditLowChecker = inngest.createFunction(
       }
 
       return (data ?? []).filter((row: any) => {
+        // Settings > Notifications can turn this note off.
+        if (row.notification_prefs?.credits_low === false) return false
         const monthly = row.monthly_credits_remaining ?? row.ai_credits_remaining ?? 0
         const earned  = row.earned_credits ?? 0
         const paid    = row.paid_credits ?? 0
@@ -2860,45 +2881,42 @@ export const cleanupStagedTiktokVideos = inngest.createFunction(
   }
 )
 
-// ─── Monthly Credits Reset Email ────────────────────────────────────────────
-// Fires on the 1st of every month at 10am UTC.
-// Reminds users their credits just reset + soft upgrade nudge for free tier.
+// ─── Monthly Credits Email ──────────────────────────────────────────────────
+// On the 1st of each month: how many AI credits the plan includes, and a note
+// about Pro on Free. Credits don't refill on the 1st (each account refills 30
+// days after its last one, app/api/cron/reset-credits), so it never says they
+// just did. It goes to confirmed accounts that haven't said no to our email
+// (lib/email-optouts.ts), never our own.
+//
+// 23:45 UTC for the same reason as the newsletter: the list is longer than
+// Resend's 100 a day, so any earlier it would crowd out sign-up confirmations
+// and password resets.
 export const monthlyCreditsResetEmail = inngest.createFunction(
   { id: 'monthly-credits-reset-email', name: 'Monthly Credits Reset Email', retries: 2 },
-  { cron: '0 10 1 * *' },
+  { cron: '45 23 1 * *' },
   async ({ step }) => {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
 
-    // Fetch all users + their plan
-    const userData = await step.run('fetch-users', async () => {
-      const supabase = getSupabaseAdmin()
-      const authUsers = await listAllAuthUsers(supabase)
-
-      const settings = await selectAll<{ user_id: string; plan: string | null }>('user_settings', () =>
-        oldestFirst(supabase.from('user_settings').select('user_id, plan')))
+    const users = await step.run('fetch-users', async () => {
+      const db = getSupabaseAdmin()
+      const [authUsers, optOut, settings] = await Promise.all([
+        listAllAuthUsers(db),
+        emailOptOutIds(db),
+        selectAll<{ user_id: string; plan: string | null }>('user_settings', () =>
+          oldestFirst(db.from('user_settings').select('user_id, plan'))),
+      ])
 
       const planMap: Record<string, string> = {}
-      for (const s of settings ?? []) planMap[s.user_id] = s.plan ?? 'free'
+      for (const s of settings) planMap[s.user_id] = s.plan ?? 'free'
 
       return authUsers
-        .filter(u => u.email)
-        .map(u => ({ id: u.id, email: u.email!, plan: planMap[u.id] ?? 'free' }))
+        .filter(u => u.email && u.email_confirmed_at && !optOut.has(u.id) && !isInternalEmail(u.email))
+        .map(u => ({ email: u.email!, plan: normalizePlan(planMap[u.id]) }))
     })
 
-    const users = userData as Array<{ id: string; email: string; plan: string }>
-    const CREDIT_MAP: Record<string, number> = {
-      free: 50, pro: 500, pro_annual: 500, agency: 2000, agency_annual: 2000,
-    }
-
-    const resend = getResend()
-    let sent = 0
-
-    for (const u of users) {
-      const credits = CREDIT_MAP[u.plan] ?? 50
-      const isFree = u.plan === 'free'
-      const month = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-
-      const html = `<!DOCTYPE html>
+    const htmlFor = (plan: ReturnType<typeof normalizePlan>) => {
+      const credits = PLAN_AI_CREDITS[plan]
+      return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
 <body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
@@ -2908,29 +2926,29 @@ export const monthlyCreditsResetEmail = inngest.createFunction(
         <tr>
           <td style="background:#000000;border-radius:16px 16px 0 0;padding:32px 40px;text-align:center;">
             <div style="font-size:32px;font-weight:900;color:#ffffff;letter-spacing:-1px;">SocialMate</div>
-            <div style="font-size:13px;color:#9ca3af;margin-top:6px;">Your monthly credits just reset</div>
+            <div style="font-size:13px;color:#9ca3af;margin-top:6px;">Your AI credits</div>
           </td>
         </tr>
         <tr>
           <td style="background:#ffffff;padding:40px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 16px 16px;">
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:24px;text-align:center;margin-bottom:28px;">
               <div style="font-size:48px;font-weight:900;color:#16a34a;">${credits}</div>
-              <div style="font-size:14px;font-weight:700;color:#15803d;margin-top:4px;">credits available for ${month}</div>
+              <div style="font-size:14px;font-weight:700;color:#15803d;margin-top:4px;">AI credits every 30 days</div>
             </div>
-            <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 20px;">Your ${credits} monthly credits are ready. Use them on AI captions, rewrites, hooks, hashtag suggestions, thread generation, and more.</p>
+            <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 20px;">Your plan includes ${credits} AI credits, refilled every 30 days. Use them on captions, rewrites, hooks, hashtag ideas, threads and more.</p>
             <div style="text-align:center;margin-bottom:28px;">
-              <a href="${appUrl}/compose" style="display:inline-block;background:#000000;color:#ffffff;padding:14px 36px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;">Start scheduling →</a>
+              <a href="${appUrl}/compose" style="display:inline-block;background:#000000;color:#ffffff;padding:14px 36px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;">Write a post →</a>
             </div>
-            ${isFree ? `
+            ${plan === 'free' ? `
             <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:20px;margin-bottom:24px;">
-              <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:8px;">💡 Want 10× more credits?</div>
-              <div style="font-size:13px;color:#78350f;line-height:1.6;">Upgrade to Pro for <strong>500 credits/month</strong> , plus 1,000 posts a month, 5 team seats and scheduling a month ahead. $8/month.</div>
+              <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:8px;">💡 Want more credits?</div>
+              <div style="font-size:13px;color:#78350f;line-height:1.6;">Pro includes <strong>${PLAN_AI_CREDITS.pro} credits</strong> every 30 days, plus ${PLAN_POST_LIMITS.pro.toLocaleString('en-US')} posts a month, ${PLAN_SEATS.pro} team seats and scheduling ${scheduleWindowLabel('pro')} ahead.</div>
               <div style="margin-top:12px;text-align:center;">
-                <a href="${appUrl}/pricing" style="display:inline-block;background:#d97706;color:#ffffff;padding:10px 24px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;">Upgrade to Pro — $8/mo →</a>
+                <a href="${appUrl}/pricing" style="display:inline-block;background:#d97706;color:#ffffff;padding:10px 24px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;">Upgrade to Pro, $${PLAN_PRICES.pro.monthly}/mo →</a>
               </div>
             </div>` : ''}
             <div style="border-top:1px solid #f3f4f6;padding-top:20px;text-align:center;">
-              <p style="font-size:11px;color:#9ca3af;margin:0;">You're receiving this because you have a SocialMate account. <a href="${appUrl}/settings?tab=Notifications" style="color:#6b7280;">Manage preferences</a></p>
+              <p style="font-size:11px;color:#9ca3af;margin:0;">You're receiving this because you have a SocialMate account. Reply "unsubscribe" or turn off the newsletter in <a href="${appUrl}/settings?tab=Notifications" style="color:#6b7280;">Settings</a> to stop these.</p>
             </div>
           </td>
         </tr>
@@ -2939,19 +2957,28 @@ export const monthlyCreditsResetEmail = inngest.createFunction(
   </table>
 </body>
 </html>`
+    }
 
-      try {
-        await logIfRejected('lib/inngest:2719', resend.emails.send({
+    // 40 a step stays well inside the route's 60 seconds. A spent daily quota
+    // stops the run: everyone after it would only be refused too.
+    let sent = 0
+    const CHUNK = 40
+    for (let i = 0; i < users.length; i += CHUNK) {
+      const result = await step.run(`send-${i / CHUNK}`, () => runBulkSend({
+        label: 'monthly-credits',
+        targets: users.slice(i, i + CHUNK),
+        sentLast24h: 0,
+        cap: CHUNK,
+        send: u => sendOrThrow({
           from: 'SocialMate <noreply@socialmate.studio>',
-          replyTo: REPLY_TO,
           to: u.email,
-          subject: `Your ${credits} SocialMate credits just reset — ${month}`,
-          html,
-        }))
-        sent++
-      } catch (err) {
-        console.error('[Monthly Credits Email] failed for', u.email, err)
-      }
+          subject: `Your SocialMate AI credits: ${PLAN_AI_CREDITS[u.plan]} every 30 days`,
+          html: htmlFor(u.plan),
+        }),
+        record: async () => {},
+      }))
+      sent += result.sent
+      if (result.stopped === 'quota') break
     }
 
     return { sent, total: users.length }
@@ -3127,17 +3154,9 @@ export const irisAutoDispatch = inngest.createFunction(
       const { count } = await db.from('iris_dispatches').select('*', { count: 'exact', head: true })
       const edition = (count ?? 0) + 1
 
-      // Opted in BY DEFAULT: include true AND null. .eq('iris_opt_in', true) silently
-      // dropped legacy rows whose flag was never set (NULL), so opted-in-by-default users
-      // (incl. the admin account) never received it. Anyone who said no anywhere is
-      // left out below (lib/email-optouts.ts).
-      const [list, optOut, authUsers] = await Promise.all([
-        selectAll<{ user_id: string }>('newsletter list', () =>
-          db.from('user_settings').select('user_id').or('iris_opt_in.eq.true,iris_opt_in.is.null').order('user_id', { ascending: true })),
-        emailOptOutIds(db),
-        listAllAuthUsers(db),
-      ])
-      const emails = irisAudience(authUsers, list.map(r => r.user_id), optOut)
+      // Opted in by default; anyone who said no anywhere, or never confirmed,
+      // is left out (lib/email-optouts.ts).
+      const emails = await irisRecipients(db)
 
       if (emails.length === 0) return { success: false as const, reason: 'no_recipients', edition: 0, sent: 0, total: 0 }
 

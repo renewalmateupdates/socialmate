@@ -8,6 +8,7 @@ import {
   FIRST_POST_CONFIRM, FIRST_POST_EVENT, FIRST_POST_SUBJECT, OCT23_EVENT,
   firstPostAudience, firstPostEmailHtml,
 } from '@/lib/tiktok-first-post-email'
+import { emailOptOutIds } from '@/lib/email-optouts'
 
 // One-shot email to people who connected TikTok and never posted to it. Who
 // gets it and what it says live in lib/tiktok-first-post-email.ts.
@@ -34,7 +35,7 @@ async function audience() {
   const db = getSupabaseAdmin()
   // Every read pages past PostgREST's 1,000-row cap and throws on error, so a
   // failed read can never shrink "already posted" and email someone who has.
-  const [users, connected, tiktokPosts, posts, sent, oct23] = await Promise.all([
+  const [users, connected, tiktokPosts, posts, sent, oct23, optOut] = await Promise.all([
     listAllAuthUsers(db),
     selectAll<{ user_id: string }>('tiktok connections', () =>
       oldestFirst(db.from('connected_accounts').select('id, user_id, created_at').eq('platform', 'tiktok'))),
@@ -49,10 +50,12 @@ async function audience() {
       oldestFirst(db.from('usage_events').select('id, user_id, created_at').eq('event_type', FIRST_POST_EVENT))),
     selectAll<{ user_id: string }>('oct 23 emails', () =>
       oldestFirst(db.from('usage_events').select('id, user_id, created_at').eq('event_type', OCT23_EVENT))),
+    emailOptOutIds(db),
   ])
 
   return firstPostAudience({
-    users,
+    // Anyone who said no to our email is left out (lib/email-optouts.ts).
+    users: users.filter(u => !optOut.has(u.id)),
     tiktokConnectedIds: connected.map(r => r.user_id),
     tiktokUsedIds: tiktokPosts.map(r => r.user_id).concat(posts.map(r => r.user_id)),
     alreadySentIds: sent.map(r => r.user_id),

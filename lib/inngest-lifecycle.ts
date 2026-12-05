@@ -4,6 +4,7 @@ import { Resend } from 'resend'
 import { lifecycleEmail } from '@/lib/lifecycle-emails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { listAllAuthUsers, oldestFirst, postWentOut, selectAll } from '@/lib/admin-metrics'
+import { emailOptOutIds } from '@/lib/email-optouts'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY) }
 
@@ -75,11 +76,14 @@ export const stoppedPostingEmails = inngest.createFunction(
     })
 
     const targets = await step.run('segment-users', async () => {
-      const allUsers = await listAllAuthUsers(getSupabaseAdmin())
+      const db = getSupabaseAdmin()
+      const [allUsers, optOut] = await Promise.all([listAllAuthUsers(db), emailOptOutIds(db)])
 
       const out: { email: string; name: string; daysQuiet: number; step: 'nudge' | 'last' }[] = []
       for (const u of allUsers) {
         if (!u.email || u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) continue
+        // No check-in for anyone who said no (lib/email-optouts.ts).
+        if (optOut.has(u.id)) continue
 
         const last = lastPublished[u.id]
         if (!last) continue // never published — onboardingSequence owns them
@@ -128,6 +132,7 @@ export const stoppedPostingEmails = inngest.createFunction(
               },
               ctaLabel: 'Schedule one post',
               ctaHref: `${APP_URL}/compose`,
+              footnote: 'Reply "unsubscribe" to stop these check-ins.',
             })
           : lifecycleEmail({
               headline: 'Three weeks quiet. What stopped you?',
@@ -138,7 +143,7 @@ export const stoppedPostingEmails = inngest.createFunction(
               ],
               ctaLabel: 'Open your dashboard',
               ctaHref: `${APP_URL}/dashboard`,
-              footnote: 'This is the last automated note you will get about going quiet.',
+              footnote: 'This is the last automated note you will get about going quiet. Reply "unsubscribe" to stop our check-ins.',
             })
 
         try {

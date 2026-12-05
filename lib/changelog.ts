@@ -17,6 +17,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 5, 2026',
+    version: 'Email Choices',
+    changes: [
+      { type: 'Fixed',    text: 'Turning off the newsletter, or replying "unsubscribe", now stops our other automatic emails too: the weekly digest, check-ins, sign-up tips and the monthly credits note. Emails about your own account still arrive.' },
+      { type: 'Fixed',    text: 'In Settings, the low-credits switch says it is a notification in the app and now turns it off, and a switch that fails to save says so.' },
+    ],
+  },
+  {
     date: 'December 4, 2026',
     version: 'YouTube',
     changes: [
