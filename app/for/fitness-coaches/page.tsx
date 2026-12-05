@@ -16,6 +16,7 @@ function PlatformGlyph({ id, size = 16, className = '' }: { id: string; size?: n
 
 const LIVE_PLATFORMS = [
   { name: 'TikTok',      icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',     icon: 'youtube', note: 'Live' },
   { name: 'Bluesky',    icon: 'bluesky', note: 'Live' },
   { name: 'X / Twitter', icon: 'twitter', note: 'Live' },
   { name: 'Mastodon',   icon: 'mastodon', note: 'Live' },
@@ -93,7 +94,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '50 AI credits/month',
-      '6 platforms free (X needs Pro)',
+      '7 platforms free (X needs Pro)',
       'Post calendar & drafts',
       'Link in Bio page',
       '2 team seats',
@@ -108,7 +109,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '500 AI credits/month',
-      'All 7 platforms',
+      'All 8 platforms',
       'SOMA AI content generator',
       'Evergreen recycling',
       '5 team seats',
@@ -142,7 +143,7 @@ const FAQ = [
   },
   {
     q: 'I only post 3 times a week. Is the free plan enough?',
-    a: "Definitely. The free plan includes 50 AI credits/month and full access to the scheduling calendar and 6 of the 7 live platforms (X needs Pro). Most solo trainers with 3 posts/week will stay on free forever.",
+    a: "Definitely. The free plan includes 50 AI credits/month and full access to the scheduling calendar and 7 of the 8 live platforms (X needs Pro). Most solo trainers with 3 posts/week will stay on free forever.",
   },
   {
     q: 'Can I manage social media for my fitness studio and clients?',

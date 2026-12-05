@@ -36,7 +36,7 @@ const FAQ = [
   },
   {
     q: 'Which of these sizes can SocialMate post to?',
-    a: 'SocialMate schedules image posts to X (on Pro), LinkedIn, Bluesky, Discord, Mastodon and Telegram. It does not post to YouTube or Pinterest yet, and its TikTok posting is for video, so download those sizes and upload them there yourself.',
+    a: 'SocialMate schedules image posts to X (on Pro), LinkedIn, Bluesky, Discord, Mastodon and Telegram. It does not post images to YouTube or Pinterest, and its TikTok posting is for video, so download those sizes and upload them there yourself.',
   },
 ]
 

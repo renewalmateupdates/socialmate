@@ -21,6 +21,7 @@ const LIVE_PLATFORMS = [
   { name: 'Discord',     icon: 'discord', note: 'Live' },
   { name: 'Telegram',    icon: 'telegram', note: 'Live' },
   { name: 'TikTok',      icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',     icon: 'youtube', note: 'Live' },
   { name: 'LinkedIn',    icon: 'linkedin', note: 'Live' },
 ]
 
@@ -29,7 +30,7 @@ const COMING_PLATFORMS = SOON_PLATFORMS
 const PAIN_POINTS = [
   {
     before: 'Spend 4 hours writing a post. Spend another hour promoting it across 6 apps. Exhausted.',
-    after:  'Write. Publish. SocialMate handles the promotion — all 7 platforms, scheduled automatically.',
+    after:  'Write. Publish. SocialMate handles the promotion — all 8 platforms, scheduled automatically.',
     icon:   Frown,
   },
   {
@@ -144,7 +145,7 @@ const FAQ = [
   },
   {
     q: 'What platforms can I actually use today?',
-    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, and LinkedIn are all live today. Instagram, Facebook, Threads and YouTube come next, once Meta and Google approve SocialMate. Pinterest declined our application.',
+    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, YouTube and LinkedIn are all live today. Instagram, Facebook and Threads come next, once Meta approves SocialMate. Pinterest declined our application.',
   },
 ]
 
@@ -322,7 +323,7 @@ export default function BloggersPage() {
                 </div>
                 <ul className="text-xs text-ink-body space-y-2 mb-6">
                   <li>✓ {tier.credits}</li>
-                  <li>✓ {tier.plan === 'Free' ? '6 platforms (X needs Pro)' : 'All 7 live platforms'}</li>
+                  <li>✓ {tier.plan === 'Free' ? '7 platforms (X needs Pro)' : 'All 8 live platforms'}</li>
                   <li>✓ RSS import</li>
                   <li>✓ AI caption writer</li>
                   <li>✓ Evergreen recycling</li>

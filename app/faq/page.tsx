@@ -17,11 +17,11 @@ const sections = [
       },
       {
         q: 'What platforms does SocialMate support?',
-        a: 'Live today: Bluesky, Mastodon, Discord, Telegram (all free), X/Twitter (Pro+ plan — X charges us $0.01/tweet, so we gate it to Pro), TikTok (Production API approved May 2026), and LinkedIn (personal profile, live since May 2026). Clip support: Twitch and YouTube. Not available: Instagram, Facebook and Threads (they need app review by Meta, not started), YouTube posting (waiting on Google), Pinterest and Reddit (both declined the SocialMate application).',
+        a: 'Live today: Bluesky, Mastodon, Discord, Telegram (all free), X/Twitter (Pro+ plan — X charges us $0.01/tweet, so we gate it to Pro), TikTok (Production API approved May 2026), LinkedIn (personal profile, live since May 2026), and YouTube video uploads (approved by Google, December 2026). Clip support: Twitch and YouTube. Not available: Instagram, Facebook and Threads (they need app review by Meta), Pinterest and Reddit (both declined the SocialMate application).',
       },
       {
         q: 'Is there a free plan?',
-        a: 'Yes. The free plan includes 50 AI credits/month, 2 seats, post scheduling on 6 platforms (X needs Pro), drafts, a content calendar, a Link in Bio builder, competitor tracking (3 accounts), and evergreen recycling. No credit card required to sign up.',
+        a: 'Yes. The free plan includes 50 AI credits/month, 2 seats, post scheduling on 7 platforms (X needs Pro), drafts, a content calendar, a Link in Bio builder, competitor tracking (3 accounts), and evergreen recycling. No credit card required to sign up.',
       },
       {
         q: 'What does "credits" mean?',
@@ -112,11 +112,11 @@ const sections = [
       },
       {
         q: 'What\'s the platform philosophy?',
-        a: 'Open social is free. Gatekept social costs extra. Platforms like Bluesky, Mastodon, Discord, and Telegram have open APIs with no per-post charges — so we pass that freedom straight to users. Platforms like X/Twitter charge developers per post — so we charge accordingly. TikTok is free. LinkedIn will be free once we get API access. We\'re not adding platform paywalls arbitrarily. Every gate has a real cost behind it.',
+        a: 'Open social is free. Gatekept social costs extra. Platforms like Bluesky, Mastodon, Discord, and Telegram have open APIs with no per-post charges — so we pass that freedom straight to users. Platforms like X/Twitter charge developers per post — so we charge accordingly. TikTok, YouTube and LinkedIn are free. We\'re not adding platform paywalls arbitrarily. Every gate has a real cost behind it.',
       },
       {
         q: 'Which platforms are live today?',
-        a: 'Live now: Bluesky, Mastodon, Discord, Telegram (all free), X/Twitter (Pro+ plan), TikTok (Production API approved May 2026 — connect at /accounts), and LinkedIn (personal profile, live since May 2026). Clip support: Twitch (OAuth connect + clip scheduler) and YouTube (RSS-based, no API key needed). Not available: Instagram, Facebook and Threads (they need app review by Meta, not started), YouTube posting (waiting on Google), Pinterest and Reddit (both declined the SocialMate application).',
+        a: 'Live now: Bluesky, Mastodon, Discord, Telegram (all free), X/Twitter (Pro+ plan), TikTok (Production API approved May 2026 — connect at /accounts), LinkedIn (personal profile, live since May 2026), and YouTube video uploads from Compose (free, up to 3 a day and 30 a month per account). Clip support: Twitch (OAuth connect + clip scheduler) and YouTube (RSS-based, no API key needed). Not available: Instagram, Facebook and Threads (they need app review by Meta), Pinterest and Reddit (both declined the SocialMate application).',
       },
     ],
   },

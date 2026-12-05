@@ -120,7 +120,7 @@ const FEATURE_CATEGORIES = [
   {
     category: 'Scheduling & Automation',
     icon: CalendarClock,
-    desc: 'Schedule across 7 live platforms from one place. Bulk upload, evergreen recycling, and automated queues.',
+    desc: 'Schedule across 8 live platforms from one place. Bulk upload, evergreen recycling, and automated queues.',
     features: [
       {
         name: 'Bulk Scheduler',
@@ -441,13 +441,13 @@ export default function Features() {
                   { name: 'X / Twitter', status: 'live'    },
                   { name: 'LinkedIn', status: 'live'    },
                   { name: 'TikTok', status: 'live'    },
-                  // Waiting on Meta's and Google's approval (SOON_PLATFORMS in
+                  { name: 'YouTube', status: 'live'    },
+                  // Waiting on Meta's approval (SOON_PLATFORMS in
                   // lib/site-facts.ts). Pinterest and Reddit declined, so they
                   // are not listed as planned.
                   { name: 'Instagram', status: 'soon'    },
                   { name: 'Facebook', status: 'soon'    },
                   { name: 'Threads', status: 'soon'    },
-                  { name: 'YouTube', status: 'soon'    },
                 ].map(p => (
                   <div key={p.name} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${
                     p.status === 'live'    ? 'bg-jade/10 text-jade border border-jade/40' :

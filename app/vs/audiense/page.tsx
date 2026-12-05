@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',               competitor: '$79/month',                  socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                    competitor: '⚠️ Very limited free tier',   socialmate: '✅ 50 credits/month'     },
-  { feature: 'Post scheduling',              competitor: '❌ No scheduling at all',     socialmate: '✅ Free on 6 platforms, X on Pro'},
+  { feature: 'Post scheduling',              competitor: '❌ No scheduling at all',     socialmate: '✅ Free on 7 platforms, X on Pro'},
   { feature: 'Twitter audience insights',    competitor: '✅ Enterprise-grade',         socialmate: '✅ Engagement tracking'  },
   { feature: 'TikTok scheduling',             competitor: '❌',                          socialmate: '✅ Free (20 videos/mo)'  },
   { feature: 'LinkedIn scheduling',           competitor: '❌',                          socialmate: '✅ Free'                  },
@@ -33,19 +33,19 @@ const FAQ = [
   },
   {
     q: 'Does Audiense support post scheduling?',
-    a: 'No. Audiense does not schedule posts. It\'s audience analytics only. If you\'re using Audiense, you\'re already paying for a separate scheduling tool on top of it. SocialMate combines scheduling across 7 platforms with analytics and best-times insights in one dashboard. Six of the platforms are free; X needs Pro.',
+    a: 'No. Audiense does not schedule posts. It\'s audience analytics only. If you\'re using Audiense, you\'re already paying for a separate scheduling tool on top of it. SocialMate combines scheduling across 8 platforms with analytics and best-times insights in one dashboard. Seven of the platforms are free; X needs Pro.',
   },
   {
     q: 'Who should use Audiense vs SocialMate?',
-    a: 'Audiense is for enterprise marketing teams running Twitter/X audience research campaigns at scale — segmenting hundreds of thousands of followers, identifying micro-communities within an audience, powering paid ad targeting. SocialMate is for creators, small businesses, and agencies that need to publish content across 7 platforms, understand performance, and grow. Different tools for different jobs.',
+    a: 'Audiense is for enterprise marketing teams running Twitter/X audience research campaigns at scale — segmenting hundreds of thousands of followers, identifying micro-communities within an audience, powering paid ad targeting. SocialMate is for creators, small businesses, and agencies that need to publish content across 8 platforms, understand performance, and grow. Different tools for different jobs.',
   },
   {
     q: 'Can SocialMate replace Audiense for engagement analytics?',
-    a: 'For content performance analytics (engagement rates, best posting times, top posts per platform), yes. SocialMate tracks this across all 7 platforms. For deep audience segmentation, behavioral clusters, and influencer mapping within your followers, Audiense has capabilities SocialMate doesn\'t replicate. If you need both, SocialMate handles the scheduling + performance analytics; Audiense handles deep research.',
+    a: 'For content performance analytics (engagement rates, best posting times, top posts per platform), yes. SocialMate tracks this across all 8 platforms. For deep audience segmentation, behavioral clusters, and influencer mapping within your followers, Audiense has capabilities SocialMate doesn\'t replicate. If you need both, SocialMate handles the scheduling + performance analytics; Audiense handles deep research.',
   },
   {
     q: 'What makes SocialMate a better value than Audiense for most creators?',
-    a: 'Audiense costs $79+/month for analytics only — no scheduling, no AI tools, Twitter-only. SocialMate covers scheduling + analytics + AI across 7 platforms including TikTok and LinkedIn, and 6 of them are free (X needs Pro). For 99% of creators, the content performance data SocialMate provides is everything they actually need. Audiense\'s enterprise-level audience intelligence is overkill for individual creators and small teams.',
+    a: 'Audiense costs $79+/month for analytics only — no scheduling, no AI tools, Twitter-only. SocialMate covers scheduling + analytics + AI across 8 platforms including TikTok and LinkedIn, and 7 of them are free (X needs Pro). For 99% of creators, the content performance data SocialMate provides is everything they actually need. Audiense\'s enterprise-level audience intelligence is overkill for individual creators and small teams.',
   },
 ]
 
@@ -89,7 +89,7 @@ export default function VsAudiensePage() {
             SocialMate vs Audiense
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Audiense charges $79+/month for Twitter audience analytics with zero scheduling. SocialMate schedules 7 platforms, 6 of them free, and includes analytics.
+            Audiense charges $79+/month for Twitter audience analytics with zero scheduling. SocialMate schedules 8 platforms, 7 of them free, and includes analytics.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -117,9 +117,9 @@ export default function VsAudiensePage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Schedule + analyze. 6 platforms free.</p>
+            <p className="font-extrabold text-lg mb-2">Schedule + analyze. 7 platforms free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Schedule across X, TikTok, LinkedIn, Bluesky, Discord, Telegram, Mastodon</li>
+              <li>✅ Schedule across X, TikTok, YouTube, LinkedIn, Bluesky, Discord, Telegram, Mastodon</li>
               <li>✅ Content performance analytics built in</li>
               <li>✅ Best-times heatmap per platform</li>
               <li>✅ Pro plan for $8/month — no second tool needed</li>
@@ -167,7 +167,7 @@ export default function VsAudiensePage() {
               {
                 n: '3',
                 title: 'Platform coverage beyond Twitter/X matters',
-                desc: 'Audiense is Twitter/X only. If you want audience insights or scheduling for TikTok, LinkedIn, Bluesky, Discord, or Telegram, Audiense can\'t help. SocialMate covers all 7 from one dashboard with engagement data across every connected platform.',
+                desc: 'Audiense is Twitter/X only. If you want audience insights or scheduling for TikTok, LinkedIn, Bluesky, Discord, or Telegram, Audiense can\'t help. SocialMate covers all 8 from one dashboard with engagement data across every connected platform.',
               },
               {
                 n: '4',
@@ -202,7 +202,7 @@ export default function VsAudiensePage() {
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">Analytics that actually help you post</p>
-          <h2 className="text-3xl font-extrabold mb-4">Schedule + analyze across 7 platforms</h2>
+          <h2 className="text-3xl font-extrabold mb-4">Schedule + analyze across 8 platforms</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate gives you scheduling and performance analytics in one platform.
             Free plan available for 6 of them. Pro is $8/month — no separate analytics tool needed.

@@ -25,7 +25,7 @@ import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtub
 // Built and working, waiting on Meta App Review (see lib/meta.ts).
 const META_PLATFORMS = ['instagram', 'facebook', 'threads']
 const META_CONNECT_OPEN = process.env.NEXT_PUBLIC_META_CONNECT_OPEN === 'true'
-// Built, waiting on Google's verification of the app (see lib/youtube.ts).
+// Open to everyone since Dec 4, 2026, once this is set (see lib/youtube.ts).
 const YOUTUBE_CONNECT_OPEN = process.env.NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN === 'true'
 
 function PlatformGlyph({ id, size = 20, className = '' }: { id: string; size?: number; className?: string }) {
@@ -58,7 +58,7 @@ const PLATFORM_META: Record<string, {
   telegram:  { color: 'bg-sky-50 border-sky-200',       label: 'Telegram',    status: 'live'        },
   mastodon:  { color: 'bg-purple-50 border-purple-200', label: 'Mastodon',    status: 'live'        },
   linkedin:  { color: 'bg-blue-50 border-blue-200',     label: 'LinkedIn',    status: 'live' },
-  youtube:   { color: 'bg-red-50 border-red-200',       label: 'YouTube',     status: 'coming_soon', statusNote: 'Awaiting Google review' },
+  youtube:   { color: 'bg-red-50 border-red-200',       label: 'YouTube',     status: 'coming_soon', statusNote: 'Not open yet' },
   pinterest: { color: 'bg-red-50 border-red-200',       label: 'Pinterest',   status: 'planned',     statusNote: 'Pinterest declined our application' },
   reddit:    { color: 'bg-orange-50 border-orange-200', label: 'Reddit',      status: 'planned',     statusNote: 'Reddit declined our application' },
   instagram: { color: 'bg-pink-50 border-pink-200',     label: 'Instagram',   status: 'coming_soon', statusNote: 'Built, waiting on Meta app review'          },
@@ -586,7 +586,7 @@ function AccountsInner() {
   // who already connected one, or everyone once NEXT_PUBLIC_META_CONNECT_OPEN is
   // set after approval.
   const metaVisible = META_CONNECT_OPEN || reviewAccess.meta || accounts.some(a => META_PLATFORMS.includes(a.platform))
-  // YouTube works the same way, waiting on Google's verification of the app.
+  // YouTube works the same way, with NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN.
   const youtubeVisible = YOUTUBE_CONNECT_OPEN || reviewAccess.youtube || accounts.some(a => a.platform === 'youtube')
   const reviewOpen = [
     ...(metaVisible ? META_PLATFORMS : []),
@@ -1081,7 +1081,7 @@ function AccountsInner() {
                 <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
                   {youtubeVisible
                     ? 'Instagram, Facebook and Threads are built and waiting on Meta’s review.'
-                    : 'YouTube is built and waiting on Google’s review, and Instagram, Facebook and Threads are built and waiting on Meta’s.'}
+                    : 'YouTube is not open yet, and Instagram, Facebook and Threads are built and waiting on Meta’s review.'}
                   {' '}Pinterest and Reddit declined our applications, so they are not coming soon.
                 </p>
               </div>

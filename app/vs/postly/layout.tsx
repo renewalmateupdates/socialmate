@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Postly (2026) — Full Comparison',
-  description: 'Postly costs $18/month with limited TikTok support. SocialMate schedules TikTok, LinkedIn, Bluesky, Discord, Telegram, and more — free to start.',
+  description: 'Postly costs $18/month with limited TikTok support. SocialMate schedules TikTok, YouTube, LinkedIn, Bluesky, Discord, Telegram, and more — free to start.',
   openGraph: {
     title:       'SocialMate vs Postly (2026)',
-    description: 'Postly is $18/month with limited TikTok. SocialMate is free on 6 of its 7 platforms, TikTok and LinkedIn included.',
+    description: 'Postly is $18/month with limited TikTok. SocialMate is free on 7 of its 8 platforms, TikTok and LinkedIn included.',
     url:         'https://socialmate.studio/vs/postly',
     images:      OG_IMAGES,
   },

@@ -16,7 +16,7 @@ const COMPARISON = [
   { feature: 'TikTok Script AI Generator',  tiktoknative: '❌',                         socialmate: '✅ 5 credits'              },
   { feature: 'AI caption tools',            tiktoknative: '❌',                         socialmate: '15+ tools, 50 credits/mo free'            },
   { feature: 'Bulk scheduling',             tiktoknative: '❌',                         socialmate: '✅ Free'                   },
-  { feature: 'Content calendar',            tiktoknative: 'TikTok-only calendar',       socialmate: '✅ All 7 platforms'        },
+  { feature: 'Content calendar',            tiktoknative: 'TikTok-only calendar',       socialmate: '✅ All 8 platforms'        },
   { feature: 'Link in bio (SIGIL)',          tiktoknative: '❌',                         socialmate: '✅ Free'                   },
   { feature: 'Competitor tracking',         tiktoknative: '❌',                         socialmate: '✅ Free (3 accounts)'     },
   { feature: 'Analytics across platforms',  tiktoknative: 'TikTok analytics only',      socialmate: '✅ Multi-platform'        },
@@ -29,7 +29,7 @@ const FAQ = [
   },
   {
     q: 'Why use SocialMate instead of TikTok Studio?',
-    a: "If TikTok is your only platform, TikTok Studio is a reasonable free option. But most creators who post on TikTok also have communities on Discord, LinkedIn, Bluesky, Telegram, and Mastodon. SocialMate lets you schedule to all 7 platforms simultaneously — plus you get a TikTok Script AI generator, 15+ other AI tools, bulk scheduling, and analytics.",
+    a: "If TikTok is your only platform, TikTok Studio is a reasonable free option. But most creators who post on TikTok also have communities on Discord, LinkedIn, Bluesky, Telegram, and Mastodon. SocialMate lets you schedule to all 8 platforms simultaneously — plus you get a TikTok Script AI generator, 15+ other AI tools, bulk scheduling, and analytics.",
   },
   {
     q: 'Does SocialMate support TikTok scheduling?',
@@ -78,7 +78,7 @@ export default function VsTiktokSchedulerPage() {
             SocialMate vs TikTok Native Scheduler
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            TikTok Studio only schedules to TikTok. SocialMate schedules TikTok plus 6 other platforms — with a TikTok Script AI generator, bulk scheduling, and analytics. Free.
+            TikTok Studio only schedules to TikTok. SocialMate schedules TikTok plus 7 other platforms — with a TikTok Script AI generator, bulk scheduling, and analytics. Free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -105,10 +105,10 @@ export default function VsTiktokSchedulerPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">TikTok + 6 platforms. AI Script Generator. Free.</p>
+            <p className="font-extrabold text-lg mb-2">TikTok + 7 platforms. AI Script Generator. Free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ TikTok scheduling (Production API approved)</li>
-              <li>✅ Discord, LinkedIn, Bluesky, Telegram, Mastodon, X</li>
+              <li>✅ YouTube, Discord, LinkedIn, Bluesky, Telegram, Mastodon, X</li>
               <li>✅ TikTok Script AI Generator built in</li>
               <li>✅ 15+ AI tools, bulk scheduling</li>
               <li>✅ SIGIL link in bio, analytics, competitor tracking</li>
@@ -184,9 +184,9 @@ export default function VsTiktokSchedulerPage() {
         </div>
 
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">TikTok is just one platform. Reach all 7.</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">TikTok is just one platform. Reach all 8.</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            TikTok + 6 more platforms (X needs Pro), AI Script Generator, bulk scheduling — completely free to start.
+            TikTok + 7 more platforms (X needs Pro), AI Script Generator, bulk scheduling — completely free to start.
           </p>
           <Link href="/signup" className="inline-block bg-amber/10 text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

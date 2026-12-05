@@ -6,6 +6,7 @@ import { useI18n } from '@/contexts/I18nContext'
 import { Bot, Clapperboard, Gamepad2, Music2, Palette, PenLine, PlayCircle, Rocket, Upload } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 import { SOON_PLATFORMS } from '@/lib/site-facts'
+import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
 import { Globe } from 'lucide-react'
 
 
@@ -16,6 +17,7 @@ function PlatformGlyph({ id, size = 16, className = '' }: { id: string; size?: n
 
 const LIVE_PLATFORMS = [
   { name: 'TikTok',     icon: 'tiktok', note: 'Live — free', highlight: true  },
+  { name: 'YouTube',    icon: 'youtube', note: 'Live — free', highlight: false },
   { name: 'X / Twitter', icon: 'twitter', note: 'Live',        highlight: false },
   { name: 'Bluesky',    icon: 'bluesky', note: 'Live',        highlight: false },
   { name: 'Mastodon',   icon: 'mastodon', note: 'Live',        highlight: false },
@@ -24,13 +26,13 @@ const LIVE_PLATFORMS = [
   { name: 'LinkedIn',   icon: 'linkedin', note: 'Live',        highlight: false },
 ]
 
-const COMING_PLATFORMS = SOON_PLATFORMS.map(p => (p.name === 'YouTube' ? { ...p, name: 'YouTube posting' } : p))
+const COMING_PLATFORMS = SOON_PLATFORMS
 
 const PAIN_POINTS = [
   {
     icon: Clapperboard,
     problem: 'Managing TikTok, Twitter, and Discord separately for every video upload — three tabs, three captions, three times the effort.',
-    solution: 'One dashboard for all 7 platforms. Post the video from TikTok Studio, then share it to Discord, Bluesky and LinkedIn together from Compose.',
+    solution: 'One dashboard for all 8 platforms. Post the video from TikTok Studio, then share it to Discord, Bluesky and LinkedIn together from Compose.',
   },
   {
     icon: PenLine,
@@ -83,7 +85,7 @@ const FEATURES = [
   },
   {
     title: 'Cross-Platform Posting',
-    desc:  'Post to all 7 live platforms simultaneously — TikTok, X/Twitter, Bluesky, Mastodon, Discord, Telegram, LinkedIn. Per-platform previews show exactly how each post will look.',
+    desc:  'Post to all 8 live platforms simultaneously — TikTok, YouTube, X/Twitter, Bluesky, Mastodon, Discord, Telegram, LinkedIn. Per-platform previews show exactly how each post will look.',
     icon:  Rocket,
     live:  true,
     badge: 'Live now',
@@ -91,13 +93,13 @@ const FEATURES = [
     badgeBg: 'bg-jade/10 text-jade',
   },
   {
-    title: 'YouTube Posting',
-    desc:  'Direct video uploads to YouTube from the SocialMate dashboard. Full title, description, and tag support. API application in progress.',
+    title: 'YouTube Uploads',
+    desc:  `Schedule a video from Compose and it uploads to your YouTube channel with your title, visibility (public, unlisted or private) and made-for-kids answer. SocialMate sends up to ${YOUTUBE_UPLOADS_PER_DAY} a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month per account.`,
     icon:  PlayCircle,
-    live:  false,
-    badge: 'Coming soon',
+    live:  true,
+    badge: 'Live now',
     accent: 'text-[#ff0000]',
-    badgeBg: 'bg-raised text-ink-body',
+    badgeBg: 'bg-jade/10 text-jade',
   },
 ]
 
@@ -137,7 +139,7 @@ const PRICING = [
 const FAQ = [
   {
     q: 'What video platforms does SocialMate support?',
-    a: 'TikTok is live with Production API approval (May 2026) — free for all users, up to 20 videos/month on the free plan, 60 on Pro, and 200 on Agency. Clips Studio lets you browse and schedule from Twitch (OAuth) and YouTube (channel URL, no API needed). YouTube direct posting and Instagram are on the roadmap.',
+    a: 'TikTok is live with Production API approval (May 2026) — free for all users, up to 20 videos/month on the free plan, 60 on Pro, and 200 on Agency. Clips Studio lets you browse and schedule from Twitch (OAuth) and YouTube (channel URL, no API needed). You can also upload videos to YouTube from Compose, up to 30 a month (3 a day). Instagram is not available yet.',
   },
   {
     q: 'Can I schedule TikTok videos for free?',

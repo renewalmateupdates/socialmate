@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
   { feature: 'Starting price',               storychief: '$99/month',                 socialmate: '$0 — free forever'       },
-  { feature: 'Platforms supported',           storychief: '8 platforms (no Discord/Telegram)', socialmate: '7 platforms (Discord + Telegram included)' },
+  { feature: 'Platforms supported',           storychief: '8 platforms (no Discord/Telegram)', socialmate: '8 platforms (Discord + Telegram included)' },
   { feature: 'Free plan',                    storychief: '❌ No free plan',            socialmate: '✅ 50 credits/month'     },
   { feature: 'Discord scheduling',            storychief: '❌',                         socialmate: '✅ Free'                  },
   { feature: 'Telegram scheduling',           storychief: '❌',                         socialmate: '✅ Free'                  },
@@ -92,7 +92,7 @@ export default function VsStoryChiefPage() {
             SocialMate vs StoryChief
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            StoryChief charges $99/month for content marketing. SocialMate covers 7 platforms including Discord and Telegram, all free except X.
+            StoryChief charges $99/month for content marketing. SocialMate covers 8 platforms including Discord and Telegram, all free except X.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -120,9 +120,9 @@ export default function VsStoryChiefPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">7 platforms, 6 free. AI built in.</p>
+            <p className="font-extrabold text-lg mb-2">8 platforms, 7 free. AI built in.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Discord + Telegram + Bluesky + TikTok + LinkedIn + X + Mastodon</li>
+              <li>✅ Discord + Telegram + Bluesky + TikTok + YouTube + LinkedIn + X + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ SOMA autonomous content agent learns your voice</li>
               <li>✅ Pro plan for $8/month total</li>
@@ -205,9 +205,9 @@ export default function VsStoryChiefPage() {
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">The obvious choice</p>
-          <h2 className="text-3xl font-extrabold mb-4">Schedule to 6 platforms free</h2>
+          <h2 className="text-3xl font-extrabold mb-4">Schedule to 7 platforms free</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            SocialMate connects to Discord, Telegram, Bluesky, TikTok, LinkedIn, X, and Mastodon.
+            SocialMate connects to Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn, X, and Mastodon.
             Start for free. When you&apos;re ready for AI agents and SOMA, Pro is $8/month.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">

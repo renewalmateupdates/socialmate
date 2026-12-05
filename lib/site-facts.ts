@@ -32,6 +32,7 @@ import {
   type PlanTier,
 } from './plan'
 import { TIKTOK_PACK } from './tiktok-pack'
+import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from './youtube-limits'
 
 // ─── Brand ──────────────────────────────────────────────────────────────────
 
@@ -43,7 +44,7 @@ export const BRAND = {
   tagline: 'Free social media scheduler and Creator OS',
   /** One sentence, safe to quote anywhere. */
   summary:
-    'SocialMate is a social media scheduler with built-in AI writing tools. It posts to TikTok, LinkedIn, X, Bluesky, Discord, Telegram and Mastodon, and its free plan covers all of them except X, with no credit card needed.',
+    'SocialMate is a social media scheduler with built-in AI writing tools. It posts to TikTok, YouTube, LinkedIn, X, Bluesky, Discord, Telegram and Mastodon, and its free plan covers all of them except X, with no credit card needed.',
   supportEmail: 'socialmatehq@gmail.com',
   legalEntity: 'Gilgamesh Enterprise LLC',
   entityNote: 'a Wyoming LLC',
@@ -183,7 +184,7 @@ export const AFFILIATE = {
 
 // ─── Platforms ──────────────────────────────────────────────────────────────
 
-export type PlatformId = 'tiktok' | 'linkedin' | 'x' | 'bluesky' | 'discord' | 'telegram' | 'mastodon'
+export type PlatformId = 'tiktok' | 'youtube' | 'linkedin' | 'x' | 'bluesky' | 'discord' | 'telegram' | 'mastodon'
 
 export interface PlatformFacts {
   id: PlatformId
@@ -229,6 +230,12 @@ export const PLATFORMS: PlatformFacts[] = [
     notes: 'Video only, posted or scheduled from TikTok Studio. Direct posting to public profiles was approved by TikTok on October 23, 2026.',
   },
   {
+    id: 'youtube', name: 'YouTube', minPlan: 'free', charLimit: 5000,
+    text: false, maxImages: 0, video: true, threads: false, analytics: false, inbox: false,
+    connect: 'Google sign-in',
+    notes: `Video uploads to your own channel from Compose: you set the title, who can watch and whether it is made for kids, and the post becomes the description. MP4 or MOV up to 50 MB, ${YOUTUBE_UPLOADS_PER_DAY} a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month per account (SocialMate's limits, not YouTube's). YouTube treats a vertical or square video of up to 3 minutes as a Short.`,
+  },
+  {
     id: 'linkedin', name: 'LinkedIn', minPlan: 'free', charLimit: 3000,
     text: true, maxImages: 9, video: true, threads: false, analytics: false, inbox: false,
     connect: 'LinkedIn sign-in',
@@ -272,10 +279,9 @@ export const PAID_ONLY_PLATFORM_NAMES: string[] = PLATFORMS.filter(p => p.minPla
 
 /** Platforms people ask about that SocialMate cannot post to, and why. */
 export const UNAVAILABLE_PLATFORMS: { name: string; why: string }[] = [
-  { name: 'Instagram', why: "needs Meta's app review, which has not been started" },
-  { name: 'Facebook', why: "needs Meta's app review, which has not been started" },
-  { name: 'Threads', why: "needs Meta's app review, which has not been started" },
-  { name: 'YouTube', why: "posting is waiting on Google's review" },
+  { name: 'Instagram', why: "needs Meta's app review, which SocialMate has not passed yet" },
+  { name: 'Facebook', why: "needs Meta's app review, which SocialMate has not passed yet" },
+  { name: 'Threads', why: "needs Meta's app review, which SocialMate has not passed yet" },
   { name: 'Pinterest', why: "Pinterest declined SocialMate's application" },
   { name: 'Reddit', why: "Reddit declined SocialMate's application" },
 ]
@@ -284,7 +290,7 @@ export const UNAVAILABLE_PLATFORM_NAMES: string[] = UNAVAILABLE_PLATFORMS.map(p 
 
 /**
  * The only platforms a "coming soon" may name: each waits on that platform's
- * own approval (Meta's app review, Google's verification). Pinterest and Reddit
+ * own approval (Meta's app review). Pinterest and Reddit
  * declined SocialMate's applications, so they are never on it. Eleven /for
  * pages kept their own copies of this list until Nov 27, 2026, and they still
  * named Pinterest after it declined, LinkedIn six months after it went live,
@@ -294,7 +300,6 @@ export const SOON_PLATFORMS: { name: string; icon: string }[] = [
   { name: 'Instagram', icon: 'instagram' },
   { name: 'Facebook',  icon: 'facebook' },
   { name: 'Threads',   icon: 'threads' },
-  { name: 'YouTube',   icon: 'youtube' },
 ]
 export const SOON_PLATFORM_NAMES: string[] = SOON_PLATFORMS.map(p => p.name)
 export const DECLINED_PLATFORM_NAMES: string[] = ['Pinterest', 'Reddit']
@@ -412,7 +417,7 @@ export const SENTENCES = {
   platforms: `SocialMate posts to ${listWords(LIVE_PLATFORM_NAMES)}.`,
   freePlatforms: `The free plan covers ${listWords(FREE_PLATFORM_NAMES)}. ${listWords(PAID_ONLY_PLATFORM_NAMES)} needs Pro or Agency, because X charges for every post made through its API.`,
   notAvailable: `SocialMate does not post to ${listWords(UNAVAILABLE_PLATFORM_NAMES, 'or')}.`,
-  soon: `${listWords(SOON_PLATFORM_NAMES)} come next, once Meta and Google approve SocialMate. ${listWords(DECLINED_PLATFORM_NAMES)} declined SocialMate's applications.`,
+  soon: `${listWords(SOON_PLATFORM_NAMES)} come next, once Meta approves SocialMate. ${listWords(DECLINED_PLATFORM_NAMES)} declined SocialMate's applications.`,
   free: `Free: ${PLANS.free.postsPerMonth} posts and ${PLANS.free.aiCreditsPerMonth} AI credits a month, ${PLANS.free.seats} seats, no credit card.`,
   metaDescription: `Schedule posts to ${listWords(LIVE_PLATFORM_NAMES)}. Free plan with ${PLANS.free.postsPerMonth} posts a month and ${AI_TOOLS.length} AI tools. No credit card required.`,
 } as const

@@ -63,7 +63,7 @@ const ROADMAP: RoadmapItem[] = [
   { date: '2026-05', title: 'Scheduling Window + DND',    desc: 'Set your posting hours and Do-Not-Disturb window in Settings → Scheduling. Smart Queue respects your window automatically.', status: 'shipped', category: 'Scheduling' },
   { date: '2026-05', title: 'Discount page',             desc: 'NONPROFIT50 (50% off Pro) and STUDENT25 (25% off Pro with .edu). Honor system, no email verification at /discount.', status: 'shipped', category: 'Growth' },
   { date: '2026-05', title: 'IRIS AI auto-generate',      desc: 'Admin IRIS Dispatch compose UI has "Generate draft with AI" — Gemini 2.5-flash writes the full newsletter from Joshua\'s voice rules and recent ship context. Avoids repeating previous subjects.', status: 'shipped', category: 'Engagement' },
-  { date: '2026-11', title: 'YouTube video uploads',      desc: 'Upload the videos you schedule to your YouTube channel. Waiting on Google\'s verification of SocialMate.',        status: 'coming-soon',  category: 'Platforms'     },
+  { date: '2026-12', title: 'YouTube video uploads',      desc: 'Upload or schedule videos to your own YouTube channel from Compose, 3 a day and 30 a month per account, on every plan.', status: 'shipped', category: 'Platforms' },
   // Pinterest and Reddit declined SocialMate's applications, so neither is
   // listed as planned any more.
   { date: '2026-05', title: 'Blog auto-generation',       desc: 'Gemini writes a blog feature post for each Studio Stax lister once past the refund window. Lister gets notified by email when it\'s live.', status: 'shipped', category: 'Platform' },

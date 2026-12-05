@@ -8,7 +8,7 @@ import { REPURPOSE_COST } from '@/lib/ai-tool-costs'
 const COMPARISON = [
   { feature: 'Price',                          substack: 'Free (10% cut of paid subs)',       socialmate: '$0 — free forever'        },
   { feature: 'Primary purpose',                substack: 'Newsletter + blog publishing',      socialmate: 'Social media scheduling'  },
-  { feature: 'Social media scheduling',        substack: '❌ Cannot post to platforms',        socialmate: '✅ 7 platforms native'     },
+  { feature: 'Social media scheduling',        substack: '❌ Cannot post to platforms',        socialmate: '✅ 8 platforms native'     },
   { feature: 'Schedule to TikTok',             substack: '❌',                                 socialmate: '✅ Free (20 videos/mo)'   },
   { feature: 'Schedule to LinkedIn',           substack: '❌',                                 socialmate: '✅ Free'                   },
   { feature: 'Schedule to Discord',            substack: '❌',                                 socialmate: '✅ Free'                   },
@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: 'Should I use Substack or SocialMate?',
-    a: "They solve different problems. Substack is for newsletter publishing and email-first monetization. SocialMate is for scheduling social media posts across 7 platforms. Most serious creators use both: Substack to own their email list, SocialMate to stay active on social without spending hours posting manually.",
+    a: "They solve different problems. Substack is for newsletter publishing and email-first monetization. SocialMate is for scheduling social media posts across 8 platforms. Most serious creators use both: Substack to own their email list, SocialMate to stay active on social without spending hours posting manually.",
   },
   {
     q: 'Can SocialMate collect paid subscribers like Substack?',
@@ -89,7 +89,7 @@ export default function VsSubstackPage() {
             SocialMate vs Substack
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            Substack publishes newsletters. SocialMate schedules social media posts across 7 platforms — TikTok, LinkedIn, Discord, Bluesky, and more. Use both: write on Substack, distribute on SocialMate.
+            Substack publishes newsletters. SocialMate schedules social media posts across 8 platforms — TikTok, YouTube, LinkedIn, Discord, Bluesky, and more. Use both: write on Substack, distribute on SocialMate.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -117,9 +117,9 @@ export default function VsSubstackPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Social scheduling for 7 platforms, 6 free. 15+ AI tools.</p>
+            <p className="font-extrabold text-lg mb-2">Social scheduling for 8 platforms, 7 free. 15+ AI tools.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Schedule to 7 social platforms simultaneously</li>
+              <li>✅ Schedule to 8 social platforms simultaneously</li>
               <li>✅ Import each Substack issue as a draft post</li>
               <li>✅ 15+ AI tools for social content creation</li>
               <li>✅ Cross-platform analytics and calendar</li>
@@ -156,7 +156,7 @@ export default function VsSubstackPage() {
               {
                 n: '1',
                 title: "Substack owns your email list — SocialMate owns your social reach",
-                desc: "Substack is the right home for your newsletter. Email subscribers are the most valuable audience you can own — Substack makes that easy. But most Substack readers also follow creators on LinkedIn, Bluesky, TikTok, and Discord. SocialMate lets you reach them there too, on a schedule.",
+                desc: "Substack is the right home for your newsletter. Email subscribers are the most valuable audience you can own — Substack makes that easy. But most Substack readers also follow creators on LinkedIn, Bluesky, TikTok, YouTube, and Discord. SocialMate lets you reach them there too, on a schedule.",
               },
               {
                 n: '2',

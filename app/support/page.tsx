@@ -9,7 +9,7 @@ import { ChevronDown } from 'lucide-react'
 const FAQS = [
   {
     q: 'What platforms can I schedule to?',
-    a: 'SocialMate currently supports Bluesky, Discord, Telegram, Mastodon, X/Twitter, TikTok, and LinkedIn — 7 platforms live. Not available yet: Instagram, Facebook and Threads need app review by Meta, YouTube posting is waiting on review by Google, and Pinterest and Reddit declined the SocialMate application.',
+    a: 'SocialMate currently supports Bluesky, Discord, Telegram, Mastodon, X/Twitter, TikTok, YouTube and LinkedIn — 8 platforms live. YouTube takes video uploads. Not available yet: Instagram, Facebook and Threads need app review by Meta, and Pinterest and Reddit declined the SocialMate application.',
   },
   {
     q: 'How do credits work?',
@@ -17,7 +17,7 @@ const FAQS = [
   },
   {
     q: 'Is the free plan actually free?',
-    a: 'Yes. No credit card required. The free plan includes 50 credits per month, 2 seats, and full access to the post scheduling features. You can schedule to 6 of the 7 platforms without paying anything (X needs Pro).',
+    a: 'Yes. No credit card required. The free plan includes 50 credits per month, 2 seats, and full access to the post scheduling features. You can schedule to 7 of the 8 platforms without paying anything (X needs Pro).',
   },
   {
     q: 'How do I connect my social accounts?',

@@ -30,13 +30,13 @@ export default function VsPostizPage() {
         { feature: 'Posts per month',                  them: 'Unlimited on hosted plans',                               us: `${SM.freePosts} Free, ${SM.proPosts.toLocaleString('en-US')} Pro, ${SM.agencyPosts.toLocaleString('en-US')} Agency` },
         { feature: 'Channels, cheapest paid plan',     them: '5',                                                       us: `${SM.proAccounts} per platform (Pro)` },
         { feature: 'Team members, cheapest paid plan', them: 'None (a solo plan)',                                      us: `${SM.proSeats} seats on Pro, ${SM.freeSeats} on Free` },
-        { feature: 'Instagram, Facebook, Threads, YouTube, Pinterest', them: '✅',                                      us: '❌ Not yet' },
-        { feature: 'TikTok, LinkedIn, X, Bluesky, Mastodon', them: '✅',                                                us: '✅ (X on Pro and up)' },
+        { feature: 'Instagram, Facebook, Threads, Pinterest', them: '✅',                                               us: '❌ Not yet' },
+        { feature: 'TikTok, YouTube, LinkedIn, X, Bluesky, Mastodon', them: '✅',                                                us: '✅ (X on Pro and up)' },
         { feature: 'Discord and Telegram',             them: '✅',                                                      us: '✅' },
         { feature: 'AI',                               them: 'Copilot on all plans; AI images and video by plan (self-hosted: your own keys)', us: `15+ AI writing tools; ${SM.freeCredits} credits/month free, ${SM.proCredits} on Pro` },
       ]}
       theyWin={[
-        'You need Instagram, Facebook, Threads, YouTube, Pinterest or Reddit. Postiz posts to all of them; SocialMate does not yet.',
+        'You need Instagram, Facebook, Threads, Pinterest or Reddit. Postiz posts to all of them; SocialMate does not.',
         'You want it on your own server with your own data, and you are comfortable maintaining Postgres, Redis and Temporal.',
         'You post a lot: Postiz says its hosted plans have no post cap.',
         'You build automations on a public API, webhooks or MCP.',
@@ -48,11 +48,11 @@ export default function VsPostizPage() {
       ]}
       faq={[
         { q: 'Is Postiz free?', a: `The software is free to self-host under the AGPL-3.0 license. You pay for your own server, run Postgres, Redis and Temporal, and Postiz says you need your own approved developer app on each network. The hosted version starts at $29 a month after a 7-day trial. SocialMate's free plan is hosted: ${SM.freePosts} posts a month, no card.` },
-        { q: 'Does Postiz support more platforms than SocialMate?', a: 'Yes. Postiz lists 30+ channels, including Instagram, Facebook, Threads, YouTube, Pinterest and Reddit. SocialMate posts to 7: TikTok, LinkedIn, X, Bluesky, Discord, Telegram and Mastodon.' },
+        { q: 'Does Postiz support more platforms than SocialMate?', a: 'Yes. Postiz lists 30+ channels, including Instagram, Facebook, Threads, YouTube, Pinterest and Reddit. SocialMate posts to 8: TikTok, YouTube, LinkedIn, X, Bluesky, Discord, Telegram and Mastodon.' },
         { q: 'Which is cheaper for a small team?', a: `Postiz Standard ($29/month) has no team members, and Team is $39/month. SocialMate Pro is $${SM.proPrice}/month with ${SM.proSeats} seats, and the free plan includes ${SM.freeSeats}.` },
         { q: 'Does SocialMate have unlimited posts like Postiz?', a: `No. Every SocialMate plan is capped: ${SM.freePosts} posts a month on Free, ${SM.proPosts.toLocaleString('en-US')} on Pro and ${SM.agencyPosts.toLocaleString('en-US')} on Agency.` },
       ]}
-      closing={{ title: 'Skip the server.', body: `${SM.freePosts} posts a month on 6 platforms (X needs Pro), 15+ AI writing tools, and nothing to install. SocialMate's free plan needs no card.` }}
+      closing={{ title: 'Skip the server.', body: `${SM.freePosts} posts a month on 7 platforms (X needs Pro), 15+ AI writing tools, and nothing to install. SocialMate's free plan needs no card.` }}
     />
   )
 }

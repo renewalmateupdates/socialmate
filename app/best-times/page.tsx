@@ -28,9 +28,9 @@ const PLATFORM_AVERAGES = [
   { platform: 'LinkedIn',  id: 'linkedin',  status: 'live', best: 'Tue–Thu, 8am–10am & 12pm–1pm',             peak: 'Tuesday 9am'    },
   { platform: 'TikTok',    id: 'tiktok',    status: 'live', best: 'Tue, Thu, Fri 7am–9am & 7pm–9pm',          peak: 'Friday 7pm'     },
   { platform: 'X/Twitter', id: 'twitter',   status: 'live', best: 'Mon–Fri, 8am–10am & 12pm–1pm',             peak: 'Wednesday 9am'  },
-  // Waiting on Meta's and Google's approval (SOON_PLATFORMS in lib/site-facts.ts).
+  { platform: 'YouTube',   id: 'youtube',   status: 'live', best: 'Thu–Sat, 12pm–4pm',                        peak: 'Saturday 3pm'   },
+  // Waiting on Meta's approval (SOON_PLATFORMS in lib/site-facts.ts).
   // TikTok and X were filed here as "planned" months after both went live.
-  { platform: 'YouTube',   id: 'youtube',   status: 'soon', best: 'Thu–Sat, 12pm–4pm',                        peak: 'Saturday 3pm'   },
   { platform: 'Instagram', id: 'instagram', status: 'soon', best: 'Tue–Fri, 9am–11am & 2pm–5pm',              peak: 'Wednesday 11am' },
   { platform: 'Facebook',  id: 'facebook',  status: 'soon', best: 'Wed–Fri, 9am–1pm',                         peak: 'Wednesday 11am' },
   // SocialMate does not post here: both declined its applications. Still

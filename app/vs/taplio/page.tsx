@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
   { feature: 'Starting price',               taplio: '$39/month',                socialmate: '$0 — free forever'       },
-  { feature: 'Platforms supported',           taplio: 'LinkedIn only',             socialmate: '7 platforms'             },
+  { feature: 'Platforms supported',           taplio: 'LinkedIn only',             socialmate: '8 platforms'             },
   { feature: 'Free plan',                    taplio: '❌ No free plan',            socialmate: '✅ 50 credits/month'     },
   { feature: 'LinkedIn scheduling',           taplio: '✅',                         socialmate: '✅ Free'                  },
   { feature: 'Bluesky scheduling',            taplio: '❌',                         socialmate: '✅ Free'                  },
@@ -91,7 +91,7 @@ export default function VsTaplioPage() {
             SocialMate vs Taplio
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Taplio charges $39/month for LinkedIn-only scheduling. SocialMate covers LinkedIn plus 6 other platforms — starting completely free.
+            Taplio charges $39/month for LinkedIn-only scheduling. SocialMate covers LinkedIn plus 7 other platforms — starting completely free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -121,7 +121,7 @@ export default function VsTaplioPage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">LinkedIn + 6 more. Free to start.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ LinkedIn + Bluesky + X + TikTok + Discord + Telegram + Mastodon</li>
+              <li>✅ LinkedIn + Bluesky + X + TikTok + YouTube + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Bulk scheduling and RSS import free</li>
               <li>✅ Pro plan for $8/month total</li>
@@ -159,12 +159,12 @@ export default function VsTaplioPage() {
               {
                 n: '1',
                 title: '$39/month for one platform is hard to justify',
-                desc: 'Taplio\'s entry price is $39/month. That\'s $468/year to schedule posts on LinkedIn. SocialMate schedules LinkedIn posts free, and for $8/month you get Pro features across 7 platforms including LinkedIn. If you post anywhere besides LinkedIn, Taplio forces you to pay for a second tool.',
+                desc: 'Taplio\'s entry price is $39/month. That\'s $468/year to schedule posts on LinkedIn. SocialMate schedules LinkedIn posts free, and for $8/month you get Pro features across 8 platforms including LinkedIn. If you post anywhere besides LinkedIn, Taplio forces you to pay for a second tool.',
               },
               {
                 n: '2',
                 title: 'Your audience isn\'t only on LinkedIn',
-                desc: 'LinkedIn is powerful for B2B and professional content. But creators, builders, and consultants also run Discord communities, Telegram channels, X/Twitter accounts, and Bluesky feeds. Taplio can\'t reach any of those. SocialMate covers all 7 platforms from one composer.',
+                desc: 'LinkedIn is powerful for B2B and professional content. But creators, builders, and consultants also run Discord communities, Telegram channels, X/Twitter accounts, and Bluesky feeds. Taplio can\'t reach any of those. SocialMate covers all 8 platforms from one composer.',
               },
               {
                 n: '3',
@@ -174,7 +174,7 @@ export default function VsTaplioPage() {
               {
                 n: '4',
                 title: 'SOMA handles your LinkedIn content strategy end-to-end',
-                desc: 'SocialMate\'s SOMA AI system generates a full week of content across all connected platforms including LinkedIn. You define your voice, your topics, your posting cadence — SOMA writes and schedules everything. No other tool does this for $8/month across 7 platforms.',
+                desc: 'SocialMate\'s SOMA AI system generates a full week of content across all connected platforms including LinkedIn. You define your voice, your topics, your posting cadence — SOMA writes and schedules everything. No other tool does this for $8/month across 8 platforms.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -207,7 +207,7 @@ export default function VsTaplioPage() {
           <h2 className="text-3xl font-extrabold mb-4">Schedule LinkedIn posts free</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate connects to LinkedIn via official OAuth. Post now or schedule for later — free on every plan.
-            When you&apos;re ready to go further, Pro is $8/month for 7 platforms.
+            When you&apos;re ready to go further, Pro is $8/month for 8 platforms.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
             Start free — no credit card →

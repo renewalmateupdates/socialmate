@@ -39,7 +39,7 @@ export default function AudienceHubPage() {
           <Eyebrow tone="amber">Guides by audience</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Who SocialMate is for</Display>
           <Body size="lg" className="mt-4">
-            One scheduler for Bluesky, Discord, Telegram, Mastodon, LinkedIn, TikTok and X. Pick what you do to see
+            One scheduler for Bluesky, Discord, Telegram, Mastodon, LinkedIn, TikTok, YouTube and X. Pick what you do to see
             how people like you use it, and what it does not do.
           </Body>
         </div>
@@ -68,8 +68,8 @@ export default function AudienceHubPage() {
       <Section width="narrow" divide>
         <Display size="md">Not on the list?</Display>
         <Body className="mt-4">
-          The free plan covers 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok
-          videos, with X on the Pro plan. Try it with whatever you post.
+          The free plan covers 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok and
+          YouTube videos, with X on the Pro plan. Try it with whatever you post.
         </Body>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button href="/signup">Start free</Button>

@@ -8,7 +8,7 @@ export default function VsSupergrowPage() {
     <VsComparison
       competitor="Supergrow"
       checked="Supergrow facts checked against supergrow.ai/pricing on Nov 12, 2026."
-      intro="Supergrow is built for LinkedIn: $39 a month for one account after a 7-day trial ($31 billed yearly), with AI that learns your voice. SocialMate schedules LinkedIn plus 6 other platforms, free to start, Pro $8."
+      intro="Supergrow is built for LinkedIn: $39 a month for one account after a 7-day trial ($31 billed yearly), with AI that learns your voice. SocialMate schedules LinkedIn plus 7 other platforms, free to start, Pro $8."
       them={{
         title: 'Deep LinkedIn AI, from $39/month',
         points: [
@@ -20,7 +20,7 @@ export default function VsSupergrowPage() {
           '❌ Teams is $199/month for 5 accounts',
         ],
       }}
-      us={{ title: 'LinkedIn and 5 more platforms free, X on Pro', points: SM_POINTS }}
+      us={{ title: 'LinkedIn and 6 more platforms free, X on Pro', points: SM_POINTS }}
       rows={[
         { feature: 'Cheapest paid plan',       them: '$39/mo Pro ($31/mo billed yearly), 1 account', us: `$${SM.proPrice}/mo Pro ($${SM.proAnnual}/yr)` },
         { feature: 'Free option',              them: '7-day free trial',                            us: `Free plan: ${SM.freePosts} posts a month, no card` },
@@ -43,10 +43,10 @@ export default function VsSupergrowPage() {
       ]}
       faq={[
         { q: 'Does Supergrow have a free plan?', a: 'No. Every plan starts with a 7-day trial: Pro is $39 a month ($31 billed yearly) for one account, Teams is $199 a month for 5.' },
-        { q: 'Is SocialMate a LinkedIn scheduler?', a: 'Yes, for personal profiles, alongside X, TikTok, Bluesky, Mastodon, Discord and Telegram. LinkedIn company pages are not available yet.' },
+        { q: 'Is SocialMate a LinkedIn scheduler?', a: 'Yes, for personal profiles, alongside X, TikTok, YouTube, Bluesky, Mastodon, Discord and Telegram. LinkedIn company pages are not available yet.' },
         { q: 'Which is better for a LinkedIn ghostwriter?', a: `If LinkedIn is all you do and you want AI tuned to it, Supergrow. If your clients post on other platforms too, or you want to start free, SocialMate: Pro is $${SM.proPrice} with ${SM.proSeats} seats.` },
       ]}
-      closing={{ title: 'LinkedIn and everywhere else.', body: `${SM.freePosts} posts a month on 6 platforms, free. Pro is $${SM.proPrice} a month and adds X.` }}
+      closing={{ title: 'LinkedIn and everywhere else.', body: `${SM.freePosts} posts a month on 7 platforms, free. Pro is $${SM.proPrice} a month and adds X.` }}
     />
   )
 }

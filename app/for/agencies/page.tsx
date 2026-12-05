@@ -59,8 +59,8 @@ const FEATURES = [
     badge: 'Agency',
   },
   {
-    title: '7 Live Platforms',
-    desc:  'Schedule to Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, and LinkedIn today. Instagram, Facebook, Threads and YouTube come next, once Meta and Google approve SocialMate.',
+    title: '8 Live Platforms',
+    desc:  'Schedule to Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, YouTube and LinkedIn today. Instagram, Facebook and Threads come next, once Meta approves SocialMate.',
     icon:  Satellite,
     badge: 'Live now',
   },
@@ -145,7 +145,7 @@ const FAQ = [
   },
   {
     q: 'What platforms can I post to right now?',
-    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, and LinkedIn are live today: 7 platforms. Instagram, Facebook, Threads and YouTube come next, once Meta and Google approve SocialMate, with no fixed date. Pinterest and Reddit declined our applications. The roadmap shows the honest status.',
+    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, YouTube and LinkedIn are live today: 8 platforms. Instagram, Facebook and Threads come next, once Meta approves SocialMate, with no fixed date. Pinterest and Reddit declined our applications. The roadmap shows the honest status.',
   },
   {
     q: 'Can I resell SocialMate to my clients?',

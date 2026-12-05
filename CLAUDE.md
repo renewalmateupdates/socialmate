@@ -134,8 +134,8 @@ These have burned us before — always apply:
 
 ## Platforms
 
-**Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use, $0.01/tweet), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 — personal profile, `w_member_social` scope)
-**Built, not open to users yet (Nov 17, 2026, PRs #805 to #809):** Instagram, Facebook Pages and Threads (waiting on Meta App Review) and YouTube (Google approved the OAuth verification on Dec 4, 2026, and Joshua asked to open it that day; it opens when the Vercel variables are set). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` / `YOUTUBE_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` / `YOUTUBE_CONNECT_OPEN` are set; steps in `META_SETUP.md` and `YOUTUBE_SETUP.md`. Not a public claim yet.
+**Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use, $0.01/tweet), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 — personal profile, `w_member_social` scope), YouTube video uploads (Google approved the OAuth verification and it opened to everyone Dec 4, 2026; every plan, Free included). Eight live, seven free (all but X).
+**Built, not open to users yet (Nov 17, 2026, PRs #805 to #807):** Instagram, Facebook Pages and Threads (waiting on Meta App Review). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` is set; steps in `META_SETUP.md`. Not a public claim yet.
 **Not available:** Pinterest (built, application declined), Reddit (application declined; no connect or publish code exists)
 **Roadmap ideas:** Tumblr, Pixelfed, LinkedIn Company Pages
 
@@ -184,6 +184,13 @@ claiming otherwise. Enterprise seats are the single exception.
 - X Booster add-on (one-time purchase, stacks, rolls over): Spark 50/$1.99 · Boost 120/$4.99 · Surge 250/$9.99 · Storm 500/$19.99
 - Tracked by counting published posts with `platforms @> ['twitter']` this calendar month
 
+**YouTube uploads (our limits, not YouTube's):**
+- 3 a day and 30 a month per account owner, every plan (`lib/youtube-limits.ts`),
+  counted as `youtube_upload` rows in `usage_events`. Google gives the whole app
+  100 uploads a day, which resets at midnight Pacific.
+- Video only (MP4 or MOV, up to 50 MB). A vertical or square video of up to 3
+  minutes is a Short.
+
 **TikTok quota (free API — no per-post charge):**
 - Free: 20 videos/month | Pro: 60/month | Agency: 200/month (`PLAN_TIKTOK_VIDEOS`)
 - **TikTok is never a Pro feature** (Joshua, Nov 28, 2026). Post now and Send
@@ -196,7 +203,7 @@ claiming otherwise. Enterprise seats are the single exception.
 - Production API approved May 17, 2026. Connect button live on /accounts. TikTok Studio live at /tiktok/studio. Sandbox banner removed.
 - Content sharing audit (Direct Post) approved Oct 23, 2026: videos post to public profiles with the privacy the creator picks. Verified with a public post that day.
 
-**Platform philosophy:** Open social (Bluesky, Mastodon, Discord, Telegram, TikTok) = free. Gatekept social (X/Twitter charges $0.01/tweet) = Pro+, or a paid X Booster pack.
+**Platform philosophy:** Open social (Bluesky, Mastodon, Discord, Telegram, TikTok, YouTube) = free. Gatekept social (X/Twitter charges $0.01/tweet) = Pro+, or a paid X Booster pack.
 
 ---
 
@@ -947,6 +954,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   opens.** One account could have used all 100 of the day's YouTube uploads.
 - **A post saved after publishing must hold everything Retry needs.** Post Now
   saved no media, so a failed upload could never go out again.
+- **A test's examples hold numbers too.** The free-platform claim test typed 7
+  and 6, so the day the counts moved its honest examples read as claims. The
+  examples follow the real counts now.
 
 ## Pending / In Progress
 
@@ -955,14 +965,14 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 4, 2026).** #786 through #903 are merged.
+**Pick up here (updated Dec 4, 2026).** #786 through #905 are merged.
 
-**Dec 4: Google approved YouTube, and Joshua asked to open it.** OAuth
-verification for `youtube.readonly` and `youtube.upload` passed (project
-socialmate-youtube-engine). No more "unverified app" warning or 100-user cap.
+**Dec 4: YouTube is open to everyone (#904, #905).** Google approved the OAuth
+verification for `youtube.readonly` and `youtube.upload` (project
+socialmate-youtube-engine), and Joshua asked for users to be able to use it.
 Any change to the consent screen, a logo, or a new scope needs verification
 again.
-- **The pieces it needed first are in:**
+- **#904, what had to be there first:**
   - `lib/youtube-limits.ts`: 3 uploads a day and 30 a month per account owner,
     every plan, counted as `youtube_upload` rows in `usage_events`. The day is
     YouTube's (Pacific time). The publisher takes a slot before sending and
@@ -976,10 +986,20 @@ again.
     repeating post or an A/B test. The evergreen recycler leaves it out.
   - Post Now saves the post's media now, so Retry can send it.
   - `scripts/test-youtube-limits.mjs` and `test-youtube-audit.mjs` hold these.
-- **Then:** set `YOUTUBE_CONNECT_OPEN` and `NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN`
-  in Vercel and move YouTube to live in `lib/site-facts.ts` with every page
-  that counts platforms (steps in `YOUTUBE_SETUP.md`). Until then Connect shows
-  only to the admin and the reviewer logins, and the copy still says coming.
+- **#905 opened it.** `YOUTUBE_CONNECT_OPEN` and
+  `NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN` are set in Vercel (Production). YouTube is
+  in the live list in `lib/site-facts.ts` (free, video only), and every count
+  moved to 8 live, 7 free: pages, the nine locale files, llms.txt,
+  ai-plugin.json and the share image.
+- **Watch the first outside uploads** (`usage_events` `youtube_upload` rows and
+  failed posts naming YouTube).
+- **Next, a copy PR:** claims that were already wrong and are worse with a
+  second video-only platform: "post to all 8 platforms at once / from one
+  compose window" (TikTok posts from TikTok Studio only, YouTube takes video
+  only), TikTok cross-posting on `/vs/tiktok-native` and `/vs/tiktok-scheduler`,
+  "No hard cap (free tier)" account rows on /vs pages (Free is 1 account a
+  platform), "16-platform support" on `/vs/sked-social`, two stale rows on
+  `/vs/planable`, and the FAQ's iOS App Store line.
 - **Found, not fixed:** Compose drops a reopened draft's media when it
   schedules (`uploadedMediaUrls` leaves out `draftMediaUrls`), and a plain
   draft save keeps no media.

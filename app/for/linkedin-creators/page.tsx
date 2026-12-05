@@ -59,6 +59,7 @@ const LIVE_PLATFORMS = [
   { name: 'Discord',    icon: 'discord', note: 'Live',         highlight: false },
   { name: 'Telegram',   icon: 'telegram', note: 'Live',         highlight: false },
   { name: 'TikTok',     icon: 'tiktok', note: 'Live',         highlight: false },
+  { name: 'YouTube',    icon: 'youtube', note: 'Live',         highlight: false },
 ]
 
 const PAIN_POINTS = [
@@ -74,7 +75,7 @@ const PAIN_POINTS = [
   },
   {
     before: 'LinkedIn, Bluesky, and X all need separate posting sessions.',
-    after:  'Write once. Schedule to all 7 platforms simultaneously.',
+    after:  'Write once. Schedule to all 8 platforms simultaneously.',
     icon: Rocket,
   },
   {
@@ -115,7 +116,7 @@ const FEATURES = [
   },
   {
     title: 'Cross-Platform Posting',
-    desc:  'LinkedIn is just one of 7 live platforms. Write once and simultaneously schedule to LinkedIn, Bluesky, X/Twitter, Mastodon, Discord, and Telegram from a single compose window (X/Twitter needs Pro).',
+    desc:  'LinkedIn is just one of 8 live platforms. Write once and simultaneously schedule to LinkedIn, Bluesky, X/Twitter, Mastodon, Discord, and Telegram from a single compose window (X/Twitter needs Pro).',
     icon:  Globe,
     badge: 'Free',
     live:  true,
@@ -214,7 +215,7 @@ const FAQ = [
   },
   {
     q: 'What other platforms can I post to at the same time?',
-    a: 'All 7 live platforms: LinkedIn, Bluesky, X/Twitter, Mastodon, Discord, Telegram, and TikTok. Write once, schedule everywhere in one compose window.',
+    a: 'All 8 live platforms: LinkedIn, Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, and YouTube. Write once, schedule everywhere in one compose window.',
   },
 ]
 

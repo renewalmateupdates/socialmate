@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',               socialreport: '$49/month',               socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                    socialreport: '❌ 30-day trial only',     socialmate: '✅ 50 credits/month'     },
-  { feature: 'Platforms supported',           socialreport: '35+ (no Discord/Telegram)', socialmate: '7 (Discord + Telegram included)' },
+  { feature: 'Platforms supported',           socialreport: '35+ (no Discord/Telegram)', socialmate: '8 (Discord + Telegram included)' },
   { feature: 'Discord scheduling',            socialreport: '❌',                        socialmate: '✅ Free'                  },
   { feature: 'Telegram scheduling',           socialreport: '❌',                        socialmate: '✅ Free'                  },
   { feature: 'Bluesky scheduling',            socialreport: '❌',                        socialmate: '✅ Free'                  },
@@ -91,7 +91,7 @@ export default function VsSocialReportPage() {
             SocialMate vs Social Report
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Social Report is $49/month with no Discord, Telegram, or AI tools. SocialMate covers 7 platforms (6 free, X on Pro) with 15+ AI tools and SOMA on Pro, starting completely free.
+            Social Report is $49/month with no Discord, Telegram, or AI tools. SocialMate covers 8 platforms (7 free, X on Pro) with 15+ AI tools and SOMA on Pro, starting completely free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -121,7 +121,7 @@ export default function VsSocialReportPage() {
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Schedule + AI + analytics. Free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Discord + Telegram + Bluesky + TikTok + LinkedIn + X + Mastodon</li>
+              <li>✅ Discord + Telegram + Bluesky + TikTok + YouTube + LinkedIn + X + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ SOMA autonomous content agent</li>
               <li>✅ Client Report Agent for agencies</li>
@@ -206,7 +206,7 @@ export default function VsSocialReportPage() {
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">More AI. More platforms. Less money.</p>
           <h2 className="text-3xl font-extrabold mb-4">Switch from Social Report today</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            SocialMate covers 7 platforms including Discord and Telegram (X needs Pro) — with 15+ AI tools and SOMA built in.
+            SocialMate covers 8 platforms including Discord and Telegram (X needs Pro) — with 15+ AI tools and SOMA built in.
             Start free. Pro is $8/month.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">

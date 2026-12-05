@@ -762,7 +762,7 @@ export default function MarketingZeroBudgetPage() {
                   three hours a day for content management.
                 </p>
                 <p className="mb-4 leading-relaxed text-gray-300">
-                  SocialMate lets me write content in batches, schedule it across six platforms
+                  SocialMate lets me write content in batches, schedule it across seven platforms
                   with one click, use AI to generate captions when I&apos;m dry, and track what&apos;s
                   actually getting engagement. The free plan is real and useful — not a trick
                   to get you to upgrade. I built it for people who are doing exactly what this

@@ -10,7 +10,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',         postcron: '$8/month',                socialmate: '$0 — free forever'       },
   { feature: 'Free plan',              postcron: '❌ No free plan',          socialmate: '✅ Genuinely free'        },
-  { feature: 'Platforms supported',    postcron: '6 platforms',              socialmate: '7 live (free)'           },
+  { feature: 'Platforms supported',    postcron: '6 platforms',              socialmate: '8 live (7 free)'           },
   { feature: 'Team seats',             postcron: 'Extra cost',               socialmate: '2 seats free'            },
   { feature: 'AI writing tools',       postcron: '❌ No AI tools',          socialmate: '15+ tools, 50 credits/mo free'           },
   { feature: 'Bulk scheduling',        postcron: '✅ CSV upload',           socialmate: '✅ Free'                  },
@@ -41,11 +41,11 @@ const FAQ = [
   },
   {
     q: 'Does Postcron support modern platforms like Bluesky?',
-    a: 'No — Postcron supports the traditional platforms (Facebook, Instagram, Twitter, LinkedIn, Pinterest, Google My Business) but hasn\'t added support for Bluesky, Mastodon, Discord, Telegram, or other emerging platforms. SocialMate supports 7 platforms including all of these.',
+    a: 'No — Postcron supports the traditional platforms (Facebook, Instagram, Twitter, LinkedIn, Pinterest, Google My Business) but hasn\'t added support for Bluesky, Mastodon, Discord, Telegram, or other emerging platforms. SocialMate supports 8 platforms including all of these.',
   },
   {
     q: 'Why should I switch from Postcron to SocialMate?',
-    a: 'SocialMate is free, has no watermarks, supports 7 platforms (vs 6; X needs Pro), includes 15+ AI tools Postcron lacks, and ships features like competitor tracking, evergreen recycling, and hashtag collections. At every price point, SocialMate offers more.',
+    a: 'SocialMate is free, has no watermarks, supports 8 platforms (vs 6; X needs Pro), includes 15+ AI tools Postcron lacks, and ships features like competitor tracking, evergreen recycling, and hashtag collections. At every price point, SocialMate offers more.',
   },
 ]
 
@@ -128,7 +128,7 @@ export default function VsPostcron() {
           <div className="border-2 border-jade/40 bg-jade/10 rounded-2xl p-6 text-center">
             <p className="text-xs font-bold text-jade uppercase tracking-widest mb-2">SocialMate</p>
             <p className="text-3xl font-extrabold text-jade mb-1">$0/month</p>
-            <p className="text-xs text-jade">6 platforms free · X on Pro · 15+ AI tools</p>
+            <p className="text-xs text-jade">7 platforms free · X on Pro · 15+ AI tools</p>
           </div>
         </div>
 
@@ -179,7 +179,7 @@ export default function VsPostcron() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3 text-ink-high">Start for free today</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            6 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
+            7 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
           </p>
           <Link href="/signup"
             className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">

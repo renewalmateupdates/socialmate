@@ -33,7 +33,7 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate post to multiple Discord servers at once?',
-    a: "Yes. SocialMate supports multiple Discord accounts and channels. You can connect multiple Discord servers and post to all of them (plus 6 other platforms) from one dashboard in a single scheduled post.",
+    a: "Yes. SocialMate supports multiple Discord accounts and channels. You can connect multiple Discord servers and post to all of them (plus 7 other platforms) from one dashboard in a single scheduled post.",
   },
   {
     q: 'Does SocialMate have a Discord word filter like bots do?',
@@ -78,7 +78,7 @@ export default function VsDiscordBotsPage() {
             SocialMate vs Discord Bots for Scheduling
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            Discord bots require technical setup and only post to Discord. SocialMate schedules Discord plus 6 other platforms with a no-code interface, AI tools, and analytics. Free.
+            Discord bots require technical setup and only post to Discord. SocialMate schedules Discord plus 7 other platforms with a no-code interface, AI tools, and analytics. Free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -105,10 +105,10 @@ export default function VsDiscordBotsPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">No code. 7 platforms, 6 free. AI tools.</p>
+            <p className="font-extrabold text-lg mb-2">No code. 8 platforms, 7 free. AI tools.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Connect Discord in 2 clicks — no bot setup</li>
-              <li>✅ Schedule to 6 other platforms simultaneously</li>
+              <li>✅ Schedule to 7 other platforms simultaneously</li>
               <li>✅ Visual calendar UI — no slash commands needed</li>
               <li>✅ 15+ AI writing tools included free</li>
               <li>✅ Bulk scheduling, analytics, word filter</li>
@@ -146,8 +146,8 @@ export default function VsDiscordBotsPage() {
               },
               {
                 n: '2',
-                title: 'Discord is one platform. SocialMate covers seven.',
-                desc: "A Discord bot handles Discord. But your community announcement also needs to go out on Bluesky, Telegram, LinkedIn, TikTok, Mastodon, and X. SocialMate posts to all 7 simultaneously from one scheduled post — no extra steps.",
+                title: 'Discord is one platform. SocialMate covers eight.',
+                desc: "A Discord bot handles Discord. But your community announcement also needs to go out on Bluesky, Telegram, LinkedIn, Mastodon, and X. SocialMate sends one scheduled post to all of them, Discord included, with no extra steps. Videos go to YouTube from Compose and to TikTok from TikTok Studio.",
               },
               {
                 n: '3',
@@ -186,7 +186,7 @@ export default function VsDiscordBotsPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Discord scheduling without the developer headache</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            Connect Discord in 2 clicks. Schedule to 7 platforms, 6 of them free. 15+ AI tools. No credit card required.
+            Connect Discord in 2 clicks. Schedule to 8 platforms, 7 of them free. 15+ AI tools. No credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-amber/10 text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

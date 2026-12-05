@@ -10,7 +10,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',         hopperhq: '$19/month (1 social set)', socialmate: '$0 — free forever'       },
   { feature: 'Free plan',              hopperhq: '❌ No free plan',           socialmate: '✅ Genuinely free'        },
-  { feature: 'Platforms supported',    hopperhq: '8 (Instagram-focused)',    socialmate: '7 live (free)'               },
+  { feature: 'Platforms supported',    hopperhq: '8 (Instagram-focused)',    socialmate: '8 live (7 free)'               },
   { feature: 'Instagram grid preview', hopperhq: '✅ Core feature',          socialmate: '❌ Not yet'               },
   { feature: 'Team seats',             hopperhq: 'Extra cost per user',      socialmate: '2 seats free'            },
   { feature: 'AI writing tools',       hopperhq: 'AI Caption (paid)',        socialmate: '15+ tools, 50 credits/mo free'           },
@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate have an Instagram grid preview?',
-    a: 'No. SocialMate does not post to Instagram yet, so it has no grid preview. It schedules to TikTok, LinkedIn, X, Bluesky, Discord, Telegram and Mastodon.',
+    a: 'No. SocialMate does not post to Instagram yet, so it has no grid preview. It schedules to TikTok, YouTube, LinkedIn, X, Bluesky, Discord, Telegram and Mastodon.',
   },
   {
     q: 'How does Hopper HQ pricing scale for agencies?',
@@ -128,7 +128,7 @@ export default function VsHopperHq() {
           <div className="border-2 border-jade/40 bg-jade/10 rounded-2xl p-6 text-center">
             <p className="text-xs font-bold text-jade uppercase tracking-widest mb-2">SocialMate</p>
             <p className="text-3xl font-extrabold text-jade mb-1">$0/month</p>
-            <p className="text-xs text-jade">6 platforms free · X on Pro · 15+ AI tools</p>
+            <p className="text-xs text-jade">7 platforms free · X on Pro · 15+ AI tools</p>
           </div>
         </div>
 
@@ -179,7 +179,7 @@ export default function VsHopperHq() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3 text-ink-high">Start for free today</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            6 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
+            7 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
           </p>
           <Link href="/signup"
             className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">

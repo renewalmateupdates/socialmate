@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
   { feature: 'Free plan price',              competitor: '$0 (severely limited)',       socialmate: '$0 — genuinely useful'   },
-  { feature: 'Platforms on free plan',        competitor: '1 social set only',           socialmate: '6 of 7 (X needs Pro)'         },
+  { feature: 'Platforms on free plan',        competitor: '1 social set only',           socialmate: '7 of 8 (X needs Pro)'         },
   { feature: 'Posts per month (free)',        competitor: '5 posts/month',               socialmate: '250 posts/month'         },
   { feature: 'TikTok scheduling (free)',       competitor: '❌ Not on free plan',         socialmate: '✅ Free (20 videos/mo)'  },
   { feature: 'LinkedIn scheduling (free)',     competitor: '❌ Not on free plan',         socialmate: '✅ Free'                  },
@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: 'How is SocialMate\'s free plan different from Later\'s free plan?',
-    a: "SocialMate's free plan gives you 250 posts a month across 6 platforms (X needs Pro), against Later's 5. Plus 50 AI credits a month for the AI writing tools, a content calendar, basic analytics and link in bio. Like Later, Free connects one account per platform; Pro connects up to 5. You can build a real publishing habit on SocialMate's free plan. Later's free plan is a preview; SocialMate's is a working product.",
+    a: "SocialMate's free plan gives you 250 posts a month across 7 platforms (X needs Pro), against Later's 5. Plus 50 AI credits a month for the AI writing tools, a content calendar, basic analytics and link in bio. Like Later, Free connects one account per platform; Pro connects up to 5. You can build a real publishing habit on SocialMate's free plan. Later's free plan is a preview; SocialMate's is a working product.",
   },
   {
     q: 'Does Later support TikTok on the free plan?',
@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: 'How does SocialMate\'s $8/month Pro compare to Later\'s $18/month plan?',
-    a: "SocialMate Pro ($8/month) gives you 500 AI credits/month, 5 seats, and full access across all 7 platforms. Later's entry paid plan ($18/month) upgrades your posting limit and unlocks analytics. SocialMate is 72% cheaper at the Pro tier while offering more platform coverage (TikTok, Discord, Telegram, Bluesky, Mastodon) and a more capable AI system.",
+    a: "SocialMate Pro ($8/month) gives you 500 AI credits/month, 5 seats, and full access across all 8 platforms. Later's entry paid plan ($18/month) upgrades your posting limit and unlocks analytics. SocialMate is 72% cheaper at the Pro tier while offering more platform coverage (TikTok, Discord, Telegram, Bluesky, Mastodon) and a more capable AI system.",
   },
 ]
 
@@ -90,7 +90,7 @@ export default function VsLaterFreePage() {
             SocialMate vs Later Free Plan
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Later&apos;s free plan limits you to 1 social set and 5 posts per month. SocialMate&apos;s free plan covers 6 of the 7 platforms (X needs Pro) with 250 posts and 50 AI credits a month.
+            Later&apos;s free plan limits you to 1 social set and 5 posts per month. SocialMate&apos;s free plan covers 7 of the 8 platforms (X needs Pro) with 250 posts and 50 AI credits a month.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -118,13 +118,13 @@ export default function VsLaterFreePage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate Free Plan</p>
-            <p className="font-extrabold text-lg mb-2">250 posts. 6 platforms. 50 AI credits. Free.</p>
+            <p className="font-extrabold text-lg mb-2">250 posts. 7 platforms. 50 AI credits. Free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ 250 posts a month, 50 times Later&apos;s 5</li>
-              <li>✅ 6 platforms on free, TikTok + LinkedIn included (X needs Pro)</li>
+              <li>✅ 7 platforms on free, TikTok + LinkedIn included (X needs Pro)</li>
               <li>✅ 50 AI credits a month for the AI tools; Later has none on free</li>
               <li>✅ Calendar, analytics, link in bio all free</li>
-              <li>✅ One account on each of 6 platforms, 5 per platform on Pro</li>
+              <li>✅ One account on each of 7 platforms, 5 per platform on Pro</li>
               <li>✅ No credit card required</li>
             </ul>
           </div>
@@ -158,7 +158,7 @@ export default function VsLaterFreePage() {
               {
                 n: '1',
                 title: '5 posts/month isn\'t a free plan — it\'s a preview',
-                desc: 'Posting once a week is not a content strategy. 5 posts/month on Later\'s free plan barely covers Monday through Friday. SocialMate\'s free tier gives 250 posts a month across 6 platforms (X needs Pro), enough to post daily on multiple platforms, test what works, and build a real presence before spending anything.',
+                desc: 'Posting once a week is not a content strategy. 5 posts/month on Later\'s free plan barely covers Monday through Friday. SocialMate\'s free tier gives 250 posts a month across 7 platforms (X needs Pro), enough to post daily on multiple platforms, test what works, and build a real presence before spending anything.',
               },
               {
                 n: '2',
@@ -203,9 +203,9 @@ export default function VsLaterFreePage() {
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">A free plan that actually works</p>
-          <h2 className="text-3xl font-extrabold mb-4">250 posts. 6 platforms. 50 AI credits. Free.</h2>
+          <h2 className="text-3xl font-extrabold mb-4">250 posts. 7 platforms. 50 AI credits. Free.</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            SocialMate&apos;s free plan includes TikTok, LinkedIn, Bluesky, Discord, Telegram, and Mastodon. X needs Pro.
+            SocialMate&apos;s free plan includes TikTok, YouTube, LinkedIn, Bluesky, Discord, Telegram, and Mastodon. X needs Pro.
             When you&apos;re ready to scale, Pro is $8/month — not $18.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">

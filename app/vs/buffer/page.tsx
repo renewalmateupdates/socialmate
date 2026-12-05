@@ -29,7 +29,8 @@ const COMPARISON = [
   { feature: 'TikTok',                       buffer: 'Reminder to post in the app',            socialmate: '✅ Posts directly'                        },
   { feature: 'X / Twitter',                  buffer: '✅',                                      socialmate: '✅ Pro and up'                            },
   { feature: 'Instagram / Facebook / Threads', buffer: '✅',                                    socialmate: '❌'                                       },
-  { feature: 'Pinterest / YouTube Shorts',   buffer: '✅',                                      socialmate: '❌'                                       },
+  { feature: 'YouTube',                      buffer: '✅ Shorts',                              socialmate: '✅ Video uploads'                          },
+  { feature: 'Pinterest',                    buffer: '✅',                                      socialmate: '❌'                                       },
   { feature: 'Hashtag manager',              buffer: 'Paid plans',                             socialmate: '✅ Free'                                  },
   { feature: 'Link in bio',                  buffer: 'Start Page, all plans',                  socialmate: '✅ Free'                                  },
   { feature: 'Competitor tracking',          buffer: 'Not listed',                             socialmate: '✅ Free (3 accounts)'                     },
@@ -50,7 +51,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate post to Instagram or Facebook?',
-    a: 'No. SocialMate posts to Bluesky, Discord, Telegram, Mastodon, LinkedIn, TikTok and X (X on Pro and up). Buffer supports Instagram, Facebook, Threads, Pinterest and YouTube Shorts, so if you need those, Buffer is the better fit.',
+    a: 'No. SocialMate posts to Bluesky, Discord, Telegram, Mastodon, LinkedIn, TikTok, YouTube and X (X on Pro and up). Buffer supports Instagram, Facebook, Threads and Pinterest, so if you need those, Buffer is the better fit.',
   },
   {
     q: 'Is SocialMate actually free?',
@@ -131,10 +132,10 @@ export default function VsBufferPage() {
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ $8/mo Pro, not billed per account</li>
               <li>✅ 250 posts a month on the free plan</li>
-              <li>✅ Discord, Telegram, Mastodon, Bluesky, LinkedIn, TikTok</li>
+              <li>✅ Discord, Telegram, Mastodon, Bluesky, LinkedIn, TikTok, YouTube</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Analytics and bulk scheduling on the free plan</li>
-              <li>❌ No Instagram, Facebook, Pinterest or YouTube</li>
+              <li>❌ No Instagram, Facebook, Threads or Pinterest</li>
             </ul>
           </div>
         </div>
@@ -182,7 +183,7 @@ export default function VsBufferPage() {
               {
                 n: '4',
                 title: 'When Buffer is the better pick',
-                desc: "If you need Instagram, Facebook, Threads, Pinterest or YouTube Shorts, use Buffer. SocialMate doesn't post to those.",
+                desc: "If you need Instagram, Facebook, Threads or Pinterest, use Buffer. SocialMate doesn't post to those.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -213,7 +214,7 @@ export default function VsBufferPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Done paying per channel?</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate&apos;s free plan gives you 250 posts a month, bulk scheduling and 15+ AI tools across 6 platforms, with X on Pro. No credit card required.
+            SocialMate&apos;s free plan gives you 250 posts a month, bulk scheduling and 15+ AI tools across 7 platforms, with X on Pro. No credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

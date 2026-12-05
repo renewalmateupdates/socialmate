@@ -36,7 +36,7 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate post the card for me?',
-    a: 'Yes. Use in a post opens SocialMate with the card attached, ready to schedule to Bluesky, Mastodon, LinkedIn, Discord and Telegram on the free plan, or X on Pro. SocialMate does not post to YouTube or Pinterest yet, so download those sizes and upload them there yourself.',
+    a: 'Yes. Use in a post opens SocialMate with the card attached, ready to schedule to Bluesky, Mastodon, LinkedIn, Discord and Telegram on the free plan, or X on Pro. SocialMate does not post images to YouTube or Pinterest, so download those sizes and upload them there yourself.',
   },
 ]
 

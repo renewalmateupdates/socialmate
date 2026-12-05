@@ -11,7 +11,7 @@ const URL = 'https://socialmate.studio/tools/utm-builder'
 export const metadata: Metadata = {
   title: 'UTM Link Builder for Social Media Posts',
   description:
-    'Build UTM-tagged links for Bluesky, LinkedIn, X, Mastodon, Discord, Telegram and TikTok in one go, so your analytics show which post sent each visit. Free, no signup.',
+    'Build UTM-tagged links for Bluesky, LinkedIn, X, Mastodon, Discord, Telegram, TikTok and YouTube in one go, so your analytics show which post sent each visit. Free, no signup.',
   openGraph: {
     title: 'UTM Link Builder for Social Media',
     description: 'Tagged links for every platform you post to, in one go. Free.',

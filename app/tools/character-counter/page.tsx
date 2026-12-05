@@ -36,7 +36,7 @@ const FAQ = [
   },
   {
     q: 'What is the longest post I can schedule to each platform?',
-    a: 'SocialMate posts to X (280, longer for paid X accounts), Bluesky (300), Mastodon (usually 500), LinkedIn (3,000), Discord (2,000), Telegram (4,096, or 1,024 with a photo) and TikTok captions (2,200). Threads and Instagram are not available in SocialMate yet.',
+    a: 'SocialMate posts to X (280, longer for paid X accounts), Bluesky (300), Mastodon (usually 500), LinkedIn (3,000), Discord (2,000), Telegram (4,096, or 1,024 with a photo), TikTok captions (2,200) and YouTube descriptions (5,000, with a title of up to 100). Threads and Instagram are not available in SocialMate yet.',
   },
 ]
 

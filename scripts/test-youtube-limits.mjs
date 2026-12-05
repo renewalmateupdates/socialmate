@@ -230,3 +230,15 @@ test('the terms bind uploads to YouTube’s terms and say whose limits these are
   assert.match(terms, /\{YOUTUBE_UPLOADS_PER_DAY\}[\s\S]*\{YOUTUBE_UPLOADS_PER_MONTH\}/)
   assert.match(limits.YOUTUBE_LIMIT_NOTE, /our limits, not YouTube's/)
 })
+
+// Pages that can't import the constants type the numbers. The changelog and the
+// roadmap are left out on purpose: they record what was true on their date.
+test('every typed "N a day and M a month" matches the real limits', () => {
+  for (const [file, least] of [['app/faq/page.tsx', 1], ['lib/audiences.ts', 3]]) {
+    const found = Array.from(read(file).matchAll(/(\d+) (?:YouTube )?(?:uploads )?a day and (\d+) a month/g))
+    assert.ok(found.length >= least, `${file}: expected the upload limits to be stated`)
+    for (const m of found) {
+      assert.deepEqual([Number(m[1]), Number(m[2])], [PER_DAY, PER_MONTH], `${file}: "${m[0]}"`)
+    }
+  }
+})

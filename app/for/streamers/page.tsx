@@ -21,6 +21,7 @@ const LIVE_PLATFORMS = [
   { name: 'Discord',   icon: 'discord', note: 'Live' },
   { name: 'Telegram',  icon: 'telegram', note: 'Live' },
   { name: 'TikTok',    icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',   icon: 'youtube', note: 'Live' },
   { name: 'LinkedIn',  icon: 'linkedin', note: 'Live' },
 ]
 
@@ -147,7 +148,7 @@ const FAQ = [
   },
   {
     q: 'What about YouTube? Do I need to give you API access?',
-    a: 'No API access, no OAuth, no permissions needed. Just paste your YouTube channel URL and SocialMate fetches your public video list automatically.',
+    a: 'Not to browse your uploads: paste your YouTube channel URL and SocialMate reads your public video list. To upload videos to your channel, connect YouTube with your Google sign-in.',
   },
   {
     q: 'Can I schedule clips from channels I collaborate with?',
@@ -163,7 +164,7 @@ const FAQ = [
   },
   {
     q: 'What platforms can I schedule to right now?',
-    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, and LinkedIn are live today. YouTube is waiting on Google\'s review. Instagram, Facebook, Threads and Kick are not available yet.',
+    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, YouTube (video uploads) and LinkedIn are live today. Instagram, Facebook, Threads and Kick are not available yet.',
   },
   {
     q: 'Do you have a clip editor?',

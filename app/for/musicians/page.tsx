@@ -18,6 +18,7 @@ const LIVE_PLATFORMS = [
   { name: 'Bluesky',    icon: 'bluesky', note: 'Live' },
   { name: 'Mastodon',   icon: 'mastodon', note: 'Live' },
   { name: 'TikTok',     icon: 'tiktok', note: 'Live' },
+  { name: 'YouTube',    icon: 'youtube', note: 'Live' },
   { name: 'Discord',    icon: 'discord', note: 'Live' },
   { name: 'Telegram',   icon: 'telegram', note: 'Live' },
   { name: 'X / Twitter', icon: 'twitter', note: 'Live' },
@@ -93,7 +94,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '50 AI credits/month',
-      '6 platforms free (X needs Pro)',
+      '7 platforms free (X needs Pro)',
       'Post calendar & drafts',
       'Link in Bio page',
       '2 team seats',
@@ -108,7 +109,7 @@ const PRICING = [
     href:    '/signup',
     perks: [
       '500 AI credits/month',
-      'All 7 platforms',
+      'All 8 platforms',
       'SOMA AI content generator',
       'Evergreen recycling',
       '5 team seats',

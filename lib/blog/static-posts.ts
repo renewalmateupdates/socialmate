@@ -48,7 +48,7 @@ These are real people with real needs. The existing tools weren't built for them
 
 ## What Makes SocialMate Different
 
-We're live with 7 platforms — Bluesky, Discord, Mastodon, Telegram, X/Twitter, TikTok, and LinkedIn. YouTube, Instagram, Facebook and Threads come next, once Meta and Google approve SocialMate. Every platform except X is included on the free plan at no extra cost; X needs Pro, because X charges per post.
+We're live with 8 platforms — Bluesky, Discord, Mastodon, Telegram, X/Twitter, TikTok, YouTube and LinkedIn. Instagram, Facebook and Threads come next, once Meta approves SocialMate. Every platform except X is included on the free plan at no extra cost; X needs Pro, because X charges per post.
 
 We built 15+ AI tools into the platform: caption generation, hashtag sets, viral hook writing, post rewriting, thread generation, content repurposing, post scoring, SM-Pulse trend analysis, SM-Radar competitive intelligence, content gap detection and an AI content calendar. Every one except post scoring (Pro) works on the free tier through a monthly credit allowance (50 credits/month free, more on paid plans). Credits reset monthly so you always have access — the system is designed to be generous, not to wall things off.
 
@@ -106,7 +106,7 @@ Anything less than that is a trial with a free label on it.
 
 SocialMate's free plan includes:
 
-- 6 of the 7 live platforms: Bluesky, Discord, Mastodon, Telegram, TikTok, and LinkedIn (X/Twitter needs Pro; YouTube is waiting on Google's review; Instagram, Facebook, Threads and Pinterest aren't available yet)
+- 7 of the 8 live platforms: Bluesky, Discord, Mastodon, Telegram, TikTok, YouTube and LinkedIn (X/Twitter needs Pro; Instagram, Facebook, Threads and Pinterest aren't available yet)
 - 250 scheduled posts per month
 - 2 team seats
 - 50 AI credits per month (caption generation, hashtag sets, post scoring, and more — credits reset monthly)
@@ -281,7 +281,7 @@ The per-seat model on team plans has similar issues. Adding a content creator to
 
 SocialMate was built on the premise that the per-channel, per-seat model is the wrong foundation for a scheduling tool aimed at individual creators and small teams.
 
-The free plan includes 6 of the 7 live platforms — Bluesky, Discord, Telegram, Mastodon, TikTok, and LinkedIn. X/Twitter needs Pro, because X charges per post. Connecting a Bluesky account and a TikTok account doesn't cost more than connecting just one. The platform count doesn't drive the pricing.
+The free plan includes 7 of the 8 live platforms — Bluesky, Discord, Telegram, Mastodon, TikTok, YouTube, and LinkedIn. X/Twitter needs Pro, because X charges per post. Connecting a Bluesky account and a TikTok account doesn't cost more than connecting just one. The platform count doesn't drive the pricing.
 
 Team seats follow the same logic. The free plan includes 2 team members. The Pro plan ($8/month flat, not per channel) includes 5. Agency ($29/month) includes 15. You're not paying per person.
 
@@ -293,7 +293,7 @@ Buffer Team plan: 6 channels × $10/month = $60/month. That's $720/year.
 
 Hootsuite Standard: $99/month for up to 10 accounts, 1 user. Add a second user and you're negotiating with their sales team.
 
-SocialMate: $0/month. 6 of the 7 platforms (X needs Pro), both team members, bulk scheduler, analytics, link in bio, hashtag collections, AI credits — included.
+SocialMate: $0/month. 7 of the 8 platforms (X needs Pro), both team members, bulk scheduler, analytics, link in bio, hashtag collections, AI credits — included.
 
 The $8/month Pro plan would cover 5 accounts per platform and 5 team members. The $29/month Agency plan covers 10 accounts per platform and 15 team members.
 
@@ -647,7 +647,7 @@ Check your analytics once per week — not daily. What got engagement? What got 
 
 SocialMate's free plan covers most of what a small business needs:
 
-- 6 of the 7 live platforms (Bluesky, Discord, Mastodon, Telegram, TikTok, LinkedIn; X/Twitter needs Pro) — more shipping throughout 2026
+- 7 of the 8 live platforms (Bluesky, Discord, Mastodon, Telegram, TikTok, YouTube, LinkedIn; X/Twitter needs Pro) — more shipping throughout 2026
 - 250 posts per month
 - Bulk scheduler
 - 50 AI credits/month for captions and hashtags
@@ -1572,7 +1572,7 @@ Hootsuite's core value was multi-platform management in one dashboard. The alter
 
 The most genuinely free option available in 2026. SocialMate's free plan includes:
 
-- 6 of the 7 live platforms (Bluesky, Discord, Mastodon, Telegram, TikTok, LinkedIn; X/Twitter needs Pro) with more coming throughout 2026
+- 7 of the 8 live platforms (Bluesky, Discord, Mastodon, Telegram, TikTok, YouTube, LinkedIn; X/Twitter needs Pro), with more to come
 - 250 scheduled posts per month
 - 2 team seats
 - 50 AI credits/month (caption generation, hashtags, post rewriting, and more)
@@ -1599,7 +1599,7 @@ Later's free plan gives you 14 posts per month per social profile. That's extrem
 
 | Feature | SocialMate Free | Buffer Free | Hootsuite Standard ($99/mo) |
 |---|---|---|---|
-| Platforms | 6 (X needs Pro) | 3 | Up to 10 |
+| Platforms | 7 (X needs Pro) | 3 | Up to 10 |
 | Posts per month | 250 | 30 total | Unlimited |
 | Team seats | 2 | 1 | 1 |
 | AI tools | Yes (50 credits) | No | Yes (limited) |
@@ -2365,7 +2365,7 @@ A sustainable system:
 
 This takes about 2-3 hours per month and produces a steady stream of content that compounds over time.
 
-SocialMate doesn't post to Pinterest yet. For your other platforms (Bluesky, Discord, Telegram, Mastodon, LinkedIn, TikTok, and X on Pro), [explore SocialMate's free plan](/signup) to see if it fits your workflow.
+SocialMate doesn't post to Pinterest yet. For your other platforms (Bluesky, Discord, Telegram, Mastodon, LinkedIn, TikTok, YouTube, and X on Pro), [explore SocialMate's free plan](/signup) to see if it fits your workflow.
     `,
   },
 
@@ -3019,7 +3019,7 @@ Creators who struggle with content creation almost always have an idea problem, 
 
 You don't. You need a handful of good ideas, explored thoroughly, expressed in the format each platform rewards.
 
-One idea this week. [Schedule it with SocialMate](/signup), free on 6 platforms with no credit card required.
+One idea this week. [Schedule it with SocialMate](/signup), free on 7 platforms with no credit card required.
     `,
   },
 
@@ -3267,7 +3267,7 @@ Start with a scheduler if you don't have either. The ability to post consistentl
 
 Add a Discord bot later when your server grows to the point where moderation and interactive features become necessary — typically 100+ active members.
 
-SocialMate's free plan includes Discord scheduling alongside Bluesky, Mastodon, Telegram, LinkedIn and TikTok (X needs Pro). No credit card required. [Start here](/signup).
+SocialMate's free plan includes Discord scheduling alongside Bluesky, Mastodon, Telegram, LinkedIn, TikTok and YouTube (X needs Pro). No credit card required. [Start here](/signup).
     `,
   },
 

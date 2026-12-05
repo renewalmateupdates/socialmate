@@ -19,7 +19,7 @@ const PERSONAS = [
 const PAIN_POINTS = [
   {
     before: 'Open 4 apps. Post the same thing 4 times. 45 minutes gone.',
-    after:  'Write once. Schedule to 7 platforms in 30 seconds.',
+    after:  'Write once. Schedule to 8 platforms in 30 seconds.',
     icon: Clock,
   },
   {
@@ -41,8 +41,8 @@ const PAIN_POINTS = [
 
 const FEATURES = [
   {
-    title: 'Schedule to 7 Platforms',
-    desc:  'Bluesky, Mastodon, Discord, Telegram, TikTok, and LinkedIn free, plus X/Twitter on Pro. Write once, post everywhere.',
+    title: 'Schedule to 8 Platforms',
+    desc:  'Bluesky, Mastodon, Discord, Telegram, TikTok, YouTube, and LinkedIn free, plus X/Twitter on Pro. Write once, post everywhere.',
     icon:  Satellite,
     badge: 'Free',
   },
@@ -127,13 +127,13 @@ const COMPARISON = [
   { tool: 'Hootsuite Pro',   price: '$99/mo',  platforms: 10,  ai: 'Add-on', free: '✗' },
   { tool: 'Buffer Essentials', price: '$18/mo', platforms: 3,   ai: 'Limited', free: '✗' },
   { tool: 'Later Starter',   price: '$18/mo',  platforms: 1,   ai: 'Limited', free: '✗' },
-  { tool: 'SocialMate Pro',  price: '$8/mo',   platforms: 6,   ai: '500 cr',  free: '50cr', highlight: true },
+  { tool: 'SocialMate Pro',  price: '$8/mo',   platforms: 8,   ai: '500 cr',  free: '50cr', highlight: true },
 ]
 
 const FAQ = [
   {
     q: 'Is the free plan actually useful, or is it a bait-and-switch?',
-    a: 'Genuinely useful. 50 AI credits, 250 posts/month, 6 platforms (X needs Pro), link in bio, post calendar, drafts, and queue. We didn\'t gut the free plan to force upgrades. You\'ll outgrow it eventually, but it\'s not a demo.',
+    a: 'Genuinely useful. 50 AI credits, 250 posts/month, 7 platforms (X needs Pro), link in bio, post calendar, drafts, and queue. We didn\'t gut the free plan to force upgrades. You\'ll outgrow it eventually, but it\'s not a demo.',
   },
   {
     q: 'Do I need a credit card to start?',
@@ -141,7 +141,7 @@ const FAQ = [
   },
   {
     q: 'What platforms are supported right now?',
-    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok and LinkedIn are live today. Instagram, Facebook, Threads and YouTube come next, once Meta and Google approve SocialMate. Pinterest and Reddit declined our applications. We don\'t promise dates; the roadmap page shows the honest status.',
+    a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, YouTube and LinkedIn are live today. Instagram, Facebook and Threads come next, once Meta approves SocialMate. Pinterest and Reddit declined our applications. We don\'t promise dates; the roadmap page shows the honest status.',
   },
   {
     q: 'What are AI credits and what can I do with them?',

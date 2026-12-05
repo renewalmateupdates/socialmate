@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',           klaviyo: '$45/month (500 contacts)',      socialmate: '$0 — free forever'       },
   { feature: 'Primary focus',            klaviyo: 'Email & SMS marketing',         socialmate: 'Social media scheduling'  },
-  { feature: 'Social media scheduling',  klaviyo: '❌ Not included',               socialmate: '✅ 7 platforms'           },
+  { feature: 'Social media scheduling',  klaviyo: '❌ Not included',               socialmate: '✅ 8 platforms'           },
   { feature: 'Email campaigns',          klaviyo: '✅ Core feature',               socialmate: '❌ Not included'          },
   { feature: 'AI writing tools',         klaviyo: 'AI subject line suggestions',   socialmate: '15+ social AI tools free' },
   { feature: 'Discord support',          klaviyo: '❌',                             socialmate: '✅'                      },
@@ -33,11 +33,11 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate replace Klaviyo?',
-    a: "No — and that is the honest answer. SocialMate is a social media tool. Klaviyo is an email tool. They are complementary. However, if you are a creator just getting started and wondering whether to invest in email marketing or social media scheduling first, SocialMate's free plan lets you build an audience across 6 platforms at zero cost (X needs Pro).",
+    a: "No — and that is the honest answer. SocialMate is a social media tool. Klaviyo is an email tool. They are complementary. However, if you are a creator just getting started and wondering whether to invest in email marketing or social media scheduling first, SocialMate's free plan lets you build an audience across 7 platforms at zero cost (X needs Pro).",
   },
   {
     q: 'What does SocialMate do that Klaviyo does not?',
-    a: 'Schedule posts to Discord, Telegram, Bluesky, Mastodon, TikTok, LinkedIn, and X/Twitter (on Pro). Generate captions, threads, hooks, and hashtags with 15+ AI tools. Track competitors, manage link in bio (SIGIL), view analytics, manage a team, and import RSS feeds — all in one product starting at free.',
+    a: 'Schedule posts to Discord, Telegram, Bluesky, Mastodon, TikTok, YouTube, LinkedIn, and X/Twitter (on Pro). Generate captions, threads, hooks, and hashtags with 15+ AI tools. Track competitors, manage link in bio (SIGIL), view analytics, manage a team, and import RSS feeds — all in one product starting at free.',
   },
 ]
 
@@ -78,7 +78,7 @@ export default function VsKlaviyoPage() {
             SocialMate vs Klaviyo
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            Klaviyo is an email platform, not a social media scheduler. SocialMate covers 7 platforms (6 free, X on Pro) with bulk scheduling, 15+ AI tools, and competitor tracking — free to start.
+            Klaviyo is an email platform, not a social media scheduler. SocialMate covers 8 platforms (7 free, X on Pro) with bulk scheduling, 15+ AI tools, and competitor tracking — free to start.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -105,11 +105,11 @@ export default function VsKlaviyoPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Social media, AI tools, 7 platforms. 6 of them free.</p>
+            <p className="font-extrabold text-lg mb-2">Social media, AI tools, 8 platforms. 7 of them free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Schedule to 7 platforms simultaneously</li>
+              <li>✅ Schedule to 8 platforms simultaneously</li>
               <li>✅ 15+ AI writing tools on free tier</li>
-              <li>✅ Discord, Telegram, Bluesky, TikTok, LinkedIn</li>
+              <li>✅ Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn</li>
               <li>✅ Bulk scheduling, competitor tracking, SIGIL</li>
               <li>✅ No credit card required</li>
               <li>✅ Pro plan is $8/month, not $45</li>
@@ -142,12 +142,12 @@ export default function VsKlaviyoPage() {
               {
                 n: '1',
                 title: 'Klaviyo is for email. SocialMate is for social.',
-                desc: 'This is not a battle — they serve different channels. Klaviyo helps you email your list. SocialMate helps you schedule posts across Discord, Telegram, Bluesky, Mastodon, TikTok, LinkedIn, and X (on Pro). If you need both, use both. If you are starting out, SocialMate is free.',
+                desc: 'This is not a battle — they serve different channels. Klaviyo helps you email your list. SocialMate helps you schedule posts across Discord, Telegram, Bluesky, Mastodon, TikTok, YouTube, LinkedIn, and X (on Pro). If you need both, use both. If you are starting out, SocialMate is free.',
               },
               {
                 n: '2',
                 title: 'SocialMate is 9x cheaper than Klaviyo at the entry level',
-                desc: "Klaviyo's starting plan is $45/month for 500 contacts. SocialMate's Pro plan is $8/month for 1,000 posts/month across 7 platforms. If budget is a concern, the math is clear.",
+                desc: "Klaviyo's starting plan is $45/month for 500 contacts. SocialMate's Pro plan is $8/month for 1,000 posts/month across 8 platforms. If budget is a concern, the math is clear.",
               },
               {
                 n: '3',
@@ -157,7 +157,7 @@ export default function VsKlaviyoPage() {
               {
                 n: '4',
                 title: 'Build your social audience first — then monetize via email',
-                desc: 'The most effective creator funnel: grow on social with SocialMate, then capture emails with your preferred tool. SocialMate handles the top of the funnel across 7 platforms so you have an audience to convert.',
+                desc: 'The most effective creator funnel: grow on social with SocialMate, then capture emails with your preferred tool. SocialMate handles the top of the funnel across 8 platforms so you have an audience to convert.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-raised border border-edge rounded-2xl hover:border-edge transition-all">
@@ -186,7 +186,7 @@ export default function VsKlaviyoPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Ready to build your social presence?</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate covers 7 platforms (6 free, X on Pro), 15+ AI tools, and bulk scheduling. No credit card required.
+            SocialMate covers 8 platforms (7 free, X on Pro), 15+ AI tools, and bulk scheduling. No credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-amber/10 text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

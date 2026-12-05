@@ -17,7 +17,7 @@ import { Label, Input, ErrorNote, Submit } from '@/components/instrument/form'
 import SignupSkeleton from './SignupSkeleton'
 
 const PERKS = [
-  '7 live platforms (X needs Pro), more coming',
+  '8 live platforms (X needs Pro), more coming',
   '250 posts/month free forever',
   'Bulk scheduler and calendar',
   'SIGIL link in bio builder',

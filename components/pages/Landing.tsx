@@ -84,8 +84,7 @@ function createT(locale: string) {
   }
 }
 
-const LIVE_PLATFORMS = ['Bluesky', 'Discord', 'Telegram', 'Mastodon', 'X', 'TikTok', 'LinkedIn']
-const SOON_PLATFORMS = ['YouTube']
+const LIVE_PLATFORMS = ['Bluesky', 'Discord', 'Telegram', 'Mastodon', 'X', 'TikTok', 'YouTube', 'LinkedIn']
 // Live, but only on a paid plan (X bills for every post). Read from
 // lib/site-facts.ts so the grid can't call it free again: it marked all seven
 // "Live" and onboarding then told an outside tester X needs Pro (Nov 21, 2026).
@@ -343,18 +342,6 @@ export default function Landing({
                   {t('landing.platforms.live')}
                 </span>
               )}
-            </div>
-          ))}
-          {/* No opacity-50 here. Dimming a whole row drags real, readable content
-              below AA — these rows were measuring ~3.1:1. The ink ramp already
-              makes them secondary without making them illegible. */}
-          {SOON_PLATFORMS.map(p => (
-            <div key={p} className="flex items-center gap-3 border-b border-edge py-3.5">
-              <PlatformIcon name={p} size={17} mono className="opacity-60" />
-              <span className="flex-1 text-small text-ink-muted">{p}</span>
-              <span className="font-mono text-eyebrow uppercase text-ink-faint">
-                {t('landing.platforms.soon')}
-              </span>
             </div>
           ))}
         </div>

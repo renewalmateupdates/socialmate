@@ -33,7 +33,7 @@ const CONNECT_ERROR_COPY: Record<string, string> = {
   twitter_user_failed:           'Could not fetch your X profile. Please try again.',
   twitter_db_error:              'X connected but failed to save. Please try again.',
   youtube_no_channel:            'No YouTube channel found on this account',
-  youtube_not_open:              'YouTube connections open once Google finishes reviewing SocialMate.',
+  youtube_not_open:              'YouTube connections are not open yet.',
   youtube_not_configured:        'YouTube is not set up on this server yet.',
   instagram_not_professional:    'Instagram only lets Business and Creator accounts post through apps. Switch your account to Professional in the Instagram app (Settings → Account type and tools), then connect again.',
   instagram_not_open:            'Instagram connections open once Meta finishes reviewing SocialMate.',

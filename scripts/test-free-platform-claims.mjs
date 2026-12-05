@@ -90,24 +90,28 @@ export function freePlatformClaims(text) {
 }
 
 test('the rule catches the claim and lets the honest versions through', () => {
+  // The examples follow the real counts, so adding a platform doesn't turn an
+  // honest sentence into a bad one (or the other way round).
+  const L = liveCount
+  const F = freeCount
   for (const bad of [
-    '7 platforms · 15+ AI tools · Free forever',
-    'SocialMate is free with 7 platforms and 15+ AI tools.',
-    'Schedule all 7 platforms free',
-    "SocialMate's free plan supports all 7 platforms from day one.",
-    'Free forever · 7 live platforms including TikTok · No credit card required',
-    'Gratis para siempre · 7 plataformas activas · Sin tarjeta de crédito',
-    '永久免费 · 7个上线平台',
-    'SocialMate covers 7 modern platforms with 15+ AI tools — starting free.',
+    `${L} platforms · 15+ AI tools · Free forever`,
+    `SocialMate is free with ${L} platforms and 15+ AI tools.`,
+    `Schedule all ${L} platforms free`,
+    `SocialMate's free plan supports all ${L} platforms from day one.`,
+    `Free forever · ${L} live platforms including TikTok · No credit card required`,
+    `Gratis para siempre · ${L} plataformas activas · Sin tarjeta de crédito`,
+    `永久免费 · ${L}个上线平台`,
+    `SocialMate covers ${L} modern platforms with 15+ AI tools — starting free.`,
   ]) assert.deepEqual(freePlatformClaims(bad).length, 1, bad)
   for (const ok of [
-    '6 platforms free · X on Pro · 15+ AI tools',
-    'SocialMate is free on 6 platforms (X needs Pro), with 15+ AI tools.',
-    'SocialMate covers 7 platforms, 6 of them free.',
-    'SocialMate covers 7 platforms including TikTok and LinkedIn, all free except X.',
-    'SocialMate schedules LinkedIn posts free, and for $8/month you get Pro features across 7 platforms.',
-    'Pro is $8/month for 7 platforms, SOMA, and 8 AI agents.',
-    'LinkedIn is one of 7 live platforms. LinkedIn scheduling is free on all plans.',
+    `${F} platforms free · X on Pro · 15+ AI tools`,
+    `SocialMate is free on ${F} platforms (X needs Pro), with 15+ AI tools.`,
+    `SocialMate covers ${L} platforms, ${F} of them free.`,
+    `SocialMate covers ${L} platforms including TikTok and LinkedIn, all free except X.`,
+    `SocialMate schedules LinkedIn posts free, and for $8/month you get Pro features across ${L} platforms.`,
+    `Pro is $8/month for ${L} platforms, SOMA, and 8 AI agents.`,
+    `LinkedIn is one of ${L} live platforms. LinkedIn scheduling is free on all plans.`,
     'Bluesky, X, TikTok and 4 more. Free.',
   ]) assert.deepEqual(freePlatformClaims(ok), [], ok)
 })

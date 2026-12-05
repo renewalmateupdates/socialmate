@@ -42,7 +42,7 @@ const FAQ = [
   },
   {
     q: 'How does SocialMate\'s free plan compare to Postly\'s pricing?',
-    a: 'Postly has no free plan — you start at $18/month. SocialMate gives you 50 credits/month free, scheduling across 6 platforms with no credit card required (X needs Pro). Pro is $8/month, Agency is $29/month. You get more platforms and pay less at every tier.',
+    a: 'Postly has no free plan — you start at $18/month. SocialMate gives you 50 credits/month free, scheduling across 7 platforms with no credit card required (X needs Pro). Pro is $8/month, Agency is $29/month. You get more platforms and pay less at every tier.',
   },
   {
     q: 'Does SocialMate have bulk scheduling like Postly?',
@@ -90,7 +90,7 @@ export default function VsPostlyPage() {
             SocialMate vs Postly
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Postly starts at $18/month with limited TikTok support and no Discord or Telegram. SocialMate covers 7 platforms with proper TikTok direct publishing, all free except X.
+            Postly starts at $18/month with limited TikTok support and no Discord or Telegram. SocialMate covers 8 platforms with proper TikTok direct publishing, all free except X.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -121,7 +121,7 @@ export default function VsPostlyPage() {
             <p className="font-extrabold text-lg mb-2">Real TikTok publishing + 6 more. Free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ TikTok direct publish (Production API — approved May 2026)</li>
-              <li>✅ X + LinkedIn + Bluesky + Discord + Telegram + Mastodon</li>
+              <li>✅ X + LinkedIn + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Pro plan for $8/month — 72% less than Postly</li>
               <li>✅ SOMA AI content system</li>
@@ -163,7 +163,7 @@ export default function VsPostlyPage() {
               {
                 n: '2',
                 title: 'Free tier that actually works',
-                desc: 'Postly has no free plan. SocialMate gives you 50 credits/month free across 6 platforms (X needs Pro) — enough to test the tool thoroughly, build habits, and schedule real content before committing to paid. Pro is $8/month when you\'re ready to scale.',
+                desc: 'Postly has no free plan. SocialMate gives you 50 credits/month free across 7 platforms (X needs Pro) — enough to test the tool thoroughly, build habits, and schedule real content before committing to paid. Pro is $8/month when you\'re ready to scale.',
               },
               {
                 n: '3',
@@ -203,7 +203,7 @@ export default function VsPostlyPage() {
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
           <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">Real TikTok publishing, free</p>
-          <h2 className="text-3xl font-extrabold mb-4">Schedule TikTok + 6 more platforms</h2>
+          <h2 className="text-3xl font-extrabold mb-4">Schedule TikTok + 7 more platforms</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate uses TikTok&apos;s official Production API for direct video publishing. No reminders, no manual steps.
             Free plan available. Pro is $8/month.
