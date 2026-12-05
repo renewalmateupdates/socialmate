@@ -22,6 +22,7 @@ import { SOMA_COSTS, SOMA_MONTHLY_CREDITS } from './soma-costs'
 import { SOMA_MODE_LIMITS, SOMA_PROJECT_LIMITS } from './soma-mode'
 import { MAX_MESSAGES, MAX_TIMES, MAX_WEEKS, VARIANTS_PER_MESSAGE, CAMPAIGN_PLATFORMS } from './campaigns'
 import { ALL_PDFS } from './guide-pdfs'
+import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from './youtube-limits'
 import {
   ADDONS, AFFILIATE, AI_TOOLS, BILLING, BRAND, FEATURES, PLANS, PLAN_ORDER, PLATFORMS,
   SENTENCES, THREADS_NOTE, UNAVAILABLE_PLATFORMS, listWords, planLine, priceLine, usd,
@@ -331,6 +332,9 @@ function faqSection(): string[] {
     '',
     'Q: Can SocialMate upload videos to YouTube?',
     `A: Yes. ${PLATFORMS.find(p => p.id === 'youtube')!.notes}`,
+    '',
+    'Q: Can I schedule YouTube Shorts?',
+    `A: Yes, on every plan. A square or vertical video of up to 3 minutes is a Short. Schedule it from Compose with a title, a made for kids answer and Public, Unlisted or Private, up to ${YOUTUBE_UPLOADS_PER_DAY} uploads a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month. How: ${U}/blog/how-to-schedule-youtube-shorts`,
     '',
     'Q: Is there a free trial?',
     `A: No trial is needed. The free plan has no end date and no card. Pro is ${priceLine('pro')}.`,

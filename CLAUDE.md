@@ -976,7 +976,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 4, 2026).** #786 through #905 are merged.
+**Pick up here (updated Dec 5, 2026).** #786 through #908 are merged.
 
 **Dec 4, night: video to Telegram, Mastodon and Discord.** Found while writing
 about cross-posting: no video had ever been posted to any of the three (17
@@ -1017,13 +1017,18 @@ again.
   ai-plugin.json and the share image.
 - **Watch the first outside uploads** (`usage_events` `youtube_upload` rows and
   failed posts naming YouTube).
-- **Next, a copy PR:** claims that were already wrong and are worse with a
-  second video-only platform: "post to all 8 platforms at once / from one
-  compose window" (TikTok posts from TikTok Studio only, YouTube takes video
-  only), TikTok cross-posting on `/vs/tiktok-native` and `/vs/tiktok-scheduler`,
-  "No hard cap (free tier)" account rows on /vs pages (Free is 1 account a
-  platform), "16-platform support" on `/vs/sked-social`, two stale rows on
-  `/vs/planable`, and the FAQ's iOS App Store line.
+- **Dec 5, the copy PR:** the site stopped claiming things it doesn't do
+  (post to every platform at once, uncapped accounts and the rest), YouTube is
+  named where it works, `/integrations` says Webhooks by Zapier needs a paid
+  Zapier plan, llms-full.txt answers a Shorts question, and six YouTube posts
+  were added to `blog_posts` (`/blog/schedule-youtube-videos-free`,
+  `how-to-schedule-youtube-shorts` and four more).
+- **Waiting on Joshua's OK:** corrections to 69 older blog posts (old prices,
+  platform counts, "waiting on Google", webhook and Discord claims). Dry run,
+  then apply:
+  `node scripts/apply-blog-corrections.mjs scripts/blog-corrections-dec5.mjs`
+  (add `--apply` to write; it saves the old rows first), then
+  `node scripts/check-blog-render.mjs`.
 - **Found, not fixed:** Compose drops a reopened draft's media when it
   schedules (`uploadedMediaUrls` leaves out `draftMediaUrls`), and a plain
   draft save keeps no media.
@@ -2860,8 +2865,6 @@ their complaints are all fixed (Sept 11). Do not re-litigate the refund.
 - **Apple App Store (SocialMate).** Deferred.
 - **Cofounder search.** Marketing cofounder, ~10% sweat equity over a 24-month
   vest, 2-week trial, real contract.
-- **Black Friday BLACKFRIDAY.** 50% off the first 12 months, through Dec 4,
-  2026 (`promo_1Ug43u7OMwDowUuUMJGVIkwh`; see Pick up here).
 - **Birthday promo BDAY31.** Active through Dec 15, 2026
   (`promo_1TX2Ay7OMwDowUuUiLXH4Fe3`).
 - **Discord community** at discord.gg/2se6FGrbRU, as a tester and feedback pool.
