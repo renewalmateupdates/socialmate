@@ -24,7 +24,6 @@ import {
   publishScheduledTiktokPosts,
   settleTiktokPublishes,
   cleanupStagedTiktokVideos,
-  monthlyCreditsResetEmail,
   comebackEmails,
   irisAutoDispatch,
   adminHealthAlert,
@@ -73,7 +72,8 @@ export const { GET, POST, PUT } = serve({
     publishScheduledTiktokPosts,
     settleTiktokPublishes,
     cleanupStagedTiktokVideos,
-    monthlyCreditsResetEmail,
+    // monthlyCreditsResetEmail is off (Dec 8, 2026, Joshua): it spent most of a
+    // day's Resend allowance to tell people their plan's number.
     comebackEmails,
     irisAutoDispatch,
     adminHealthAlert,

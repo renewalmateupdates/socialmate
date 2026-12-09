@@ -36,7 +36,8 @@ test('Settings shows the account balance against the plan numbers', () => {
   const src = read('app/settings/page.tsx')
   assert.match(src, /monthlyCredits\.toLocaleString/)
   assert.match(src, /PLAN_AI_CREDITS\[plan\]/)
-  assert.match(src, /PLAN_CREDIT_BANK\[plan\]/)
+  // Monthly credits reset, they don't bank (Dec 8, 2026), so no bank size.
+  assert.doesNotMatch(src, /PLAN_CREDIT_BANK/)
   assert.doesNotMatch(src, TYPED_PAIR)
 })
 
@@ -74,4 +75,9 @@ test('"connect an account" buttons go to the Accounts page', () => {
   const inngest = read('lib/inngest.ts')
   assert.match(inngest, /href="\$\{appUrl\}\/accounts"[^>]*>\s*Connect your first account/)
   assert.doesNotMatch(read('app/soma/projects/new/page.tsx'), /href="\/settings[^"]*"[^>]*>\s*Connect/)
+})
+
+test('no page says monthly credits bank up to a number', () => {
+  const files = ['app/pricing/page.tsx', ...['de','en','es','fr','ja','ko','pt','ru','zh'].map(l => `messages/${l}.json`)]
+  for (const f of files) assert.doesNotMatch(read(f), /banks? up to|banking up to|bank \(up to|Free banks|max\. 75\)|最大75|최대 75/i, f)
 })

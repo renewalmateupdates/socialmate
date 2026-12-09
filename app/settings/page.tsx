@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import AppPageSkeleton from '@/components/AppPageSkeleton'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
-import { PLAN_AI_CREDITS, PLAN_CREDIT_BANK } from '@/lib/plan'
+import { PLAN_AI_CREDITS } from '@/lib/plan'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import UpgradeNudge from '@/components/UpgradeNudge'
 import { useI18n } from '@/contexts/I18nContext'
@@ -847,12 +847,7 @@ function SettingsInner() {
                 <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2 mb-4">
                   <div className="bg-black dark:bg-white h-2 rounded-full" style={{ width: workspaceLoading ? '0%' : `${monthlyPct}%` }} />
                 </div>
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-xs text-gray-500 dark:text-gray-400">{tSettings('app_settings.plan_tab.credit_bank')}</span>
-                  <span className="text-xs font-bold">
-                    {workspaceLoading ? '…' : PLAN_CREDIT_BANK[plan].toLocaleString('en-US')}
-                  </span>
-                </div>
+                <div className="mb-6" />
                 <div className="border-t border-gray-100 pt-5">
                   <p className="text-xs font-extrabold mb-1">{tSettings('app_settings.plan_tab.buy_credits')}</p>
                   <p className="text-xs text-gray-400 dark:text-gray-500 mb-4">{tSettings('app_settings.plan_tab.buy_credits_sub')}</p>
