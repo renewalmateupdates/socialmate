@@ -65,6 +65,9 @@ const CATEGORY_PRIORITY = [
   'Founder Story',
 ]
 
+/** How many matching posts show as cards before the rest become a plain list. */
+export const CARD_COUNT = 30
+
 export default function BlogClientList({ allPosts }: { allPosts: BlogPost[] }) {
   const [activeCategory, setActiveCategory] = useState('All')
   const [searchQuery, setSearchQuery]       = useState('')
@@ -120,7 +123,12 @@ export default function BlogClientList({ allPosts }: { allPosts: BlogPost[] }) {
   const hiddenCatCount = usedCats.length - Math.min(usedCats.length, COLLAPSED)
 
   const showFeatured = featured && activeCategory === 'All' && !searchQuery.trim()
-  const gridPosts    = showFeatured ? filtered.filter(p => !p.featured) : filtered
+  const matching     = showFeatured ? filtered.filter(p => !p.featured) : filtered
+  // 707 cards with an icon each made /blog a 1.36 MB page (Dec 9, 2026). The
+  // first CARD_COUNT matches are cards; the rest stay plain links, so every
+  // post is still linked from the page for readers and crawlers.
+  const gridPosts    = matching.slice(0, CARD_COUNT)
+  const listPosts    = matching.slice(CARD_COUNT)
 
   return (
     <>
@@ -237,6 +245,22 @@ export default function BlogClientList({ allPosts }: { allPosts: BlogPost[] }) {
             </Link>
           ))}
         </div>
+      )}
+
+      {/* ── The rest, as plain links ── */}
+      {listPosts.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-sm font-semibold text-ink-high mb-3">More posts ({listPosts.length})</h2>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+            {listPosts.map(post => (
+              <li key={post.slug} className="min-w-0">
+                <Link href={`/blog/${post.slug}`} prefetch={false} className="text-sm text-ink-muted hover:text-amber transition-colors leading-snug">
+                  {post.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   )
