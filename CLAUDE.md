@@ -976,7 +976,17 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 8, 2026).** #786 through #914 are merged.
+**Pick up here (updated Dec 8, 2026).** #786 through #916 are merged.
+
+**Dec 8: Next.js 16.1.6 to 16.5.1 (#915).** A sibling app's `next build` refused
+16.4.3 for a known vulnerability. `npm audit fix` (no --force) also took inngest
+to 3.54.2, which answers an unsigned `GET /api/inngest` with 401: you can no
+longer read the function count with curl; use the Inngest dashboard. Left for
+their own PRs: next-intl (open redirect, needs v4) and zod (major). The newer
+React lint rules flagged three spots, fixed (a ref written during render in
+Compose, a ref read during render in Creator Studio, a component defined inside
+Link in Bio). Checked live signed in: Dashboard, Compose, Queue, Creator Studio,
+Link in Bio answer 200.
 
 **Dec 8: the first paying customer since August, and Joshua's Dec 5 calls.**
 - A Pro subscriber signed up by email from ChatGPT on Dec 8 (14:46 UTC) and
