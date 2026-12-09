@@ -976,7 +976,31 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 8, 2026).** #786 through #916 are merged.
+**Pick up here (updated Dec 9, 2026).** #786 through #920 are merged.
+
+**Dec 9: dependencies, Speed Insights, the blog index (#917 to #920).**
+- `npm audit` reports 0. next-intl was removed (#917: nothing imported it).
+  zod under inngest is forced to 4.6.7 (#918) and gaxios under gcp-metadata
+  to ^7.3.1 (#919), both npm overrides in package.json; inngest loads zod
+  through `zod/v3`, which zod 4 still ships. Keep the overrides until inngest
+  itself depends on safe versions.
+  The first scheduled post after all three (c43a91f4, X and Bluesky) went
+  out at 14:00:02 UTC with both post ids.
+- Speed Insights, 7 days to Dec 9: mobile RES 99 (no Poor route), desktop 94.
+  `/signup` and `/login` 99 to 100, desktop `/accounts` 98 (was 6).
+- `/onboarding` (desktop 65, mobile 67) was traced: TTFB 2.8 to 3.1 s at p75 is
+  mostly Google and Supabase redirects. Our callback answers in about 0.2 s
+  plus one round of reads; Vercel's 1.7 to 1.9 s callback "duration" includes
+  the `after()` bookkeeping that runs once the redirect has gone. No code
+  change; a Supabase custom domain is the only lever left and it costs money.
+- `/soma/dashboard` (desktop Poor, 9 events) did not reproduce: 0.03 layout
+  shift live, all from the sidebar. Left alone.
+- #920: `/blog` drew all 707 posts as cards (1.36 MB of HTML, desktop 60). The
+  first 30 matches are cards and the rest plain links (`CARD_COUNT` in
+  `components/BlogClientList.tsx`), 521 KB, every post still linked. The
+  featured card no longer leads with the deli job.
+- The Sacred Shelves session could not start: Claude Desktop needs
+  `C:\Users\jbost\freelybible` trusted once (open it from New session).
 
 **Dec 8: Next.js 16.1.6 to 16.5.1 (#915).** A sibling app's `next build` refused
 16.4.3 for a known vulnerability. `npm audit fix` (no --force) also took inngest
