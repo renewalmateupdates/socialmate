@@ -25,6 +25,7 @@ import {
 } from '@/lib/youtube'
 import { youtubePlanProblem } from '@/lib/youtube-limits'
 import { firstVideo } from '@/lib/publish/video'
+import { postMediaUrls } from '@/lib/publish/post-inputs'
 import { getSignedInUser } from '@/lib/mfa'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
@@ -55,12 +56,17 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const {
       content, platforms, scheduledAt, destinations, draftId,
-      workspaceId, selectedAccountIds, mediaUrls,
+      workspaceId, selectedAccountIds,
       isRecurring, recurrenceRule, recurrenceEndDate,
       ab_test_id, ab_variant,
       tags, poll_data,
       youtubePrivacy,
     } = body
+    // Saved as sent, so an Unsplash photo keeps its credit line; publishers get
+    // only the files (postMediaUrls).
+    const mediaUrls: string[] = Array.isArray(body.mediaUrls)
+      ? body.mediaUrls.filter((u: unknown) => typeof u === 'string')
+      : []
 
     if (!content?.trim()) return NextResponse.json({ error: 'Content is required' }, { status: 400 })
     if (!platforms?.length) return NextResponse.json({ error: 'Select at least one platform' }, { status: 400 })
@@ -254,6 +260,9 @@ export async function POST(request: NextRequest) {
           ab_variant:           ab_variant || null,
           tags:                 Array.isArray(tags) && tags.length > 0 ? tags : null,
           poll_data:            poll_data || null,
+          // In the insert, not a later update nothing waited for: the draft this
+          // replaces is deleted next, and its copy of the media with it.
+          ...(mediaUrls?.length > 0 && { media_urls: mediaUrls }),
           ...(youtubeMetadata && { metadata: youtubeMetadata }),
         })
         .select()
@@ -279,17 +288,6 @@ export async function POST(request: NextRequest) {
         platforms: platforms.join(','),
         count: platforms.length,
       })
-
-      // Non-critical: store media URLs for scheduled post publish
-      if (mediaUrls?.length > 0) {
-        getSupabaseAdmin()
-          .from('posts')
-          .update({ media_urls: mediaUrls })
-          .eq('id', post.id)
-          .then(({ error }) => {
-            if (error) console.warn('[media] media_urls column not found (non-fatal):', error.message)
-          })
-      }
 
       try {
         const inngestResult = await inngest.send({ name: 'post/scheduled', data: { postId: post.id, scheduledAt } })
@@ -400,7 +398,7 @@ export async function POST(request: NextRequest) {
     // Publish to platforms first, then insert with the correct final status.
     // This eliminates the "insert as draft → update to published" race condition.
     const results    = await publishToAll(
-      access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, selectedAccountIds || {}, mediaUrls || [],
+      access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, selectedAccountIds || {}, postMediaUrls(mediaUrls),
       youtubeMetadata ? { youtubePrivacy: youtubePrivacyOf(youtubeMetadata), youtubeDetails: youtubeDetailsOf(youtubeMetadata) } : {},
     )
     const allFailed  = results.every(r => !r.success)

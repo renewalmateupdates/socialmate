@@ -16,6 +16,8 @@ interface Props {
   mediaUrls: string[] | null | undefined
   /** 'sm' = compact thumbnail (queue cards), 'md' = slightly larger (calendar panel) */
   size?: 'sm' | 'md'
+  /** Only the credit line, where the photo is already shown (Compose's thumbnails). */
+  creditOnly?: boolean
 }
 
 function parseAttribution(raw: string): { name: string; url: string } | null {
@@ -24,7 +26,7 @@ function parseAttribution(raw: string): { name: string; url: string } | null {
   return { name: match[1].trim(), url: match[2].trim() }
 }
 
-export default function UnsplashCredit({ mediaUrls, size = 'sm' }: Props) {
+export default function UnsplashCredit({ mediaUrls, size = 'sm', creditOnly = false }: Props) {
   if (!mediaUrls || mediaUrls.length === 0) return null
 
   const imageUrl    = mediaUrls[0]
@@ -33,6 +35,31 @@ export default function UnsplashCredit({ mediaUrls, size = 'sm' }: Props) {
 
   // Safety: only render if imageUrl looks like a URL
   if (!imageUrl || !imageUrl.startsWith('http')) return null
+
+  // Required by Unsplash API guidelines
+  const credit = attribution && (
+    <p className="mt-1 text-[10px] text-gray-400 dark:text-gray-500">
+      <Camera size={10} strokeWidth={2} className="inline -mt-0.5 mr-0.5" />{' '}
+      <a
+        href={`${attribution.url}?utm_source=socialmate&utm_medium=referral`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+      >
+        {attribution.name}
+      </a>
+      {' '}on{' '}
+      <a
+        href="https://unsplash.com?utm_source=socialmate&utm_medium=referral"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+      >
+        Unsplash
+      </a>
+    </p>
+  )
+  if (creditOnly) return credit || null
 
   const imgClass = size === 'md'
     ? 'w-full h-28 object-cover rounded-lg'
@@ -57,29 +84,7 @@ export default function UnsplashCredit({ mediaUrls, size = 'sm' }: Props) {
         />
       </div>
 
-      {/* Attribution — required by Unsplash API guidelines */}
-      {attribution && (
-        <p className="mt-1 text-[10px] text-gray-400 dark:text-gray-500">
-          <Camera size={10} strokeWidth={2} className="inline -mt-0.5 mr-0.5" />{' '}
-          <a
-            href={`${attribution.url}?utm_source=socialmate&utm_medium=referral`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-          >
-            {attribution.name}
-          </a>
-          {' '}on{' '}
-          <a
-            href="https://unsplash.com?utm_source=socialmate&utm_medium=referral"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-          >
-            Unsplash
-          </a>
-        </p>
-      )}
+      {credit}
     </div>
   )
 }

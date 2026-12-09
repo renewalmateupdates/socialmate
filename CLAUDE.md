@@ -976,7 +976,30 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 5, 2026).** #786 through #912 are merged.
+**Pick up here (updated Dec 8, 2026).** #786 through #914 are merged.
+
+**Dec 8: the first paying customer since August, and Joshua's Dec 5 calls.**
+- A Pro subscriber signed up by email from ChatGPT on Dec 8 (14:46 UTC) and
+  was Pro within a minute (real Stripe subscription, workspace reads Pro). No
+  connection or post yet: watch their first week.
+- Two failed Telegram posts that day were one outside user's bot not being in
+  `@snusaedd` ("Chat not found"): their setup, not our code.
+- **#913:** the newsletter builds Monday 00:05 UTC and sends `IRIS_PER_DAY`
+  (60) a day, one step per part with a sleep between, until the list is done.
+  The monthly credits email is unregistered (resync Inngest if it still shows).
+  /pricing, Features, AI tools, Settings and all nine languages say monthly
+  credits refresh every 30 days and don't roll over (no bank numbers).
+- The 69 blog corrections are applied (backup in Joshua's home folder,
+  `socialmate-blog-backup-2026-12-09T...json`); `check-blog-render.mjs` clean,
+  IndexNow took 910 URLs. `two_factor_dec2026.sql` ran (115 tables, 0 public
+  tables without row security).
+- A real 13 MB video went out from socialmatehq to Discord and Telegram
+  (post `eee7a0ba`, published on both). Mastodon isn't connected on that
+  account, so its video path is still unproven.
+- **#914:** a reopened draft keeps its media when scheduled or saved, a plain
+  draft save keeps media, a saved file can be removed (with its Unsplash
+  credit line), and a scheduled post stores media in its insert.
+  `scripts/test-draft-media.mjs` holds it.
 
 **Dec 5: automatic emails skip people who said no (#912).** An unticked
 newsletter or an "unsubscribe" reply now stops the weekly digest, the
@@ -989,8 +1012,6 @@ fails on a new list sender that doesn't ask).
   refill), and runs at 23:45 UTC on the 1st, like the newsletter.
 - Settings: the low-credits switch says it's an in-app note and now turns it
   off; a switch that fails to save no longer says "Saved".
-- **Open (Joshua's call):** turn the monthly credits email off. It tells ~260
-  people their plan's number, and Resend's free plan sends 100 a day.
 
 **Dec 5: the sign-up emails quoted old prices (#911).** The day-7 email told
 every new account Pro was $5 (it's $8) with 200 X posts "instead of 50" (150;
@@ -1006,11 +1027,6 @@ balance without "/ 75". Also fixed: the low-credits notice (`?tab=Credits`),
 the welcome email's "Connect your first account" and a SOMA connect link all
 opened Settings > Profile. `scripts/test-settings-screen.mjs` holds it, and
 fails on any link to a settings tab that doesn't exist.
-- **Open (Joshua's call):** /pricing says monthly credits bank up to
-  75 / 750 / 3,000, and the terms say they don't roll over. The code agrees
-  with the terms: the daily reset sets `monthly_credits_remaining` back to the
-  plan amount for every account (all 330 have the column). Either make the
-  reset bank them (credit logic: ask first) or drop the claim from /pricing.
 
 **Dec 5: the newsletter says only what happened, and "no" is honored
 (#909).** Joshua's June 13 ask for IRIS: "what shipped" from real changes.
@@ -1025,10 +1041,6 @@ fails on any link to a settings tab that doesn't exist.
   and the "come back" emails (days 7, 14, 30) skip anyone who replied
   "unsubscribe" or turned the newsletter off (`lib/email-optouts.ts`). The
   14-day one had announced Creator Hub.
-- **Open (Joshua's call):** Resend's free plan takes 100 emails a day and the
-  list is about 264, so most never get it. Options: Resend Pro ($20 a month),
-  or send it over several days at 70 a day. `/admin/iris` now shows how many
-  Resend actually took.
 - **Dec 6, after 23:45 UTC:** read `/admin/iris` (the FYI email is refused
   once the day's quota is spent). Resync Inngest first if the deploy didn't.
 
@@ -1042,8 +1054,8 @@ video posts, all to YouTube, LinkedIn, X and Bluesky).
   (50 MB).
 - Discord takes 20 MB on servers without boosts: the refusal says so, and
   Compose says it under the attach button.
-- Tested against mocked APIs only (`scripts/test-publish-video.mjs`). One real
-  video to a Mastodon, Telegram and Discord account is still the proof.
+- Tested against mocked APIs (`scripts/test-publish-video.mjs`); a real video
+  went to Discord and Telegram on Dec 8. Mastodon is still unproven.
 
 **Dec 4: YouTube is open to everyone (#904, #905).** Google approved the OAuth
 verification for `youtube.readonly` and `youtube.upload` (project
@@ -1077,15 +1089,7 @@ again.
   Zapier plan, llms-full.txt answers a Shorts question, and six YouTube posts
   were added to `blog_posts` (`/blog/schedule-youtube-videos-free`,
   `how-to-schedule-youtube-shorts` and four more).
-- **Waiting on Joshua's OK:** corrections to 69 older blog posts (old prices,
-  platform counts, "waiting on Google", webhook and Discord claims). Dry run,
-  then apply:
-  `node scripts/apply-blog-corrections.mjs scripts/blog-corrections-dec5.mjs`
-  (add `--apply` to write; it saves the old rows first), then
-  `node scripts/check-blog-render.mjs`.
-- **Found, not fixed:** Compose drops a reopened draft's media when it
-  schedules (`uploadedMediaUrls` leaves out `draftMediaUrls`), and a plain
-  draft save keeps no media.
+- The 69 older blog post corrections and the draft media fix are done (Dec 8, above).
 
 **Dec 4: the speed pass found nothing left to fix (a font change was tried and
 reverted).**
@@ -1139,8 +1143,8 @@ all".
 - Found on the way: after a password sign-in the sidebar kept what it read
   while signed out (placeholder workspace, Free) until a reload. Both sign-in
   paths load the app afresh now.
-- **Joshua: run `supabase/two_factor_dec2026.sql`** (the same rule in the
-  database; sessions can't run SQL). It prints how many tables it covered.
+- `supabase/two_factor_dec2026.sql` ran Dec 8 (115 tables). Re-run it after
+  adding a table with row security.
 - Walked on a local stand-in. One outside account has two-factor on; the admin
   account does not. If someone loses their authenticator, remove the factor
   with the admin API after checking it is really them.

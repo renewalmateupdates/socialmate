@@ -250,13 +250,13 @@ function DraftsInner() {
 
   const [copying, setCopying] = useState<string | null>(null)
   // A team member's draft becomes the viewer's own, which Compose can open and send.
-  const copyToMine = async (post: { id: string; content?: string; platforms?: string[]; workspace_id?: string | null }) => {
+  const copyToMine = async (post: { id: string; content?: string; platforms?: string[]; workspace_id?: string | null; media_urls?: string[] | null }) => {
     setCopying(post.id)
     try {
       const res = await fetch('/api/posts/draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: post.content, platforms: post.platforms, workspaceId: post.workspace_id }),
+        body: JSON.stringify({ content: post.content, platforms: post.platforms, workspaceId: post.workspace_id, mediaUrls: post.media_urls ?? undefined }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.postId) throw new Error(data.error || 'Could not copy')

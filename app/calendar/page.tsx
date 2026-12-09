@@ -524,6 +524,7 @@ export default function CalendarPage() {
           platforms: post.platforms || [],
           tags: post.tags || [],
           status: 'draft',
+          mediaUrls: post.media_urls ?? undefined,
         }),
       })
       if (!res.ok) throw new Error('Failed to duplicate')
