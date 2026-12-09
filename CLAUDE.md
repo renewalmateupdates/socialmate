@@ -1,4 +1,4 @@
-﻿# SocialMate â€” Claude Code Project Context
+# SocialMate — Claude Code Project Context
 
 > Read automatically at the start of every session. Kept short on purpose: the
 > dated session log that used to live here (March to November 2026) is in
@@ -28,10 +28,10 @@ Cloud sessions were retired on Nov 5, 2026.
 
 ## Who I Am
 
-**Joshua Bostic** â€” Founder & CEO, Gilgamesh Enterprise LLC (Wyoming LLC).
-Solo bootstrapped builder. Quit the Walmart deli job as of June 2026 â€” now doing tree cutting/service work (works with Ron, a tree service client he also built a demo website for). Building SocialMate nights and weekends.
+**Joshua Bostic** — Founder & CEO, Gilgamesh Enterprise LLC (Wyoming LLC).
+Solo bootstrapped builder. Quit the Walmart deli job as of June 2026 — now doing tree cutting/service work (works with Ron, a tree service client he also built a demo website for). Building SocialMate nights and weekends.
 Also building a portfolio of local business websites as a side service (conversion-focused, mobile-first, flat-fee).
-Vision: Creator OS â€” the home base for any creator, streamer, business, or person who wants to build online.
+Vision: Creator OS — the home base for any creator, streamer, business, or person who wants to build online.
 Mission: Power to the people. Tear down gatekeeping walls. Build the door.
 
 ---
@@ -61,7 +61,7 @@ Joshua handles the marketing, web, software and business side.
 
 ## Freely Scripture (separate project)
 
-A free scripture app Joshua started Nov 1â€“2, 2026: the Bible, Catholic Bible, Tanakh, Quran (Arabic + English), Bhagavad Gita, Dhammapada, Tao Te Ching, Analects and Book of Mormon, all public domain, offline, no ads, no account. Motto: give away what costs nothing to run, charge only for what costs money, at cost. Code in `renewalmateupdates/freelybible` (its README and COSTS.md hold the details), live at freelybible.vercel.app. Not part of SocialMate: never put SocialMate code or claims in it, or the reverse.
+A free scripture app Joshua started Nov 1–2, 2026: the Bible, Catholic Bible, Tanakh, Quran (Arabic + English), Bhagavad Gita, Dhammapada, Tao Te Ching, Analects and Book of Mormon, all public domain, offline, no ads, no account. Motto: give away what costs nothing to run, charge only for what costs money, at cost. Code in `renewalmateupdates/freelybible` (its README and COSTS.md hold the details), live at freelybible.vercel.app. Not part of SocialMate: never put SocialMate code or claims in it, or the reverse.
 
 ---
 
@@ -97,7 +97,7 @@ Live at: **socialmate.studio**
 Soft launched: March 26, 2026. Official Product Hunt launch: April 1, 2026. 100% bootstrapped.
 GitHub: github.com/renewalmateupdates/socialmate
 
-**The pitch:** What competitors charge $99/month for, we give for $8 â€” or free.
+**The pitch:** What competitors charge $99/month for, we give for $8 — or free.
 
 ---
 
@@ -120,21 +120,21 @@ GitHub: github.com/renewalmateupdates/socialmate
 
 ## Known TypeScript / Next.js 15 Gotchas
 
-These have burned us before â€” always apply:
+These have burned us before — always apply:
 
 - **Route params must be Promise**: `{ params }: { params: Promise<{ id: string }> }` and `const { id } = await params`
-- **No spread on iterators**: Use `Array.from(set)` not `[...set]` â€” TypeScript downlevel compat issue
+- **No spread on iterators**: Use `Array.from(set)` not `[...set]` — TypeScript downlevel compat issue
 - **Map.values() spread**: Use `Array.from(new Map(...).values())` not `[...new Map(...).values()]`
 - **Stripe SDK v20**: `PromotionCodeCreateParams` uses `promotion: { type: 'coupon', coupon: id }` not top-level `coupon: id`
-- **Supabase client in API routes**: Use inline `createServerClient` from `@supabase/ssr` with cookie handlers â€” `@/lib/supabase/server` does NOT exist in this codebase
+- **Supabase client in API routes**: Use inline `createServerClient` from `@supabase/ssr` with cookie handlers — `@/lib/supabase/server` does NOT exist in this codebase
 - **Who is calling**: `const { data: { user } } = await getSignedInUser(supabase)` (`lib/mfa.ts`), never `supabase.auth.getUser()` on the server: an account with two-factor on is not signed in until the code is entered. `scripts/test-two-factor.mjs` fails on a bare call
-- **Login redirect param**: Login page reads `?redirect=` not `?next=` â€” always use `router.push('/login?redirect=/path')`
+- **Login redirect param**: Login page reads `?redirect=` not `?next=` — always use `router.push('/login?redirect=/path')`
 
 ---
 
 ## Platforms
 
-**Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use, $0.01/tweet), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 â€” personal profile, `w_member_social` scope), YouTube video uploads (Google approved the OAuth verification and it opened to everyone Dec 4, 2026; every plan, Free included). Eight live, seven free (all but X).
+**Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use, $0.01/tweet), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 — personal profile, `w_member_social` scope), YouTube video uploads (Google approved the OAuth verification and it opened to everyone Dec 4, 2026; every plan, Free included). Eight live, seven free (all but X).
 **Built, not open to users yet (Nov 17, 2026, PRs #805 to #807):** Instagram, Facebook Pages and Threads (waiting on Meta App Review). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` is set; steps in `META_SETUP.md`. Not a public claim yet.
 **Not available:** Pinterest (built, application declined), Reddit (application declined; no connect or publish code exists)
 **Roadmap ideas:** Tumblr, Pixelfed, LinkedIn Company Pages
@@ -143,8 +143,8 @@ These have burned us before â€” always apply:
 
 ## Pricing & Plans
 
-**Repriced August 12, 2026** (PRs #555â€“#557). Pro $5 â†’ $8, Agency $20 â†’ $29,
-annual moved to two months free, free post cap 100 â†’ 250. Done with **zero active
+**Repriced August 12, 2026** (PRs #555–#557). Pro $5 → $8, Agency $20 → $29,
+annual moved to two months free, free post cap 100 → 250. Done with **zero active
 subscribers**, so there was no grandfathering, no migration and no angry emails.
 That window closes permanently the day someone subscribes.
 
@@ -155,7 +155,7 @@ That window closes permanently the day someone subscribes.
 | Agency | $29/mo | 5,000 | 2,000 | 15 | 5 | 10 |
 | Pro Annual | $80/yr | 1,000 | 500 | 5 | 1 | 5 |
 | Agency Annual | $290/yr | 5,000 | 2,000 | 15 | 5 | 10 |
-| Enterprise | custom | â€” | â€” | unlimited | â€” | â€” |
+| Enterprise | custom | — | — | unlimited | — | — |
 
 **These numbers are the source of truth.** `lib/post-limits.ts` and
 `app/pricing/page.tsx` must agree with them and with each other. Claims that
@@ -175,13 +175,13 @@ claiming otherwise. Enterprise seats are the single exception.
 
 **Affiliate/Partner structure:**
 - 30% recurring on all subscription payments (Pro, Agency, promos, white label)
-- Milestone: 100+ active recurring payments â†’ jumps to 40% forever
+- Milestone: 100+ active recurring payments → jumps to 40% forever
 - Flat 10% on Starter + Popular credit packs
 - Flat 15% on Pro + Max credit packs
 
 **X/Twitter quota enforcement:**
 - Free: 0 tweets/month (X charges $0.01/tweet) | Pro: 150/month | Agency: 400/month. A Free account posts to X only with X Booster posts (Dec 4, 2026; `lib/x-posting.ts`)
-- X Booster add-on (one-time purchase, stacks, rolls over): Spark 50/$1.99 Â· Boost 120/$4.99 Â· Surge 250/$9.99 Â· Storm 500/$19.99
+- X Booster add-on (one-time purchase, stacks, rolls over): Spark 50/$1.99 · Boost 120/$4.99 · Surge 250/$9.99 · Storm 500/$19.99
 - Tracked by counting published posts with `platforms @> ['twitter']` this calendar month
 
 **YouTube uploads (our limits, not YouTube's):**
@@ -191,7 +191,7 @@ claiming otherwise. Enterprise seats are the single exception.
 - Video only (MP4 or MOV, up to 50 MB). A vertical or square video of up to 3
   minutes is a Short.
 
-**TikTok quota (free API â€” no per-post charge):**
+**TikTok quota (free API — no per-post charge):**
 - Free: 20 videos/month | Pro: 60/month | Agency: 200/month (`PLAN_TIKTOK_VIDEOS`)
 - **TikTok is never a Pro feature** (Joshua, Nov 28, 2026). Post now and Send
   to drafts are never refused at the monthly number (they cost nothing); only
@@ -199,7 +199,7 @@ claiming otherwise. Enterprise seats are the single exception.
   videos. The month is used first, then the pack; a video that took a pack
   video is marked `tiktok_posts.used_pack_video` and gets it back if it is
   cancelled or refused.
-- Uses PULL_FROM_URL â€” TikTok pulls video from Supabase storage. Cost: only egress (~$0.09/GB)
+- Uses PULL_FROM_URL — TikTok pulls video from Supabase storage. Cost: only egress (~$0.09/GB)
 - Production API approved May 17, 2026. Connect button live on /accounts. TikTok Studio live at /tiktok/studio. Sandbox banner removed.
 - Content sharing audit (Direct Post) approved Oct 23, 2026: videos post to public profiles with the privacy the creator picks. Verified with a public post that day.
 
@@ -209,13 +209,13 @@ claiming otherwise. Enterprise seats are the single exception.
 
 ## Key Infrastructure Decisions
 
-- **Infrastructure sustainability is always a priority** â€” Joshua is ballin on a budget. Every new feature needs quota gating or a clear cost model.
-- **Credits system:** Three pools â€” monthly (resets), earned (referrals/milestones), purchased (never expire). Consumed in that order.
+- **Infrastructure sustainability is always a priority** — Joshua is ballin on a budget. Every new feature needs quota gating or a clear cost model.
+- **Credits system:** Three pools — monthly (resets), earned (referrals/milestones), purchased (never expire). Consumed in that order.
 - **Publish-first architecture:** Post status is set atomically to prevent race conditions.
-- **Idempotency guards** on all scheduled jobs â€” nothing fires twice.
-- **RLS on all tables** â€” users only access their own data.
-- **Feature flags table** in Supabase â€” admin-only write, for kill switches.
-- **Inngest cron `'0 6 * * *'`** â€” evergreen recycling runs daily.
+- **Idempotency guards** on all scheduled jobs — nothing fires twice.
+- **RLS on all tables** — users only access their own data.
+- **Feature flags table** in Supabase — admin-only write, for kill switches.
+- **Inngest cron `'0 6 * * *'`** — evergreen recycling runs daily.
 - **Enki's Inngest jobs are not registered** (wound down Oct 2026; see the note in `app/api/inngest/route.ts`). Don't re-register them in SocialMate.
 - If a feature could have API costs, gate it like AI credits. Build for free-tier sustainability first.
 
@@ -254,14 +254,14 @@ gitignored. Never commit or print them.
 
 ## Known Issues / Bugs (fix these when touched)
 
-### THE failure mode of this codebase â€” read this before writing a query
+### THE failure mode of this codebase — read this before writing a query
 
 **A query naming a column the table does not have returns an error and null
 data, not empty data.** Every caller that writes `const { data } = await ...`
 throws the error away, so the feature just quietly does nothing. Forever.
 
-The August 12â€“13 sweep found **nine separate instances**, each of which had
-silently disabled a shipped, advertised feature â€” some since launch. It is by a
+The August 12–13 sweep found **nine separate instances**, each of which had
+silently disabled a shipped, advertised feature — some since launch. It is by a
 wide margin the most expensive bug class in this project, and it is invisible
 without deliberately looking.
 
@@ -270,13 +270,13 @@ Rules that follow from it:
 - `scripts/audit-schema-drift.py` compares every column named in the code against
   the live schema. **Run it before shipping anything that touches the DB.** It is
   depth-aware (nested jsonb keys are not columns), knows about ternaries, and as
-  of Aug 30 also reports **missing tables** â€” it used to skip any table it could
+  of Aug 30 also reports **missing tables** — it used to skip any table it could
   not resolve, which is how four features with no backing table hid for months.
   `scripts/test-audit-schema-drift.py` covers its text scanning; run it if you
   touch the script.
 - `scripts/audit-dead-features.py` catches the half that only fails at runtime.
   It probes every `onConflict` target against the live database, because Postgres
-  raises `42P10` unless a unique index covers exactly those columns â€” an upsert
+  raises `42P10` unless a unique index covers exactly those columns — an upsert
   with no matching index fails for every user, forever, and is invisible until
   someone performs that exact action. Zero-write by construction.
 - **One fact, one place.** Three separate bugs in three days came from the same
@@ -287,22 +287,22 @@ Rules that follow from it:
   (PR #581). Before adding a column that duplicates state, don't. Read the plan
   through `resolveWorkspacePlan()` in `lib/plan.ts`, never off either table.
 - Never discard a Supabase error. Destructure `{ data, error }` and at minimum
-  `console.warn` it. Fire-and-forget writes still log â€” see `lib/usage.ts`.
+  `console.warn` it. Fire-and-forget writes still log — see `lib/usage.ts`.
 - Prefer `select('*')` when you do not control the schema. The May calendar
   outage was an explicit column list naming a `tags` column that did not exist.
 - `.maybeSingle()` for optional lookups. `.single()` errors on zero rows.
 - Verify a new insert shape against production before shipping: post it with a
   deliberately fake `user_id`. `23503` (foreign key) means every column was
   accepted. `PGRST204` or `42703` means a phantom column. `23514` means a CHECK
-  constraint rejected a value â€” that is a separate gate, and it is how the
+  constraint rejected a value — that is a separate gate, and it is how the
   notifications table stayed empty even after its columns were right.
 
-### Active â€” fix when touching the file
+### Active — fix when touching the file
 
 No open known bugs in code as of October 15, 2026. `audit-schema-drift.py` and
-`audit-dead-features.py` were both re-run that evening, after #707â€“#714: no
+`audit-dead-features.py` were both re-run that evening, after #707–#714: no
 phantom columns across 930 files, all 35 upsert targets indexed. (Also clean
-that morning across 901 files, and after the #585â€“#595 sweep on August 30.)
+that morning across 901 files, and after the #585–#595 sweep on August 30.)
 
 **Resolved Oct 26 (PR #752):** the public address is `socialmatehq@gmail.com`,
 held in `lib/contact.ts`. Never show an `@socialmate.studio` address; that domain
@@ -323,15 +323,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS competitor_posts_competitor_url_key
 ```
 
 Previously tracked issues, all resolved:
-- âœ… Dark mode spinners â€” `dark:border-amber-500` added to all 20 pages (PR #472, June 8)
-- âœ… Streak counts scheduled posts â€” `api/streak` now includes `scheduled` status + uses `scheduled_at` (PR #471, June 8)
-- âœ… Toast safe-area â€” `admin/white-label` and `hermes/campaigns/[id]` now use shared `<Toast>` component (PR #471, June 8)
+- ✅ Dark mode spinners — `dark:border-amber-500` added to all 20 pages (PR #472, June 8)
+- ✅ Streak counts scheduled posts — `api/streak` now includes `scheduled` status + uses `scheduled_at` (PR #471, June 8)
+- ✅ Toast safe-area — `admin/white-label` and `hermes/campaigns/[id]` now use shared `<Toast>` component (PR #471, June 8)
 
 ## Admin Tools (built Apr 20, 2026)
 
-- `GET /api/admin/rescue-scheduled` â€” shows count of posts stuck in 'scheduled' past their scheduled_at
-- `POST /api/admin/rescue-scheduled` â€” force-publishes all stuck posts via `fromInngest:true`, force-fails any that still error so they don't stay stuck forever
-- `GET /api/admin/post-diagnostics` â€” shows today's partial/failed posts with per-platform success/fail breakdown from `platform_post_ids`
+- `GET /api/admin/rescue-scheduled` — shows count of posts stuck in 'scheduled' past their scheduled_at
+- `POST /api/admin/rescue-scheduled` — force-publishes all stuck posts via `fromInngest:true`, force-fails any that still error so they don't stay stuck forever
+- `GET /api/admin/post-diagnostics` — shows today's partial/failed posts with per-platform success/fail breakdown from `platform_post_ids`
 
 Run rescue in browser console (must be logged in as socialmatehq@gmail.com):
 ```js
@@ -345,7 +345,7 @@ fetch('/api/admin/rescue-scheduled', {method:'POST'}).then(r=>r.json()).then(d=>
 Collected verbatim from the "Rules that follow" in each dated entry of
 `docs/history/claude-log-2026.md` (the entry title says where to read the story).
 
-**From: August 23, 2026 â€” Funnel instrumentation, and the pricing the August sweep missed (PRs #567â€“#569)**
+**From: August 23, 2026 — Funnel instrumentation, and the pricing the August sweep missed (PRs #567–#569)**
 
 - **A funnel step that is not in `FUNNEL_EVENTS` is not recorded.** `/api/track`
   validates against the same list and logs a warning on anything else, so a typo
@@ -354,10 +354,10 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   in this document were false today. That is the second time; the August sweep found
   nine.
 - **Derived arithmetic moves with the number it was derived from.** "One-twentieth of
-  the going rate", "$80/year = $4.58/month", `100 Ã— $20 Ã— 40%` â€” every one of these
+  the going rate", "$80/year = $4.58/month", `100 × $20 × 40%` — every one of these
   survived a price migration that updated the price beside it.
 
-**From: August 28â€“30, 2026 â€” The first paying customer, and the week the audits grew teeth (PRs #573â€“#582)**
+**From: August 28–30, 2026 — The first paying customer, and the week the audits grew teeth (PRs #573–#582)**
 
 - **Verify a "shipped" feature by exercising it, not by reading the changelog.**
   Five separate never-ran discoveries in three days. Every one had the same cause:
@@ -367,7 +367,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   false positives from an apostrophe inside a `//` comment. Both fixed; it now has
   tests.
 
-**From: August 30, 2026 â€” The day the onboarding turned out to save nothing (PRs #585â€“#595)**
+**From: August 30, 2026 — The day the onboarding turned out to save nothing (PRs #585–#595)**
 
 - **A dead code path hides every bug downstream of it.** #595 was completely
   inert while `handleFinish` never ran; #594 made it live within the hour.
@@ -380,38 +380,38 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Never quote an activation number that counts our own accounts.** Four of
   them exist. Use `lib/internal-accounts.ts`.
 
-**From: September 9-10, 2026 â€” The posting pipeline had never been audited, and neither had the marketing copy describing it (PRs #632-#638)**
+**From: September 9-10, 2026 — The posting pipeline had never been audited, and neither had the marketing copy describing it (PRs #632-#638)**
 
-- **A tracking call placed before the code that can fail measures attempts, not outcomes.** If an analytics event fires at the top of a handler instead of after the thing it's counting actually succeeds, it will look like a real number and be worthless. Put funnel events at the API layer, after the write succeeds â€” not in the client handler, and not scattered across every button that can reach that handler.
+- **A tracking call placed before the code that can fail measures attempts, not outcomes.** If an analytics event fires at the top of a handler instead of after the thing it's counting actually succeeds, it will look like a real number and be worthless. Put funnel events at the API layer, after the write succeeds — not in the client handler, and not scattered across every button that can reach that handler.
 - **Two implementations of the same action will drift, silently, forever.** `/api/posts/create`'s Post Now and `/api/posts/publish`'s direct path did the same thing for months with different side effects, and nothing ever compared them. If a feature can be triggered two ways, it should be one function called twice, not two functions that happen to agree today.
-- **"Marked done" in this file means grep it, not trust it.** The August repricing sweep, the LinkedIn launch, and the never-say-unlimited rule were all previously logged as complete and all had live violations months later. A changelog entry is a claim about the day it was written, not a live guarantee â€” re-verify with the literal string before quoting a "done" line from this file to a customer or an AI crawler.
+- **"Marked done" in this file means grep it, not trust it.** The August repricing sweep, the LinkedIn launch, and the never-say-unlimited rule were all previously logged as complete and all had live violations months later. A changelog entry is a claim about the day it was written, not a live guarantee — re-verify with the literal string before quoting a "done" line from this file to a customer or an AI crawler.
 - **"Never say unlimited" doesn't require the word "unlimited."** "No post cap," "no caps," "no post limits ever" are the identical claim and just as wrong. Grep the meaning, not the token.
 
-**From: September 10-11, 2026 â€” HERMES becomes a real paid feature, and the day the pricing page finally meant what it said (PRs #647-#652)**
+**From: September 10-11, 2026 — HERMES becomes a real paid feature, and the day the pricing page finally meant what it said (PRs #647-#652)**
 
-- **A pricing-page number with no backing code is a promise nobody is keeping â€” and it's not an all-or-nothing failure.** HERMES's `sendsPerDay` and `campaigns` caps were real and enforced from day one; `prospectsPerMonth` and `discoverRunsPerMonth` sat right next to them as pure copy for months. Half-enforced reads as trustworthy, which makes it more dangerous than a page that's obviously all talk.
-- **A quota shared across every customer needs a per-customer cap even when the vendor doesn't require one.** Nothing about Hunter.io's billing forces SocialMate to limit any single user â€” the vendor is happy to let one account burn the whole month's pool. The cap has to be imposed on this side, or one customer's usage becomes every other customer's outage.
+- **A pricing-page number with no backing code is a promise nobody is keeping — and it's not an all-or-nothing failure.** HERMES's `sendsPerDay` and `campaigns` caps were real and enforced from day one; `prospectsPerMonth` and `discoverRunsPerMonth` sat right next to them as pure copy for months. Half-enforced reads as trustworthy, which makes it more dangerous than a page that's obviously all talk.
+- **A quota shared across every customer needs a per-customer cap even when the vendor doesn't require one.** Nothing about Hunter.io's billing forces SocialMate to limit any single user — the vendor is happy to let one account burn the whole month's pool. The cap has to be imposed on this side, or one customer's usage becomes every other customer's outage.
 - **Onboarding and signup carry a performance tax no other route does: they are structurally always cold.** A returning user's fifth trip to `/dashboard` benefits from a warm cache and previously-downloaded JS; nobody's fifth trip to `/signup` exists. Bundle-size and layout-shift fixes on these two specific pages are worth disproportionately more than the identical fix anywhere else in the app, because every single visitor experiences them cold.
 
-**From: September 11-12, 2026 â€” Three more small drifts, and the media library's "zero rows since April" finally has a reason (PRs #658-#660)**
+**From: September 11-12, 2026 — Three more small drifts, and the media library's "zero rows since April" finally has a reason (PRs #658-#660)**
 
-- this is the fourth time in this project's history a table read "zero rows ever" and the reason turned out to be a discarded error on the write path (`bio_pages` on Sept 11, `notifications` on Aug 13, plus the nine-feature August sweep). "Confirmed applied" in this file has only ever meant the migration ran â€” it has never once meant the write path was verified. Treat a "zero rows" finding as an active bug report, not a shrug.
+- this is the fourth time in this project's history a table read "zero rows ever" and the reason turned out to be a discarded error on the write path (`bio_pages` on Sept 11, `notifications` on Aug 13, plus the nine-feature August sweep). "Confirmed applied" in this file has only ever meant the migration ran — it has never once meant the write path was verified. Treat a "zero rows" finding as an active bug report, not a shrug.
 
-**From: September 23, 2026 â€” TikTok real scheduling, then the first full Creator OS audit (PRs #661-680)**
+**From: September 23, 2026 — TikTok real scheduling, then the first full Creator OS audit (PRs #661-680)**
 
-- **Two competing implementations of the same duty will eventually both be wrong in different ways.** The scheduler race (#668) and the affiliate balance split (#673) were both "two things independently trying to be the one source of truth" â€” a second scheduler and a second balance column â€” and both had silently drifted from the real one. When two code paths do the same job, that is itself the bug, before either path's logic is even checked.
-- **A feature's own UI copy is a claim, and claims go stale exactly like code does.** `/schedules`' "apply to SOMA projects" sat there as a promise with no backing code for months (#680) â€” nobody file-searched for the thing the button was supposed to do because the copy sounded finished. Read a feature's stated capability as a test to run, not a description to trust.
+- **Two competing implementations of the same duty will eventually both be wrong in different ways.** The scheduler race (#668) and the affiliate balance split (#673) were both "two things independently trying to be the one source of truth" — a second scheduler and a second balance column — and both had silently drifted from the real one. When two code paths do the same job, that is itself the bug, before either path's logic is even checked.
+- **A feature's own UI copy is a claim, and claims go stale exactly like code does.** `/schedules`' "apply to SOMA projects" sat there as a promise with no backing code for months (#680) — nobody file-searched for the thing the button was supposed to do because the copy sounded finished. Read a feature's stated capability as a test to run, not a description to trust.
 - **Read the vendor's docs before shipping money-movement code, not after.** #679 asserted from memory that `on_behalf_of` moves Stripe's fee to the connected account. It does not; the destination-charges page says the platform balance is debited for fees, refunds and chargebacks. The bug it targeted was real (a "0% cut" feature where SocialMate pays ~2.9% + 30 cents per payment, which is about 33% of a $1 tip) and invisible by construction, since nothing errors. The fix was wrong and merged anyway. Payment semantics get verified against the docs page, quoted in the PR, or they do not ship.
 
-**From: September 24â€“26, 2026 â€” Turning user comments into fixes, and the week Discord turned out to be broken for everyone (PRs #681â€“#687)**
+**From: September 24–26, 2026 — Turning user comments into fixes, and the week Discord turned out to be broken for everyone (PRs #681–#687)**
 
 - **Never let a model decide anything the system already knows.** The date, the schedule and the price belong to code. The model writes the words.
 - **A job that swallows its failures looks exactly like a job that had nothing to do.** Throw, so the run reports it. Three weeks of empty calendar had no signal.
 - **A flow that is "already in the repo" but has never produced a production row has never been tested.** Before pointing users at it, check the external configuration (here: which Discord app, which redirect URIs, which token) and do one real end-to-end run. Same lesson as #679.
 - **A secret pasted into chat is burned; rotate it.** Never ask for one. Client IDs are public and fine to share.
-- **Keep Reddit replies to 2â€“4 sentences.** Detail goes in chat and in the feedback log, not the reply.
+- **Keep Reddit replies to 2–4 sentences.** Detail goes in chat and in the feedback log, not the reply.
 
-**From: October 14â€“15, 2026: The first outside publishers, and fixing what the data pointed at (PRs #695â€“#703)**
+**From: October 14–15, 2026: The first outside publishers, and fixing what the data pointed at (PRs #695–#703)**
 
 - **"Created in the last minute" is not "new account".** Email signups confirm minutes later. Use `isFirstSignIn()`.
 - **Capture where a visit starts, not where the form is.** Almost nobody lands on `/signup`.
@@ -419,7 +419,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Fuzz anything that rewrites user text.** The splitter's first sentence regex silently dropped whatever it could not match, and only random input showed it.
 - **A `useCallback` with no dependencies freezes what it read on the first render.** Treat that lint warning as a bug report.
 
-**From: October 15, 2026 (evening): the TikTok audit went back in, and what the first logged-out crawl found (PRs #704â€“#714)**
+**From: October 15, 2026 (evening): the TikTok audit went back in, and what the first logged-out crawl found (PRs #704–#714)**
 
 - **Never put a `loading.tsx` above a route that calls `notFound()`.** The stream starts with a 200 before the 404 is known.
 - **Derive lists of what exists; never hand-maintain them.** 38 phantom posts came from one hand-kept slug list.
@@ -427,25 +427,25 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Blog posts are claims, and they drift faster than code.** The Sept 10 sweep fixed the site; this one still found Instagram claims and a free cap five times too low in the pages AI crawlers read most. Re-scan the blog after any pricing or platform change.
 - **GitHub can report a false conflict when one PR moves a file another edits.** `git merge-tree` shows whether it is real; merging main into the branch clears it.
 
-**From: October 16â€“22, 2026: partners, the HQ page, and posts that went out late or not at all (PRs #715â€“#736)**
+**From: October 16–22, 2026: partners, the HQ page, and posts that went out late or not at all (PRs #715–#736)**
 
 - **Every path that makes a post scheduled queues a `post/scheduled` event.** The GitHub sweep is a 3 to 5 hour backstop, not a schedule. Don't fix lateness with a sub-hourly cron; the Inngest budget can't take it.
 - **The same fact in two tables, again.** The partner program was two programs that never met. Check for a second table before trusting the first.
 
-**From: October 23, 2026: TikTok approves public posting (PRs #737â€“#741)**
+**From: October 23, 2026: TikTok approves public posting (PRs #737–#741)**
 
 - **An approval email is not proof.** Make one real public post before telling 48 people it works.
 - **When one request sends a value and another writes the row, both need it.** #738 was the disclosure reaching TikTok in init-upload and never reaching confirm-upload.
 - **A database edit to a cached page isn't live until it's refreshed.** Edit, call `/api/admin/revalidate`, confirm with curl, then IndexNow.
 
-**From: October 24â€“29, 2026: SOMA rebuilt, campaigns and go-live alerts, and pages for what people ask AI (PRs #742â€“#761)**
+**From: October 24–29, 2026: SOMA rebuilt, campaigns and go-live alerts, and pages for what people ask AI (PRs #742–#761)**
 
 - **Find out what people ask AI, then give them a page that answers it.** The `/for/*` pages are where ChatGPT signups land. Add an audience as an entry in `lib/audiences.ts`, never as a new folder (a folder wins over the dynamic route).
 - **One price, one constant.** #743 was a label and a charge that drifted for six months. The route and the UI import the same number.
 - **A setting the UI saves is a promise.** SOMA's Auto-Collect toggle and the dashboard mode toggle both wrote values nothing read.
 - **A model may write the words, never the links or prices.** Campaign rewording keeps a version only if it has every link and price the message had.
 
-**From: October 30 to November 1, 2026: Buffer page corrected, OnlyFans and Patreon pages, and team members could not post (PRs #763â€“#767)**
+**From: October 30 to November 1, 2026: Buffer page corrected, OnlyFans and Patreon pages, and team members could not post (PRs #763–#767)**
 
 - **Accounts belong to the workspace owner, not to the author.** Never pass `post.user_id` to a publisher; pass `accountScopeFor(...).ownerId`. A post's `user_id` says who wrote it.
 - **A paid gate in front of a queue that a free feature fills is a dead end.** Free sells 2 seats and the Editor role. The approval queue was Pro-only, and everything an Editor sent went into it.
@@ -549,7 +549,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A page that reads the request renders on every visit.** Awaiting
   `searchParams` (or `cookies()`, `headers()`) makes a page dynamic, and its
   `revalidate` does nothing. The homepage did this from March to Nov 20. The
-  build's route table says which: Æ’ renders per request, â—‹ and â— are cached.
+  build's route table says which: ƒ renders per request, ○ and ● are cached.
 - **The proxy is billed for every request it matches.** It ran 8.1K times in a
   window where every function together ran about 4.5K. Its matcher covers
   pages only; API routes check their own session.
@@ -665,7 +665,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   the same thing in comparison pages, audience answers, locale files in eight
   other languages and database blog posts. Grep the meaning in `app`, `lib`,
   `messages` and `blog_posts`, in every language, before calling it done.
-- **A list of items is read as one claim.** "7 platforms Â· 15+ AI tools Â· Free
+- **A list of items is read as one claim.** "7 platforms · 15+ AI tools · Free
   forever" says all seven are free even though no single phrase does.
   `scripts/test-free-platform-claims.mjs` reads a whole sentence, so it sees
   these; it cannot see a card headed "Free" over a "7 platforms" list item.
@@ -1388,7 +1388,7 @@ someone has to remember.
 - **Not checked:** BreadcrumbList. Two pages carry one, nested under their
   WebPage as `breadcrumb` (`/glossary`, `/grants`), which the by-type count
   above never shows (it counts top-level types only). Blog posts have none, and
-  their visible trail is "Blog â†’ category" with the category a label, not a
+  their visible trail is "Blog → category" with the category a label, not a
   link, so markup would describe a trail the page does not show; add one only
   with a real trail. A page's share text and `og:url` are read since #884.
 
@@ -1734,7 +1734,7 @@ signed-out visits aren't stored, so they aren't proven to be Android).
   agent (Pixel 8): Google answered at a web address, not the app's link.
   Google signed the browser's own Google account (the admin) in silently, and
   `http://localhost:3111` isn't an allowed redirect, so Supabase fell back to
-  the Site URL (`https://socialmate.studio/?code=â€¦`). No account was created
+  the Site URL (`https://socialmate.studio/?code=…`). No account was created
   and no session started.
 
 **Nov 29: email links that work in any browser (#866, #867).** Joshua: "Yes,
@@ -1769,7 +1769,7 @@ set it up", then "Signed in, all three".
     Google-review login (`/auth/v1/recover`, as `/forgot-password` sends it)
     returned 200. Resend's log shows it Delivered from
     `"SocialMate" <noreply@socialmate.studio>`, and its button carries the
-    `/auth/confirm?token_hash=â€¦&type=recovery` link, not `/auth/v1/verify`.
+    `/auth/confirm?token_hash=…&type=recovery` link, not `/auth/v1/verify`.
   - Auth email now counts toward Resend's free 100 a day, which is why
     `BULK_EMAIL_DAILY_CAP` defaults to 70.
 - Also fixed: the callback and the login page sent a signed-in person to
@@ -2496,12 +2496,12 @@ which compose uses) room for the phone menu button, which covered the start of
 the title on about 37 pages. Checked live after it deployed (13:29 UTC): all
 five render, each server HTML carries its title, no console errors. #822:
 - **/tiktok/studio** (49 on phones, 37 visits in 7 days, the busiest app page
-  there) showed a full-screen "Checking TikTok connectionâ€¦" spinner until
+  there) showed a full-screen "Checking TikTok connection…" spinner until
   TikTok answered creator_info, about 1.5 s into a desktop load. The server
   page now also reads whether a TikTok row exists in `connected_accounts`
   (`initialConnected`), so the first HTML is the studio or the connect screen;
   only the account name in the header waits for TikTok, and the post form says
-  "Checking your TikTok accountâ€¦" until it has answered. TikTok's answer still
+  "Checking your TikTok account…" until it has answered. TikTok's answer still
   wins if it disagrees.
 - **/settings** renders per request (`app/settings/layout.tsx`), so it arrives
   as the real page with the `?tab=` tab open; its sign-in gate is gone (it
@@ -2579,7 +2579,7 @@ TikTok-only people).**
 - Onboarding: someone who connected only TikTok was given a text starter at
   step 4 that could only become a draft, then sent to Compose to open it,
   where nothing they had connected could take it. Step 4 now says their first
-  TikTok is a video, and step 5's main button is "Make Your First TikTok â†’"
+  TikTok is a video, and step 5's main button is "Make Your First TikTok →"
   to `/tiktok/studio?from=onboarding` (`tiktok_studio_opened` with `via:
   onboarding`).
 
@@ -2861,7 +2861,7 @@ of the video on purpose: they save but don't publish yet.
   `/tools/character-counter`, press "Schedule this post", sign up with a fresh
   email, check onboarding step 4 shows that text; then, signed in, press it again
   and check Compose opens with it.
-- Test team posting with an owner on Free plus an Editor (#767â€“#769): the owner
+- Test team posting with an owner on Free plus an Editor (#767–#769): the owner
   opens the Editor's draft from Drafts, edits, saves, schedules it, and the
   original leaves Drafts.
 - Try the Bluesky domain helper with a real handle (its two lookups could not be
@@ -2912,7 +2912,7 @@ signups since Oct 15. Earlier measurements (Aug 30, Oct 14, Oct 23) are in the
 dated entries; always exclude `lib/internal-accounts.ts`.
 
 **First paying customer.** A Pro Annual subscriber (identity in local memory and
-the Aug 28â€“30 entry of the history log), Aug 29,
+the Aug 28–30 entry of the history log), Aug 29,
 cancelled 68 minutes in after the plan bug (#579). Apology and 2,000 credits sent;
 their complaints are all fixed (Sept 11). Do not re-litigate the refund.
 
@@ -2947,15 +2947,15 @@ Moved to `docs/soma-content.md`.
 
 ## Coding Rules
 
-- **Always consider infrastructure cost** â€” if it hits an external API, it needs quota gating
-- **Use prebuilt/existing patterns** â€” don't reinvent. Reuse existing auth, RLS, Inngest, Stripe patterns already in the codebase
-- **Token efficiency matters** â€” run focused, targeted tasks. Use plan mode (Shift+Tab) for complex multi-file work before writing code
-- **Mobile first** â€” always check iPhone notch, touch targets (44Ã—44px min), safe area insets
-- **No hardcoded wrong numbers** â€” check the Stripe price IDs in the "Stripe Live Price IDs" table below before touching payment code
-- **Don't break what works** â€” UI/UX must flow cleanly. If unsure, ask before touching working flows
+- **Always consider infrastructure cost** — if it hits an external API, it needs quota gating
+- **Use prebuilt/existing patterns** — don't reinvent. Reuse existing auth, RLS, Inngest, Stripe patterns already in the codebase
+- **Token efficiency matters** — run focused, targeted tasks. Use plan mode (Shift+Tab) for complex multi-file work before writing code
+- **Mobile first** — always check iPhone notch, touch targets (44×44px min), safe area insets
+- **No hardcoded wrong numbers** — check the Stripe price IDs in the "Stripe Live Price IDs" table below before touching payment code
+- **Don't break what works** — UI/UX must flow cleanly. If unsure, ask before touching working flows
 - **Commit frequently** with descriptive messages
-- **One branch + one PR per fix** â€” never accumulate changes from multiple fixes onto one branch
-- **Always open a PR after pushing** â€” push + PR is one step, always provide the direct PR link
+- **One branch + one PR per fix** — never accumulate changes from multiple fixes onto one branch
+- **Always open a PR after pushing** — push + PR is one step, always provide the direct PR link
 - **Never discard a Supabase error.** `const { data } = await ...` is how nine
   shipped features silently did nothing for months. Destructure `error` and log it
 - **Run `python scripts/audit-schema-drift.py`** before shipping anything that
@@ -2967,7 +2967,7 @@ Moved to `docs/soma-content.md`.
 
 ## Stripe Live Price IDs (DO NOT GUESS THESE)
 
-**Current (created Aug 12, 2026 â€” use these):**
+**Current (created Aug 12, 2026 — use these):**
 
 | Product | Price ID | Amount |
 |---|---|---|
@@ -2976,7 +2976,7 @@ Moved to `docs/soma-content.md`.
 | Pro Annual | price_1U3jSJ7OMwDowUuUO3utSP0R | $80.00/yr |
 | Agency Annual | price_1U3jSJ7OMwDowUuUTMLaC9Fu | $290.00/yr |
 
-**Legacy (retired from checkout, still mapped in the webhook â€” do not delete):**
+**Legacy (retired from checkout, still mapped in the webhook — do not delete):**
 
 | Product | Price ID | Amount |
 |---|---|---|
@@ -3029,11 +3029,11 @@ pack ($1.99, Nov 28) is one more, and it has no Price ID at all:
 
 ## What NOT to Touch Without Asking
 
-- Stripe webhook handler â€” live payments depend on it. The intentional additions are the coupon affiliate commission block (April 2026) and, okayed by Joshua on Nov 20, 2026, `logIfRejected` on its two emails and the `/studio-stax` refresh when a listing goes live (#824), and, okayed on Nov 28, 2026, the TikTok pack block (#854). Don't touch the rest without his OK by name
-- RLS policies â€” they're in place for security, don't remove or bypass
-- Inngest publish jobs â€” idempotency guards are critical, don't remove them. The deleted-post skip in `publishScheduledPost` (Nov 20, 2026) was okayed by Joshua by name, and so was the TikTok pack give-back in the scheduled TikTok send's failure step (Nov 28, 2026, #854)
-- The three-pool credit system logic â€” complex, tested, working. As of July 26, 2026 (PR #535) deduction is atomic via the `deduct_ai_credits` / `refund_ai_credits` Postgres RPCs (`lib/ai-credits.ts`); keep the pool/preference math in sync with the RPC if you ever change either
-- Any env vars â€” don't suggest hardcoding these
+- Stripe webhook handler — live payments depend on it. The intentional additions are the coupon affiliate commission block (April 2026) and, okayed by Joshua on Nov 20, 2026, `logIfRejected` on its two emails and the `/studio-stax` refresh when a listing goes live (#824), and, okayed on Nov 28, 2026, the TikTok pack block (#854). Don't touch the rest without his OK by name
+- RLS policies — they're in place for security, don't remove or bypass
+- Inngest publish jobs — idempotency guards are critical, don't remove them. The deleted-post skip in `publishScheduledPost` (Nov 20, 2026) was okayed by Joshua by name, and so was the TikTok pack give-back in the scheduled TikTok send's failure step (Nov 28, 2026, #854)
+- The three-pool credit system logic — complex, tested, working. As of July 26, 2026 (PR #535) deduction is atomic via the `deduct_ai_credits` / `refund_ai_credits` Postgres RPCs (`lib/ai-credits.ts`); keep the pool/preference math in sync with the RPC if you ever change either
+- Any env vars — don't suggest hardcoding these
 
 ---
 
@@ -3045,6 +3045,6 @@ Joshua works tree service by day (he left the Walmart deli in June 2026) and bui
 2. Can we use a free tier, prebuilt solution, or existing pattern instead?
 3. Does this break anything that's already working?
 
-He's not building features for features' sake. He's building toward 2,000â€“4,000 paying Pro users and $10kâ€“$20k MRR in 12 months. Every task should move the needle on stability, growth, or user trust.
+He's not building features for features' sake. He's building toward 2,000–4,000 paying Pro users and $10k–$20k MRR in 12 months. Every task should move the needle on stability, growth, or user trust.
 
 **Goal: Power to the people. Build the door.**
