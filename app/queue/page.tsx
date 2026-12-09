@@ -498,6 +498,7 @@ function QueueInner() {
           platforms:   post.platforms,
           workspaceId: post.workspace_id,
           tags:        post.tags?.length > 0 ? post.tags : undefined,
+          mediaUrls:   post.media_urls ?? undefined,
         }),
       })
       if (res.ok) {

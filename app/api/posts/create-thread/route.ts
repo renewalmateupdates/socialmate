@@ -16,6 +16,7 @@ import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnecte
 import { getSignedInUser } from '@/lib/mfa'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { canPostToX, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
+import { postMediaUrls } from '@/lib/publish/post-inputs'
 
 // Real sequential thread publishing -- Post Now only. Thread Builder used to
 // submit each part as an independent scheduled post 30 seconds apart via
@@ -178,6 +179,10 @@ export async function POST(request: NextRequest) {
     const chains: Record<string, ChainState> = {}
     for (const p of threadPlatforms) chains[p] = { broken: false }
 
+    // The first part carries the media: files only, not a photo's credit line.
+    const files = postMediaUrls(mediaUrls)
+    const firstPartMedia = files.length > 0 ? files : undefined
+
     const partRows: Array<{ id: string; status: string }> = []
     let anyPublished = false
 
@@ -194,7 +199,7 @@ export async function POST(request: NextRequest) {
           if (platform === 'bluesky') {
             const ref = await publishToBluesky(
               accountOwnerId, content, accountWorkspaceId, selectedAccountIds?.['bluesky'],
-              i === 0 ? mediaUrls : undefined,
+              i === 0 ? firstPartMedia : undefined,
               chain.blueskyParent ? { root: chain.blueskyRoot!, parent: chain.blueskyParent } : undefined,
             )
             if (!chain.blueskyRoot) chain.blueskyRoot = ref
@@ -203,7 +208,7 @@ export async function POST(request: NextRequest) {
           } else if (platform === 'mastodon') {
             const id = await publishToMastodon(
               accountOwnerId, content, accountWorkspaceId, selectedAccountIds?.['mastodon'],
-              i === 0 ? mediaUrls : undefined,
+              i === 0 ? firstPartMedia : undefined,
               chain.parentId,
             )
             chain.parentId = id
@@ -211,7 +216,7 @@ export async function POST(request: NextRequest) {
           } else if (platform === 'twitter') {
             const id = await publishToTwitter(
               accountOwnerId, content, accountWorkspaceId, selectedAccountIds?.['twitter'],
-              i === 0 ? mediaUrls : undefined,
+              i === 0 ? firstPartMedia : undefined,
               chain.parentId,
             )
             chain.parentId = id
@@ -227,7 +232,7 @@ export async function POST(request: NextRequest) {
       const status = succeededCount === 0 ? 'failed' : succeededCount === threadPlatforms.length ? 'published' : 'partial'
       if (succeededCount > 0) anyPublished = true
 
-      const { data: row } = await getSupabaseAdmin()
+      const { data: row, error: rowError } = await getSupabaseAdmin()
         .from('posts')
         .insert({
           user_id:            user.id,
@@ -240,10 +245,13 @@ export async function POST(request: NextRequest) {
           platform_errors:    Object.keys(platformErrors).length > 0 ? platformErrors : undefined,
           thread_index:       i,
           thread_length:      cleanParts.length,
+          // Retry sends the saved media, as for any post.
+          ...(i === 0 && files.length > 0 && { media_urls: mediaUrls }),
         })
         .select('id, status')
         .single()
 
+      if (rowError) console.warn('[create-thread] part not saved:', rowError.message)
       if (row) partRows.push(row)
     }
 

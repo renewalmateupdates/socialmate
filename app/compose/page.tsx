@@ -29,6 +29,8 @@ import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-post
 import { listPlatformNames, missingConnections, platformDisplayName } from '@/lib/connected-platforms'
 import YouTubeVisibility from '@/components/YouTubeVisibility'
 import { DEFAULT_YOUTUBE_PRIVACY, youtubeDetailsOf, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
+import { postMediaUrls, withoutMediaFile } from '@/lib/publish/post-inputs'
+import { isVideoUrl } from '@/lib/publish/video'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
   if (!hasPlatformIcon(id)) return <Globe size={size} className={className} strokeWidth={1.75} />
@@ -352,6 +354,8 @@ function ComposeInner() {
   // Media attachments
   type MediaItem = { file: File; preview: string; url?: string; type: 'image' | 'video'; uploading: boolean }
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
+  // What a reopened post already had attached, as stored (an Unsplash photo is
+  // followed by its credit line). It goes out with this post, until removed.
   const [draftMediaUrls, setDraftMediaUrls] = useState<string[] | null>(null)
   // Pre-attached media handed off from elsewhere via ?media=<url> (Creator
   // Studio's "Schedule this video") -- already uploaded, so it skips the
@@ -653,7 +657,7 @@ function ComposeInner() {
             setPollDuration(poll.duration)
             setShowPollPanel(true)
           }
-          if (draft.media_urls?.length > 0) setDraftMediaUrls(draft.media_urls)
+          setDraftMediaUrls(draft.media_urls?.length > 0 ? draft.media_urls : null)
           setCurrentDraftId(draftId)
           const isFailed = draft.status === 'failed'
           setTemplateBanner(isFailed
@@ -1358,7 +1362,7 @@ function ComposeInner() {
           platforms: selectedPlatforms,
           workspaceId: activeWorkspace?.id,
           selectedAccountIds,
-          mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
+          mediaUrls: attachedMediaUrls.length > 0 ? attachedMediaUrls : undefined,
         }),
       })
       const data = await res.json()
@@ -1507,7 +1511,7 @@ function ComposeInner() {
             destinations: selectedDestinations,
             workspaceId: activeWorkspace?.id,
             selectedAccountIds,
-            mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
+            mediaUrls: attachedMediaUrls.length > 0 ? attachedMediaUrls : undefined,
             ab_test_id: abTestId,
             ab_variant: 'a',
             youtubePrivacy,
@@ -1526,7 +1530,7 @@ function ComposeInner() {
             workspaceId: activeWorkspace?.id,
             selectedAccountIds,
             // The same picture or video: the B version used to go out without it.
-            mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
+            mediaUrls: attachedMediaUrls.length > 0 ? attachedMediaUrls : undefined,
             ab_test_id: abTestId,
             ab_variant: 'b',
             youtubePrivacy,
@@ -1594,7 +1598,7 @@ function ComposeInner() {
           draftId: currentDraftId || undefined,
           workspaceId: activeWorkspace?.id,
           selectedAccountIds,
-          mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
+          mediaUrls: attachedMediaUrls.length > 0 ? attachedMediaUrls : undefined,
           isRecurring: scheduledAt ? isRecurring : false,
           recurrenceRule: scheduledAt && isRecurring ? recurrenceRule : undefined,
           recurrenceEndDate: scheduledAt && isRecurring && recurrenceEndDate ? recurrenceEndDate : undefined,
@@ -1669,7 +1673,8 @@ function ComposeInner() {
           scheduledAt,
           // Attached images went nowhere: this body never carried them, so an
           // approved post published without the picture the editor added.
-          mediaUrls: uploadedMediaUrls.length > 0 ? uploadedMediaUrls : undefined,
+          // The whole list, so removing one from a saved draft sticks.
+          mediaUrls: attachedMediaUrls,
           youtubePrivacy,
           youtubeTitle: youtubeTitleText,
           youtubeMadeForKids,
@@ -1695,6 +1700,8 @@ function ComposeInner() {
 
   const handleSaveDraft = async () => {
     if (!content.trim()) return
+    // A file still uploading has no address yet, so the draft would be saved without it.
+    if (mediaStillUploading) { showToast('Your file is still uploading. Save again when it finishes.', 'info'); return }
     setSaving(true)
     try {
       const res = await fetch('/api/posts/draft', {
@@ -1705,6 +1712,7 @@ function ComposeInner() {
           platforms: selectedPlatforms,
           postId: currentDraftId,
           workspaceId: activeWorkspace?.id,
+          mediaUrls: attachedMediaUrls,
           tags: postTags.length > 0 ? postTags : undefined,
           poll_data: pollData || undefined,
           youtubePrivacy,
@@ -1730,10 +1738,21 @@ function ComposeInner() {
     await attachFiles(files)
   }
 
+  // What goes out with this post: what a reopened post already had, then new
+  // uploads, then a video handed over by ?media=. Only the uploads used to be
+  // sent, so scheduling a saved draft lost its picture (Dec 5, 2026).
+  const keptFiles = postMediaUrls(draftMediaUrls)
+  const attachedMediaUrls = Array.from(new Set([
+    ...(draftMediaUrls ?? []),
+    ...mediaItems.filter(m => m.url).map(m => m.url!),
+    ...externalMediaUrls,
+  ]))
+  const attachedCount = keptFiles.length + mediaItems.length + externalMediaUrls.length
+
   /** Uploads and attaches files; returns how many made it. Used by the file picker and the tool image. */
   const attachFiles = async (files: File[]): Promise<number> => {
     const MAX_FILES = 4
-    const slots     = MAX_FILES - mediaItems.length
+    const slots     = MAX_FILES - attachedCount
     if (slots <= 0) return 0
     const toAdd = files.slice(0, slots)
     let attached = 0
@@ -1805,19 +1824,22 @@ function ComposeInner() {
     })
   }
 
+  // Everything attached, wherever it came from. Also run once a post goes out,
+  // so the next one written here doesn't carry its media.
   const clearMedia = () => {
     mediaItems.forEach(m => { if (m.preview) URL.revokeObjectURL(m.preview) })
     setMediaItems([])
+    setDraftMediaUrls(null)
+    setExternalMediaUrls([])
   }
 
-  const uploadedMediaUrls = [...mediaItems.filter(m => m.url).map(m => m.url!), ...externalMediaUrls]
   const mediaStillUploading = mediaItems.some(m => m.uploading)
 
   // X, LinkedIn and Bluesky process a video before it shows, and a publish
   // only waits so long (lib/publish/video.ts). Say so before they post, so a
   // Retry button on one of them later isn't a surprise.
   const hasVideo = mediaItems.some(m => m.type === 'video')
-    || externalMediaUrls.some(u => /\.(mp4|mov|avi|webm)$/i.test(u.split('?')[0]))
+    || [...keptFiles, ...externalMediaUrls].some(isVideoUrl)
   const videoProcessedOn = hasVideo
     ? selectedPlatforms.filter(id => VIDEO_PROCESSED_ON[id]).map(id => VIDEO_PROCESSED_ON[id])
     : []
@@ -1948,7 +1970,7 @@ function ComposeInner() {
                 <button
                   type="button"
                   onClick={() => attachToolImage(toolImage, 'asked')}
-                  disabled={mediaItems.length >= 4}
+                  disabled={attachedCount >= 4}
                   className="min-h-[44px] px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors disabled:opacity-40">
                   Attach
                 </button>
@@ -2330,8 +2352,7 @@ function ComposeInner() {
                 </div>
               )}
 
-              {selectedPlatforms.includes('instagram') &&
-                mediaItems.length + externalMediaUrls.length + (draftMediaUrls?.filter(u => u.startsWith('http')).length ?? 0) === 0 && (
+              {selectedPlatforms.includes('instagram') && attachedCount === 0 && (
                 <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
                   <p className="text-xs font-semibold text-amber-700">
                     Instagram needs a photo (JPG) or a video. Add one, or the other platforms will post and Instagram will be skipped.
@@ -2683,8 +2704,26 @@ function ComposeInner() {
 
                 {/* MEDIA ATTACHMENTS */}
                 <div className="mt-3 pt-3 border-t border-gray-50 dark:border-gray-800">
-                  {mediaItems.length > 0 && (
+                  {(keptFiles.length > 0 || mediaItems.length > 0) && (
                     <div className="flex flex-wrap gap-2 mb-3">
+                      {keptFiles.map(url => (
+                        <div key={url} className="relative w-20 h-20 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
+                          {isVideoUrl(url)
+                            ? <Film className="w-6 h-6 text-gray-400" strokeWidth={1.5} />
+                            // eslint-disable-next-line @next/next/no-img-element -- stored media, already uploaded
+                            : <img src={url} className="w-full h-full object-cover" alt="Attached to this post" />}
+                          <button
+                            type="button"
+                            onClick={() => setDraftMediaUrls(prev => withoutMediaFile(prev ?? [], url))}
+                            aria-label="Remove attachment"
+                            className="absolute top-0.5 right-0.5 w-6 h-6 bg-black/70 text-white rounded-full text-xs flex items-center justify-center font-bold">
+                            ×
+                          </button>
+                          <div className="absolute bottom-0 left-0 right-0 bg-black/50 px-1 py-0.5">
+                            <p className="text-[9px] text-white truncate">Saved</p>
+                          </div>
+                        </div>
+                      ))}
                       {mediaItems.map((item, idx) => (
                         <div key={idx} className="relative group w-20 h-20 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
                           {item.type === 'image' && item.preview ? (
@@ -2707,7 +2746,8 @@ function ComposeInner() {
                           <button
                             type="button"
                             onClick={() => removeMediaItem(item.preview, item.file)}
-                            className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/70 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center font-bold">
+                            aria-label="Remove attachment"
+                            className="absolute top-0.5 right-0.5 w-6 h-6 bg-black/70 text-white rounded-full text-xs flex items-center justify-center font-bold">
                             ×
                           </button>
                           <div className="absolute bottom-0 left-0 right-0 bg-black/50 px-1 py-0.5">
@@ -2722,12 +2762,12 @@ function ComposeInner() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      disabled={mediaItems.length >= 4}
+                      disabled={attachedCount >= 4}
                       className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 min-h-[44px] border border-gray-200 dark:border-gray-700 rounded-xl hover:border-gray-400 dark:hover:border-gray-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                       <Paperclip size={13} strokeWidth={2} />
-                      {mediaItems.length === 0 ? 'Attach image / video' : `${mediaItems.length}/4 attached`}
+                      {attachedCount === 0 ? 'Attach image / video' : `${attachedCount}/4 attached`}
                     </button>
-                    {mediaItems.length > 0 && (
+                    {attachedCount > 0 && (
                       <button
                         type="button"
                         onClick={clearMedia}
@@ -2754,13 +2794,8 @@ function ComposeInner() {
                     </p>
                   )}
 
-                  {/* SOMA Unsplash image preview — shown when editing a SOMA post with an attached image */}
-                  {draftMediaUrls && draftMediaUrls.length > 0 && draftMediaUrls[0]?.startsWith('http') && (
-                    <div className="mt-3 pt-3 border-t border-gray-50 dark:border-gray-800">
-                      <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1.5">Attached image (from SOMA)</p>
-                      <UnsplashCredit mediaUrls={draftMediaUrls} size="md" />
-                    </div>
-                  )}
+                  {/* An Unsplash photo (SOMA, campaigns) keeps its credit, as their terms ask */}
+                  <UnsplashCredit mediaUrls={draftMediaUrls} creditOnly />
 
                   {/* Video handed off from Creator Studio via ?media= */}
                   {externalMediaUrls.length > 0 && (

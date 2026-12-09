@@ -19,6 +19,14 @@ export function postMediaUrls(mediaUrls: unknown): string[] {
     : []
 }
 
+/** A saved media list without one file, and without the "Photo by" line that credits it. */
+export function withoutMediaFile(mediaUrls: string[], file: string): string[] {
+  const at = mediaUrls.indexOf(file)
+  if (at < 0) return mediaUrls
+  const credit = mediaUrls[at + 1]?.startsWith('Photo by') ? 1 : 0
+  return [...mediaUrls.slice(0, at), ...mediaUrls.slice(at + 1 + credit)]
+}
+
 type PostForOptions = {
   platforms?: string[] | null
   metadata?: unknown

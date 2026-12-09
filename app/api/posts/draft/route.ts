@@ -37,7 +37,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { content, platforms, postId, status: requestedStatus, scheduledAt, tags, poll_data, mediaUrls } = body
     const workspaceId = realWorkspaceId(body.workspaceId)
-    const media: string[] = Array.isArray(mediaUrls) ? mediaUrls.filter((u: unknown) => typeof u === 'string') : []
+    // Compose sends everything attached, so an empty list means it was removed.
+    // A caller that sends nothing leaves a saved post's media as it was.
+    const media: string[] | null = Array.isArray(mediaUrls) ? mediaUrls.filter((u: unknown) => typeof u === 'string') : null
 
     // Only allow 'draft' or 'pending_approval' as valid statuses via this route
     const allowedStatuses = ['draft', 'pending_approval']
@@ -59,11 +61,11 @@ export async function POST(request: NextRequest) {
         tags: Array.isArray(tags) && tags.length > 0 ? tags : null,
         poll_data: poll_data || null,
       }
+      if (media) updateData.media_urls = media
       if (insertStatus === 'pending_approval') {
         updateData.status = 'pending_approval'
         updateData.approval_status = 'pending'
         if (scheduledAt) updateData.scheduled_at = scheduledAt
-        if (media.length > 0) updateData.media_urls = media
       }
       // The author edits through RLS as before. The workspace owner or an admin
       // may also save a teammate's draft (Compose opens those now); RLS only
@@ -211,10 +213,11 @@ export async function POST(request: NextRequest) {
     }
     const youtubeMetadata = youtubeDetailsInto(metadataWithYouTubePrivacy(null, platforms, body.youtubePrivacy), body)
     if (youtubeMetadata) insertPayload.metadata = youtubeMetadata
+    // A plain draft kept no media before Dec 5, 2026.
+    if (media?.length) insertPayload.media_urls = media
     if (insertStatus === 'pending_approval') {
       insertPayload.approval_status = 'pending'
       if (scheduledAt) insertPayload.scheduled_at = scheduledAt
-      if (media.length > 0) insertPayload.media_urls = media
     }
 
     const { data: post, error } = await supabase
