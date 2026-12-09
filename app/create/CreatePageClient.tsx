@@ -1190,7 +1190,7 @@ export default function CreatePageClient() {
                         </button>
                         <button
                           onClick={captureThumbnail}
-                          disabled={!videoRef.current || videoDuration === 0}
+                          disabled={videoDuration === 0}
                           className="px-5 py-2.5 rounded-xl border border-gray-700 text-gray-300 font-semibold text-sm hover:border-amber-500/40 hover:text-amber-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                           title="Capture current frame as PNG thumbnail"
                         >
@@ -1362,7 +1362,7 @@ export default function CreatePageClient() {
                 </button>
                 <button
                   onClick={captureThumbnail}
-                  disabled={!videoRef.current || videoDuration === 0}
+                  disabled={videoDuration === 0}
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-700 text-gray-300 font-semibold text-sm hover:border-amber-500/40 hover:text-amber-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Camera size={13} strokeWidth={2} className="inline align-text-bottom mr-1.5" />Capture Thumbnail

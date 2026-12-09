@@ -291,7 +291,9 @@ export default function LinkInBio() {
     ? `https://${customDomain}`
     : `https://${PUBLIC_BASE}/${slug}`
 
-  const PreviewPanel = () => (
+  // Called as a function, not mounted as {renderPreviewPanel()}: a component defined inside
+  // another is a new type every render, so React would rebuild the preview each time.
+  const renderPreviewPanel = () => (
     <div className="space-y-4">
       <div className="bg-surface border border-theme rounded-2xl p-4">
         <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">Live Preview</p>
@@ -442,7 +444,7 @@ export default function LinkInBio() {
           {/* MOBILE PREVIEW */}
           {showPreview && (
             <div className="lg:hidden mb-6">
-              <PreviewPanel />
+              {renderPreviewPanel()}
             </div>
           )}
 
@@ -960,7 +962,7 @@ export default function LinkInBio() {
             {/* DESKTOP PREVIEW */}
             <div className="hidden lg:block">
               <div className="sticky top-6">
-                <PreviewPanel />
+                {renderPreviewPanel()}
               </div>
             </div>
           </div>

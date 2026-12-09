@@ -1850,20 +1850,23 @@ function ComposeInner() {
   const leaveStateRef = useRef({ hasContent: false, selected: 0, selectable: 0, blocker: '' })
   const composeLeftRef = useRef(false)
   const publishedThisVisitRef = useRef(false)
-  leaveStateRef.current = {
-    hasContent: content.trim().length > 0,
-    selected: selectedPlatforms.length,
-    selectable: selectableConnected.length,
-    blocker:
-      !content.trim() ? 'no_content'
-      : selectedPlatforms.length === 0 ? (selectableConnected.length === 0 ? 'nothing_connected_to_post_to' : 'no_platform_selected')
-      : charOver ? 'over_limit'
-      : scheduleError ? 'schedule_error'
-      : unconnectedSelected.length > 0 ? 'not_connected'
-      : missingDestinations.length > 0 ? 'missing_destination'
-      : mediaStillUploading ? 'media_uploading'
-      : '',
-  }
+  // Written after each render, read by the leave handler (refs aren't set during render).
+  useEffect(() => {
+    leaveStateRef.current = {
+      hasContent: content.trim().length > 0,
+      selected: selectedPlatforms.length,
+      selectable: selectableConnected.length,
+      blocker:
+        !content.trim() ? 'no_content'
+        : selectedPlatforms.length === 0 ? (selectableConnected.length === 0 ? 'nothing_connected_to_post_to' : 'no_platform_selected')
+        : charOver ? 'over_limit'
+        : scheduleError ? 'schedule_error'
+        : unconnectedSelected.length > 0 ? 'not_connected'
+        : missingDestinations.length > 0 ? 'missing_destination'
+        : mediaStillUploading ? 'media_uploading'
+        : '',
+    }
+  })
   useEffect(() => {
     const sendLeft = () => {
       if (composeLeftRef.current || publishedThisVisitRef.current) return
