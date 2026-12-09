@@ -983,7 +983,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 to 3.54.2, which answers an unsigned `GET /api/inngest` with 401: you can no
 longer read the function count with curl; use the Inngest dashboard. Left for
 their own PRs: nothing now. zod (via inngest) is pinned to 4.6.7 by an
-npm override (#918); inngest loads it through zod/v3. next-intl was removed Dec 9 (#917): nothing imported it. The newer
+npm override (#918); inngest loads it through zod/v3. The rest of `npm audit` was cleared Dec 9
+(#919): OpenTelemetry by `npm audit fix`, and gaxios pinned to ^7.3.1 under
+gcp-metadata by an override. `npm audit` reports 0. next-intl was removed Dec 9 (#917): nothing imported it. The newer
 React lint rules flagged three spots, fixed (a ref written during render in
 Compose, a ref read during render in Creator Studio, a component defined inside
 Link in Bio). Checked live signed in: Dashboard, Compose, Queue, Creator Studio,
