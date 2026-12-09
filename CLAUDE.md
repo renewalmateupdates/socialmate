@@ -982,7 +982,8 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 16.4.3 for a known vulnerability. `npm audit fix` (no --force) also took inngest
 to 3.54.2, which answers an unsigned `GET /api/inngest` with 401: you can no
 longer read the function count with curl; use the Inngest dashboard. Left for
-their own PRs: zod (major). next-intl was removed Dec 9 (#917): nothing imported it. The newer
+their own PRs: nothing now. zod (via inngest) is pinned to 4.6.7 by an
+npm override (#918); inngest loads it through zod/v3. next-intl was removed Dec 9 (#917): nothing imported it. The newer
 React lint rules flagged three spots, fixed (a ref written during render in
 Compose, a ref read during render in Creator Studio, a component defined inside
 Link in Bio). Checked live signed in: Dashboard, Compose, Queue, Creator Studio,
