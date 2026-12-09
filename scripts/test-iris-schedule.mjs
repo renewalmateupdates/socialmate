@@ -28,13 +28,27 @@ test('the newsletter job is where we expect it', () => {
   assert.notEqual(start, -1)
 })
 
-test('it runs on Sunday, just before the email allowance resets', () => {
+test('it starts just after the UTC day resets, Sunday evening in the US', () => {
   const cron = src.slice(start).match(/\{\s*cron:\s*'([^']+)'\s*\}/)?.[1]
   assert.ok(cron, 'irisAutoDispatch has a cron trigger')
   const [minute, hour, dayOfMonth, month, weekday] = cron.split(' ')
-  assert.equal(`${dayOfMonth} ${month} ${weekday}`, '* * 0', 'every Sunday')
-  assert.equal(hour, '23', 'in the last hour of the UTC day')
-  assert.ok(Number(minute) >= 30 && Number(minute) <= 50, `minute ${minute} is between :30 and :50`)
+  assert.equal(`${dayOfMonth} ${month} ${weekday}`, '* * 1', 'Monday UTC')
+  assert.equal(hour, '0', 'in the first hour of the UTC day')
+  assert.ok(Number(minute) <= 15, `minute ${minute} is early in the hour`)
+})
+
+test('it sends at most IRIS_PER_DAY a day, each part in its own step after a sleep', () => {
+  const per = Number(src.match(/export const IRIS_PER_DAY = (\d+)/)?.[1])
+  assert.ok(per > 0 && per <= 70, `IRIS_PER_DAY is ${per}: at most 70 leaves room for app mail`)
+  const body = src.slice(start, src.indexOf('export const adminHealthAlert'))
+  assert.match(body, /step\.sleepUntil\(`iris-wait-\$\{part\}`/)
+  assert.match(body, /step\.run\(`iris-send-\$\{part\}`/)
+  assert.match(body, /slice\(part \* IRIS_PER_DAY, \(part \+ 1\) \* IRIS_PER_DAY\)/)
+})
+
+test('the monthly credits email is not registered', () => {
+  const route = readFileSync(join(root, 'app/api/inngest/route.ts'), 'utf8')
+  assert.doesNotMatch(route.replace(/\/\/.*$/gm, ''), /monthlyCreditsResetEmail/)
 })
 
 test('no language says it comes every two weeks', () => {

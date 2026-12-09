@@ -3114,19 +3114,22 @@ export const comebackEmails = inngest.createFunction(
   }
 )
 
-// ─── IRIS Auto-Dispatch — Sunday 23:45 UTC ────────────────────────────────────
+// ─── IRIS Auto-Dispatch: Monday 00:05 UTC, then 60 a day ─────────────────────
 // Fully automated: writes the newsletter and sends it to everyone on the list
 // via Resend. No admin review step, Joshua just gets an FYI. "What shipped"
 // comes from the changelog and the numbers from the database
 // (lib/iris-dispatch.ts); the model only writes the words around them.
 //
-// Why 23:45: Resend's free plan allows 100 emails per UTC day and this send is
-// far past that, so other email is refused from then until midnight UTC,
-// sign-up confirmations and password resets included. At 20:00 that was four
-// hours every Sunday. Keep it in the last minutes of the UTC day.
+// Resend's free plan allows 100 emails per UTC day, sign-up confirmations and
+// password resets included, and the list is past 260. So the edition goes out
+// IRIS_PER_DAY at a time, each part just after the UTC day resets (00:05 UTC,
+// Sunday evening in the US for the first part), leaving the rest of each day's
+// allowance for app mail. Each part is its own step, so a retry never sends a
+// part twice. Decided by Joshua, Dec 8, 2026.
+export const IRIS_PER_DAY = 60
 export const irisAutoDispatch = inngest.createFunction(
   { id: 'iris-auto-dispatch', name: 'IRIS Auto-Dispatch', retries: 1 },
-  { cron: '45 23 * * 0' },
+  { cron: '5 0 * * 1' },
   async ({ step }) => {
     const facts = await step.run('gather-week-data', async () => {
       const now = new Date()
@@ -3148,7 +3151,7 @@ export const irisAutoDispatch = inngest.createFunction(
       return wordsFrom(raw, facts.changes)
     })
 
-    const result = await step.run('send-dispatch', async () => {
+    const prepared = await step.run('prepare-dispatch', async () => {
       const db = getSupabaseAdmin()
 
       const { count } = await db.from('iris_dispatches').select('*', { count: 'exact', head: true })
@@ -3157,72 +3160,83 @@ export const irisAutoDispatch = inngest.createFunction(
       // Opted in by default; anyone who said no anywhere, or never confirmed,
       // is left out (lib/email-optouts.ts).
       const emails = await irisRecipients(db)
-
-      if (emails.length === 0) return { success: false as const, reason: 'no_recipients', edition: 0, sent: 0, total: 0 }
-
-      const words = {
-        edition,
-        subject: draft.subject,
-        intro: draft.intro,
-        whatShipped: facts.shipped,
-        creatorTip: draft.tip,
-        realNumbers: facts.numbers,
-        whatsNext: NEXT_TEXT,
-        closing: draft.closing,
-        changelogUrl: CHANGELOG_URL,
-      }
-      // Plain text going into HTML.
-      const html = {
-        ...words,
-        intro: escapeHtml(words.intro),
-        whatShipped: escapeHtml(words.whatShipped),
-        creatorTip: escapeHtml(words.creatorTip),
-        closing: escapeHtml(words.closing),
-      }
+      if (emails.length === 0) return { edition: 0, emails: [] as string[], rowId: null as string | null }
 
       const { data: row, error: rowError } = await db.from('iris_dispatches').insert({
         edition,
-        subject: words.subject,
-        intro: words.intro,
-        what_shipped: words.creatorTip ? `${words.whatShipped}\n\n💡 Creator tip: ${words.creatorTip}` : words.whatShipped,
-        real_numbers: words.realNumbers || null,
-        whats_next: words.whatsNext,
-        closing: words.closing,
-        body_html: buildIrisEmailHtml(html),
-        recipient_count: emails.length,
+        subject: draft.subject,
+        intro: draft.intro,
+        what_shipped: draft.tip ? `${facts.shipped}
+
+💡 Creator tip: ${draft.tip}` : facts.shipped,
+        real_numbers: facts.numbers || null,
+        whats_next: NEXT_TEXT,
+        closing: draft.closing,
+        body_html: buildIrisEmailHtml(htmlWords(edition)),
+        recipient_count: 0,
       }).select('id').single()
       if (rowError) console.warn('[iris] could not record the dispatch:', rowError.message)
+      return { edition, emails, rowId: (row?.id as string | undefined) ?? null }
+    })
 
-      const resend = getResend()
-      let sent = 0
-      const CHUNK = 100
-      for (let i = 0; i < emails.length; i += CHUNK) {
-        const chunk = emails.slice(i, i + CHUNK)
+    if (prepared.emails.length === 0) return { success: false as const, reason: 'no_recipients', subject: draft.subject }
+
+    // Plain text going into HTML.
+    function htmlWords(edition: number) {
+      return {
+        edition,
+        subject: draft.subject,
+        intro: escapeHtml(draft.intro),
+        whatShipped: escapeHtml(facts.shipped),
+        creatorTip: escapeHtml(draft.tip),
+        realNumbers: facts.numbers,
+        whatsNext: NEXT_TEXT,
+        closing: escapeHtml(draft.closing),
+        changelogUrl: CHANGELOG_URL,
+      }
+    }
+
+    let sent = 0
+    const parts = Math.ceil(prepared.emails.length / IRIS_PER_DAY)
+    for (let part = 0; part < parts; part++) {
+      if (part > 0) {
+        // The next part waits for the next UTC day's allowance.
+        const next = new Date()
+        next.setUTCDate(next.getUTCDate() + 1)
+        next.setUTCHours(0, 5, 0, 0)
+        await step.sleepUntil(`iris-wait-${part}`, next)
+      }
+      sent += await step.run(`iris-send-${part}`, async () => {
+        const chunk = prepared.emails.slice(part * IRIS_PER_DAY, (part + 1) * IRIS_PER_DAY)
+        const html = htmlWords(prepared.edition)
+        // A refused batch comes back as `error`, it is not thrown, so count a
+        // part only when Resend took it. Don't throw: a retried step would
+        // email a part that did go out a second time.
         try {
-          // A refused batch comes back as `error`, it is not thrown, so count a
-          // chunk only when Resend took it. Don't throw here: a retried step
-          // would email the chunks that did go out a second time.
-          const { error } = await logIfRejected('iris-auto-dispatch batch', resend.batch.send(chunk.map(to => ({
+          const { error } = await logIfRejected('iris-auto-dispatch batch', getResend().batch.send(chunk.map(to => ({
             from: 'Joshua @ SocialMate <noreply@socialmate.studio>',
             replyTo: REPLY_TO,
             to,
-            subject: words.subject,
+            subject: draft.subject,
             html: buildIrisEmailHtml({ ...html, recipientEmail: to }),
           }))))
-          if (!error) sent += chunk.length
+          if (error) return 0
         } catch (err) {
           console.error('IRIS auto-dispatch batch send error:', err)
+          return 0
         }
-      }
+        // The record says what Resend took so far, not what we tried to send.
+        if (prepared.rowId) {
+          const db = getSupabaseAdmin()
+          const { data: cur } = await db.from('iris_dispatches').select('recipient_count').eq('id', prepared.rowId).maybeSingle()
+          const { error } = await db.from('iris_dispatches').update({ recipient_count: (cur?.recipient_count ?? 0) + chunk.length }).eq('id', prepared.rowId)
+          if (error) console.warn('[iris] could not record the count:', error.message)
+        }
+        return chunk.length
+      })
+    }
 
-      // The record says what Resend took, not what we tried to send.
-      if (row) {
-        const { error } = await db.from('iris_dispatches').update({ recipient_count: sent }).eq('id', row.id)
-        if (error) console.warn('[iris] could not record the count:', error.message)
-      }
-
-      return { success: true as const, edition, sent, total: emails.length }
-    })
+    const result = { success: true as const, edition: prepared.edition, sent, total: prepared.emails.length }
 
     // Lightweight FYI to admin — no action needed, just visibility
     if (result.success) {
@@ -3234,7 +3248,7 @@ export const irisAutoDispatch = inngest.createFunction(
           subject: `✅ IRIS Dispatch #${result.edition} sent automatically — ${draft.subject}`,
           html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;background:#f9fafb;">
             <h2 style="color:#111;margin:0 0 8px;">IRIS Dispatch #${result.edition} sent</h2>
-            <p style="color:#6b7280;font-size:14px;margin:0 0 16px;">Resend took ${result.sent} of ${result.total} subscribers. ${facts.changes.length} changelog ${facts.changes.length === 1 ? 'item' : 'items'} this week.${draft.fellBack ? ' Plain words stood in for some of the AI text.' : ''}</p>
+            <p style="color:#6b7280;font-size:14px;margin:0 0 16px;">Resend took ${result.sent} of ${result.total} subscribers, ${IRIS_PER_DAY} a day. ${facts.changes.length} changelog ${facts.changes.length === 1 ? 'item' : 'items'} this week.${draft.fellBack ? ' Plain words stood in for some of the AI text.' : ''}</p>
             <p style="color:#374151;font-size:14px;"><strong>Subject:</strong> ${escapeHtml(draft.subject)}</p>
           </div>`,
         }))
