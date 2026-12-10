@@ -978,6 +978,8 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 
 **Pick up here (updated Dec 9, 2026).** #786 through #920 are merged.
 
+**Dec 9: blog claims cleared.** `verify:content -- --db` reads 0 findings. Eight rows fixed with Joshua's yes (backup in his home folder, `socialmate-blog-backup-2026-12-09-claims.json`): the five tax posts now quote 2026 figures from irs.gov and ssa.gov (Section 179 $2,560,000, 100% bonus depreciation, QBI $201,750 / $403,500, SS wage base **Dec 9: dependencies, Speed Insights, the blog index (#917 to #920).**84,500, SEP $72,000, mileage 72.5 then 76 cents), and three X lines say "X posts". The other 37 are accepted as `dbOnly` entries with reasons. Mastodon video closed untested live (Joshua: assume it works).
+
 **Dec 9: dependencies, Speed Insights, the blog index (#917 to #920).**
 - `npm audit` reports 0. next-intl was removed (#917: nothing imported it).
   zod under inngest is forced to 4.6.7 (#918) and gaxios under gcp-metadata
@@ -1032,7 +1034,7 @@ Link in Bio answer 200.
   tables without row security).
 - A real 13 MB video went out from socialmatehq to Discord and Telegram
   (post `eee7a0ba`, published on both). Mastodon isn't connected on that
-  account, so its video path is still unproven.
+  account; closed Dec 9 without a live test (Joshua: assume it works).
 - **#914:** a reopened draft keeps its media when scheduled or saved, a plain
   draft save keeps media, a saved file can be removed (with its Unsplash
   credit line), and a scheduled post stores media in its insert.
@@ -1092,7 +1094,7 @@ video posts, all to YouTube, LinkedIn, X and Bluesky).
 - Discord takes 20 MB on servers without boosts: the refusal says so, and
   Compose says it under the attach button.
 - Tested against mocked APIs (`scripts/test-publish-video.mjs`); a real video
-  went to Discord and Telegram on Dec 8. Mastodon is still unproven.
+  went to Discord and Telegram on Dec 8. Mastodon was closed Dec 9 untested live, on Joshua's call.
 
 **Dec 4: YouTube is open to everyone (#904, #905).** Google approved the OAuth
 verification for `youtube.readonly` and `youtube.upload` (project
