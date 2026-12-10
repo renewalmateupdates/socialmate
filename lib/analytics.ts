@@ -31,6 +31,11 @@ import { deviceClass, inAppBrowser } from '@/lib/device-class'
  * server rather than writing a step nobody will ever think to query.
  */
 export const FUNNEL_EVENTS = [
+  // ── AI Video Editor add-on (Dec 10, 2026) ─────────────────────────────────
+  'video_editor_checkout',   // { kind: monthly | pack } opened checkout
+  'ai_video_edit_started',   // { seconds } pressed Edit with AI
+  'ai_video_edit_completed', // { cuts, captions } the AI returned a plan
+  'ai_video_edit_exported',  // { seconds, mp4 } exported the finished video
   // ── Anonymous — GA4 only, no user_id exists yet ──────────────────────────
   'signup_viewed',        // reached /signup
   'signup_started',       // typed into the form or clicked an OAuth button

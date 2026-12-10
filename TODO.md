@@ -12,9 +12,7 @@ gone. The November update email finished Nov 18; Resend's Receiving tab no
 longer needs a look, because Resend keeps mail only 30 days and the Aug 30
 replies expired long ago.)
 
-1. **YouTube is approved (Dec 4): change the review login's password.** It was
-   emailed to Google on Dec 3 (`YOUTUBE_SETUP.md`).
-2. **Two client secrets on the YouTube login client (Nov 28).** Google flags
+1. **Two client secrets on the YouTube login client (Nov 28).** Google flags
    "SocialMate Web" (Google Auth Platform > Clients) for having two enabled
    secrets. Both were made Nov 17, at 10:33 PM and 11:10 PM Eastern.
    - Vercel's `YOUTUBE_CLIENT_SECRET` was last saved Nov 17 at 11:12 PM Eastern
@@ -26,18 +24,13 @@ replies expired long ago.)
    - Google has approved, so now is the safe time. Disable the first one on
      that page; Disable can be undone. Delete it only after YouTube posts keep
      working. A session can do this in your Chrome on your yes.
-3. **Tell ClipTalk that YouTube Shorts are live.** Their creator toolkit lists
+2. **(Dropped Dec 10, Joshua: they can figure it out.) Tell ClipTalk that YouTube Shorts are live.** Their creator toolkit lists
    SocialMate and they asked to be told (Nov 2026). Needs your yes; a session
    can draft it.
 
 ## Waiting on a decision
 
-1. **An AI video editor of our own (Vyra-style).** Joshua wants SocialMate to be the
-   one creator OS. Vyra has no public API (only an MCP server with per-person
-   sign-in) and its terms forbid reselling access, so integrating it for our users
-   is out. A low-cost first step: in Creator Studio, upload a video, Gemini reads it
-   and proposes cuts and captions (AI credits), the cut happens in the browser
-   (ffmpeg.wasm, no server video bills), then schedule it. Say go to plan it properly.
+(The AI video editor was decided and built Dec 10: a $5/mo add-on, #925.)
 
 ## Decided (Dec 4, 2026)
 

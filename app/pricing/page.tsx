@@ -12,6 +12,7 @@ import { localeToBCP47 } from '@/lib/i18n'
 import { BLACK_FRIDAY, BLACK_FRIDAY_PRICES, COUPON_LENGTH, blackFridayEndLabel, isBlackFridayLive } from '@/lib/promos'
 import { LIVE_PLATFORM_NAMES, SENTENCES, listWords } from '@/lib/site-facts'
 import { TIKTOK_PACK, TIKTOK_PACK_PRICE } from '@/lib/tiktok-pack'
+import { VIDEO_EDIT_PACK, VIDEO_EDIT_PACK_PRICE, VIDEO_EDIT_PLAN, VIDEO_EDIT_PRICE, VIDEO_EDIT_MAX_SECONDS } from '@/lib/video-edit'
 
 const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000
 const LS_WELCOME_FIRST_SHOWN = 'welcome_offer_first_shown'
@@ -990,6 +991,29 @@ export default function Pricing() {
               href="/tiktok/studio"
               className="min-h-[44px] inline-flex items-center text-xs font-bold px-4 rounded-lg bg-raised hover:bg-edge-lit transition-colors text-ink-high">
               Open TikTok Studio →
+            </Link>
+          </div>
+        </div>
+
+        {/* AI VIDEO EDITOR (lib/video-edit.ts). A paid add-on on any plan. */}
+        <div className="bg-panel border border-edge rounded-2xl p-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <h3 className="text-base font-extrabold">AI Video Editor</h3>
+              <span className="text-xs font-bold bg-raised text-ink-body px-2 py-0.5 rounded-full">Add-on, any plan</span>
+            </div>
+            <p className="text-xs text-ink-muted max-w-xl leading-relaxed">
+              Upload a video up to {VIDEO_EDIT_MAX_SECONDS / 60} minutes. The AI suggests cuts for dead air and slow parts, writes the captions
+              and a post caption. You check every cut, export in your browser, and schedule it. {VIDEO_EDIT_PLAN.editsPerMonth} AI edits a month,
+              cancel anytime. Need a few more? {VIDEO_EDIT_PACK.edits} edits for {VIDEO_EDIT_PACK_PRICE}, one-time, never expire.
+            </p>
+          </div>
+          <div className="flex items-center gap-4 flex-shrink-0">
+            <p className="text-xl font-extrabold">{VIDEO_EDIT_PRICE}<span className="text-xs text-ink-muted font-semibold">/mo</span></p>
+            <Link
+              href="/create?tab=ai"
+              className="min-h-[44px] inline-flex items-center text-xs font-bold px-4 rounded-lg bg-raised hover:bg-edge-lit transition-colors text-ink-high">
+              Open the AI Editor →
             </Link>
           </div>
         </div>
