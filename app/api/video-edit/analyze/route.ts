@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
 
   let slot
   try {
-    slot = await reserveVideoEdit(db, user.id)
+    slot = await reserveVideoEdit(db, user.id, user.email)
   } catch (err) {
     await dropUpload()
     if (err instanceof EditLimitError) {

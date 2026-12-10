@@ -35,7 +35,7 @@ export async function GET() {
   const user = await signedInUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   try {
-    const status = await editorStatus(getSupabaseAdmin(), user.id)
+    const status = await editorStatus(getSupabaseAdmin(), user.id, user.email)
     return NextResponse.json({ ...status, offer: OFFER })
   } catch (err) {
     console.error('[video-edit] status failed:', err)
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (kind === 'monthly') {
-      const status = await editorStatus(getSupabaseAdmin(), user.id)
+      const status = await editorStatus(getSupabaseAdmin(), user.id, user.email)
       if (status.subscribed) return NextResponse.json({ error: 'You already have the AI Video Editor.' }, { status: 409 })
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',

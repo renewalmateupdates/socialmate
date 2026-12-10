@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { stripe } from '@/lib/stripe'
+import { isInternalEmail } from '@/lib/internal-accounts'
 import {
   VIDEO_EDIT_EVENT, VIDEO_EDIT_PACK, VIDEO_EDIT_PACK_TYPE, VIDEO_EDIT_PLAN, VIDEO_EDIT_SUB_TYPE,
   editAllowance, type EditAllowance, type EditSource,
@@ -73,7 +74,11 @@ export async function editorCustomer(userId: string): Promise<string | null> {
 }
 
 /** Where the creator stands. Throws when Stripe or the database can't be read. */
-export async function editorStatus(db: SupabaseClient, userId: string): Promise<EditorStatus> {
+export async function editorStatus(db: SupabaseClient, userId: string, email?: string | null): Promise<EditorStatus> {
+  // Our own accounts test it without paying ourselves (the same as HERMES).
+  if (isInternalEmail(email)) {
+    return { allowed: true, source: 'month', monthLeft: VIDEO_EDIT_PLAN.editsPerMonth, packLeft: 0, subscribed: true, periodStart: null, periodEnd: null, packsBought: 0 }
+  }
   const [sub, packs] = await Promise.all([activeSubscription(userId), packsBought(userId)])
   const [usedMonth, usedPack] = await Promise.all([
     sub ? countEdits(db, userId, 'month', sub.periodStart) : Promise.resolve(0),
@@ -99,8 +104,8 @@ export interface EditSlot {
  * checked to be inside the allowance, so two requests at once can't both take
  * the last edit. Unlike YouTube's limit this fails closed: it is paid for.
  */
-export async function reserveVideoEdit(db: SupabaseClient, userId: string): Promise<EditSlot> {
-  const status = await editorStatus(db, userId)
+export async function reserveVideoEdit(db: SupabaseClient, userId: string, email?: string | null): Promise<EditSlot> {
+  const status = await editorStatus(db, userId, email)
   if (!status.allowed || !status.source) throw new EditLimitError(status)
   const source = status.source
 
@@ -116,6 +121,7 @@ export async function reserveVideoEdit(db: SupabaseClient, userId: string): Prom
     if (deleteError) console.warn('[video-edit] could not give the edit back:', deleteError.message)
   }
 
+  if (isInternalEmail(email)) return { source, release }
   const limit = source === 'month' ? VIDEO_EDIT_PLAN.editsPerMonth : status.packsBought * VIDEO_EDIT_PACK.edits
   let first = db.from('usage_events').select('id')
     .eq('user_id', userId).eq('event_type', VIDEO_EDIT_EVENT).eq('metadata->>source', source)
