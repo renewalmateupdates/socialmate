@@ -32,6 +32,7 @@ import {
   type PlanTier,
 } from './plan'
 import { TIKTOK_PACK } from './tiktok-pack'
+import { VIDEO_EDIT_PACK, VIDEO_EDIT_PLAN } from './video-edit'
 import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from './youtube-limits'
 
 // ─── Brand ──────────────────────────────────────────────────────────────────
@@ -158,6 +159,8 @@ export const ADDONS = {
   ],
   // Scheduled TikTok videos past the month's allowance (lib/tiktok-pack.ts).
   tiktokPack: { videos: TIKTOK_PACK.videos, price: TIKTOK_PACK.priceCents / 100 },
+  // The AI Video Editor add-on (lib/video-edit.ts).
+  videoEditor: { editsPerMonth: VIDEO_EDIT_PLAN.editsPerMonth, price: VIDEO_EDIT_PLAN.priceCents / 100, packEdits: VIDEO_EDIT_PACK.edits, packPrice: VIDEO_EDIT_PACK.priceCents / 100 },
   soma: [
     { name: 'SOMA Autopilot', monthly: 10 },
     { name: 'SOMA Full Send', monthly: 20 },

@@ -169,6 +169,14 @@ claiming otherwise. Enterprise seats are the single exception.
 - White Label Basic: $20/mo (custom logo/colors/branding)
 - White Label Pro: $40/mo (everything + custom domain)
 - Credit packs: $1.99 (100cr) / $4.99 (300cr) / $9.99 (750cr) / $19.99 (2,000cr)
+- AI Video Editor (Dec 10, 2026): $5/mo add-on on any plan, 40 AI edits a
+  month; top-up 20 edits for $1.99, one-time, never expire. `lib/video-edit.ts`
+  holds the numbers (Stripe `price_data`, no Price IDs). Stripe is the record:
+  the server searches subscriptions and payment intents by metadata
+  (`type`, `user_id`), so the webhook does nothing for it (checked: no plan
+  price, so every webhook branch returns early). Each analysis is a
+  `usage_events` row `video_edit` with `metadata.source` month or pack.
+  Gemini reads the video through its File API; both copies are deleted.
 - TikTok pack: 20 scheduled TikTok videos for $1.99, one-time, stacks, never
   expires (Nov 28, 2026). `lib/tiktok-pack.ts` holds the size and price; there
   is no Stripe Price, because `/api/tiktok/pack` builds it with `price_data`.
@@ -975,6 +983,21 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > its own dated entry on top, and six of them piled up, half stale. Edit this list
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
+
+**Pick up here (updated Dec 10, 2026).** #786 through #925 are merged.
+
+**Dec 10: AI Video Editor add-on, post length guard (#924, #925).**
+- #924: `/api/posts/create` refuses text longer than a picked platform takes
+  (`lib/post-length.ts`, which the publishers read too). A 4,839-character
+  Telegram post had saved as Scheduled and failed at its time.
+- #925: the AI Video Editor (Creator Studio > AI Editor, `/create?tab=ai`).
+  Joshua: an add-on priced so heavy use still profits. Not yet run end to end
+  with a real payment and a real Gemini video answer: do one live (a $1.99
+  top-up is the cheapest proof), and watch `[video-edit]` logs.
+- Failed posts and payments, read Dec 10: 4 failed posts in 14 days, all
+  Telegram (2 outside bot setup, 1 before #893, 1 too long, fixed by #924);
+  Stripe live showed $8 succeeded, none failed. Stripe's dashboard is signed
+  in only on Joshua's other browser.
 
 **Pick up here (updated Dec 9, 2026).** #786 through #920 are merged.
 

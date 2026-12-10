@@ -13,6 +13,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 import { SUPPORT_EMAIL } from '@/lib/contact'
+import AiVideoEditor from '@/components/video-edit/AiVideoEditor'
 
 function platformIconId(id: string) {
   return id.startsWith('instagram') ? 'instagram' : id
@@ -235,6 +236,12 @@ export default function CreatePageClient() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState<'video' | 'image'>('video')
+  // The AI Video Editor add-on, its own screen. Back from its checkout, open it.
+  const [aiOpen, setAiOpen] = useState(false)
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search)
+    if (p.get('editor') || p.get('tab') === 'ai') setAiOpen(true)
+  }, [])
   const [selectedPlatform, setSelectedPlatform] = useState<string>('tiktok')
 
   // File state
@@ -706,6 +713,7 @@ export default function CreatePageClient() {
   )
 
   function switchTab(tab: 'video' | 'image') {
+    setAiOpen(false)
     setActiveTab(tab)
     const first = PLATFORM_SPECS.find(p => tab === 'video' ? p.type !== 'image' : p.type !== 'video')
     if (first && first.id !== selectedPlatform) setSelectedPlatform(first.id)
@@ -739,7 +747,7 @@ export default function CreatePageClient() {
               <button
                 onClick={() => switchTab('video')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                  activeTab === 'video' ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
+                  !aiOpen && activeTab === 'video' ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
                 }`}
               >
                 <Film size={14} strokeWidth={2} /> Video Editor
@@ -747,10 +755,18 @@ export default function CreatePageClient() {
               <button
                 onClick={() => switchTab('image')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                  activeTab === 'image' ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
+                  !aiOpen && activeTab === 'image' ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
                 }`}
               >
                 <ImageIcon size={14} strokeWidth={2} /> Image Editor
+              </button>
+              <button
+                onClick={() => setAiOpen(true)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                  aiOpen ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
+                }`}
+              >
+                <Sparkles size={14} strokeWidth={2} /> AI Editor
               </button>
             </div>
           </div>
@@ -759,8 +775,10 @@ export default function CreatePageClient() {
           </Link>
         </header>
 
+        {aiOpen && <AiVideoEditor />}
+
         {/* Main layout */}
-        <div className="flex flex-1 overflow-hidden">
+        <div className={aiOpen ? 'hidden' : 'flex flex-1 overflow-hidden'}>
 
           {/* Left / center */}
           <div className="flex-1 flex flex-col gap-0 overflow-y-auto">

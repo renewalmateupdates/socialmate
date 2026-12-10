@@ -17,6 +17,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 10, 2026',
+    version: 'AI Video Editor',
+    changes: [
+      { type: 'New',      text: 'The AI Video Editor is here, as a $5 a month add-on on any plan: upload a video up to 3 minutes in Creator Studio, and the AI suggests cuts for dead air and slow parts, writes the captions and a post caption. You check every cut, export in your browser and schedule it.' },
+      { type: 'Fixed',    text: 'A post too long for a platform you picked is now stopped before it is scheduled, with the limit named, instead of failing at its time.' },
+    ],
+  },
+  {
     date: 'December 5, 2026',
     version: 'Email Choices',
     changes: [
