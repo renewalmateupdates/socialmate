@@ -2620,6 +2620,8 @@ It's a small thing with an outsized impact on conversion — it's often the high
 
 **Beacons** targets creators specifically and includes e-commerce blocks and media embeds even on the free tier. If you sell merchandise or digital products, Beacons is worth a look.
 
+**Taplink** has a free Basic plan with unlimited links, ready-made themes or your own design, text blocks, social and messaging app links, maps, a QR code and page view stats. Images, video and click analytics start on its PRO plan, and removing Taplink's branding or using your own domain needs BUSINESS. A solid pick if your page is mostly links and text.
+
 **Carrd** is technically a simple website builder, but it's one of the best tools for creating a polished link-in-bio page. Free tier supports one site with limited features; paid plans start at $9/year (extremely affordable).
 
 **Your own website.** If you have a website, a simple /links or /start page handles everything a link-in-bio tool does, without third-party dependencies or branding concerns.
@@ -2643,7 +2645,7 @@ The tool matters less than keeping it updated. A link-in-bio page with outdated 
 
 Review yours monthly. Make sure every link works. Add your newest content or project. Remove anything that's no longer relevant.
 
-Pair your link-in-bio with a consistent posting schedule — [SocialMate's free plan](/signup) helps you stay active across Bluesky, Mastodon, Discord, Telegram, and LinkedIn so there's always something new to link to.
+Pair your link-in-bio with a consistent posting schedule — [SocialMate's free plan](/signup) helps you stay active across Bluesky, Mastodon, Discord, Telegram, LinkedIn, TikTok and YouTube so there's always something new to link to.
     `,
   },
 
