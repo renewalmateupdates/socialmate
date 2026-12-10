@@ -1,3 +1,4 @@
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { THREADS_GRAPH, metaError } from '@/lib/meta'
 import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } from './video'
@@ -13,7 +14,7 @@ import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } fr
  *   2 to 20 photos   one IMAGE child per photo (is_carousel_item), then CAROUSEL
  */
 
-const MAX_TEXT = 500
+const MAX_TEXT = PLATFORM_TEXT_LIMITS.threads
 const MAX_CAROUSEL = 20
 const IMAGE_WAIT_MS = 30_000
 /** Refresh the 60-day token when it has less than this left. */

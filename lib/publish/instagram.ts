@@ -1,3 +1,4 @@
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { FB_GRAPH, metaError } from '@/lib/meta'
 import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } from './video'
@@ -12,7 +13,7 @@ import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } fr
  * then publish it. Photos must be JPEG; Instagram refuses PNG and WebP.
  */
 
-const MAX_CAPTION = 2200
+const MAX_CAPTION = PLATFORM_TEXT_LIMITS.instagram
 const MAX_CAROUSEL = 10
 /** Photos are usually ready in a second or two. */
 const IMAGE_WAIT_MS = 20_000
