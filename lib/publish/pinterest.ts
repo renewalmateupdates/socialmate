@@ -1,7 +1,8 @@
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
 
-const MAX_PINTEREST_DESCRIPTION = 500
+const MAX_PINTEREST_DESCRIPTION = PLATFORM_TEXT_LIMITS.pinterest
 
 export async function publishToPinterest(
   userId: string,

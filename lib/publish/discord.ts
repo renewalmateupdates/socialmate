@@ -1,8 +1,9 @@
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { isVideoUrl } from './video'
 
 
-const MAX_DISCORD_LENGTH = 2000
+const MAX_DISCORD_LENGTH = PLATFORM_TEXT_LIMITS.discord
 
 /** Discord snowflakes are numeric strings; webhook targets are full URLs. */
 function isChannelId(target: string): boolean {

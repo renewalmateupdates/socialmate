@@ -1,8 +1,9 @@
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { fetchVideo, isVideoUrl } from './video'
 
 
-const MAX_TELEGRAM_LENGTH      = 4096
+const MAX_TELEGRAM_LENGTH      = PLATFORM_TEXT_LIMITS.telegram
 const MAX_TELEGRAM_CAPTION_LEN = 1024
 
 export async function publishToTelegram(

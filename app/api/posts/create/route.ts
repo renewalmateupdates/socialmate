@@ -1,3 +1,4 @@
+import { textTooLongMessage } from '@/lib/post-length'
 export const dynamic = 'force-dynamic'
 // Publishing a post with a video waits on each platform to process it
 // (lib/publish/video.ts). 60 s is the longest any route here sets.
@@ -70,6 +71,8 @@ export async function POST(request: NextRequest) {
 
     if (!content?.trim()) return NextResponse.json({ error: 'Content is required' }, { status: 400 })
     if (!platforms?.length) return NextResponse.json({ error: 'Select at least one platform' }, { status: 400 })
+    const tooLong = textTooLongMessage(content, platforms)
+    if (tooLong) return NextResponse.json({ error: tooLong }, { status: 400 })
 
     // Who can watch the YouTube upload, as picked in Compose. Saved with the
     // post so the scheduled upload, a Retry and a recurring copy all use it.

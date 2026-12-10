@@ -1,8 +1,9 @@
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, sleep } from './video'
 
 
-const MAX_MASTODON_LENGTH = 500
+const MAX_MASTODON_LENGTH = PLATFORM_TEXT_LIMITS.mastodon
 const MEDIA_POLL_MS = 2_000
 /** An image or GIF is usually ready at once; give a slow instance a moment. */
 const IMAGE_WAIT_MS = 10_000

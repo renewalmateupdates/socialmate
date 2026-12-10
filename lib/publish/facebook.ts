@@ -1,3 +1,4 @@
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { FB_GRAPH, metaError } from '@/lib/meta'
 import { firstVideo, isVideoUrl } from './video'
@@ -15,7 +16,7 @@ import { firstVideo, isVideoUrl } from './video'
  * Facebook downloads media from the public URL itself, in any common format.
  */
 
-const MAX_MESSAGE = 63206
+const MAX_MESSAGE = PLATFORM_TEXT_LIMITS.facebook
 const MAX_PHOTOS = 10
 
 async function post(path: string, token: string, fields: Record<string, string>): Promise<Record<string, unknown>> {

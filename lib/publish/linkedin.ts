@@ -1,9 +1,10 @@
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, sleep, type FetchedVideo } from './video'
 
 
 // LinkedIn UGC posts max length
-const MAX_LINKEDIN_LENGTH = 3000
+const MAX_LINKEDIN_LENGTH = PLATFORM_TEXT_LIMITS.linkedin
 
 // Registers an upload slot with LinkedIn's Assets API, PUTs the image bytes
 // to it, and returns the resulting asset URN to reference in the post.
