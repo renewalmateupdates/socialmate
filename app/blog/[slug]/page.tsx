@@ -5,6 +5,7 @@ import BlogInlineCTA from '@/components/BlogInlineCTA'
 import BlogToolCard from '@/components/BlogToolCard'
 import { relatedToolFor } from '@/lib/tools/related-tool'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 import PublicFooter from '@/components/PublicFooter'
 import { CalendarDays, Clock, Heart, PenLine } from 'lucide-react'
 import { notFound } from 'next/navigation'
@@ -485,13 +486,15 @@ export async function generateStaticParams() {
 
   let dbSlugs: string[] = []
   try {
+    // Every slug: one request stops at 1,000 rows, and a post past that would
+    // build on its first visit instead of at deploy (the sitemap pages too).
     const supabase = getSupabaseAdmin()
-    const { data, error } = await supabase.from('blog_posts').select('slug')
-    if (!error && data) {
-      dbSlugs = data.map((row: { slug: string }) => row.slug)
-    }
-  } catch {
-    // If admin client fails (missing env vars in local dev), silently fall back to hardcoded list
+    const rows = await selectAll<{ slug: string }>('blog static params', () =>
+      oldestFirst(supabase.from('blog_posts').select('slug')))
+    dbSlugs = rows.map(row => row.slug)
+  } catch (err) {
+    // Missing env vars in a local build land here too: fall back to the posts in code.
+    console.warn('[blog] static params: blog_posts read failed:', err instanceof Error ? err.message : err)
   }
 
   // A post that redirects (lib/blog/redirects.ts) is answered by next.config.ts

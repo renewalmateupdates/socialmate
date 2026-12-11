@@ -3,6 +3,7 @@ export const revalidate = 300 // 5 minutes cache
 
 import { NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 import { normalizePlan } from '@/lib/plan'
 
 export async function GET() {
@@ -17,18 +18,20 @@ export async function GET() {
   // /admin/funnel and /admin/overview, where counting our own accounts in a
   // numerator is what kept "1 user has ever published" alive for five months.
   const [settingsRes, postsRes] = await Promise.allSettled([
-    supabase.from('user_settings').select('user_id, plan, white_label_tier'),
+    // Every row: one request stops at 1,000, and the total is settingsData.length.
+    selectAll<{ user_id: string; plan: string | null; white_label_tier: string | null }>('stats/public: user_settings', () =>
+      oldestFirst(supabase.from('user_settings').select('user_id, plan, white_label_tier'))),
     supabase.from('posts').select('id', { count: 'exact', head: true }).eq('status', 'published'),
   ])
 
-  if (settingsRes.status === 'fulfilled' && settingsRes.value.error) {
-    console.warn('[stats/public] settings query failed:', settingsRes.value.error.message)
+  if (settingsRes.status === 'rejected') {
+    console.warn('[stats/public] settings query failed:', settingsRes.reason)
   }
   if (postsRes.status === 'fulfilled' && postsRes.value.error) {
     console.warn('[stats/public] posts query failed:', postsRes.value.error.message)
   }
 
-  const settingsData = settingsRes.status === 'fulfilled' ? (settingsRes.value.data ?? []) : []
+  const settingsData = settingsRes.status === 'fulfilled' ? settingsRes.value : []
   const postsCount  = postsRes.status === 'fulfilled'   ? (postsRes.value.count  ?? 0) : 0
 
   const stats = {

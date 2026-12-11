@@ -1461,17 +1461,19 @@ export const creditLowChecker = inngest.createFunction(
 
     // Find users with combined credits < 10
     const lowCreditUsers = await step.run('find-low-credit-users', async () => {
-      // Fetch all user_settings rows and filter in JS to avoid complex DB expressions
-      const { data, error } = await getSupabaseAdmin()
-        .from('user_settings')
-        .select('user_id, monthly_credits_remaining, ai_credits_remaining, earned_credits, paid_credits, notification_prefs')
-
-      if (error) {
-        console.error('[CreditLowChecker] Failed to query user_settings:', error.message)
+      // Every user_settings row (paged past the 1,000-row cap), filtered in JS
+      // to avoid complex DB expressions.
+      let data: any[]
+      try {
+        data = await selectAll<any>('CreditLowChecker: user_settings', () => oldestFirst(getSupabaseAdmin()
+          .from('user_settings')
+          .select('user_id, monthly_credits_remaining, ai_credits_remaining, earned_credits, paid_credits, notification_prefs')))
+      } catch (err) {
+        console.error('[CreditLowChecker] Failed to query user_settings:', err instanceof Error ? err.message : err)
         return []
       }
 
-      return (data ?? []).filter((row: any) => {
+      return data.filter((row: any) => {
         // Settings > Notifications can turn this note off.
         if (row.notification_prefs?.credits_low === false) return false
         const monthly = row.monthly_credits_remaining ?? row.ai_credits_remaining ?? 0
@@ -1878,14 +1880,15 @@ export const resetSomaCredits = inngest.createFunction(
     const result = await step.run('reset-soma-credits', async () => {
       const admin = getSupabaseAdmin()
 
-      // Fetch all workspaces with their plan
-      const { data: workspaces, error } = await admin
-        .from('workspaces')
-        .select('id, plan, owner_id')
-
-      if (error) {
-        console.error('[ResetSomaCredits] Failed to fetch workspaces:', error.message)
-        return { reset: 0, error: error.message }
+      // Every workspace with its plan, paged past the 1,000-row cap.
+      let workspaces: { id: string; plan: string | null; owner_id: string | null }[]
+      try {
+        workspaces = await selectAll<{ id: string; plan: string | null; owner_id: string | null }>('ResetSomaCredits: workspaces', () =>
+          oldestFirst(admin.from('workspaces').select('id, plan, owner_id')))
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err)
+        console.error('[ResetSomaCredits] Failed to fetch workspaces:', message)
+        return { reset: 0, error: message }
       }
 
       if (!workspaces?.length) return { reset: 0 }
@@ -3329,8 +3332,11 @@ export const checkAchievements = inngest.createFunction(
     const db = getSupabaseAdmin()
 
     const newlyAwarded = await step.run('check-all-users', async () => {
-      const { data: users } = await db.from('profiles').select('id, created_at')
-      if (!users?.length) return 0
+      // Every account, paged past the 1,000-row cap. A failed read throws, so
+      // the run shows as failed instead of awarding nobody.
+      const users = await selectAll<{ id: string; created_at: string }>('check-achievements: profiles', () =>
+        oldestFirst(db.from('profiles').select('id, created_at')))
+      if (!users.length) return 0
 
       let totalAwarded = 0
 
