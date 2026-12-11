@@ -984,7 +984,23 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 10, 2026).** #786 through #925 are merged.
+**Pick up here (updated Dec 10, 2026, night).** #786 through #927 are merged.
+
+**Dec 10, night: first post within 24 h, email links keep their redirect (#926, #927).**
+- #926: `/admin/funnel` shows how many outside signups (at least a day old)
+  published within 24 hours, and ever, by landing page (`lib/first-publish.ts`).
+- #927: `/auth/confirm` reads where the person was headed from the template's
+  `redirect_to={{ .RedirectTo }}` (`linkRedirect` in `lib/new-account.ts`);
+  /login's magic link sends one. Joshua saved both Supabase templates (Confirm
+  sign up, Magic link) with `&redirect_to={{ .RedirectTo }}` that night; Reset
+  password is unchanged. Not yet walked with a real signup: sign up from
+  `/signup?redirect=/pricing` with a spare email and check where the link lands.
+- Routine read: 3 failed posts in 3 days, all Telegram and all explained (one
+  outside bot not in its channel, one too long before #924). No outside YouTube
+  upload since it opened. The Dec 8 Pro subscriber has connected nothing and
+  not signed in again; Joshua said not now to messaging them.
+- Speed Insights still unread before Dec 19: the Chrome a session can drive is
+  signed in to Vercel as the Gilgamesh account, not the SocialMate team.
 
 **Dec 10: AI Video Editor add-on, post length guard (#924, #925).**
 - #924: `/api/posts/create` refuses text longer than a picked platform takes
