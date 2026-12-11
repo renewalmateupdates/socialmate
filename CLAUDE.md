@@ -984,7 +984,24 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 10, 2026, night).** #786 through #927 are merged.
+**Pick up here (updated Dec 11, 2026).** #786 through #929 are merged, and no
+branch holds unmerged work.
+
+**Dec 11: routine read, and the content calendar.**
+- #929 (Dec 10): 37 search descriptions cut under 160 characters, real
+  descriptions for /privacy and /terms, 4 FAQs.
+- Last 3 days: 10 outside signups, 1 failed post (an outside Telegram one).
+  Still no outside YouTube upload; 1 `video_edit` event so far.
+- socialmatehq has 123 posts scheduled to Mar 5 (17 of them YouTube Shorts).
+  The last 4 rows of `Part 1 Jan 4 to Mar 9.csv` (Mar 7 to 9) and all of
+  Part 2 (Mar 10 to Apr 2) are past the scheduling window: import them in
+  early March. TikTok videos from the Jan to Mar video plan go through Studio.
+- The shop (Gilgamesh account) has nothing after Jan 1. A 26-post CSV for
+  Jan 4 to Mar 3 (Mon/Wed/Fri 10 AM ET, X, Bluesky, Mastodon) is in Joshua's
+  `Videos\SocialMate content\Jan to Mar 2027` folder, waiting on his yes to
+  import. Shopify goes to $39 a month on Jan 19, 2027.
+
+**Dec 10, night (was the pick-up list).**
 
 **Dec 10, night: first post within 24 h, email links keep their redirect (#926, #927).**
 - #926: `/admin/funnel` shows how many outside signups (at least a day old)
