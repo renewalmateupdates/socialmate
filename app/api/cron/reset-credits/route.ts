@@ -24,11 +24,17 @@ export async function GET(req: NextRequest) {
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
 
-  // Find all users whose credits are due for reset
+  // The users whose credits are due, longest-waiting first. One request
+  // returns 1,000 rows at most; anyone past that is still due tomorrow, and
+  // the order means nobody waits twice (the queue drains a day later rather
+  // than this run outgrowing its time limit).
   const { data: users, error } = await getSupabaseAdmin()
     .from('user_settings')
     .select('user_id, plan, ai_credits_remaining, monthly_credits_remaining, permanent_credits, ai_credits_reset_at')
     .or(`ai_credits_reset_at.is.null,ai_credits_reset_at.lt.${thirtyDaysAgo}`)
+    .order('ai_credits_reset_at', { ascending: true, nullsFirst: true })
+    .order('id', { ascending: true })
+    .limit(1000)
 
   if (error) {
     console.error('Credit reset fetch error:', error)

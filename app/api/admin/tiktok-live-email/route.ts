@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { listAllAuthUsers, oldestFirst, selectAll } from '@/lib/supabase-paging'
 import { lifecycleEmail } from '@/lib/lifecycle-emails'
 import { REPLY_TO } from '@/lib/mail'
 import { BULK_BATCH_SIZE, bulkSentLast24h, runBulkSend, sendOrThrow } from '@/lib/bulk-email'
@@ -61,18 +62,20 @@ function tiktokLiveHtml(name: string, tiktokOnly: boolean): string {
 async function audience(): Promise<{ targets: Target[]; alreadySent: number }> {
   const admin = getSupabaseAdmin()
 
-  const [{ data: authData, error: authError }, connected, sent, optOut] = await Promise.all([
-    admin.auth.admin.listUsers({ perPage: 1000 }),
-    admin.from('connected_accounts').select('user_id, platform'),
+  // Every account and every connection, past the 1,000-row cap: a read that
+  // stopped there would leave out everyone after it. A failed read throws, so
+  // the route errors instead of sending to a partial list.
+  const [users, connectedRows, sent, optOut] = await Promise.all([
+    listAllAuthUsers(admin),
+    selectAll<{ user_id: string; platform: string }>('tiktok-live-email: connected_accounts', () =>
+      oldestFirst(admin.from('connected_accounts').select('user_id, platform'))),
     admin.from('usage_events').select('user_id').eq('event_type', EVENT),
     emailOptOutIds(admin),
   ])
-  if (authError) console.warn('[tiktok-live-email] listUsers failed:', authError.message)
-  if (connected.error) console.warn('[tiktok-live-email] connected_accounts read failed:', connected.error.message)
   if (sent.error) console.warn('[tiktok-live-email] usage_events read failed:', sent.error.message)
 
   const platformsByUser = new Map<string, Set<string>>()
-  for (const r of connected.data ?? []) {
+  for (const r of connectedRows) {
     const set = platformsByUser.get(r.user_id) ?? new Set<string>()
     set.add(r.platform)
     platformsByUser.set(r.user_id, set)
@@ -81,7 +84,7 @@ async function audience(): Promise<{ targets: Target[]; alreadySent: number }> {
 
   const targets: Target[] = []
   let alreadySent = 0
-  for (const u of authData?.users ?? []) {
+  for (const u of users) {
     // Anyone who said no to our email is left out (lib/email-optouts.ts).
     if (!u.email || isInternalEmail(u.email) || optOut.has(u.id)) continue
     const platforms = platformsByUser.get(u.id)

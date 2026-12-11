@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 import { REPLY_TO } from '@/lib/mail'
 import { BULK_BATCH_SIZE, bulkSentLast24h, runBulkSend, sendOrThrow } from '@/lib/bulk-email'
 import { isInternalEmail } from '@/lib/internal-accounts'
@@ -42,7 +43,9 @@ async function audience(): Promise<{ targets: Target[]; alreadySent: number }> {
   const [cohort, sent, profiles, optOut] = await Promise.all([
     admin.from('usage_events').select('user_id, metadata').eq('event_type', COHORT),
     admin.from('usage_events').select('user_id').eq('event_type', EVENT),
-    admin.from('profiles').select('id, email, full_name'),
+    // Every profile (selectAll throws on a failed read), past the 1,000-row cap.
+    selectAll<{ id: string; email: string | null; full_name: string | null }>('unblocked: profiles', () =>
+      oldestFirst(admin.from('profiles').select('id, email, full_name'))),
     emailOptOutIds(admin),
   ])
 
@@ -50,10 +53,9 @@ async function audience(): Promise<{ targets: Target[]; alreadySent: number }> {
   // Failing loudly beats sending to nobody and reporting success.
   if (cohort.error) throw new Error('cohort: ' + cohort.error.message)
   if (sent.error) throw new Error('sent: ' + sent.error.message)
-  if (profiles.error) throw new Error('profiles: ' + profiles.error.message)
 
   const hasBeenSent = new Set((sent.data ?? []).map(r => r.user_id))
-  const byId = new Map((profiles.data ?? []).map(p => [p.id, p]))
+  const byId = new Map(profiles.map(p => [p.id, p]))
 
   const targets: Target[] = []
   let alreadySent = 0
