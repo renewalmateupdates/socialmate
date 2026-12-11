@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import Link from 'next/link'
 import { useWorkspace, PLAN_CONFIG } from '@/contexts/WorkspaceContext'
+import { scheduleHorizonFrom, scheduleWindowPhrase } from '@/lib/plan'
 import { AlertTriangle, Building2, CalendarDays, CheckCircle2, Globe, Lightbulb, Loader2, Paperclip, Unlock, Video, X as CloseIcon, XCircle, Zap } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 import { uploadMediaFile } from '@/lib/media-upload'
@@ -117,14 +118,12 @@ export default function BulkScheduler() {
 
   const maxScheduleDate = (() => {
     const d = new Date()
-    d.setDate(d.getDate() + (planConfig.scheduleWeeks * 7))
+    const d0 = scheduleHorizonFrom(planConfig.scheduleWindow, d)
+    d.setTime(d0.getTime())
     return d.toISOString().split('T')[0]
   })()
 
-  const scheduleHorizonLabel =
-    plan === 'free'   ? '2 weeks' :
-    plan === 'pro'    ? '1 month' :
-    '3 months'
+  const scheduleHorizonLabel = scheduleWindowPhrase(planConfig.scheduleWindow)
 
   const [posts, setPosts] = useState<BulkPost[]>([
     { id: makeId(), content: '', platforms: ['discord'], date: '', time: '09:00', status: 'ready' },

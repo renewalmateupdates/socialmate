@@ -86,12 +86,37 @@ export const PLAN_CREDIT_BANK: Record<PlanTier, number> = {
   agency: 3000,
 }
 
-// How many weeks ahead each plan may schedule. lib/post-limits.ts owns the
-// wording built on top of it.
-export const PLAN_SCHEDULE_WEEKS: Record<PlanTier, number> = {
-  free:   2,
-  pro:    4,
-  agency: 12,
+// How far ahead each plan may schedule, as /pricing sells it: a 2-week,
+// 1-month and 3-month window. Months are calendar months, so "3 months" from
+// Dec 11 is Mar 11. Until Dec 11, 2026 this was 2, 4 and 12 weeks, which
+// stopped Pro two or three days short of a month and Agency a week short of 3
+// months while every page said otherwise. lib/post-limits.ts owns the wording.
+export type ScheduleWindow = { weeks: number } | { months: number }
+export const PLAN_SCHEDULE_WINDOW: Record<PlanTier, ScheduleWindow> = {
+  free:   { weeks: 2 },
+  pro:    { months: 1 },
+  agency: { months: 3 },
+}
+
+// The last moment a post may be scheduled for, counted from `from`. A month
+// that lacks the day (Nov 30 plus 3 months) ends on that month's last day.
+export function scheduleHorizonFrom(window: ScheduleWindow, from: Date): Date {
+  const d = new Date(from.getTime())
+  if ('weeks' in window) {
+    d.setDate(d.getDate() + window.weeks * 7)
+    return d
+  }
+  const day = d.getDate()
+  d.setDate(1)
+  d.setMonth(d.getMonth() + window.months)
+  const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+  d.setDate(Math.min(day, lastDay))
+  return d
+}
+
+export function scheduleWindowPhrase(window: ScheduleWindow): string {
+  if ('weeks' in window) return `${window.weeks} week${window.weeks === 1 ? '' : 's'}`
+  return `${window.months} month${window.months === 1 ? '' : 's'}`
 }
 
 // TikTok videos per month (TikTok's API is free; this bounds storage egress).
