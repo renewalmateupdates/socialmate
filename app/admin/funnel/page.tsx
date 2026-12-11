@@ -34,6 +34,10 @@ type Funnel = {
   signupSources: { label: string; users: number }[]
   signupLandings: { label: string; users: number }[]
   signupsBeforeSourceTracking: number
+  firstPublish?: {
+    signups: number; within24h: number; ever: number; tooRecent: number
+    byLanding: { label: string; signups: number; within24h: number; ever: number }[]
+  }
 }
 
 function Label({ children }: { children: React.ReactNode }) {
@@ -241,6 +245,54 @@ export default function AdminFunnelPage() {
               </Panel>
             ) : (
               <>
+                {data.firstPublish && (
+                  <Panel>
+                    <div className="border-b border-edge px-5 py-3.5">
+                      <Label>First post within 24 hours of signing up</Label>
+                    </div>
+                    <div className="grid grid-cols-3 border-b border-edge">
+                      {[
+                        ['Signups', data.firstPublish.signups],
+                        ['Posted within 24 h', data.firstPublish.within24h],
+                        ['Posted ever', data.firstPublish.ever],
+                      ].map(([label, value]) => (
+                        <div key={label as string} className="px-5 py-4">
+                          <p className="font-mono text-2xl tabular-nums text-ink-high">{value}</p>
+                          <p className="text-[11px] text-ink-faint">
+                            {label}
+                            {label !== 'Signups' && data.firstPublish!.signups > 0 && (
+                              <> ({Math.round(((value as number) / data.firstPublish!.signups) * 100)}%)</>
+                            )}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                    {data.firstPublish.byLanding.length > 0 && (
+                      <div className="flex flex-col gap-2 px-5 py-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <Label>First page they landed on</Label>
+                          <Label>24 h / ever / signups</Label>
+                        </div>
+                        {data.firstPublish.byLanding.map(l => (
+                          <div key={l.label} className="flex items-center justify-between gap-3">
+                            <span className="min-w-0 truncate font-mono text-xs text-ink-body" title={l.label}>{l.label}</span>
+                            <span className="shrink-0 font-mono text-xs tabular-nums text-ink-muted">
+                              {l.within24h} / {l.ever} / {l.signups}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <p className="border-t border-edge px-5 py-3 text-[11px] text-ink-faint">
+                      Outside accounts created in this window and at least a day old.
+                      {data.firstPublish.tooRecent > 0 && (
+                        <> {data.firstPublish.tooRecent} newer signup{data.firstPublish.tooRecent === 1 ? ' is' : 's are'} left
+                        out until their first day is over.</>
+                      )}
+                    </p>
+                  </Panel>
+                )}
+
                 {/* Top of the funnel. Recorded on the first page a visitor
                     lands on (lib/attribution.ts), not only on /signup. */}
                 <Panel>

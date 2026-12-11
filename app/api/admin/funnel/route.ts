@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { loadAccountFacts, oldestFirst, selectAll } from '@/lib/admin-metrics'
+import { summarizeFirstPublish, type FirstPublishSignup } from '@/lib/first-publish'
 
 /**
  * The funnel, counted.
@@ -150,6 +151,19 @@ export async function GET(req: NextRequest) {
     ;(sourceUsers[source] ??= new Set()).add(e.user_id)
     ;(landingUsers[m.landing ? String(m.landing) : '(unknown)'] ??= new Set()).add(e.user_id)
   }
+  // First publish within 24 hours, for accounts created in the window. The
+  // landing page comes from signup_completed when it was recorded.
+  const landingOf = new Map<string, string>()
+  for (const e of events) {
+    if (e.event_type === 'funnel_signup_completed' && e.metadata?.landing && !landingOf.has(e.user_id)) {
+      landingOf.set(e.user_id, String(e.metadata.landing))
+    }
+  }
+  const windowSignups: FirstPublishSignup[] = customers
+    .filter(u => u.created_at >= since)
+    .map(u => ({ userId: u.id, createdAt: u.created_at, landing: landingOf.get(u.id) ?? null }))
+  const firstPublish = summarizeFirstPublish(windowSignups, facts.firstPublishedAt)
+
   const ranked = (sets: Record<string, Set<string>>) =>
     Object.entries(sets)
       .map(([label, users]) => ({ label, users: users.size }))
@@ -220,6 +234,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     publishFailures,
     publishFailuresError,
+    firstPublish,
     signupSources:  ranked(sourceUsers),
     signupLandings: ranked(landingUsers),
     signupsBeforeSourceTracking,
