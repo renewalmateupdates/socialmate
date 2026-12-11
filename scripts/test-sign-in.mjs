@@ -470,12 +470,12 @@ test('only a path on this site is a redirect, and only Supabase\'s email link ty
 test('wiring: the confirm route checks the token on the server and finishes like the callback', () => {
   const src = read('app/auth/confirm/route.ts')
   assert.match(src, /import \{ NextResponse, after \} from 'next\/server'/)
-  assert.match(src, /import \{ failedLinkPath, linkOtpType \} from '@\/lib\/new-account'/)
+  assert.match(src, /import \{ failedLinkPath, linkOtpType, linkRedirect \} from '@\/lib\/new-account'/)
   assert.match(src, /const type = linkOtpType\(requestUrl\.searchParams\.get\('type'\)\)/)
   assert.match(src, /await supabase\.auth\.verifyOtp\(\{ type, token_hash: tokenHash \}\)/)
   assert.match(src, /const user = data\.session \? data\.user : null/)
   assert.match(src, /if \(type === 'recovery'\) return NextResponse\.redirect\(new URL\('\/reset-password', requestUrl\.origin\)\)/)
-  assert.match(src, /await finishLinkSignIn\(\{\s*admin,\s*cookieStore,\s*user,\s*redirect: requestUrl\.searchParams\.get\('redirect'\),\s*later: after,\s*\}\)/)
+  assert.match(src, /await finishLinkSignIn\(\{\s*admin,\s*cookieStore,\s*user,\s*redirect: linkRedirect\(requestUrl\.searchParams\),\s*later: after,\s*\}\)/)
   assert.match(src, /return NextResponse\.redirect\(new URL\(failedLinkPath\(requestUrl\.searchParams\), requestUrl\.origin\)\)/)
   // Every wait: the cookie store, the token check and the finish.
   assert.equal((src.match(/\bawait\b/g) ?? []).length, 3)
@@ -515,4 +515,18 @@ test('wiring: the callback waits for the exchange and the shared finish, then re
   assert.match(fn, /await Promise\.all\(\[\s*ensurePersonalWorkspace\(admin, user\.id\),\s*admin\.from\('profiles'\)/)
   assert.match(fn, /later\(\(\) => recordSignIn\(admin, user, \{ isNewAccount, attribution, refCode \}\)\)/)
   assert.match(fn, /return safeRedirectPath\(args\.redirect\) \?\? '\/dashboard'/)
+})
+
+test("an email link keeps where the person was headed, from the template's redirect_to", () => {
+  const { linkRedirect } = newAccount
+  const q = s => new URLSearchParams(s)
+  const outer = encodeURIComponent('https://socialmate.studio/auth/callback?redirect=%2Fpricing%3Fcode%3DX')
+  assert.equal(linkRedirect(q(`token_hash=t&type=email&redirect_to=${outer}`)), '/pricing?code=X')
+  assert.equal(linkRedirect(q('redirect=%2Ftiktok%2Fstudio&redirect_to=x')), '/tiktok/studio', 'a direct redirect wins')
+  assert.equal(linkRedirect(q(`redirect_to=${encodeURIComponent('https://socialmate.studio/auth/callback')}`)), null)
+  assert.equal(linkRedirect(q(`redirect_to=${encodeURIComponent('https://x.com/a?redirect=%2F%2Fevil.com')}`)), null, 'never off this site')
+  assert.equal(linkRedirect(q('redirect_to=not a url')), null)
+  assert.equal(linkRedirect(q('')), null, 'an empty RedirectTo')
+  const route = readFileSync(join(root, 'app/auth/confirm/route.ts'), 'utf8')
+  assert.match(route, /redirect: linkRedirect\(requestUrl\.searchParams\)/)
 })

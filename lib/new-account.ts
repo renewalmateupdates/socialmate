@@ -117,6 +117,27 @@ export function safeRedirectPath(value: string | null | undefined): string | nul
 }
 
 /**
+ * Where an email link wants the person to go once signed in. Supabase's
+ * templates hand app/auth/confirm the link's `emailRedirectTo` as
+ * `redirect_to={{ .RedirectTo }}`: a full address such as
+ * https://socialmate.studio/auth/callback?redirect=%2Fpricing. Only the
+ * `redirect` inside it is read, and only if it is a path on this site; a
+ * `redirect` on the link itself wins. Before Dec 10, 2026 the templates sent
+ * neither, so a confirmation always landed on the default page.
+ */
+export function linkRedirect(params: URLSearchParams): string | null {
+  const direct = safeRedirectPath(params.get('redirect'))
+  if (direct) return direct
+  const outer = params.get('redirect_to')
+  if (!outer) return null
+  try {
+    return safeRedirectPath(new URL(outer).searchParams.get('redirect'))
+  } catch {
+    return null
+  }
+}
+
+/**
  * The link types app/auth/confirm accepts, as Supabase's email templates send
  * them: `email` for a signup confirmation or a magic link, `recovery` for a
  * password reset. `signup` and `magiclink` are the older names for `email`.
