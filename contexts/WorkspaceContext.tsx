@@ -9,7 +9,8 @@ import {
   PLAN_CLIENT_WORKSPACES,
   PLAN_CREDIT_BANK,
   PLAN_POST_LIMITS,
-  PLAN_SCHEDULE_WEEKS,
+  PLAN_SCHEDULE_WINDOW,
+  type ScheduleWindow,
   PLAN_SEATS,
   type PlanTier,
 } from '@/lib/plan'
@@ -28,7 +29,7 @@ export const PLAN_CONFIG: Record<Plan, {
   seats: number
   accountsPerPlatform: number
   maxPosts: number
-  scheduleWeeks: number
+  scheduleWindow: ScheduleWindow
   clientWorkspaces: number
 }> = {
   free: {
@@ -38,7 +39,7 @@ export const PLAN_CONFIG: Record<Plan, {
     seats: PLAN_SEATS.free,
     accountsPerPlatform: PLAN_ACCOUNTS_PER_PLATFORM.free,
     maxPosts: PLAN_POST_LIMITS.free,
-    scheduleWeeks: PLAN_SCHEDULE_WEEKS.free,
+    scheduleWindow: PLAN_SCHEDULE_WINDOW.free,
     clientWorkspaces: PLAN_CLIENT_WORKSPACES.free,
   },
   pro: {
@@ -48,7 +49,7 @@ export const PLAN_CONFIG: Record<Plan, {
     seats: PLAN_SEATS.pro,
     accountsPerPlatform: PLAN_ACCOUNTS_PER_PLATFORM.pro,
     maxPosts: PLAN_POST_LIMITS.pro,
-    scheduleWeeks: PLAN_SCHEDULE_WEEKS.pro,
+    scheduleWindow: PLAN_SCHEDULE_WINDOW.pro,
     clientWorkspaces: PLAN_CLIENT_WORKSPACES.pro,
   },
   agency: {
@@ -58,7 +59,7 @@ export const PLAN_CONFIG: Record<Plan, {
     seats: PLAN_SEATS.agency,
     accountsPerPlatform: PLAN_ACCOUNTS_PER_PLATFORM.agency,
     maxPosts: PLAN_POST_LIMITS.agency,
-    scheduleWeeks: PLAN_SCHEDULE_WEEKS.agency,
+    scheduleWindow: PLAN_SCHEDULE_WINDOW.agency,
     clientWorkspaces: PLAN_CLIENT_WORKSPACES.agency,
   },
 }

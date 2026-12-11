@@ -6,6 +6,7 @@ import Sidebar from '@/components/Sidebar'
 import AppPageSkeleton, { AppSkeletonBody } from '@/components/AppPageSkeleton'
 import Link from 'next/link'
 import { useWorkspace, PLAN_CONFIG } from '@/contexts/WorkspaceContext'
+import { scheduleHorizonFrom, scheduleWindowPhrase } from '@/lib/plan'
 import UpgradeNudge from '@/components/UpgradeNudge'
 import PostImageExporter from '@/components/PostImageExporter'
 import PageTour from '@/components/PageTour'
@@ -436,15 +437,13 @@ function ComposeInner() {
   const planConfig = PLAN_CONFIG[plan as keyof typeof PLAN_CONFIG]
   const maxScheduleDate = (() => {
     const d = new Date()
-    d.setDate(d.getDate() + (planConfig.scheduleWeeks * 7))
+    const d0 = scheduleHorizonFrom(planConfig.scheduleWindow, d)
+    d.setTime(d0.getTime())
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   })()
 
   const todayLocal = getLocalDateString()
-  const scheduleHorizonLabel =
-    plan === 'free'   ? '2 weeks' :
-    plan === 'pro'    ? '1 month' :
-    '3 months'
+  const scheduleHorizonLabel = scheduleWindowPhrase(planConfig.scheduleWindow)
 
   useEffect(() => {
     // Anything that arrives with content of its own is not a blank page.
@@ -954,7 +953,7 @@ function ComposeInner() {
     setBestTimeLabel(null)
     if (val && val > maxScheduleDate) {
       setScheduleError(
-        `Your ${plan} plan can only schedule up to ${scheduleHorizonLabel} in advance. Upgrade to schedule further out.`
+        `Your ${plan} plan can only schedule up to ${scheduleHorizonLabel} in advance.${plan === 'agency' ? '' : ' Upgrade to schedule further out.'}`
       )
       return
     }

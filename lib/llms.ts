@@ -114,7 +114,7 @@ function plansSection(): string[] {
   for (const tier of PLAN_ORDER) out.push(`- ${planLine(tier)}`)
   out.push(`- Enterprise: ${BILLING.enterprise.toLowerCase()}. Contact ${BRAND.supportEmail}.`)
   out.push(`- Annual billing charges ${BILLING.annualMonthsCharged} months for a year. Cancel anytime; the plan runs to the end of the period.`)
-  out.push(`- How far ahead you can schedule: ${PLAN_ORDER.map(t => `${PLANS[t].name} ${PLANS[t].scheduleWeeksAhead} weeks`).join(', ')}.`)
+  out.push(`- How far ahead you can schedule: ${PLAN_ORDER.map(t => `${PLANS[t].name} ${PLANS[t].scheduleWindow}`).join(', ')}.`)
   out.push(`- X posts a month: ${PLAN_ORDER.map(t => `${PLANS[t].name} ${PLANS[t].xPostsPerMonth}`).join(', ')}. TikTok videos a month: ${PLAN_ORDER.map(t => `${PLANS[t].name} ${PLANS[t].tiktokVideosPerMonth}`).join(', ')}.`)
   return out
 }

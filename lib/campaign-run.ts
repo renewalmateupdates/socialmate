@@ -15,7 +15,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   TOP_UP_DAYS, campaignSlots, charLimitFor, localDayKey, pickContent, withTrackedLinks, type CampaignMessage,
 } from './campaigns'
-import { postLimitFor, postsUsedThisMonth, scheduleWeeksFor } from './post-limits'
+import { postLimitFor, postsUsedThisMonth, scheduleHorizonFor } from './post-limits'
 import { resolveWorkspacePlan } from './plan'
 
 const DAY_MS = 86_400_000
@@ -49,7 +49,7 @@ export async function topUpCampaign(db: SupabaseClient, campaign: CampaignRow, n
   if (campaign.status !== 'active') return { created: 0, note: null, ended: false }
 
   const plan    = await resolveWorkspacePlan(db, campaign.user_id, campaign.workspace_id)
-  const horizon = new Date(Math.min(now.getTime() + TOP_UP_DAYS * DAY_MS, now.getTime() + scheduleWeeksFor(plan) * 7 * DAY_MS))
+  const horizon = new Date(Math.min(now.getTime() + TOP_UP_DAYS * DAY_MS, scheduleHorizonFor(plan, now).getTime()))
   const doneTo  = campaign.materialized_until ? new Date(campaign.materialized_until) : null
   const after   = doneTo && doneTo > now ? doneTo : now
 

@@ -12,7 +12,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { publishToAll } from '@/lib/publish'
 import { inngest } from '@/lib/inngest'
 import {
-  scheduleWeeksFor, scheduleWindowLabel, scheduleUpgradeCopyFor, postLimitFor, postsUsedThisMonth, postLimitReachedBody,
+  scheduleHorizonFor, scheduleWindowLabel, scheduleUpgradeCopyFor, postLimitFor, postsUsedThisMonth, postLimitReachedBody,
 } from '@/lib/post-limits'
 import { resolveWorkspacePlan } from '@/lib/plan'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
@@ -202,14 +202,13 @@ export async function POST(request: NextRequest) {
     if (scheduledAt) {
       const scheduleDate  = new Date(scheduledAt)
       const now           = new Date()
-      const scheduleWeeks = scheduleWeeksFor(plan)
       // Compose and the bulk scheduler let you pick the last allowed *date* at
       // any time, so the whole of that day is admitted here. This stopped at
-      // exactly N weeks from this instant, so 9pm on the last offered day was
+      // exactly the window's end from this instant, so 9pm on the last offered day was
       // refused, with an error the composer showed as a toast reading "true".
       // The first engaged outside user hit it twice. A day of slack covers
       // every time zone the picker could be in.
-      const maxDate       = new Date(now.getTime() + scheduleWeeks * 7 * 24 * 60 * 60 * 1000 + 24 * 60 * 60 * 1000)
+      const maxDate       = new Date(scheduleHorizonFor(plan, now).getTime() + 24 * 60 * 60 * 1000)
 
       if (scheduleDate <= now) {
         return NextResponse.json({ error: 'Scheduled time must be in the future' }, { status: 400 })

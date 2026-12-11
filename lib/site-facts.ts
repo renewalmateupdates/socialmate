@@ -25,7 +25,8 @@ import {
   PLAN_CLIENT_WORKSPACES,
   PLAN_POST_LIMITS,
   PLAN_PRICES,
-  PLAN_SCHEDULE_WEEKS,
+  PLAN_SCHEDULE_WINDOW,
+  scheduleWindowPhrase,
   PLAN_SEATS,
   PLAN_TIKTOK_VIDEOS,
   PLAN_X_POSTS,
@@ -79,7 +80,7 @@ export interface PlanFacts {
   seats: number
   clientWorkspaces: number
   accountsPerPlatform: number
-  scheduleWeeksAhead: number
+  scheduleWindow: string
   tiktokVideosPerMonth: number
   xPostsPerMonth: number
 }
@@ -95,7 +96,7 @@ function plan(id: PlanTier, name: string): PlanFacts {
     seats: PLAN_SEATS[id],
     clientWorkspaces: PLAN_CLIENT_WORKSPACES[id],
     accountsPerPlatform: PLAN_ACCOUNTS_PER_PLATFORM[id],
-    scheduleWeeksAhead: PLAN_SCHEDULE_WEEKS[id],
+    scheduleWindow: scheduleWindowPhrase(PLAN_SCHEDULE_WINDOW[id]),
     tiktokVideosPerMonth: PLAN_TIKTOK_VIDEOS[id],
     xPostsPerMonth: PLAN_X_POSTS[id],
   }

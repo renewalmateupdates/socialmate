@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { normalizePlan, PLAN_POST_LIMITS, PLAN_SCHEDULE_WEEKS } from './plan'
+import { normalizePlan, PLAN_POST_LIMITS, PLAN_SCHEDULE_WINDOW, scheduleHorizonFrom, scheduleWindowPhrase } from './plan'
 
 // Monthly post quota — the single source of truth for how many posts a plan
 // gets, how the month is counted, and what we tell someone who runs out.
@@ -11,7 +11,7 @@ import { normalizePlan, PLAN_POST_LIMITS, PLAN_SCHEDULE_WEEKS } from './plan'
 //
 // These numbers must match app/pricing/page.tsx. PR #542 corrected 34 public
 // pages that had drifted from them.
-export { PLAN_POST_LIMITS, PLAN_SCHEDULE_WEEKS }
+export { PLAN_POST_LIMITS, PLAN_SCHEDULE_WINDOW }
 
 // Every helper here normalises its own argument. Callers pass whatever is in
 // user_settings.plan, which is the billing SKU ('pro_annual'), and these tables
@@ -24,15 +24,17 @@ export function postLimitFor(plan: string): number {
 
 // How far ahead this plan may schedule, and the phrase for it. Derived from one
 // table so the number enforced and the number quoted cannot disagree.
-export function scheduleWeeksFor(plan: string): number {
-  return PLAN_SCHEDULE_WEEKS[normalizePlan(plan)] ?? PLAN_SCHEDULE_WEEKS.free
+export function scheduleWindowFor(plan: string) {
+  return PLAN_SCHEDULE_WINDOW[normalizePlan(plan)] ?? PLAN_SCHEDULE_WINDOW.free
+}
+
+// The furthest a post may be scheduled, counted from `from`.
+export function scheduleHorizonFor(plan: string, from: Date): Date {
+  return scheduleHorizonFrom(scheduleWindowFor(plan), from)
 }
 
 export function scheduleWindowLabel(plan: string): string {
-  const weeks = scheduleWeeksFor(plan)
-  if (weeks <= 2)  return '2 weeks'
-  if (weeks <= 4)  return '1 month'
-  return `${Math.round(weeks / 4)} months`
+  return scheduleWindowPhrase(scheduleWindowFor(plan))
 }
 
 // Start of the current calendar month, in server-local time. The quota resets
