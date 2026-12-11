@@ -244,7 +244,7 @@ But cutting the bloated tag block removes something that isn't helping and occas
     category: 'Industry',
     date: 'Mar 4, 2026',
     readTime: '6 min read',
-    excerpt: 'The average social media manager pays $50–$250/month just to schedule posts. Here\'s how that pricing model developed, why it doesn\'t have to be this way, and what a fairer alternative actually looks like.',
+    excerpt: 'Social media managers often pay $50 to $250 a month just to schedule posts. How that pricing came about, and what a fairer alternative looks like.',
     content: `
 ## The Pricing Problem Nobody Talks About
 
@@ -407,7 +407,7 @@ Consistency compounds. Algorithms reward it. Audiences reward it. The batching w
     category: 'Strategy',
     date: 'Mar 4, 2026',
     readTime: '8 min read',
-    excerpt: 'Timing affects reach more than most creators realize. Here\'s a platform-by-platform breakdown of peak engagement windows — plus how to find your own best times from real data instead of generic advice.',
+    excerpt: 'When to post on each platform in 2026, and how to find your own best times from your real data instead of generic advice.',
     content: `
 ## Why Timing Matters More Than You Think
 

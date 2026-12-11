@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Social Media for Content Creators — SocialMate',
-  description: 'Manage all your social media from one place. Run 8 platforms from one dashboard (7 free, X on Pro), use AI to write content faster, and never burn out from daily posting pressure — free forever or $8/month.',
+  description: 'Run 8 platforms from one place (7 free, X on Pro), write faster with AI tools, and schedule ahead so posting doesn\'t run your day. Free, or $8 a month.',
   openGraph: {
     title: 'Social Media for Content Creators — SocialMate',
     description: 'One dashboard for Bluesky, X, TikTok, YouTube, LinkedIn, Discord, Telegram, and Mastodon. SOMA, on Pro, turns your ideas into a week of posts.',

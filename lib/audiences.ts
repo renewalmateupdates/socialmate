@@ -323,7 +323,7 @@ export const AUDIENCES: Audience[] = [
   {
     slug: 'clippers',
     title: 'Free Scheduler for Twitch Clippers and Clip Channels',
-    description: 'Find the top clips on any public Twitch channel, schedule clip posts to X, Bluesky, Discord and more, and post clip videos to TikTok and YouTube, across several channels. Free plan included; X needs Pro.',
+    description: 'Find top clips on any public Twitch channel and schedule them to X, Bluesky, Discord, TikTok and YouTube from one place. Free plan; X needs Pro.',
     eyebrow: 'For clippers and clip channels',
     h1: 'Find clips and schedule clip posts, free',
     answer: 'SocialMate shows the most-viewed clips on any public Twitch channel and turns one into a scheduled post with the clip link, for X, Bluesky, Mastodon, Discord, Telegram and LinkedIn. Clip videos you edit yourself go to TikTok through TikTok Studio and to YouTube from Compose, posted or scheduled. Paid plans connect several accounts on each platform, so one queue can run several clip channels.',

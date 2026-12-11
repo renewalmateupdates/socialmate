@@ -15,7 +15,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Everyone — 56+ Competitor Comparisons (2026)',
-  description: 'See how SocialMate compares to Hootsuite, Buffer, Taplio, Shield App, Canva, Kontentino, Gain, PostPickr, SocialOomph, eClincher, and 51+ more. Honest feature comparisons. Free plan, no credit card required.',
+  description: 'How SocialMate compares to Hootsuite, Buffer, Canva, SocialOomph and 55+ more scheduling tools: features and prices side by side. Free plan, no card needed.',
   openGraph: {
     title:       'SocialMate vs Every Competitor (2026)',
     description: 'Honest, detailed comparisons: SocialMate vs Buffer, Hootsuite, Taplio, Shield App, Canva, PostPickr, SocialOomph, eClincher, and 51+ more. See who wins on price, platforms, and features.',

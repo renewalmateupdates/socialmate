@@ -3,7 +3,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Plann (2026) — Full Comparison',
-  description: "Plann is an Instagram-centric visual planner at $13/mo+. SocialMate covers 8 platforms including Discord and Telegram, has 15 AI tools, SOMA autonomous content on Pro, and a $0 free plan on 7 platforms.",
+  description: "Plann is an Instagram-first planner from $13 a month. SocialMate schedules to 8 platforms, including Discord and Telegram, free on 7 (X needs Pro).",
   openGraph: {
     title:       'SocialMate vs Plann (2026)',
     description: "Plann is built for Instagram feeds. SocialMate is a full Creator OS: Discord, Telegram, Bluesky, TikTok, YouTube and 15 AI tools from $0, and SOMA on Pro.",

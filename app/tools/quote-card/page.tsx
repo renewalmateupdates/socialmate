@@ -11,7 +11,7 @@ const URL = 'https://socialmate.studio/tools/quote-card'
 export const metadata: Metadata = {
   title: 'Free Quote Card Maker for X, LinkedIn, Bluesky and More',
   description:
-    'Turn a quote into a clean image card sized for X, LinkedIn, Bluesky, Discord, a YouTube thumbnail, a TikTok cover, a Pinterest pin or a square post. Three styles, light, dark or gold. Free, no signup, made in your browser.',
+    'Turn a quote into an image card sized for X, LinkedIn, Bluesky, Discord, YouTube, TikTok and more. Three styles. Free, no signup, made in your browser.',
   openGraph: {
     title: 'Free Quote Card Maker',
     description: 'A quote, your name, three clean styles, every platform size. Free, made in your browser.',
