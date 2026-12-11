@@ -7,10 +7,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/privacy' },
   title: 'Privacy Policy — SocialMate',
-  description: 'How SocialMate collects, uses, and protects your personal data.',
+  description: 'How SocialMate collects, uses, protects and deletes your personal data, including what we read from connected accounts like YouTube and TikTok.',
   openGraph: {
     title: 'Privacy Policy — SocialMate',
-    description: 'How SocialMate collects, uses, and protects your personal data.',
+    description: 'How SocialMate collects, uses, protects and deletes your personal data, including what we read from connected accounts like YouTube and TikTok.',
     url: 'https://socialmate.studio/privacy',
     images: OG_IMAGES,
   },

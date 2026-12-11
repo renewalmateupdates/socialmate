@@ -9,7 +9,7 @@ const URL = 'https://socialmate.studio/tools'
 
 export const metadata: Metadata = {
   title: 'Free Social Media Tools',
-  description: 'Free tools for people who post: a character counter for every platform, a thread splitter, a quote card maker, an image resizer for every platform, a UTM link builder, a LinkedIn text formatter, a Discord timestamp generator and a Bluesky custom domain helper. No signup.',
+  description: 'Free tools for people who post: character counter, thread splitter, quote cards, image resizer, UTM builder, LinkedIn formatter and more. No signup.',
   openGraph: {
     title: 'Free Social Media Tools',
     description: 'Character counter, thread splitter, quote cards, image resizer, UTM builder, LinkedIn formatter, Discord timestamps and a Bluesky custom domain helper. Free, no signup.',

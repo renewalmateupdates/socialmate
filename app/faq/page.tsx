@@ -111,6 +111,22 @@ const sections = [
         a: 'Yes — TikTok Production API was approved in May 2026. Connect your account at /accounts and publish videos directly from TikTok Studio at /tiktok/studio. You can upload, trim, add filters and captions, schedule, and post. Available on all plans.',
       },
       {
+        q: 'Can I schedule YouTube Shorts?',
+        a: 'Yes. Add a vertical or square video of up to 3 minutes in Compose, give it a title, answer YouTube\'s "made for kids" question, choose Public, Unlisted or Private, tick YouTube and pick a time. YouTube makes it a Short. Video files can be up to 50 MB, and every plan allows 3 YouTube uploads a day and 30 a month.',
+      },
+      {
+        q: 'Can I schedule TikToks ahead of time?',
+        a: 'Yes. In TikTok Studio, choose the video, write the caption, pick who can see it and the content disclosure, then choose Schedule and a time. Free schedules 20 TikTok videos a month, Pro 60 and Agency 200. Post now and sending to TikTok drafts are never limited.',
+      },
+      {
+        q: 'My Telegram post failed with "Chat not found". What do I do?',
+        a: 'Your bot can no longer see the channel. Check that the bot is still an administrator of the channel with permission to post, and that the channel\'s username or ID hasn\'t changed. Then press Retry on the failed post in your Queue. The full checklist is in our blog post on Telegram\'s "chat not found" error.',
+      },
+      {
+        q: 'What happens if a scheduled post fails?',
+        a: 'It shows in red in your Queue with the reason. Fix the cause (usually a disconnected account or a removed bot), then press Retry. A post that fails on one platform still goes out on the others.',
+      },
+      {
         q: 'What\'s the platform philosophy?',
         a: 'Open social is free. Gatekept social costs extra. Platforms like Bluesky, Mastodon, Discord, and Telegram have open APIs with no per-post charges — so we pass that freedom straight to users. Platforms like X/Twitter charge developers per post — so we charge accordingly. TikTok, YouTube and LinkedIn are free. We\'re not adding platform paywalls arbitrarily. Every gate has a real cost behind it.',
       },

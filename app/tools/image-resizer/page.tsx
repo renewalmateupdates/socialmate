@@ -11,7 +11,7 @@ const URL = 'https://socialmate.studio/tools/image-resizer'
 export const metadata: Metadata = {
   title: 'Free Image Resizer for X, LinkedIn, Bluesky, TikTok and More',
   description:
-    'Upload one picture and get it cropped or fitted for X (1600×900), LinkedIn (1200×627), Bluesky, Discord, a YouTube thumbnail, a TikTok cover, a Pinterest pin and a square post. Drag to move each crop. Free, no signup, nothing uploaded.',
+    'Upload one picture and get it sized for X, LinkedIn, Bluesky, Discord, YouTube thumbnails, TikTok covers and more. Free, no signup, nothing is uploaded.',
   openGraph: {
     title: 'Free Social Media Image Resizer',
     description: 'One picture, every platform size, drag to move the crop. Runs in your browser, nothing uploaded.',

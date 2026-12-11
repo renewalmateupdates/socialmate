@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/build-your-brand-from-zero' },
   title: "Build Your Brand from Zero (Free Guide) — Gilgamesh's Guides",
   description:
-    'The no-budget personal brand playbook: finding your niche without pigeonholing yourself, telling your story, building a visual identity for free, developing your voice, and turning your brand into real opportunity.',
+    'A no-budget personal brand playbook: find your niche, tell your story, build a free visual identity, find your voice, and turn the brand into opportunities.',
   keywords: [
     'build personal brand',
     'personal brand from zero',

@@ -11,7 +11,7 @@ const URL = 'https://socialmate.studio/tools/character-counter'
 export const metadata: Metadata = {
   title: 'Character Counter for X, Bluesky, LinkedIn, TikTok and More',
   description:
-    'Paste a post and see at once whether it fits X (280), Bluesky (300), Mastodon (500), LinkedIn (3,000), TikTok, Discord, Telegram, Threads and Instagram, counted the way each one counts. Free, no signup.',
+    'Paste a post and see whether it fits X, Bluesky, Mastodon, LinkedIn, TikTok, Discord, Telegram and more, counted the way each one counts. Free, no signup.',
   openGraph: {
     title: 'Social Media Character Counter',
     description: 'One post, every platform\'s limit, counted the way each platform counts. Free.',

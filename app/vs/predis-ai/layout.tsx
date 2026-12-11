@@ -3,7 +3,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Predis.ai (2026): Full Comparison',
-  description: 'Predis.ai generates images, carousels and video from $19/month, with auto posting from $40. SocialMate posts on every plan, free for 250 posts a month on 7 platforms (X needs Pro), with 15+ AI writing tools.',
+  description: 'Predis.ai makes images and video from $19 a month, posting from $40. SocialMate schedules posts free for 250 a month on 7 platforms, with AI writing tools.',
   openGraph: {
     title:       'SocialMate vs Predis.ai (2026)',
     description: 'Predis.ai makes the visuals. SocialMate gets your posts out on 8 platforms, 7 of them free.',

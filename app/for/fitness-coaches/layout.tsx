@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Social Media for Fitness Coaches & Personal Trainers — SocialMate',
-  description: 'Free social media scheduler built for personal trainers and fitness coaches. Schedule a week of posts in 30 minutes, let AI write your content, and grow on TikTok and 6 more platforms, free forever (X needs Pro).',
+  description: 'A free social media scheduler for trainers and fitness coaches. Plan a week of posts at once, write with AI, and post to TikTok and more. X needs Pro.',
   openGraph: {
     title: 'Social Media for Fitness Coaches & Personal Trainers — SocialMate',
     description: 'Stop spending your rest days on social media. Schedule a week of fitness content in 30 minutes and let AI do the writing.',

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Social Media for Podcasters — SocialMate',
-  description: 'Stop promoting your podcast across 5 different apps. Schedule episode drops to your text platforms in one go and clips to YouTube and TikTok (X on Pro), generate AI captions for audiogram posts, and grow your listener community — free forever or $8/month.',
+  description: 'Schedule episode posts and clips to YouTube, TikTok, LinkedIn, Bluesky and more from one place, with AI captions. Free plan; X needs Pro at $8 a month.',
   openGraph: {
     title: 'Social Media for Podcasters — SocialMate',
     description: 'Schedule episode announcements to Bluesky, LinkedIn, Discord, Telegram, Mastodon and X (on Pro) in one go, and clips to YouTube and TikTok.',
