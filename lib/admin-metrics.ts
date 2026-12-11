@@ -172,6 +172,8 @@ export interface AccountFacts {
   publishedDeleted: Set<string>
   /** Latest time each account's post went out (rows, then events). */
   lastPublishedAt: Map<string, string>
+  /** Earliest time each account's post went out (rows, then events). */
+  firstPublishedAt: Map<string, string>
 }
 
 /**
@@ -201,10 +203,13 @@ export async function loadAccountFacts(db: SupabaseClient): Promise<AccountFacts
   const connected = everDid(connectedNow, events.filter(e => e.event_type === CONNECTED_EVENT).map(e => e.user_id))
 
   const lastPublishedAt = new Map<string, string>()
+  const firstPublishedAt = new Map<string, string>()
   const note = (id: string, at: string | null) => {
     if (!at) return
     const cur = lastPublishedAt.get(id)
     if (!cur || Date.parse(at) > Date.parse(cur)) lastPublishedAt.set(id, at)
+    const first = firstPublishedAt.get(id)
+    if (!first || Date.parse(at) < Date.parse(first)) firstPublishedAt.set(id, at)
   }
   const wentOut = posts.filter(postWentOut)
   for (const p of wentOut) note(p.user_id, p.published_at)
@@ -225,5 +230,6 @@ export async function loadAccountFacts(db: SupabaseClient): Promise<AccountFacts
     published: published.ids,
     publishedDeleted: published.eventsOnly,
     lastPublishedAt,
+    firstPublishedAt,
   }
 }
