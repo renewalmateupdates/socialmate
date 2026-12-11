@@ -1007,9 +1007,12 @@ Joshua asked for a full audit. Everything below ran on production or live.
 - YouTube Shorts: Mar 6 and Mar 10 scheduled after #932; Mar 13 and Mar 17 fit
   the window from Dec 13 and Dec 17. All 21 TikToks of the Jan to Mar plan
   were already scheduled (through Mar 15).
-- Three old worktrees under `.claude/worktrees/` hold uncommitted work. Two
-  landed on main another way; `youthful-jackson-e9438a` (Nov 10, reading past
-  PostgREST's 1,000 rows: sitemap blog slugs, email audiences, crons) never did.
+- #934: the last eight whole-table reads that would stop at 1,000 rows (blog
+  static params, public stats, two email audiences, three Inngest jobs) page
+  through `lib/supabase-paging.ts` (`selectAll`, `listAllAuthUsers`), and
+  `scripts/test-paged-reads.mjs` fails on a new one. That replaces the Nov 10
+  worktree `youthful-jackson-e9438a`; the three old worktrees under
+  `.claude/worktrees/` hold nothing main lacks and can be removed.
 
 **Dec 11: routine read, and the content calendar.**
 - #929 (Dec 10): 37 search descriptions cut under 160 characters, real
