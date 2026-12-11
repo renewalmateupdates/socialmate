@@ -125,7 +125,13 @@ function LoginInner() {
 
     if (mode === 'magic') {
       if (isDisposableEmail(email)) { setError('Disposable email addresses are not allowed.'); setLoading(false); return }
-      const { error } = await supabase.auth.signInWithOtp({ email: email.trim() })
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        // Carried to /auth/confirm by the template's {{ .RedirectTo }} (linkRedirect).
+        options: redirectTo && redirectTo !== '/dashboard'
+          ? { emailRedirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectTo)}` }
+          : undefined,
+      })
       if (error) { setError(error.message); setLoading(false); return }
       setMagicSent(true)
       setLoading(false)

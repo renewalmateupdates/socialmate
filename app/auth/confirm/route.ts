@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { createServerClient } from '@supabase/ssr'
-import { failedLinkPath, linkOtpType } from '@/lib/new-account'
+import { failedLinkPath, linkOtpType, linkRedirect } from '@/lib/new-account'
 import { finishLinkSignIn } from '@/lib/sign-in'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
@@ -10,7 +10,7 @@ import type { NextRequest } from 'next/server'
 /**
  * Where Supabase's email links land once its templates point here:
  *
- *   https://socialmate.studio/auth/confirm?token_hash={{ .TokenHash }}&type=email
+ *   https://socialmate.studio/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}
  *
  * for a signup confirmation or a magic link, and `type=recovery` for a
  * password reset.
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
         admin,
         cookieStore,
         user,
-        redirect: requestUrl.searchParams.get('redirect'),
+        redirect: linkRedirect(requestUrl.searchParams),
         later: after,
       })
       return NextResponse.redirect(new URL(next, requestUrl.origin))
