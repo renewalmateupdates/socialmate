@@ -987,6 +987,30 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 **Pick up here (updated Dec 11, 2026).** #786 through #929 are merged, and no
 branch holds unmerged work.
 
+**Dec 11: full audit (signups, payments, blog), and the schedule window (#932).**
+Joshua asked for a full audit. Everything below ran on production or live.
+- Clean: `audit-schema-drift.py` (1,098 files), `audit-dead-features.py` (33
+  upsert targets), `check-blog-render.mjs` (657 posts), `audit-realtime.mjs`,
+  `verify:content -- --db` (0 findings), `npm test` (79 of 79), the crawl (911
+  of 911 answer 200, nothing reads wrong, share tags and JSON-LD clean).
+- Signups, 14 days: 50 outside (28 email, 22 Google). Only 2 signed in without
+  a signup record (Nov 27 and 28, before #864). 4 never signed in: 3
+  unconfirmed emails and 1 Google account from Dec 11 (the old "Google made the
+  account, our session never started" shape; the daily check will list it).
+- Payments: all 36 price IDs in the code are active in Stripe live; the webhook
+  is enabled with no undelivered events; 2 active subscriptions (the Dec 8 Pro
+  monthly, workspace Pro; the August Pro Annual, cancelling Aug 29, 2027). 30
+  days: 1 paid checkout, 5 abandoned. BLACKFRIDAY ended on time.
+- #932: /pricing sells 2-week, 1-month and 3-month scheduling windows, and the
+  code enforced 2, 4 and 12 weeks. `PLAN_SCHEDULE_WINDOW` in `lib/plan.ts`
+  (calendar months) is now the one table; `scripts/test-schedule-window.mjs`.
+- YouTube Shorts: Mar 6 and Mar 10 scheduled after #932; Mar 13 and Mar 17 fit
+  the window from Dec 13 and Dec 17. All 21 TikToks of the Jan to Mar plan
+  were already scheduled (through Mar 15).
+- Three old worktrees under `.claude/worktrees/` hold uncommitted work. Two
+  landed on main another way; `youthful-jackson-e9438a` (Nov 10, reading past
+  PostgREST's 1,000 rows: sitemap blog slugs, email audiences, crons) never did.
+
 **Dec 11: routine read, and the content calendar.**
 - #929 (Dec 10): 37 search descriptions cut under 160 characters, real
   descriptions for /privacy and /terms, 4 FAQs.
