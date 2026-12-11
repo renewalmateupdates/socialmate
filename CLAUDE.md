@@ -996,10 +996,12 @@ branch holds unmerged work.
   The last 4 rows of `Part 1 Jan 4 to Mar 9.csv` (Mar 7 to 9) and all of
   Part 2 (Mar 10 to Apr 2) are past the scheduling window: import them in
   early March. TikTok videos from the Jan to Mar video plan go through Studio.
-- The shop (Gilgamesh account) has nothing after Jan 1. A 26-post CSV for
-  Jan 4 to Mar 3 (Mon/Wed/Fri 10 AM ET, X, Bluesky, Mastodon) is in Joshua's
-  `Videos\SocialMate content\Jan to Mar 2027` folder, waiting on his yes to
-  import. Shopify goes to $39 a month on Jan 19, 2027.
+- The shop (Gilgamesh account): 26 merch posts for Jan 4 to Mar 3 (Mon/Wed/Fri
+  10 AM ET, X, Bluesky, Mastodon) imported through Bulk with Joshua's yes on
+  Dec 11, all 26 scheduled in production with no duplicates. The CSV is in his
+  `Videos\SocialMate content\Jan to Mar 2027` folder. Shopify goes to $39 a
+  month on Jan 19, 2027. Chrome "Browser 1" is signed in to SocialMate as the
+  Gilgamesh account, "Browser 2" as socialmatehq.
 
 **Dec 10, night (was the pick-up list).**
 
