@@ -85,7 +85,12 @@ export const FUNNEL_EVENTS = [
   'tiktok_post_attempted',  // { mode: now | schedule | drafts }
   'tiktok_post_blocked',    // { reason: privacy | disclosure | branded_private | schedule, mode } Post pressed with a choice missing
   'tiktok_post_done',       // { mode, resent?, confirm_resent? } handed to TikTok, or scheduled; server: { mode: scheduled_fire, result: sent | in_drafts }
-  'tiktok_post_failed',     // { mode, stage, code }; server: { mode: follow_up, stage: tiktok_processing, code } when TikTok rejects a video nobody was watching
+  'tiktok_post_failed',     // { mode, stage, code }; server: { mode: follow_up, stage: tiktok_processing, code } when TikTok rejects a video nobody was watching; { mode: slot, stage: no_video } a slot's time passed with no video
+  // Dec 11, 2026: a slot is a TikTok's caption and time saved before its video
+  // (lib/tiktok-slots.ts), so a first session that never finds a video still
+  // ends with something planned.
+  'tiktok_slot_saved',       // server: { lead_hours } a slot was saved
+  'tiktok_slot_video_added', // server: { mode: schedule | now }; client: { mode: now | drafts } the slot's video went in
 
   // ── Money ────────────────────────────────────────────────────────────────
   'tiktok_pack_clicked',  // { from: refusal | schedule_line } the TikTok pack's checkout was opened (lib/tiktok-pack.ts)

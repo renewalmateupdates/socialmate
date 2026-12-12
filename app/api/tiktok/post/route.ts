@@ -11,6 +11,8 @@ import {
   TIKTOK_PACK, TIKTOK_PACK_PRICE, givePackVideoBack, packOfferMessage, takePackVideo, tiktokAllowance,
 } from '@/lib/tiktok-pack'
 import { getSignedInUser } from '@/lib/mfa'
+import { isOpenSlot } from '@/lib/tiktok-slots'
+import { recordFunnel } from '@/lib/usage'
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
@@ -54,10 +56,32 @@ export async function POST(request: NextRequest) {
     brand_organic_toggle = false,
     scheduled_at,
     workspace_id,
+    // A TikTok slot (lib/tiktok-slots.ts) this video belongs to: its row is
+    // filled in instead of a new one being made.
+    slot_id,
   } = body
 
   if (!video_url || !video_storage_path) {
     return NextResponse.json({ error: 'video_url and video_storage_path are required' }, { status: 400 })
+  }
+
+  // A slot must still be this creator's and still waiting for its video, and
+  // is checked before any count or pack video is touched.
+  const slotId: string | null = typeof slot_id === 'string' && slot_id ? slot_id : null
+  if (slotId) {
+    const { data: slot, error: slotErr } = await getSupabaseAdmin()
+      .from('tiktok_posts')
+      .select('*')
+      .eq('id', slotId)
+      .eq('user_id', user.id)
+      .maybeSingle()
+    if (slotErr) {
+      console.warn('[tiktok/post] slot read failed:', slotErr.message)
+      return NextResponse.json({ error: 'Could not read your planned TikTok. Try again.' }, { status: 500 })
+    }
+    if (!slot || !isOpenSlot(slot)) {
+      return NextResponse.json({ error: 'That planned TikTok already has a video or was deleted. Reload TikTok Studio.' }, { status: 409 })
+    }
   }
 
   // Same accepted values and same private-direction fallback as init-upload --
@@ -140,44 +164,61 @@ export async function POST(request: NextRequest) {
   // The caption plus any Hashtags-box tags it doesn't already have.
   const fullCaption = buildTikTokCaption(post_caption, hashtags as string[])
 
-  // Create tiktok_posts record
-  const { data: tikPost, error: insertErr } = await getSupabaseAdmin()
-    .from('tiktok_posts')
-    .insert({
-      user_id:               user.id,
-      workspace_id:          workspace_id || null,
-      video_storage_path,
-      video_url,
-      video_size_bytes:      video_size_bytes || null,
-      video_duration_seconds: video_duration_seconds || null,
-      post_caption:          fullCaption,
-      hashtags,
-      caption_overlay,
-      caption_position,
-      caption_color,
-      active_filter,
-      sound_id:              sound_id || null,
-      sound_name:            sound_name || null,
-      privacy_level:         effectivePrivacy,
-      disable_duet,
-      disable_comment,
-      disable_stitch,
-      brand_content_toggle,
-      brand_organic_toggle,
-      scheduled_at:          scheduled_at || null,
-      status:                scheduled_at ? 'scheduled' : 'publishing',
-      // Named only when true, so the column (supabase/tiktok_pack_nov28.sql)
-      // is needed only by a video that uses a pack.
-      ...(allowance.usesPack && { used_pack_video: true }),
-    })
-    .select('id')
-    .single()
+  // Create tiktok_posts record, or fill in the slot's row. The slot write only
+  // matches while the row is still a slot, so two tabs can't both use it.
+  const postRow = {
+    user_id:               user.id,
+    workspace_id:          workspace_id || null,
+    video_storage_path,
+    video_url,
+    video_size_bytes:      video_size_bytes || null,
+    video_duration_seconds: video_duration_seconds || null,
+    post_caption:          fullCaption,
+    hashtags,
+    caption_overlay,
+    caption_position,
+    caption_color,
+    active_filter,
+    sound_id:              sound_id || null,
+    sound_name:            sound_name || null,
+    privacy_level:         effectivePrivacy,
+    disable_duet,
+    disable_comment,
+    disable_stitch,
+    brand_content_toggle,
+    brand_organic_toggle,
+    scheduled_at:          scheduled_at || null,
+    status:                scheduled_at ? 'scheduled' : 'publishing',
+    // Named only when true, so the column (supabase/tiktok_pack_nov28.sql)
+    // is needed only by a video that uses a pack.
+    ...(allowance.usesPack && { used_pack_video: true }),
+  }
+  const { data: tikPost, error: insertErr } = slotId
+    ? await getSupabaseAdmin()
+        .from('tiktok_posts')
+        // A missed slot's note goes once it has its video.
+        .update({ ...postRow, error_message: null })
+        .eq('id', slotId)
+        .eq('user_id', user.id)
+        .eq('status', 'draft')
+        .is('video_url', null)
+        .select('id')
+        .maybeSingle()
+    : await getSupabaseAdmin()
+        .from('tiktok_posts')
+        .insert(postRow)
+        .select('id')
+        .single()
 
   if (insertErr || !tikPost) {
     if (insertErr) console.error('[tiktok/post] could not save the post:', insertErr.message)
     if (allowance.usesPack) await givePackVideoBack(getSupabaseAdmin(), user.id, 'tiktok/post')
+    if (slotId && !insertErr) {
+      return NextResponse.json({ error: 'That planned TikTok already has a video or was deleted. Reload TikTok Studio.' }, { status: 409 })
+    }
     return NextResponse.json({ error: 'Failed to create post record' }, { status: 500 })
   }
+  if (slotId) recordFunnel(getSupabaseAdmin(), user.id, 'tiktok_slot_video_added', { mode: scheduled_at ? 'schedule' : 'now' })
 
   // If scheduled, return immediately. publishScheduledTiktokPosts sleeps until
   // the scheduled time; its hourly cron is the backstop if this send fails.
