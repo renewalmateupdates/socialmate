@@ -23,6 +23,7 @@ import {
   cannotPostDirect, defaultCoverTime, fullTikTokCaption, postBlocker, tagsToAppend, type PostBlocker,
 } from '@/lib/tiktok-studio'
 import { TIKTOK_PACK, TIKTOK_PACK_PRICE } from '@/lib/tiktok-pack'
+import { SlotList, SlotPlanner, formatSlotTime, slotLocalInputValue, type TiktokSlot } from './TikTokSlots'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -889,6 +890,12 @@ export default function TikTokStudioClient({ initialConnected }: {
   const [disableStitch, setDisableStitch]       = useState(true)
   const [scheduleMode, setScheduleMode]         = useState<'now' | 'schedule' | 'drafts'>('now')
   const [scheduledAt, setScheduledAt]           = useState('')
+  // TikTok slots (lib/tiktok-slots.ts): planned TikToks waiting for a video,
+  // the one this video is filling, and the planner on the empty stage.
+  const [slots, setSlots]               = useState<TiktokSlot[]>([])
+  const [activeSlot, setActiveSlot]     = useState<TiktokSlot | null>(null)
+  const [plannerOpen, setPlannerOpen]   = useState(false)
+  const [justSavedSlot, setJustSavedSlot] = useState<string | null>(null)
 
   // Sound state
   const [soundQuery, setSoundQuery]     = useState('')
@@ -1517,6 +1524,8 @@ export default function TikTokStudioClient({ initialConnected }: {
             // promo posts typed for noon and 6pm were scheduled for 7am and
             // 1pm instead.
             scheduled_at:           scheduledAt ? new Date(scheduledAt).toISOString() : scheduledAt,
+            // The planned TikTok this video fills, whose row the route reuses.
+            slot_id:                activeSlot?.id ?? null,
           }),
         })
         const scheduleData = await readJson(scheduleRes)
@@ -1527,6 +1536,11 @@ export default function TikTokStudioClient({ initialConnected }: {
         }
 
         track('tiktok_post_done', { mode })
+        if (activeSlot) {
+          // The route turned the slot into this scheduled post (and recorded tiktok_slot_video_added).
+          setSlots(prev => prev.filter(s => s.id !== activeSlot.id))
+          setActiveSlot(null)
+        }
         setPostSuccess(true)
         return
       }
@@ -1634,6 +1648,15 @@ export default function TikTokStudioClient({ initialConnected }: {
       track('tiktok_post_done', {
         mode, ...(resent && { resent }), ...(confirmed.resent && { confirm_resent: confirmed.resent }),
       })
+      if (activeSlot) {
+        // Posted now or sent to drafts, so the plan is done: confirm-upload
+        // kept its own row for the video, and the slot goes.
+        const done = activeSlot
+        track('tiktok_slot_video_added', { mode })
+        setSlots(prev => prev.filter(s => s.id !== done.id))
+        setActiveSlot(null)
+        void fetch(`/api/tiktok/slots/${done.id}`, { method: 'DELETE', keepalive: true }).catch(() => {})
+      }
       setPostSuccess(true)
 
       // Uploading the bytes is not publishing. TikTok returns 200 for the
@@ -1694,7 +1717,50 @@ export default function TikTokStudioClient({ initialConnected }: {
     postCaption, hashtags, captionOverlay, captionPosition, captionColor,
     activeFilter, selectedSound, privacyLevel, disableDuet, disableComment,
     disableStitch, brandedContent, yourBrand, scheduleMode, scheduledAt,
+    activeSlot,
   ])
+
+  // ── TikTok slots ────────────────────────────────────────────────────────────
+
+  const loadSlots = useCallback(async () => {
+    try {
+      const res = await fetch('/api/tiktok/slots')
+      if (!res.ok) return
+      const d = await readJson(res)
+      if (Array.isArray(d.slots)) setSlots(d.slots as TiktokSlot[])
+    } catch { /* the list is a convenience; the reminder still goes out */ }
+  }, [])
+
+  const slotsWanted = !!(initialConnected || creator?.connected)
+  useEffect(() => {
+    if (slotsWanted) void loadSlots()
+  }, [slotsWanted, loadSlots])
+
+  // Fill a planned TikTok: its caption and time go into the post form, and the
+  // picker opens inside the same press so a phone allows it.
+  const addVideoToSlot = (slot: TiktokSlot) => {
+    setActiveSlot(slot)
+    setJustSavedSlot(null)
+    setPostCaption(slot.caption)
+    setHashtags([])
+    setScheduleMode('schedule')
+    const at = Date.parse(slot.scheduled_at)
+    // A missed or nearly due slot asks for a new time instead of keeping its old one.
+    setScheduledAt(!slot.missed && at > Date.now() + 10 * 60 * 1000 ? slotLocalInputValue(new Date(at)) : '')
+    openPicker()
+  }
+
+  const deleteSlot = async (slot: TiktokSlot) => {
+    if (!window.confirm('Delete this planned TikTok? Its caption goes too.')) return
+    const res = await fetch(`/api/tiktok/slots/${slot.id}`, { method: 'DELETE' }).catch(() => null)
+    if (res?.ok) {
+      setSlots(prev => prev.filter(s => s.id !== slot.id))
+      if (activeSlot?.id === slot.id) setActiveSlot(null)
+    } else {
+      const d = res ? await readJson(res) : {}
+      window.alert(String(d.error || 'Could not delete that. Try again.'))
+    }
+  }
 
   const sendToDraftsInstead = useCallback(() => {
     setScheduleMode('drafts')
@@ -1933,6 +1999,8 @@ export default function TikTokStudioClient({ initialConnected }: {
                   setFrames([])
                   setCoverTime(null)
                   setCoverAuto(false)
+                  setActiveSlot(null)
+                  void loadSlots()
                 }}
                 className="bg-[#fe2c55] text-white font-bold px-6 py-3 rounded-xl text-sm hover:opacity-90 transition-all shadow-lg shadow-[#fe2c55]/20"
               >
@@ -2031,10 +2099,34 @@ export default function TikTokStudioClient({ initialConnected }: {
           {/* ── LEFT: Video editor ── */}
           <div className="flex flex-col flex-1 min-w-0 border-r border-edge/80">
 
+            {activeSlot && videoUrl && (
+              <div className="flex items-center justify-between gap-3 border-b border-edge/80 bg-[#fe2c55]/10 px-4 py-2 text-xs text-ink-high">
+                <span className="min-w-0 truncate">
+                  This video fills your planned TikTok{activeSlot.missed ? '' : ` for ${formatSlotTime(activeSlot.scheduled_at)}`}.
+                </span>
+                <button
+                  onClick={() => setActiveSlot(null)}
+                  className="shrink-0 min-h-[32px] font-semibold text-ink-muted hover:text-ink-high underline underline-offset-4"
+                >
+                  Not this one
+                </button>
+              </div>
+            )}
+
             {/* Canvas / upload zone */}
             <div className="flex-1 flex items-center justify-center bg-black/50 p-4 md:p-6">
               {!videoUrl ? (
-                composerOpen ? (
+                plannerOpen ? (
+                <SlotPlanner
+                  workspaceId={null}
+                  onCancel={() => setPlannerOpen(false)}
+                  onSaved={slot => {
+                    setPlannerOpen(false)
+                    setJustSavedSlot(slot.id)
+                    setSlots(prev => [...prev, slot].sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at)))
+                  }}
+                />
+                ) : composerOpen ? (
                 <PhotoComposer
                   onCancel={() => setComposerOpen(false)}
                   // A composed video is handed to the same handler an uploaded
@@ -2107,7 +2199,18 @@ export default function TikTokStudioClient({ initialConnected }: {
                       >
                         or build one from photos
                       </button>
+                      {/* No video on hand yet: save the caption and time now.
+                          TikTok won't post without a video, so this waits for
+                          one, with a reminder (lib/tiktok-slots.ts). */}
+                      <button
+                        onClick={e => { e.stopPropagation(); setPlannerOpen(true) }}
+                        className="min-h-[44px] px-3 text-xs font-semibold text-ink-muted hover:text-ink-high underline underline-offset-4 decoration-edge-lit transition-colors"
+                      >
+                        No video yet? Plan the caption and time
+                      </button>
                     </div>
+
+                    <SlotList slots={slots} justSaved={justSavedSlot} onAddVideo={addVideoToSlot} onDelete={deleteSlot} />
 
                     {/* What this does, said before they commit a 500 MB upload. */}
                     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 max-w-md">

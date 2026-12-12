@@ -38,6 +38,7 @@ import { campaignTopUp } from '@/lib/inngest-campaigns'
 import { liveAlertFire } from '@/lib/inngest-live-alerts'
 import { refreshYouTubeChannels } from '@/lib/inngest-youtube'
 import { dailySignupCheck } from '@/lib/inngest-signup-check'
+import { remindTiktokSlot, sweepMissedTiktokSlots } from '@/lib/inngest-tiktok-slots'
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
@@ -87,5 +88,7 @@ export const { GET, POST, PUT } = serve({
     liveAlertFire,
     refreshYouTubeChannels,
     dailySignupCheck,
+    remindTiktokSlot,
+    sweepMissedTiktokSlots,
   ],
 })

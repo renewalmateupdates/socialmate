@@ -987,6 +987,34 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 **Pick up here (updated Dec 11, 2026).** #786 through #929 are merged, and no
 branch holds unmerged work.
 
+**Dec 11: TikTok slots, caption and time now, video later.** From a Reddit
+comment: most TikTok-only signups stop at Studio's first step (choosing a video)
+and leave with nothing planned. TikTok won't post a caption without media.
+- Studio's empty stage has "No video yet? Plan the caption and time": a slot is a
+  `tiktok_posts` row with status `draft`, a `scheduled_at` and no video (`draft`
+  was always allowed by the CHECK and unused, so no SQL). Studio lists slots
+  under the stage with "Add your video", which fills the caption and time and
+  opens the picker; `/api/tiktok/post` with `slot_id` turns that same row into
+  the scheduled post. Rules in `lib/tiktok-slots.ts`, routes `/api/tiktok/slots`.
+- **A slot never reaches TikTok:** the scheduled sender reads only `scheduled`,
+  and was not changed. **A slot takes no monthly or pack video;** they are
+  counted when the video is added, by the same code as any post, so there is
+  nothing to give back.
+- `remind-tiktok-slot` (`lib/inngest-tiktok-slots.ts`): 3 hours before, if
+  still no video, an in-app note plus an email unless the person said no
+  anywhere (`hasOptedOut`); at the time, marks it missed (`error_message`, the
+  caption stays, Studio says to add the video and pick a new time).
+  `sweep-missed-tiktok-slots` (08:20 UTC daily) catches lost events. **Resync
+  Inngest after deploy.**
+- Funnel: `tiktok_slot_saved`, `tiktok_slot_video_added`; a missed slot is
+  `tiktok_post_failed` with `stage: no_video`. `scripts/test-tiktok-slots.mjs`.
+- Audience is picked when the video is added (TikTok wants it chosen at post
+  time from fresh creator info), not stored on the slot.
+- Walked Dec 12 on a local production build at 375 px, signed in as the admin:
+  the empty save is refused on screen, a real save stored a `draft` row at the
+  right UTC time with no video, the list survives a reload, and delete removed
+  the row. Not walked: adding a real video to a slot, and the reminder email.
+
 **Dec 11: full audit (signups, payments, blog), and the schedule window (#932).**
 Joshua asked for a full audit. Everything below ran on production or live.
 - Clean: `audit-schema-drift.py` (1,098 files), `audit-dead-features.py` (33
