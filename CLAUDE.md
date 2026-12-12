@@ -984,8 +984,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 11, 2026).** #786 through #929 are merged, and no
-branch holds unmerged work.
+**Pick up here (updated Dec 12, 2026).** #786 through #936 are merged, and no
+branch holds unmerged work. Vercel did not build #936's merge commit on its
+own (no status on it); this docs PR's merge is what deploys it.
 
 **Dec 11: TikTok slots, caption and time now, video later.** From a Reddit
 comment: most TikTok-only signups stop at Studio's first step (choosing a video)
