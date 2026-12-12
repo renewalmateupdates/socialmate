@@ -1010,6 +1010,10 @@ and leave with nothing planned. TikTok won't post a caption without media.
   `tiktok_post_failed` with `stage: no_video`. `scripts/test-tiktok-slots.mjs`.
 - Audience is picked when the video is added (TikTok wants it chosen at post
   time from fresh creator info), not stored on the slot.
+- Walked Dec 12 on a local production build at 375 px, signed in as the admin:
+  the empty save is refused on screen, a real save stored a `draft` row at the
+  right UTC time with no video, the list survives a reload, and delete removed
+  the row. Not walked: adding a real video to a slot, and the reminder email.
 
 **Dec 11: full audit (signups, payments, blog), and the schedule window (#932).**
 Joshua asked for a full audit. Everything below ran on production or live.

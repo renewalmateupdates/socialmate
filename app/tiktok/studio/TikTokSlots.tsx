@@ -72,7 +72,8 @@ export function SlotPlanner({ workspaceId, onSaved, onCancel }: {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto rounded-2xl border border-edge bg-panel p-5 text-left">
+    // mb-20: room on phones, where the feedback button sits bottom right.
+    <div className="w-full max-w-md mx-auto mb-20 lg:mb-0 rounded-2xl border border-edge bg-panel p-5 text-left">
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#fe2c55] mb-2">Plan a TikTok</p>
       <h2 className="text-xl font-extrabold text-ink-high leading-tight">Caption and time now, video later</h2>
       <p className="mt-2 text-sm text-ink-muted">
