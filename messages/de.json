@@ -2367,7 +2367,6 @@
     "apply_instructions_before": "Diesen Code beim Bezahlen auf der",
     "pricing_link": "Preisseite",
     "honor_system": "Ehrensystem — wir vertrauen Ihnen.",
-
     "school_email_note": "Ihr SocialMate-Konto muss Ihre Schul- oder Hochschul-E-Mail (.edu) verwenden.",
     "unsure_title": "Nicht sicher, ob Sie qualifiziert sind?",
     "unsure_desc": "Kontaktieren Sie uns direkt und wir finden es heraus. Wir möchten helfen."
@@ -2614,7 +2613,11 @@
       "sub": "Ein Eingabefeld, ein Zeitplan und eine Warteschlange, die dir sagt, was wirklich online gegangen ist.",
       "cta_primary": "Kostenloses Konto erstellen",
       "cta_secondary": "Preise ansehen",
-      "no_card": "Keine Karte nötig · Der kostenlose Plan läuft nie ab"
+      "no_card": "Keine Karte nötig · Der kostenlose Plan läuft nie ab",
+      "voice_title": "Texte in deiner Stimme",
+      "voice_body": "Lege deine Markenstimme einmal fest. Jede KI-Caption, jeder Hook und jede Umformulierung folgt ihr.",
+      "free_title": "Kostenlos ist keine Testversion",
+      "free_body": "{posts} Beiträge im Monat auf {platforms} Plattformen und {credits} KI-Credits. Keine Karte, kein Enddatum."
     },
     "demo": {
       "eyebrow": "Demo · 4 Minuten",

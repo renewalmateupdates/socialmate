@@ -2367,7 +2367,6 @@
     "apply_instructions_before": "이 코드를",
     "pricing_link": "가격 페이지",
     "honor_system": "명예 제도——당신을 믿습니다.",
-
     "school_email_note": "SocialMate 계정에서 학교 이메일(.edu)을 사용해야 합니다.",
     "unsure_title": "자격이 있는지 확실하지 않으신가요?",
     "unsure_desc": "직접 연락주시면 해결해 드리겠습니다. 도움드리고 싶습니다."
@@ -2614,7 +2613,11 @@
       "sub": "작성 창 하나, 일정 하나, 그리고 실제로 무엇이 게시됐는지 알려주는 대기열.",
       "cta_primary": "무료 계정 만들기",
       "cta_secondary": "요금 보기",
-      "no_card": "카드 불필요 · 무료 플랜은 만료되지 않습니다"
+      "no_card": "카드 불필요 · 무료 플랜은 만료되지 않습니다",
+      "voice_title": "내 목소리로 쓰는 캡션",
+      "voice_body": "브랜드 보이스를 한 번 설정하면 모든 AI 캡션, 훅, 리라이트가 이를 따릅니다.",
+      "free_title": "무료는 체험판이 아닙니다",
+      "free_body": "월 {posts}개 게시물, {platforms}개 플랫폼, AI 크레딧 {credits}개. 카드 없이, 종료일 없이."
     },
     "demo": {
       "eyebrow": "데모 · 4분",
