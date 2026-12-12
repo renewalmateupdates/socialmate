@@ -13,7 +13,8 @@ import ShopStrip from '@/components/landing/ShopStrip'
 import TestimonialRail from '@/components/landing/TestimonialRail'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import { PLAN_POST_LIMITS } from '@/lib/post-limits'
-import { PAID_ONLY_PLATFORM_NAMES } from '@/lib/site-facts'
+import { FREE_PLATFORM_NAMES, PAID_ONLY_PLATFORM_NAMES } from '@/lib/site-facts'
+import { PLAN_AI_CREDITS } from '@/lib/plan'
 import {
   PenLine, Hash, RefreshCw, TrendingUp, MessagesSquare, Recycle, Zap, Flame,
   Radar, Search, CalendarDays, ImagePlus, CalendarClock, BarChart3, Link2,
@@ -256,6 +257,26 @@ export default function Landing({
             <p className="mt-5 font-mono text-eyebrow uppercase text-ink-faint">
               {t('landing.hero.no_card')}
             </p>
+
+            {/* The two things a visitor should know before scrolling (outside
+                advice, Dec 12, 2026): the AI writes in their own voice, and
+                Free is a plan, not a trial. Numbers come from lib/plan.ts and
+                lib/site-facts.ts so a price or cap change moves them too. */}
+            <div className="mt-8 grid max-w-lg gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-edge bg-panel px-4 py-3.5">
+                <p className="text-small font-semibold text-ink-high">{t('landing.hero.voice_title')}</p>
+                <p className="mt-1 text-small text-ink-muted">{t('landing.hero.voice_body')}</p>
+              </div>
+              <div className="rounded-xl border border-edge bg-panel px-4 py-3.5">
+                <p className="text-small font-semibold text-ink-high">{t('landing.hero.free_title')}</p>
+                <p className="mt-1 text-small text-ink-muted">
+                  {t('landing.hero.free_body')
+                    .replace('{posts}', PLAN_POST_LIMITS.free.toLocaleString('en-US'))
+                    .replace('{platforms}', String(FREE_PLATFORM_NAMES.length))
+                    .replace('{credits}', String(PLAN_AI_CREDITS.free))}
+                </p>
+              </div>
+            </div>
 
             {/* Platform marks render in mono, not brand colors. Logos are data;
                 color on this page is reserved for state. Names are proper nouns

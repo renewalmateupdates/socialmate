@@ -2367,7 +2367,6 @@
     "apply_instructions_before": "Appliquez ce code au paiement sur la",
     "pricing_link": "page de tarification",
     "honor_system": "Système d'honneur — nous vous faisons confiance.",
-
     "school_email_note": "Votre compte SocialMate doit utiliser votre e-mail étudiant (.edu).",
     "unsure_title": "Pas sûr d'être éligible ?",
     "unsure_desc": "Contactez-nous directement et nous trouverons une solution. Nous voulons aider."
@@ -2614,7 +2613,11 @@
       "sub": "Une seule zone de rédaction, un seul calendrier et une file d’attente qui vous dit ce qui est réellement parti.",
       "cta_primary": "Créer un compte gratuit",
       "cta_secondary": "Voir les tarifs",
-      "no_card": "Sans carte · Le plan gratuit n’expire jamais"
+      "no_card": "Sans carte · Le plan gratuit n’expire jamais",
+      "voice_title": "Des légendes à votre image",
+      "voice_body": "Définissez votre ton de marque une fois. Chaque légende, accroche et réécriture IA le suit.",
+      "free_title": "Le gratuit n'est pas un essai",
+      "free_body": "{posts} publications par mois sur {platforms} plateformes et {credits} crédits IA. Sans carte, sans date de fin."
     },
     "demo": {
       "eyebrow": "Démo · 4 minutes",

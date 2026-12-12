@@ -2367,7 +2367,6 @@
     "apply_instructions_before": "Apply this code at checkout on the",
     "pricing_link": "pricing page",
     "honor_system": "Honor system — we trust you.",
-
     "school_email_note": "Your SocialMate account has to use your school email (.edu).",
     "unsure_title": "Not sure if you qualify?",
     "unsure_desc": "Reach out directly and we'll figure it out. We want to help."
@@ -2614,7 +2613,11 @@
       "sub": "One compose box, one schedule, and a queue that tells you what actually went live.",
       "cta_primary": "Create free account",
       "cta_secondary": "See pricing",
-      "no_card": "No card required · Free plan never expires"
+      "no_card": "No card required · Free plan never expires",
+      "voice_title": "Captions in your voice",
+      "voice_body": "Set your brand voice once. Every AI caption, hook and rewrite follows it.",
+      "free_title": "Free isn't a trial",
+      "free_body": "{posts} posts a month on {platforms} platforms and {credits} AI credits. No card, no end date."
     },
     "demo": {
       "eyebrow": "Demo · 4 minutes",
