@@ -1079,6 +1079,9 @@ Joshua asked for a full audit. Everything below ran on production or live.
   sign up, Magic link) with `&redirect_to={{ .RedirectTo }}` that night; Reset
   password is unchanged. Not yet walked with a real signup: sign up from
   `/signup?redirect=/pricing` with a spare email and check where the link lands.
+  Checked Dec 13 without a new account: a `generate_link` magic link for
+  socialmatehq with `redirect_to=.../auth/callback?redirect=%2Fpricing`, opened
+  as the template builds it, landed on `/pricing` signed in.
 - Routine read: 3 failed posts in 3 days, all Telegram and all explained (one
   outside bot not in its channel, one too long before #924). No outside YouTube
   upload since it opened. The Dec 8 Pro subscriber has connected nothing and
