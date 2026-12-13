@@ -192,7 +192,10 @@ function DashboardInner() {
   const [seatMembers, setSeatMembers] = useState<{ email: string; role: string }[]>([])
   // Drag-and-drop card order
   const [cardOrder, setCardOrder] = useState<string[]>(DEFAULT_CARD_ORDER)
-  const { plan, credits, activeWorkspace, monthlyCredits, earnedCredits, paidCredits, workspaces } = useWorkspace()
+  const { plan, credits, activeWorkspace, monthlyCredits, earnedCredits, paidCredits, workspaces, loading: wsLoading } = useWorkspace()
+  // A client workspace shows only its own posts and accounts; the personal
+  // workspace shows everything the person owns, as the Calendar and Queue do.
+  const clientWorkspaceId = activeWorkspace && !activeWorkspace.is_personal ? activeWorkspace.id : null
   // Accounts and Discord/Telegram destinations with their workspace, so a
   // scheduled post can be checked against the scope it will post from. null
   // until loaded: nothing is flagged before we know.
@@ -286,6 +289,7 @@ function DashboardInner() {
         .from('posts')
         .select('id, content, platforms, status, scheduled_at, created_at, published_at, workspace_id, platform_post_ids')
         .eq('user_id', uid)
+        .match(clientWorkspaceId ? { workspace_id: clientWorkspaceId } : {})
         .order('created_at', { ascending: false })
         .limit(POSTS_READ_LIMIT)
       if (error) console.warn('[dashboard] posts lookup failed:', error.message)
@@ -299,6 +303,7 @@ function DashboardInner() {
           .from('posts')
           .select('id', { count: 'exact', head: true })
           .eq('user_id', uid)
+          .match(clientWorkspaceId ? { workspace_id: clientWorkspaceId } : {})
           .eq('status', 'published')
         if (countError) console.warn('[dashboard] published count failed:', countError.message)
         else if (count !== null) setStats(s => ({ ...s, published: count }))
@@ -359,7 +364,8 @@ function DashboardInner() {
       ])
       if (accountsErr) console.warn('[dashboard] connected_accounts lookup failed:', accountsErr.message)
       if (destsErr) console.warn('[dashboard] post_destinations lookup failed:', destsErr.message)
-      const platforms = (accounts || []).map((a: { platform: string }) => a.platform)
+      const inView = (row: { workspace_id?: string | null }) => !clientWorkspaceId || row.workspace_id === clientWorkspaceId
+      const platforms = (accounts || []).filter(inView).map((a: { platform: string }) => a.platform)
       setConnectedPlatforms(platforms)
       if (!accountsErr && !destsErr) {
         setConnectionRows(toConnectionRows((accounts || []) as ConnectionRow[], (dests || []) as ConnectionRow[]))
@@ -413,6 +419,7 @@ function DashboardInner() {
         // Non-fatal
       }
     }
+    if (wsLoading) return
     init()
 
     // Realtime: re-fetch stats whenever any post changes status. A publish run
@@ -434,7 +441,7 @@ function DashboardInner() {
       clearTimeout(reload)
       supabase.removeChannel(channel)
     }
-  }, [router])
+  }, [router, wsLoading, clientWorkspaceId])
 
   if (loading) {
     // The page's own layout with a skeleton in it, not a full-screen spinner
