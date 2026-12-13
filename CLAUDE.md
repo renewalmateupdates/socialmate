@@ -1101,6 +1101,13 @@ Joshua asked for a full audit. Everything below ran on production or live.
   Joshua: an add-on priced so heavy use still profits. Not yet run end to end
   with a real payment and a real Gemini video answer: do one live (a $1.99
   top-up is the cheapest proof), and watch `[video-edit]` logs.
+  Dec 13, Stripe test mode on a local server with a throwaway account (deleted
+  after): the $1.99 checkout paid with 4242, the server found the payment by
+  metadata (`packsBought: 1`, 20 edits; "Check again" shows it once Stripe's
+  search catches up), and a failed analysis gave the edit back. The Gemini
+  answer was not reached: `.env.local`'s `GEMINI_API_KEY` is stale
+  (`API_KEY_INVALID`); production's is valid (`/api/admin/health` ok, and the
+  AI routes read the same variable). Left: one real Gemini video answer.
 - Failed posts and payments, read Dec 10: 4 failed posts in 14 days, all
   Telegram (2 outside bot setup, 1 before #893, 1 too long, fixed by #924);
   Stripe live showed $8 succeeded, none failed. Stripe's dashboard is signed
