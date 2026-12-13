@@ -1086,8 +1086,12 @@ Joshua asked for a full audit. Everything below ran on production or live.
   outside bot not in its channel, one too long before #924). No outside YouTube
   upload since it opened. The Dec 8 Pro subscriber has connected nothing and
   not signed in again; Joshua said not now to messaging them.
-- Speed Insights still unread before Dec 19: the Chrome a session can drive is
-  signed in to Vercel as the Gilgamesh account, not the SocialMate team.
+- Speed Insights, read Dec 13 (7 days, Chrome "Browser 2" is on the SocialMate
+  team): mobile RES 99, no Poor route (/onboarding 67, /queue 78, /compose 83,
+  /dashboard 88); desktop RES 94, no Poor route. Desktop `/` is 71 on 116
+  events: TTFB 2.18 s p75 (UK 3.0, Netherlands 3.3, Indonesia 5.5, India 12 s),
+  while curl from Indiana gets a cache HIT in 0.2 to 0.5 s. Distance and
+  networks, as on Dec 4; no code change. Plus ends Dec 19.
 
 **Dec 10: AI Video Editor add-on, post length guard (#924, #925).**
 - #924: `/api/posts/create` refuses text longer than a picked platform takes
