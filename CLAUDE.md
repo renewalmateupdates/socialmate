@@ -984,9 +984,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 12, 2026).** #786 through #936 are merged, and no
-branch holds unmerged work. Vercel did not build #936's merge commit on its
-own (no status on it); this docs PR's merge is what deploys it.
+**Pick up here (updated Dec 13, 2026).** #786 through #938 are merged, and no
+branch holds unmerged work. #937 logged #936; #938 put two lines under the
+homepage hero (captions in your voice, and Free is not a trial).
 
 **Dec 11: TikTok slots, caption and time now, video later.** From a Reddit
 comment: most TikTok-only signups stop at Studio's first step (choosing a video)
@@ -1014,7 +1014,14 @@ and leave with nothing planned. TikTok won't post a caption without media.
 - Walked Dec 12 on a local production build at 375 px, signed in as the admin:
   the empty save is refused on screen, a real save stored a `draft` row at the
   right UTC time with no video, the list survives a reload, and delete removed
-  the row. Not walked: adding a real video to a slot, and the reminder email.
+  the row.
+- Checked live Dec 13 on socialmatehq: Inngest lists `remind-tiktok-slot` and
+  `sweep-missed-tiktok-slots` (no resync needed). A slot 35 minutes out got its
+  in-app note within a second and the run returned `note_and_email` (the email
+  reached Resend; the inbox was not read). `tiktok_slot_reminder` passes the
+  notifications CHECK. A slot filled from "Add your video" became the same row,
+  `scheduled` with its video and audience, no second row, no pack video; it
+  was cancelled through `/api/tiktok/scheduled/[id]` before it could post.
 
 **Dec 11: full audit (signups, payments, blog), and the schedule window (#932).**
 Joshua asked for a full audit. Everything below ran on production or live.
