@@ -12,18 +12,14 @@ gone. The November update email finished Nov 18; Resend's Receiving tab no
 longer needs a look, because Resend keeps mail only 30 days and the Aug 30
 replies expired long ago.)
 
-1. **Two client secrets on the YouTube login client (Nov 28).** Google flags
-   "SocialMate Web" (Google Auth Platform > Clients) for having two enabled
-   secrets. Both were made Nov 17, at 10:33 PM and 11:10 PM Eastern.
-   - Vercel's `YOUTUBE_CLIENT_SECRET` was last saved Nov 17 at 11:12 PM Eastern
-     (checked Dec 3), two minutes after the second secret was made, so it is
-     most likely the second. The first (10:33 PM) is then the unused one.
-   - That is a strong hint, not proof. For proof, compare the last four
-     characters on the client's page with Vercel's value. Google's page shows
-     no "last used" date.
-   - Google has approved, so now is the safe time. Disable the first one on
-     that page; Disable can be undone. Delete it only after YouTube posts keep
-     working. A session can do this in your Chrome on your yes.
+1. **YouTube's spare client secret: disabled Dec 13, check Dec 16.** The
+   secret ending `To4A` (made Nov 17, 10:33 PM Eastern) was disabled with
+   Joshua's yes; the one ending `-3zL` (11:10 PM) stays enabled. Vercel's
+   value was saved two minutes after the second was made, so `-3zL` should be
+   the live one. The proof is the next YouTube Short, Dec 16 17:00 UTC
+   (post `969aed89`): if it fails with `invalid_client`, re-enable `To4A`
+   (Google Auth Platform > Clients > SocialMate Web > the info panel) and
+   press Retry. If it posts, delete `To4A` there.
 2. **(Dropped Dec 10, Joshua: they can figure it out.) Tell ClipTalk that YouTube Shorts are live.** Their creator toolkit lists
    SocialMate and they asked to be told (Nov 2026). Needs your yes; a session
    can draft it.
