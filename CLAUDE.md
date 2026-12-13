@@ -1022,6 +1022,8 @@ and leave with nothing planned. TikTok won't post a caption without media.
   notifications CHECK. A slot filled from "Add your video" became the same row,
   `scheduled` with its video and audience, no second row, no pack video; it
   was cancelled through `/api/tiktok/scheduled/[id]` before it could post.
+  At the slot's time (12:34:07 UTC) the timer marked it missed with the
+  "passed without a video" note. Test rows were deleted.
 
 **Dec 11: full audit (signups, payments, blog), and the schedule window (#932).**
 Joshua asked for a full audit. Everything below ran on production or live.
