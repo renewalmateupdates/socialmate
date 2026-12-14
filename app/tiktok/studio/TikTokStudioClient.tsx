@@ -23,7 +23,7 @@ import {
   cannotPostDirect, defaultCoverTime, fullTikTokCaption, postBlocker, tagsToAppend, type PostBlocker,
 } from '@/lib/tiktok-studio'
 import { TIKTOK_PACK, TIKTOK_PACK_PRICE } from '@/lib/tiktok-pack'
-import { SlotList, SlotPlanner, formatSlotTime, slotLocalInputValue, type TiktokSlot } from './TikTokSlots'
+import { SlotList, SlotPlanner, formatSlotTime, slotLocalInputValue, slotTimeNextWeek, type TiktokSlot } from './TikTokSlots'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -896,6 +896,11 @@ export default function TikTokStudioClient({ initialConnected }: {
   // TikTok slots (lib/tiktok-slots.ts): planned TikToks waiting for a video,
   // the one this video is filling, and the planner on the empty stage.
   const [slots, setSlots]               = useState<TiktokSlot[]>([])
+  // After a Post now: plan the next TikTok while the creator is still here.
+  // Most TikTok users post once and never schedule (Dec 14 read of the 15
+  // active accounts), so the done screen offers the same time next week.
+  const [nextPlanOpen, setNextPlanOpen] = useState(false)
+  const [nextPlanned, setNextPlanned]   = useState<TiktokSlot | null>(null)
   const [activeSlot, setActiveSlot]     = useState<TiktokSlot | null>(null)
   const [plannerOpen, setPlannerOpen]   = useState(false)
   const [justSavedSlot, setJustSavedSlot] = useState<string | null>(null)
@@ -2011,6 +2016,8 @@ export default function TikTokStudioClient({ initialConnected }: {
                   setCoverTime(null)
                   setCoverAuto(false)
                   setActiveSlot(null)
+                  setNextPlanOpen(false)
+                  setNextPlanned(null)
                   void loadSlots()
                 }}
                 className="bg-[#fe2c55] text-white font-bold px-6 py-3 rounded-xl text-sm hover:opacity-90 transition-all shadow-lg shadow-[#fe2c55]/20"
@@ -2021,6 +2028,36 @@ export default function TikTokStudioClient({ initialConnected }: {
                 Dashboard
               </Link>
             </div>
+            {scheduleMode !== 'schedule' && publishState !== 'rejected' && (
+              <div className="mt-8 text-left">
+                {nextPlanned ? (
+                  <p role="status" className="rounded-2xl border border-edge bg-panel p-4 text-sm text-ink-high">
+                    Your next TikTok is planned for {formatSlotTime(nextPlanned.scheduled_at)}. We&apos;ll remind you 3 hours before to add the video.
+                  </p>
+                ) : nextPlanOpen ? (
+                  <SlotPlanner
+                    workspaceId={accountWs}
+                    initialAt={slotTimeNextWeek()}
+                    from="after_post"
+                    heading="Plan your next one"
+                    onCancel={() => setNextPlanOpen(false)}
+                    onSaved={slot => {
+                      setNextPlanOpen(false)
+                      setNextPlanned(slot)
+                      setSlots(prev => [...prev, slot].sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at)))
+                    }}
+                  />
+                ) : (
+                  <button
+                    onClick={() => { setNextPlanOpen(true); track('tiktok_next_plan_opened') }}
+                    className="w-full min-h-[48px] rounded-2xl border border-[#fe2c55]/40 bg-[#fe2c55]/10 px-4 py-3 text-left hover:bg-[#fe2c55]/15 transition-colors"
+                  >
+                    <span className="block text-sm font-bold text-ink-high">Plan your next one</span>
+                    <span className="block text-xs text-ink-muted mt-0.5">Write the caption now, same time next week. Add the video when it&apos;s ready.</span>
+                  </button>
+                )}
+              </div>
+            )}
             {/* Free plans only, while the deal runs, and never under a rejection.
                 Studio is always dark, so the banner's theme colours are pinned
                 to dark here (it follows the app theme on the Dashboard). */}

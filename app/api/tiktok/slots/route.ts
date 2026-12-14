@@ -121,7 +121,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Could not save that. Try again.' }, { status: 500 })
   }
 
-  recordFunnel(db, user.id, 'tiktok_slot_saved', { lead_hours: Math.round((Date.parse(at) - now.getTime()) / 3_600_000) })
+  const from = typeof body.from === 'string' ? body.from.slice(0, 30) : undefined
+  recordFunnel(db, user.id, 'tiktok_slot_saved', { lead_hours: Math.round((Date.parse(at) - now.getTime()) / 3_600_000), ...(from ? { from } : {}) })
 
   try {
     await inngest.send({ name: 'tiktok/slot-saved', data: { slotId: row.id, userId: user.id, scheduledAt: at } })

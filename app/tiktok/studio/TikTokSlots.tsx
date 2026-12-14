@@ -25,6 +25,14 @@ function localInputValue(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** A week from now, on the hour: after a post, the same slot next week. */
+export function slotTimeNextWeek(now: Date = new Date()): string {
+  const d = new Date(now)
+  d.setDate(d.getDate() + 7)
+  d.setMinutes(0, 0, 0)
+  return localInputValue(d)
+}
+
 /** Tomorrow at 6 PM local: a sensible first guess people can change. */
 function defaultSlotTime(): string {
   const d = new Date()
@@ -39,13 +47,18 @@ export function formatSlotTime(iso: string): string {
 
 const REMINDER_HOURS = Math.round(SLOT_REMINDER_LEAD_MS / 3_600_000)
 
-export function SlotPlanner({ workspaceId, onSaved, onCancel }: {
+export function SlotPlanner({ workspaceId, onSaved, onCancel, initialAt, from, heading }: {
   workspaceId: string | null
+  /** Prefilled time (datetime-local text); tomorrow at 6 PM when absent. */
+  initialAt?: string
+  /** Where the planner was opened, recorded with tiktok_slot_saved. */
+  from?: string
+  heading?: string
   onSaved: (slot: TiktokSlot) => void
   onCancel: () => void
 }) {
   const [caption, setCaption] = useState('')
-  const [at, setAt] = useState(defaultSlotTime)
+  const [at, setAt] = useState(() => initialAt ?? defaultSlotTime())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -59,7 +72,7 @@ export function SlotPlanner({ workspaceId, onSaved, onCancel }: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // datetime-local is wall-clock text; new Date reads it as local time.
-        body: JSON.stringify({ caption, scheduled_at: new Date(at).toISOString(), workspace_id: workspaceId }),
+        body: JSON.stringify({ caption, scheduled_at: new Date(at).toISOString(), workspace_id: workspaceId, from }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.slot) { setError(String(data.error || 'Could not save that. Try again.')); return }
@@ -75,7 +88,7 @@ export function SlotPlanner({ workspaceId, onSaved, onCancel }: {
     // mb-20: room on phones, where the feedback button sits bottom right.
     <div className="w-full max-w-md mx-auto mb-20 lg:mb-0 rounded-2xl border border-edge bg-panel p-5 text-left">
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#fe2c55] mb-2">Plan a TikTok</p>
-      <h2 className="text-xl font-extrabold text-ink-high leading-tight">Caption and time now, video later</h2>
+      <h2 className="text-xl font-extrabold text-ink-high leading-tight">{heading ?? 'Caption and time now, video later'}</h2>
       <p className="mt-2 text-sm text-ink-muted">
         TikTok only posts with a video, so this waits for yours. We&apos;ll remind you {REMINDER_HOURS} hours before if it
         still needs one. Nothing goes to TikTok without a video.
