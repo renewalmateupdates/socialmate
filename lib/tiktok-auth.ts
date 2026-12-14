@@ -21,13 +21,30 @@ export type TikTokAuth =
 const RECONNECT =
   'Your TikTok connection has expired. Reconnect TikTok on the Accounts page and try again.'
 
-export async function getValidAccessToken(userId: string): Promise<TikTokAuth> {
-  const { data: account, error } = await getSupabaseAdmin()
+type TikTokAccountRow = { id: string; access_token: string; refresh_token: string | null; expires_at: string | null; platform_user_id: string; workspace_id: string | null }
+
+/**
+ * Which of a person's TikTok accounts a post goes from. One account per
+ * workspace: a client workspace's posts use its own account, and the personal
+ * one (workspace_id null) is used when no workspace is named. This read was
+ * `.maybeSingle()` on the user alone, so the day an owner connected a second
+ * TikTok (a client workspace, Dec 14, 2026) every TikTok send for them failed.
+ * `workspaceId` undefined means "not known": a sole account is used, else the
+ * personal one. scripts/test-tiktok-auth-workspace.mjs covers it.
+ */
+export function pickTiktokAccount<T extends { workspace_id: string | null }>(rows: T[], workspaceId?: string | null): T | null {
+  if (workspaceId !== undefined) return rows.find(r => (r.workspace_id ?? null) === (workspaceId ?? null)) ?? null
+  if (rows.length === 1) return rows[0]
+  return rows.find(r => r.workspace_id == null) ?? null
+}
+
+export async function getValidAccessToken(userId: string, workspaceId?: string | null): Promise<TikTokAuth> {
+  const { data: rows, error } = await getSupabaseAdmin()
     .from('connected_accounts')
-    .select('id, access_token, refresh_token, expires_at, platform_user_id')
+    .select('id, access_token, refresh_token, expires_at, platform_user_id, workspace_id')
     .eq('user_id', userId)
     .eq('platform', 'tiktok')
-    .maybeSingle()
+  const account = error ? null : pickTiktokAccount((rows ?? []) as TikTokAccountRow[], workspaceId)
 
   if (error) {
     console.warn('[tiktok-auth] account lookup failed:', error.message)
