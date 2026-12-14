@@ -21,6 +21,7 @@ import { connectErrorMessage } from '@/lib/connect-errors'
 import { clearSetupReturnCookie, readSetupReturnCookie } from '@/lib/setup-state'
 import { X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
+import { rememberConnectWorkspace } from '@/lib/pending-workspace'
 
 // Built and working, waiting on Meta App Review (see lib/meta.ts).
 const META_PLATFORMS = ['instagram', 'facebook', 'threads']
@@ -537,6 +538,9 @@ function AccountsInner() {
       showToast(`Your ${planConfig.label} plan allows ${accountsPerPlatform} account${accountsPerPlatform !== 1 ? 's' : ''} per platform`, 'error')
       return
     }
+    // Every sign-in below comes back to a callback that reads this to save the
+    // account in the workspace on screen (lib/pending-workspace.ts).
+    rememberConnectWorkspace(activeWorkspace)
     if (platform === 'discord')   { setShowDiscordModal(true);  return }
     if (platform === 'bluesky')   { setShowBlueskyModal(true);  return }
     if (platform === 'telegram')  { setShowTelegramModal(true); return }
@@ -641,7 +645,7 @@ function AccountsInner() {
                     </p>
                   </div>
                   <button
-                    onClick={() => window.open('/api/accounts/linkedin/connect', '_blank')}
+                    onClick={() => { rememberConnectWorkspace(activeWorkspace); window.open('/api/accounts/linkedin/connect', '_blank') }}
                     className="shrink-0 min-h-[44px] text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black px-4 py-2.5 rounded-xl transition-all"
                   >
                     Reconnect LinkedIn

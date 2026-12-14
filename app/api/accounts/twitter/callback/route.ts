@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { SLOW_REPEAT_WINDOW_MS, checkOAuthState, connectedJustNow } from '@/lib/oauth-state'
 import { getSignedInUser } from '@/lib/mfa'
@@ -95,6 +96,8 @@ export async function GET(request: NextRequest) {
 
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${appUrl}/login`)
+  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
+  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
 
   // One owner per X account, and a 45-day pause before a different
   // SocialMate user can pick it up. Reconnecting your own is always allowed.
@@ -121,7 +124,7 @@ export async function GET(request: NextRequest) {
   // Plan cap on connected accounts per platform. Reconnecting an account this
   // workspace already holds is a token refresh, not a new slot, so it passes.
   if (!existing) {
-    const slot = await checkAccountSlot(user.id, 'twitter', null, platform_user_id)
+    const slot = await checkAccountSlot(user.id, 'twitter', connectWorkspaceId, platform_user_id)
     if (!slot.allowed) {
       return NextResponse.redirect(
         `${appUrl}/accounts?error=twitter_plan_limit&limit=${slot.limit}&plan=${slot.plan}`
@@ -146,6 +149,7 @@ export async function GET(request: NextRequest) {
       .from('connected_accounts')
       .insert({
         user_id: user.id,
+        workspace_id: connectWorkspaceId,
         platform: 'twitter',
         platform_user_id,
         account_name,

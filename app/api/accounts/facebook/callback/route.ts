@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
 import { FB_GRAPH, FACEBOOK_SCOPES, appUrl } from '@/lib/meta'
 import { getSignedInUser } from '@/lib/mfa'
@@ -55,6 +56,8 @@ export async function GET(request: NextRequest) {
   )
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${base}/login?redirect=/accounts`)
+  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
+  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
 
   const db = getSupabaseAdmin()
 
@@ -166,7 +169,7 @@ export async function GET(request: NextRequest) {
       continue
     }
 
-    const slot = await checkAccountSlot(user.id, 'facebook', null, page.id)
+    const slot = await checkAccountSlot(user.id, 'facebook', connectWorkspaceId, page.id)
     if (!slot.allowed) {
       refusedByPlan = { limit: slot.limit, plan: slot.plan }
       continue
@@ -176,6 +179,7 @@ export async function GET(request: NextRequest) {
       .from('connected_accounts')
       .insert({
         user_id:          user.id,
+        workspace_id:     connectWorkspaceId,
         platform:         'facebook',
         platform_user_id: page.id,
         refresh_token:    null,
