@@ -50,3 +50,14 @@ test('the token read no longer expects one row per user, and sends name the work
   for (const line of inngest.split('\n').filter(l => l.includes('getValidAccessToken(') && !l.includes('import'))) assert.match(line, /workspace_id/, line)
   assert.match(read('app/api/tiktok/post/route.ts'), /getValidAccessToken\(user\.id, workspace_id/)
 })
+
+test('the settle sweep caches tokens per account, and the callback never inserts on a failed lookup', () => {
+  const inngest = read('lib/inngest.ts')
+  const sweep = inngest.slice(inngest.indexOf('const tokens = new Map'), inngest.indexOf('export const settleTiktokPublishes'))
+  assert.match(sweep, /tokens\.get\(tokenKey\)/)
+  assert.doesNotMatch(sweep, /tokens\.(get|set)\(row\.user_id/)
+  const cb = read('app/api/tiktok/callback/route.ts')
+  const lookup = cb.slice(cb.indexOf('// Upsert connected_account'), cb.indexOf('// Plan cap'))
+  assert.doesNotMatch(lookup.split("\n").filter(l => !l.trim().startsWith("//")).join("\n"), /maybeSingle/)
+  assert.match(lookup, /existingErr/)
+})

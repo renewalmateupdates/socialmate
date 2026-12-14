@@ -2798,10 +2798,14 @@ async function sweepStaleTiktokPublishes() {
   for (const row of (rows ?? []) as TiktokPublishingRow[]) {
     // A scheduled post made days ago may have gone to TikTok a minute ago.
     if (!dueForSweep(sentAt(row), now)) continue
-    let auth = tokens.get(row.user_id)
+    // One token per account, not per person: an owner's client workspace has
+    // its own TikTok (#948), so a cache keyed by person alone would check one
+    // workspace's video with the other's token.
+    const tokenKey = `${row.user_id}|${row.workspace_id ?? ''}`
+    let auth = tokens.get(tokenKey)
     if (!auth) {
       auth = await getValidAccessToken(row.user_id, row.workspace_id ?? null)
-      tokens.set(row.user_id, auth)
+      tokens.set(tokenKey, auth)
     }
     const result = await settleTiktokRow(db, row, auth, now)
     counts.checked++

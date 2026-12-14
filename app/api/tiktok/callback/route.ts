@@ -138,14 +138,23 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  // Upsert connected_account
-  const { data: existing } = await getSupabaseAdmin()
+  // Upsert connected_account. Not .maybeSingle(): once two rows existed it
+  // errored, the error was dropped, and every reconnect inserted another copy
+  // (one account was saved three times in 10 seconds on Dec 6, 2026). A failed
+  // read stops here instead of adding a row.
+  const { data: existingRows, error: existingErr } = await getSupabaseAdmin()
     .from('connected_accounts')
     .select('id')
     .eq('user_id', user.id)
     .eq('platform', 'tiktok')
     .eq('platform_user_id', platformUserId)
-    .maybeSingle()
+    .order('created_at', { ascending: true })
+    .limit(1)
+  if (existingErr) {
+    console.error('[TikTok OAuth] existing-account lookup failed:', existingErr.message)
+    return NextResponse.redirect(`${appUrl}/accounts?error=tiktok_db_error`)
+  }
+  const existing = existingRows?.[0] ?? null
 
   // Plan cap. Reconnects of an account already held pass through; only a NEW
   // open_id consumes a slot. This callback in particular never had a cap and
