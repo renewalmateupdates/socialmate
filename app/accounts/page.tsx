@@ -99,6 +99,10 @@ function PlatformCard({
   const platformCount = (accountsByPlatform[platform] || []).filter(a => !isLegacyDiscordAccount(a)).length
   const atLimit = platformCount >= accountsPerPlatform
   const isConnected = platformCount > 0
+  // Which accounts these are, one press away: the count alone left people
+  // guessing which handle a card held (Dec 13, 2026).
+  const [showAccounts, setShowAccounts] = useState(false)
+  const cardAccounts = (accountsByPlatform[platform] || []).filter(a => !isLegacyDiscordAccount(a))
 
   if (!connectable) {
     return (
@@ -136,9 +140,18 @@ function PlatformCard({
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-400">
-            {platformCount > 0 ? `${platformCount}/${accountsPerPlatform} connected` : 'Not connected'}
-          </p>
+          {platformCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowAccounts(v => !v)}
+              aria-expanded={showAccounts}
+              className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 underline-offset-2 hover:underline"
+            >
+              {platformCount}/{accountsPerPlatform} connected {showAccounts ? '▴' : '▾'}
+            </button>
+          ) : (
+            <p className="text-xs text-gray-400">Not connected</p>
+          )}
         </div>
         {atLimit ? (
           <Link href="/pricing"
@@ -154,6 +167,16 @@ function PlatformCard({
           </button>
         )}
       </div>
+      {showAccounts && cardAccounts.length > 0 && (
+        <ul className="pl-1 space-y-1">
+          {cardAccounts.map(a => (
+            <li key={a.id} className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-1.5 min-w-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" />
+              <span className="truncate">{a.account_name || 'Unnamed account'}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {platform === 'twitter' && !atLimit && (
         <p className="text-xs text-gray-400 leading-relaxed pl-1">
           Each X account can belong to one SocialMate account. After you disconnect it, only you can reconnect it for 45 days. This protects against abuse.
