@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { SLOW_REPEAT_WINDOW_MS, checkOAuthState, connectedJustNow } from '@/lib/oauth-state'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -89,6 +90,8 @@ export async function GET(request: NextRequest) {
 
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${appUrl}/login?redirect=/accounts`)
+  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
+  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
 
   // Upsert connected_account
   const { data: existing } = await getSupabaseAdmin()
@@ -102,7 +105,7 @@ export async function GET(request: NextRequest) {
   // Plan cap on connected accounts per platform. Reconnecting an account this
   // workspace already holds is a token refresh, not a new slot, so it passes.
   if (!existing) {
-    const slot = await checkAccountSlot(user.id, 'linkedin', null, platformUserId)
+    const slot = await checkAccountSlot(user.id, 'linkedin', connectWorkspaceId, platformUserId)
     if (!slot.allowed) {
       return NextResponse.redirect(
         `${appUrl}/accounts?error=linkedin_plan_limit&limit=${slot.limit}&plan=${slot.plan}`
@@ -132,6 +135,7 @@ export async function GET(request: NextRequest) {
       .from('connected_accounts')
       .insert({
         user_id:           user.id,
+        workspace_id:      connectWorkspaceId,
         platform:          'linkedin',
         platform_user_id:  platformUserId,
         account_name:      displayName,

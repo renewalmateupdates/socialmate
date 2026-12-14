@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -120,6 +121,8 @@ export async function GET(request: NextRequest) {
 
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${appUrl}/login`)
+  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
+  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
 
   const platformUserId = open_id as string
 
@@ -150,7 +153,7 @@ export async function GET(request: NextRequest) {
   // never saw the connection either — which is how a free workspace ended up
   // with two TikTok accounts.
   if (!existing) {
-    const slot = await checkAccountSlot(user.id, 'tiktok', null, platformUserId)
+    const slot = await checkAccountSlot(user.id, 'tiktok', connectWorkspaceId, platformUserId)
     if (!slot.allowed) {
       cookieStore.delete('tiktok_oauth_state')
       return NextResponse.redirect(
@@ -171,6 +174,7 @@ export async function GET(request: NextRequest) {
       .from('connected_accounts')
       .insert({
         user_id:          user.id,
+        workspace_id:     connectWorkspaceId,
         platform:         'tiktok',
         platform_user_id: platformUserId,
         account_name,

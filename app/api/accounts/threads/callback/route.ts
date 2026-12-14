@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
 import { THREADS_GRAPH, THREADS_SCOPES, appUrl } from '@/lib/meta'
 import { getSignedInUser } from '@/lib/mfa'
@@ -41,6 +42,8 @@ export async function GET(request: NextRequest) {
   )
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${base}/login?redirect=/accounts`)
+  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
+  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
 
   const db = getSupabaseAdmin()
 
@@ -130,7 +133,7 @@ export async function GET(request: NextRequest) {
   if (existingErr) console.warn('[Threads OAuth] existing lookup failed:', existingErr.message)
 
   if (!existing) {
-    const slot = await checkAccountSlot(user.id, 'threads', null, platformUserId)
+    const slot = await checkAccountSlot(user.id, 'threads', connectWorkspaceId, platformUserId)
     if (!slot.allowed) {
       return NextResponse.redirect(
         `${base}/accounts?error=threads_plan_limit&limit=${slot.limit}&plan=${slot.plan}`,
@@ -160,6 +163,7 @@ export async function GET(request: NextRequest) {
       .from('connected_accounts')
       .insert({
         user_id:          user.id,
+        workspace_id:     connectWorkspaceId,
         platform:         'threads',
         platform_user_id: platformUserId,
         refresh_token:    null, // Threads refreshes the access token itself
