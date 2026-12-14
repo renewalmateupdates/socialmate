@@ -22,6 +22,7 @@ import { clearSetupReturnCookie, readSetupReturnCookie } from '@/lib/setup-state
 import { X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
 import { rememberConnectWorkspace } from '@/lib/pending-workspace'
+import { pairSuggestion } from '@/lib/pair-platform'
 
 // Built and working, waiting on Meta App Review (see lib/meta.ts).
 const META_PLATFORMS = ['instagram', 'facebook', 'threads']
@@ -214,6 +215,9 @@ function PlatformCard({
 function AccountsInner() {
   const [accounts, setAccounts] = useState<Account[]>([])
   const [loading, setLoading] = useState(true)
+  // "Add a second platform" card, hidden once dismissed on this device.
+  const [pairDismissed, setPairDismissed] = useState(true)
+  useEffect(() => { setPairDismissed(localStorage.getItem('sm_pair_dismissed') === '1') }, [])
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   // The platform they just finished connecting, if they arrived from a callback.
   // Held in state rather than shown as a toast, because the toast cleared itself
@@ -606,6 +610,7 @@ function AccountsInner() {
   }, {} as Record<string, Account[]>)
 
   const connectedPlatforms = new Set(accounts.map(a => a.platform))
+  const pair = loading || pairDismissed ? null : pairSuggestion(connectedPlatforms)
 
   // Instagram, Facebook and Threads are built but wait on Meta App Review: until
   // then Meta refuses anyone without a role on the app. So they show as
@@ -644,6 +649,29 @@ function AccountsInner() {
               {loading ? '…' : accounts.length} connected · {accountsPerPlatform} per platform on {planConfig.label}
             </div>
           </div>
+
+          {pair && (
+            <div className="mb-6 rounded-2xl px-5 py-4 border border-theme bg-surface flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold">Add {pair.label} too</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{pair.why} Free on every plan.</p>
+              </div>
+              <div className="flex gap-2 shrink-0">
+                <button
+                  onClick={() => { track('pair_suggestion_clicked', { platform: pair.platform }); handleConnect(pair.platform) }}
+                  className="min-h-[44px] px-4 rounded-xl bg-black dark:bg-white text-white dark:text-black text-sm font-bold hover:opacity-80"
+                >
+                  Connect {pair.label}
+                </button>
+                <button
+                  onClick={() => { localStorage.setItem('sm_pair_dismissed', '1'); setPairDismissed(true) }}
+                  className="min-h-[44px] px-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
+                >
+                  Not now
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* LinkedIn tokens last 60 days and cannot be refreshed, so the
               connection quietly dies on a fixed date. Say so while there is

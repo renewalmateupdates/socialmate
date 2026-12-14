@@ -89,7 +89,9 @@ export const FUNNEL_EVENTS = [
   // Dec 11, 2026: a slot is a TikTok's caption and time saved before its video
   // (lib/tiktok-slots.ts), so a first session that never finds a video still
   // ends with something planned.
-  'tiktok_slot_saved',       // server: { lead_hours } a slot was saved
+  'tiktok_slot_saved',       // server: { lead_hours, from? } a slot was saved (from: after_post)
+  'tiktok_next_plan_opened', // Studio's done screen: Plan your next one opened
+  'pair_suggestion_clicked', // /accounts: { platform } the "Add X too" card's connect button
   'tiktok_slot_video_added', // server: { mode: schedule | now }; client: { mode: now | drafts } the slot's video went in
 
   // ── Money ────────────────────────────────────────────────────────────────
