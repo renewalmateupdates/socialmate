@@ -4,34 +4,9 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
-import { botCanPost, normalizeTelegramChat } from '@/lib/telegram-chat'
+import { normalizeTelegramChat } from '@/lib/telegram-chat'
+import { checkChat, TELEGRAM_TIMEOUT_MS } from '@/lib/telegram-chat-check'
 import { getSignedInUser } from '@/lib/mfa'
-
-// Telegram answers in well under a second; a person is waiting on this.
-const TELEGRAM_TIMEOUT_MS = 8000
-
-/** The chat's name, or why the bot can't post there. */
-async function checkChat(botToken: string, chatId: string, botId: number): Promise<{ title: string | null } | { error: string }> {
-  const api = async (method: string, query: string) => {
-    const res = await fetch(`https://api.telegram.org/bot${botToken}/${method}?${query}`, { signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS) })
-    return res.json()
-  }
-  try {
-    const chat = await api('getChat', `chat_id=${encodeURIComponent(chatId)}`)
-    if (!chat.ok) return { error: "Telegram can't find that chat. Check the name, and add your bot to it first." }
-    const { type, title, username } = chat.result
-    if (type !== 'private') {
-      const member = await api('getChatMember', `chat_id=${encodeURIComponent(chatId)}&user_id=${botId}`)
-      if (!botCanPost(type, member.ok ? member.result : null)) {
-        return { error: `Your bot can't post there yet. Add it to the ${type === 'channel' ? 'channel as an admin' : 'group'}, then try again.` }
-      }
-    }
-    return { title: title ?? username ?? null }
-  } catch (err) {
-    console.warn('[telegram connect] chat check failed:', err instanceof Error ? err.message : err)
-    return { error: "Couldn't reach Telegram to check that chat. Try again." }
-  }
-}
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()

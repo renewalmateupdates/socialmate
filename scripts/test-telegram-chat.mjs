@@ -71,3 +71,14 @@ test('a channel added on the Destinations page belongs to the open workspace', (
   const insert = page.slice(page.indexOf('.insert({'), page.indexOf('.select()'))
   assert.match(insert, /workspace_id: activeWorkspace && !activeWorkspace\.is_personal \? activeWorkspace\.id : null/)
 })
+
+test('the Destinations page saves Telegram through the checked route', () => {
+  const page = read('app/accounts/destinations/page.tsx')
+  const route = read('app/api/accounts/telegram/destination/route.ts')
+  assert.match(page, /\/api\/accounts\/telegram\/destination/)
+  assert.ok(page.indexOf("platform === 'telegram'") < page.indexOf(".from('post_destinations')\r\n      .insert") || page.indexOf("platform === 'telegram'") < page.lastIndexOf('.insert('), 'telegram returns before the direct insert')
+  assert.match(route, /normalizeTelegramChat/)
+  assert.match(route, /checkChat\(/)
+  assert.ok(route.indexOf('checkChat(') < route.indexOf('.insert('), 'checked before saving')
+  assert.match(read('app/api/accounts/telegram/connect/route.ts'), /from '@\/lib\/telegram-chat-check'/)
+})
