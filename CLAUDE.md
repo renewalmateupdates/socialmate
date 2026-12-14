@@ -984,7 +984,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 14, 2026).** #786 through #949 are merged, and no
+**Pick up here (updated Dec 14, 2026).** #786 through #951 are merged, and no
 branch holds unmerged work.
 
 **Dec 14: client workspaces with their own accounts, and an audit (#945 to #949).**
@@ -994,7 +994,8 @@ branch holds unmerged work.
 - **TikTok picks its account by workspace (#948).** `getValidAccessToken` read
   "the" TikTok with `.maybeSingle()`, so an owner with a second TikTok in a
   client workspace failed every send. `pickTiktokAccount` (lib/tiktok-auth.ts).
-  Studio's post-now and creator-info still name no workspace (personal account).
+  Studio names its workspace on every call since #951 (creator-info had the same
+  .maybeSingle() bug and showed an owner with two TikToks as not connected).
 - **#949:** the TikTok callback inserted a copy on every reconnect once two rows
   existed (one account had 3); the settle sweep caches tokens per workspace.
   The 2 extra rows were deleted with Joshua's yes, then he ran
