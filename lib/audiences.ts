@@ -1212,7 +1212,7 @@ export const AUDIENCES: Audience[] = [
   {
     slug: 'home-services',
     title: 'Free Social Media Scheduler for Contractors and Home Services',
-    description: 'Schedule job photos, seasonal reminders and before and after videos for tree service, landscaping, roofing, cleaning and trades to Bluesky, X, LinkedIn, TikTok and YouTube. Free plan included; X needs Pro.',
+    description: 'Schedule job photos, seasonal reminders and before and after videos for tree service, landscaping, roofing and trades to Bluesky, X, LinkedIn, TikTok and YouTube. Free plan included; X needs Pro.',
     eyebrow: 'For contractors and home services',
     h1: 'Post your jobs from the truck, once a week',
     answer: 'SocialMate lets a contractor or home service business post its work without doing it every night: job photos and before and after videos to Bluesky, X, Mastodon, LinkedIn, TikTok and YouTube, plus seasonal reminders like storm cleanup or spring bookings. Write the week on Sunday and it goes out on its own. The free plan covers 250 posts a month; X needs Pro. SocialMate was built by someone who works tree service by day.',
