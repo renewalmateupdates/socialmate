@@ -902,17 +902,26 @@ export async function POST(req: NextRequest) {
           console.error('[MerchWebhook] Printify order error:', err)
         }
 
-        // SM-Give: 75% of gross merch revenue
+        // SM-Give: 25% of merch profit (Joshua, Dec 14, 2026; was 75% of gross).
+        // Profit needs the order's production cost, which this checkout only
+        // knows if it was put in the session metadata. Without it nothing is
+        // booked: an amount taken from the gross would overstate the share.
+        // (/merch redirects to the Shopify shop since Nov 2026, so this path
+        // has no live traffic; it had never booked a row.)
         try {
           const grossCents = session.amount_total ?? 0
-          if (grossCents > 0) {
-            await supabase.from('sm_give_allocations').insert({
+          const costCents  = Number(session.metadata?.production_cost_cents)
+          if (grossCents > 0 && Number.isFinite(costCents)) {
+            const { error: giveErr } = await supabase.from('sm_give_allocations').insert({
               source:            'merch',
               gross_cents:       grossCents,
-              give_cents:        Math.floor(grossCents * 0.75),
+              give_cents:        Math.floor(Math.max(0, grossCents - costCents) * 0.25),
               stripe_session_id: session.id,
               user_id:           userId ?? null,
             })
+            if (giveErr) console.warn('SM-Give merch allocation failed (non-fatal):', giveErr.message)
+          } else if (grossCents > 0) {
+            console.warn('[MerchWebhook] no production cost on session; SM-Give share not booked:', session.id)
           }
         } catch (err) {
           console.warn('SM-Give merch allocation failed (non-fatal):', err)
