@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { getValidAccessToken } from '@/lib/tiktok-auth'
+import { getValidAccessToken, pickTiktokAccount } from '@/lib/tiktok-auth'
 import { getSignedInUser } from '@/lib/mfa'
 
 /**
@@ -43,7 +43,7 @@ const CONSERVATIVE: Required<Pick<CreatorInfo,
   max_video_post_duration_sec: 600,
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -59,12 +59,18 @@ export async function GET() {
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ connected: false })
 
-  const { data: account, error } = await getSupabaseAdmin()
+  // The workspace Studio is open in picks the account (one TikTok per
+  // workspace, #948). No parameter means an older page: a sole account, else
+  // the personal one. This was .maybeSingle(), which errored for anyone with
+  // two TikToks and showed them "not connected".
+  const wsParam = new URL(request.url).searchParams.get('workspace_id')
+  const workspaceId = wsParam === null ? undefined : (wsParam || null)
+  const { data: rows, error } = await getSupabaseAdmin()
     .from('connected_accounts')
-    .select('account_name, profile_image_url, platform_user_id')
+    .select('account_name, profile_image_url, platform_user_id, workspace_id')
     .eq('user_id', user.id)
     .eq('platform', 'tiktok')
-    .maybeSingle()
+  const account = pickTiktokAccount(rows ?? [], workspaceId)
 
   if (error) console.warn('[tiktok/creator-info] account lookup failed:', error.message)
   if (!account) return NextResponse.json({ connected: false })
@@ -72,7 +78,7 @@ export async function GET() {
   // Shared helper rather than a second copy of the refresh logic. The copy that
   // used to live here carried the same bug: it only refreshed when expires_at
   // was set, so a row without one presented a dead token forever.
-  const auth = await getValidAccessToken(user.id)
+  const auth = await getValidAccessToken(user.id, workspaceId)
   if (!auth.ok) {
     return NextResponse.json({
       connected: true,
