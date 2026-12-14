@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ status: row.status, settled: true })
   }
 
-  const auth = await getValidAccessToken(user.id)
+  const auth = await getValidAccessToken(user.id, row.workspace_id ?? null)
   if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: 400 })
 
   const check = await fetchTiktokPublishStatus(publish_id, auth.token)

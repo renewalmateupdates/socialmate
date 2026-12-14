@@ -243,7 +243,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Publish now — call TikTok API via PULL_FROM_URL
-  const auth = await getValidAccessToken(user.id)
+  const auth = await getValidAccessToken(user.id, workspace_id || null)
   if (!auth.ok) {
     await getSupabaseAdmin()
       .from('tiktok_posts')

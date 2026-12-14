@@ -2555,7 +2555,7 @@ export const publishScheduledTiktokPosts = inngest.createFunction(
 
       const sendResult = await step.run(`send-tiktok-${post.id}`, async (): Promise<TiktokSendOutcome & { openId: string | null }> => {
         try {
-          const auth = await getValidAccessToken(post.user_id)
+          const auth = await getValidAccessToken(post.user_id, post.workspace_id ?? null)
           if (!auth.ok) return { kind: 'failed', code: auth.reason, message: auth.message, openId: null }
           const result = await sendScheduledTiktok(post, auth.token)
           return { ...result, openId: auth.openId }
@@ -2775,7 +2775,7 @@ async function settleTiktokUpload(publishId: string, userId: string): Promise<Ti
   if (error) throw new Error(`[tiktok-settle] could not read upload ${publishId}: ${error.message}`)
   if (!row) return { settled: true, status: 'missing' }
   if (row.status !== 'publishing') return { settled: true, status: row.status }
-  return settleTiktokRow(db, row as TiktokPublishingRow, await getValidAccessToken(userId), Date.now())
+  return settleTiktokRow(db, row as TiktokPublishingRow, await getValidAccessToken(userId, (row as TiktokPublishingRow).workspace_id ?? null), Date.now())
 }
 
 /** Every row still on 'publishing' that the follow-up should have settled by now. */
@@ -2800,7 +2800,7 @@ async function sweepStaleTiktokPublishes() {
     if (!dueForSweep(sentAt(row), now)) continue
     let auth = tokens.get(row.user_id)
     if (!auth) {
-      auth = await getValidAccessToken(row.user_id)
+      auth = await getValidAccessToken(row.user_id, row.workspace_id ?? null)
       tokens.set(row.user_id, auth)
     }
     const result = await settleTiktokRow(db, row, auth, now)
