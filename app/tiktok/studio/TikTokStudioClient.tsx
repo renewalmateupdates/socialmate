@@ -768,7 +768,10 @@ export default function TikTokStudioClient({ initialConnected }: {
   const searchParams = useSearchParams()
   // For the Black Friday line after a post: TikTok creators are most of the
   // people who publish and rarely open the Dashboard, where the deal showed.
-  const { plan } = useWorkspace()
+  const { plan, activeWorkspace } = useWorkspace()
+  // Which workspace's TikTok Studio posts from: a client workspace's own
+  // account, or the personal one (workspace_id null on connected_accounts).
+  const accountWs = !activeWorkspace || activeWorkspace.is_personal ? null : activeWorkspace.id
   const viaConnect = useRef(searchParams.get('connected') === '1')
   // From the Dashboard's "post your first video" card (Nov 13, 2026).
   const viaDashboard = useRef(searchParams.get('from') === 'dashboard')
@@ -1005,12 +1008,17 @@ export default function TikTokStudioClient({ initialConnected }: {
   // ── Load creator info on mount ──────────────────────────────────────────────
 
   useEffect(() => {
-    fetch('/api/tiktok/creator-info')
+    // Asked again when the workspace switches; an answer for the workspace
+    // just left is dropped so it can't overwrite the new one.
+    let current = true
+    setCreatorLoading(true)
+    fetch(`/api/tiktok/creator-info?workspace_id=${accountWs ?? ''}`)
       .then(r => r.json())
-      .then(setCreator)
-      .catch(() => setCreator({ connected: false }))
-      .finally(() => setCreatorLoading(false))
-  }, [])
+      .then(d => { if (current) setCreator(d) })
+      .catch(() => { if (current) setCreator({ connected: false }) })
+      .finally(() => { if (current) setCreatorLoading(false) })
+    return () => { current = false }
+  }, [accountWs])
 
   // Load default sounds on mount
   useEffect(() => {
@@ -1496,6 +1504,7 @@ export default function TikTokStudioClient({ initialConnected }: {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({
+            workspace_id:           accountWs,
             video_url:              publicUrl,
             video_storage_path:     path,
             video_size_bytes:       uploadBlob.size,
@@ -1551,6 +1560,7 @@ export default function TikTokStudioClient({ initialConnected }: {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({
+          workspace_id:    accountWs,
           video_size:      uploadBlob.size,
           post_caption:    postCaption,
           hashtags,
@@ -1616,6 +1626,7 @@ export default function TikTokStudioClient({ initialConnected }: {
           publish_id,
           open_id,
           full_caption,
+          workspace_id:           accountWs,
           video_size_bytes:       uploadBlob.size,
           video_duration_seconds: videoDuration,
           post_caption:           postCaption,
@@ -2118,7 +2129,7 @@ export default function TikTokStudioClient({ initialConnected }: {
               {!videoUrl ? (
                 plannerOpen ? (
                 <SlotPlanner
-                  workspaceId={null}
+                  workspaceId={accountWs}
                   onCancel={() => setPlannerOpen(false)}
                   onSaved={slot => {
                     setPlannerOpen(false)

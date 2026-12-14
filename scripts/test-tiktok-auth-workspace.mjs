@@ -61,3 +61,14 @@ test('the settle sweep caches tokens per account, and the callback never inserts
   assert.doesNotMatch(lookup.split("\n").filter(l => !l.trim().startsWith("//")).join("\n"), /maybeSingle/)
   assert.match(lookup, /existingErr/)
 })
+
+test('TikTok Studio names its workspace on every call that picks an account', () => {
+  const studio = read('app/tiktok/studio/TikTokStudioClient.tsx')
+  assert.match(studio, /creator-info\?workspace_id=/)
+  assert.ok((studio.match(/workspace_id:\s+accountWs/g) ?? []).length >= 3, 'init-upload, confirm-upload and post send the workspace')
+  assert.match(studio, /workspaceId=\{accountWs\}/)
+  const info = read('app/api/tiktok/creator-info/route.ts')
+  assert.match(info, /pickTiktokAccount\(/)
+  assert.match(info, /getValidAccessToken\(user\.id, workspaceId\)/)
+  assert.match(read('app/api/tiktok/init-upload/route.ts'), /getValidAccessToken\(user\.id, typeof body\.workspace_id/)
+})
