@@ -85,6 +85,28 @@ export default function Destinations() {
     if (!meta.webhookBased && !destinationId.trim()) { showToast('Channel/group ID is required', 'error'); return }
 
     setSaving(true)
+    // Telegram goes through the server, which checks the bot can post there
+    // before saving (app/api/accounts/telegram/destination/route.ts).
+    if (platform === 'telegram') {
+      const res = await fetch('/api/accounts/telegram/destination', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat: destinationId.trim(),
+          label: label.trim(),
+          workspaceId: activeWorkspace && !activeWorkspace.is_personal ? activeWorkspace.id : null,
+        }),
+      })
+      const j = await res.json().catch(() => ({}))
+      setSaving(false)
+      if (!res.ok || !j.destination) { showToast(j.error || 'Failed to save destination', 'error'); return }
+      setDestinations(prev => [j.destination, ...prev])
+      setLabel('')
+      setDestinationId('')
+      setShowForm(false)
+      showToast('Destination saved', 'success')
+      return
+    }
     const { data, error } = await supabase
       .from('post_destinations')
       .insert({
