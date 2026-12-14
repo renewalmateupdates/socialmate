@@ -984,7 +984,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 14, 2026).** #786 through #951 are merged, and no
+**Pick up here (updated Dec 14, 2026).** #786 through #955 are merged, and no
 branch holds unmerged work.
 
 **Dec 14: client workspaces with their own accounts, and an audit (#945 to #949).**
@@ -1006,7 +1006,21 @@ branch holds unmerged work.
   verse (X, Bluesky, Mastodon, Telegram, Discord) and video verse (TikTok,
   YouTube, Instagram, Threads) at 13:00 UTC to Jan 12; 30 pins on Pinterest.
   Instagram and Threads for it need its login listed as a tester on the Meta
-  app (done). **Check Dec 15's 13:00 post reached Instagram and Threads.** #937 logged #936; #938 put two lines under the
+  app (done). **Check Dec 15's 13:00 post reached Instagram and Threads.**
+- **Later Dec 14 (#953 to #955):** five `/for` pages (churches, photographers,
+  salons-and-barbers, home-services, etsy-sellers); The Sacred Shelves listed and
+  featured on Studio Stax (curated_listings, Education); a blog case study
+  (`/blog/case-study-sacred-shelves-daily-verse`, live platforms only, no
+  Instagram/Threads claim); SM-Give's merch share is **25% of profit** (Joshua),
+  the webhook books it only with a production cost (#955, okayed by name).
+  gilgameshenterprise#26 adds The Sacred Shelves and fixes SocialMate's facts
+  there; freelybible#9 adds canonical links, JSON-LD and llms.txt.
+- **Content to Jan 12 (174 posts, Joshua's ask):** SocialMate 16:00 and 21:00
+  UTC tips to X, Bluesky, Threads (+ 21:00 plain to Discord and Telegram); The
+  Sacred Shelves 17:00 and 23:00 UTC verses to X, Bluesky, Mastodon, Threads
+  (+ 23:00 plain to Telegram and Discord). Verses come word for word from
+  freelybible's `public/data`. YouTube was left alone: the owner's 30 a month
+  covers both brands. #937 logged #936; #938 put two lines under the
 homepage hero (captions in your voice, and Free is not a trial).
 
 **Dec 11: TikTok slots, caption and time now, video later.** From a Reddit
