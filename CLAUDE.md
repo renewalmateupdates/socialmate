@@ -984,8 +984,28 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 13, 2026).** #786 through #938 are merged, and no
-branch holds unmerged work. #937 logged #936; #938 put two lines under the
+**Pick up here (updated Dec 14, 2026).** #786 through #949 are merged, and no
+branch holds unmerged work.
+
+**Dec 14: client workspaces with their own accounts, and an audit (#945 to #949).**
+- A connect started in a client workspace saves into it (#945); Accounts cards
+  drop down their account names (#946); a Telegram channel added on
+  Destinations is checked before it is saved (#947).
+- **TikTok picks its account by workspace (#948).** `getValidAccessToken` read
+  "the" TikTok with `.maybeSingle()`, so an owner with a second TikTok in a
+  client workspace failed every send. `pickTiktokAccount` (lib/tiktok-auth.ts).
+  Studio's post-now and creator-info still name no workspace (personal account).
+- **#949:** the TikTok callback inserted a copy on every reconnect once two rows
+  existed (one account had 3); the settle sweep caches tokens per workspace.
+  The 2 extra rows were deleted with Joshua's yes, then he ran
+  `connected_accounts_one_per_scope` (unique on user, platform,
+  platform_user_id, coalesce(workspace_id)). Audit that day: both audits clean,
+  no duplicate scheduled posts, admin's accounts split cleanly by workspace.
+- The Sacred Shelves (client workspace 025a977b in socialmatehq): daily text
+  verse (X, Bluesky, Mastodon, Telegram, Discord) and video verse (TikTok,
+  YouTube, Instagram, Threads) at 13:00 UTC to Jan 12; 30 pins on Pinterest.
+  Instagram and Threads for it need its login listed as a tester on the Meta
+  app (done). **Check Dec 15's 13:00 post reached Instagram and Threads.** #937 logged #936; #938 put two lines under the
 homepage hero (captions in your voice, and Free is not a trial).
 
 **Dec 11: TikTok slots, caption and time now, video later.** From a Reddit
