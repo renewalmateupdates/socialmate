@@ -1,4 +1,5 @@
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
@@ -6,6 +7,7 @@ import { getSignedInUser } from '@/lib/mfa'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { selectAll } from '@/lib/supabase-paging'
+import { refreshEngagement } from '@/lib/engagement'
 import { monthRange, reportCsv, reportTime, summarize, type ReportPost } from '@/lib/client-report'
 
 // GET /api/reports/monthly?workspace=<id>&month=YYYY-MM[&format=json]
@@ -36,7 +38,7 @@ export async function GET(request: NextRequest) {
   const name = (ws?.client_name as string) || (ws?.name as string) || 'Workspace'
 
   // Read a little either side, then keep the posts whose report time is in the month.
-  const cols = 'id, content, platforms, status, scheduled_at, published_at, platform_post_ids, platform_errors, workspace_id'
+  const cols = 'id, content, platforms, status, scheduled_at, published_at, platform_post_ids, platform_errors, bluesky_stats, mastodon_stats, workspace_id'
   let rows: Array<ReportPost & { workspace_id: string | null }>
   try {
     rows = await selectAll('reports/monthly posts', () => {
@@ -54,6 +56,9 @@ export async function GET(request: NextRequest) {
     const t = reportTime(p)
     return !!t && t >= range.start && t < range.end
   })
+
+  // Fresh likes, reposts and replies before writing (stale over 6 hours).
+  await refreshEngagement(db, posts, access)
 
   if (sp.get('format') === 'json') {
     return NextResponse.json({ workspace: name, month, posts: posts.length, by_platform: summarize(posts) })
