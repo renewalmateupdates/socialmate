@@ -39,3 +39,7 @@ test('mastodon target parsing', async () => {
   assert.deepEqual(e.mastodonTarget('12', 'fosstodon.org'), { id: '12', instance: 'fosstodon.org' })
   assert.equal(e.mastodonTarget('12', null), null)
 })
+test('a TikTok Studio copy (published, no ids) counts as sent', () => {
+  const s = m.summarize([{ id: '5', content: 'v', platforms: ['tiktok'], status: 'published', scheduled_at: null, published_at: '2026-12-14T13:00:00Z', platform_post_ids: {}, platform_errors: null }])
+  assert.deepEqual(s.map(r => [r.platform, r.sent, r.failed]), [['tiktok', 1, 0]])
+})
