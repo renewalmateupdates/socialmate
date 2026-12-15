@@ -1704,7 +1704,8 @@
     "bottom_title": "あなたの代理店はより良いマージンに値する。",
     "bottom_desc": "今日Agencyプランを始めよう。15シート、5クライアントワークスペース、2,000 AIクレジット。",
     "bottom_cta": "Agencyプランを始める——$29/月 →",
-    "bottom_note": "契約なし · 費用なし · 月払い · いつでもキャンセル"
+    "bottom_note": "契約なし · 費用なし · 月払い · いつでもキャンセル",
+    "comparison_col_reports": "クライアントレポート"
   },
   "for_small_biz": {
     "eyebrow": "中小企業のために",
