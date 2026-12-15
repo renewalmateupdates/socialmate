@@ -3,6 +3,7 @@ import { useEffect, useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Sidebar from '@/components/Sidebar'
+import ClientReportButton from '@/components/ClientReportButton'
 import { useI18n } from '@/contexts/I18nContext'
 import { AlertTriangle, CheckCircle2, Flame, Globe, Heart, Lock, MessageCircle, Repeat2 } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
@@ -452,6 +453,8 @@ export default function Analytics() {
                     </button>
                   ))}
                 </div>
+
+                <ClientReportButton />
 
                 {/* Bluesky sync */}
                 <button
