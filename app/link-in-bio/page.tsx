@@ -116,7 +116,7 @@ export default function LinkInBio() {
   const [links, setLinks] = useState<BioLink[]>([{ id: makeId(), title: '', url: '', active: true, type: 'custom' }])
   const [socials, setSocials] = useState<Record<string, string>>({})
   const [activeTab, setActiveTab] = useState<'links' | 'design' | 'socials' | 'domain' | 'analytics'>('links')
-  const [analyticsData, setAnalyticsData] = useState<{ total_clicks: number; by_link: Record<string, number> } | null>(null)
+  const [analyticsData, setAnalyticsData] = useState<{ total_clicks: number; by_link: Record<string, number>; by_source?: Array<{ source: string; clicks: number }> } | null>(null)
   const [analyticsLoading, setAnalyticsLoading] = useState(false)
   const [showQr, setShowQr] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
@@ -838,6 +838,30 @@ export default function LinkInBio() {
                                     </div>
                                   )
                                 })
+                              })()}
+                            </div>
+                          </div>
+                        )}
+
+                        {(analyticsData.by_source?.length ?? 0) > 0 && (
+                          <div>
+                            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Where clicks came from (last 30 days)</p>
+                            <p className="text-xs text-gray-400 dark:text-gray-500 mb-3">The app or site a visitor was on before your page. Tells you which platform's posts send people here.</p>
+                            <div className="space-y-2.5">
+                              {(() => {
+                                const rows = analyticsData.by_source ?? []
+                                const max = Math.max(1, ...rows.map(r => r.clicks))
+                                return rows.map(r => (
+                                  <div key={r.source}>
+                                    <div className="flex items-center justify-between mb-1">
+                                      <span className="text-xs font-semibold truncate max-w-[70%]">{r.source}</span>
+                                      <span className="text-xs font-bold text-gray-500 dark:text-gray-400">{r.clicks}</span>
+                                    </div>
+                                    <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2">
+                                      <div className="h-2 rounded-full bg-amber-500 transition-all" style={{ width: `${Math.round((r.clicks / max) * 100)}%` }} />
+                                    </div>
+                                  </div>
+                                ))
                               })()}
                             </div>
                           </div>
