@@ -1,4 +1,5 @@
 import { day1Nudge } from '@/lib/day1-nudge'
+import { retryFailedPlatforms } from '@/lib/publish/retry-failed'
 import { landedOnTiktok } from '@/lib/attribution'
 import { Inngest } from 'inngest'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
@@ -3424,5 +3425,37 @@ export const checkAchievements = inngest.createFunction(
     })
 
     return { newlyAwarded }
+  }
+)
+
+
+// ─── Automatic retry of a partial post ───────────────────────────────────────
+// When a scheduled post went out to some platforms and every failure was a
+// "try again shortly" one (Instagram still processing a video was the daily
+// case, Dec 15, 2026), wait and send just the failed platforms again. Up to
+// RETRY_PARTIAL_MAX tries, a few minutes apart; then the post stays partial
+// with its Retry button, as before. Platforms that already went out are never
+// sent again (retryFailedPlatforms sends only those with no post id).
+export const RETRY_PARTIAL_MAX = 3
+export const retryPartialPost = inngest.createFunction(
+  { id: 'retry-partial-post', name: 'Retry a partial post', retries: 1 },
+  { event: 'post/retry-failed' },
+  async ({ event, step }) => {
+    const { postId, attempt } = event.data as { postId: string; attempt: number }
+    await step.sleep('wait-before-retry', `${3 * attempt}m`)
+    const outcome = await step.run('retry-failed-platforms', async () => {
+      const db = getSupabaseAdmin()
+      const { data: post, error } = await db.from('posts').select('status').eq('id', postId).maybeSingle()
+      if (error) throw new Error(`read failed: ${error.message}`)
+      // Deleted, or someone already pressed Retry and it went out.
+      if (!post || post.status !== 'partial') return { skipped: post?.status ?? 'deleted' }
+      const r = await retryFailedPlatforms(db, postId)
+      if (!r.ok) return { skipped: r.reason, message: r.message }
+      return { status: r.status, allRetryable: r.allRetryable }
+    })
+    if ('status' in outcome && outcome.status === 'partial' && outcome.allRetryable && attempt < RETRY_PARTIAL_MAX) {
+      await step.sendEvent('retry-again', { name: 'post/retry-failed', data: { postId, attempt: attempt + 1 } })
+    }
+    return { attempt, ...outcome }
   }
 )
