@@ -1,3 +1,5 @@
+import { day1Nudge } from '@/lib/day1-nudge'
+import { landedOnTiktok } from '@/lib/attribution'
 import { Inngest } from 'inngest'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { Resend } from 'resend'
@@ -1119,42 +1121,57 @@ export const onboardingSequence = inngest.createFunction(
       }
       if (!profile?.id) return
 
-      const { count } = await db
-        .from('posts')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', profile.id)
-        .in('status', ['scheduled', 'published'])
+      const [postsRes, tiktokRes, accountsRes, clickRes, signupRes] = await Promise.all([
+        db.from('posts').select('id', { count: 'exact', head: true })
+          .eq('user_id', profile.id).in('status', ['scheduled', 'published']),
+        // A TikTok sent from Studio is a tiktok_posts row; it reaches posts
+        // only once TikTok publishes it, so count it here too.
+        db.from('tiktok_posts').select('id', { count: 'exact', head: true })
+          .eq('user_id', profile.id).in('status', ['scheduled', 'publishing', 'published']),
+        db.from('connected_accounts').select('platform').eq('user_id', profile.id),
+        db.from('usage_events').select('metadata').eq('user_id', profile.id)
+          .eq('event_type', 'funnel_connect_clicked').order('created_at', { ascending: false }).limit(1),
+        db.from('usage_events').select('metadata').eq('user_id', profile.id)
+          .eq('event_type', 'funnel_signup_completed').order('created_at', { ascending: true }).limit(1),
+      ])
+      for (const [label, r] of [['posts', postsRes], ['tiktok_posts', tiktokRes], ['accounts', accountsRes], ['click', clickRes], ['signup', signupRes]] as const) {
+        if (r.error) console.warn(`[onboarding] day1 ${label} read failed:`, r.error.message)
+      }
+      // Without the post counts we can't tell whether they already posted:
+      // skip rather than nudge someone who did.
+      if (postsRes.error || tiktokRes.error) return
+      if ((postsRes.count ?? 0) + (tiktokRes.count ?? 0) > 0) return // already activated — skip nudge
 
-      if ((count ?? 0) > 0) return // already activated — skip nudge
+      const clicked = (clickRes.data?.[0]?.metadata as { platform?: string } | null)?.platform ?? null
+      const landing = (signupRes.data?.[0]?.metadata as { landing?: string } | null)?.landing
+      const nudge = day1Nudge({
+        connected: (accountsRes.data ?? []).map(a => String(a.platform)),
+        clickedPlatform: clicked,
+        tiktokLead: landedOnTiktok(landing),
+      })
 
       // Read before the notification is written, so a retry after a failed
       // read can't add a second one.
       const saidNo = await hasOptedOut(db, profile.id)
 
-      // Send in-app notification.
-      //
-      // Was inserting `body` and `href`; the table has neither (it is
-      // user_id/type/title/message/data/is_read, per app/api/notifications).
-      // Postgres rejects the whole row on an unknown column, so this insert
-      // failed every time it ran. Widespread — see the notifications sweep.
+      // In-app notification. The table is user_id/type/title/message/data/is_read.
       const { error: notifErr } = await db.from('notifications').insert({
         user_id: profile.id,
         type:    'activation',
-        title:   'Your first post is waiting',
-        message: "You set up your account. Now let's get something scheduled, it takes less than a minute.",
-        data:    { href: '/compose' },
+        title:   nudge.title,
+        message: nudge.message,
+        data:    { href: nudge.path, step: nudge.step },
       })
       if (notifErr) console.warn('[onboarding] day1 notification insert failed:', notifErr.message)
 
       // The note in the app is all someone who said no to email gets.
       if (saidNo) return
 
-      // Send email nudge
-      await logIfRejected('lib/inngest:1106', getResend().emails.send({
+      await logIfRejected('lib/inngest:day1', getResend().emails.send({
         from: 'Joshua @ SocialMate <joshua@socialmate.studio>',
         replyTo: REPLY_TO,
         to: email,
-        subject: 'One post. That\'s all it takes.',
+        subject: nudge.subject,
         html: `
           <div style="background:#0a0a0a;min-height:100vh;padding:0;margin:0;">
           <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:580px;margin:0 auto;padding:40px 24px;color:#ffffff;background:#0a0a0a;">
@@ -1165,18 +1182,14 @@ export const onboardingSequence = inngest.createFunction(
               </span>
             </div>
             <h1 style="font-size:26px;font-weight:800;margin:0 0 16px;color:#ffffff;letter-spacing:-0.5px;">
-              Hey ${name} — your first post is one click away.
+              Hey ${name}, ${nudge.headline.charAt(0).toLowerCase()}${nudge.headline.slice(1)}
             </h1>
             <p style="font-size:15px;color:#a1a1aa;line-height:1.6;margin:0 0 24px;">
-              You set up your SocialMate account yesterday. Nice work.<br><br>
-              Now the most important step: schedule your first post. It doesn't have to be perfect. It just has to be out there.
+              ${nudge.body}
             </p>
-            <a href="${appUrl}/compose" style="display:inline-block;background:#7c3aed;color:#ffffff;font-size:14px;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:32px;">
-              Write My First Post →
+            <a href="${appUrl}${nudge.path}" style="display:inline-block;background:#7c3aed;color:#ffffff;font-size:14px;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:32px;">
+              ${nudge.cta}
             </a>
-            <p style="font-size:13px;color:#52525b;line-height:1.6;margin:0;">
-              Takes less than a minute. Use the AI caption tool if you need a starting point. It costs 5 credits, and the free plan gets ${PLAN_AI_CREDITS.free} a month.
-            </p>
             <p style="font-size:13px;color:#71717a;margin:24px 0 0;">— Joshua, Founder of SocialMate</p>
             <p style="font-size:11px;color:#52525b;margin:12px 0 0;">Reply "unsubscribe" to stop these emails.</p>
           </div>
