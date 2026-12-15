@@ -31,7 +31,7 @@ export interface Audience {
   related: { href: string; label: string }[]
 }
 
-export const AUDIENCES: Audience[] = [
+const BASE_AUDIENCES: Audience[] = [
   {
     slug: 'discord-communities',
     title: 'Free Discord Announcement Scheduler',
@@ -1457,6 +1457,358 @@ export const AUDIENCES: Audience[] = [
   },
 ]
 
+/**
+ * Local business audience pages (Dec 14, 2026). Every local trade needs the
+ * same thing: write the week's posts in one sitting and let them go out while
+ * the work gets done. So the shared parts (steps, limits, the pricing answer)
+ * are built here once, and each entry says only what is its own: who it is
+ * for, what they post, and the question that trade asks.
+ *
+ * The facts in the shared parts match every other /for page: Free is 250
+ * posts a month to 7 platforms, X needs Pro ($8), Instagram and Facebook are
+ * waiting on Meta's review. Change them here, not per entry.
+ */
+
+type Local = {
+  slug: string
+  /** "Plumbers", used in the title and questions. */
+  noun: string
+  /** "a plumber", used in sentences. */
+  one: string
+  eyebrow: string
+  h1: string
+  /** What they post, as a list for the answer: "job photos, ... and ...". */
+  posts: string
+  /** What the video is, for TikTok and YouTube. */
+  video: string
+  features: { icon: FeatureIcon; title: string; body: string }[]
+  /** What SocialMate does not do for this trade (bookings, orders...). */
+  notThis: string
+  faq: { q: string; a: string }[]
+  related: { href: string; label: string }[]
+}
+
+const PRICE_ANSWER = 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok videos and YouTube uploads. X needs Pro, $8 a month.'
+
+function local(o: Local): Audience {
+  return {
+    slug: o.slug,
+    title: `Free Social Media Scheduler for ${o.noun}`,
+    description: `Schedule ${o.posts} to Bluesky, LinkedIn, TikTok, YouTube and more. Free plan; X needs Pro.`,
+    eyebrow: o.eyebrow,
+    h1: o.h1,
+    answer: `SocialMate lets ${o.one} write a week of posts in one sitting and send them out on time: ${o.posts} to Bluesky, X, Mastodon, Telegram and LinkedIn, and ${o.video} to TikTok and YouTube. The free plan covers 250 posts a month; X needs Pro.`,
+    features: o.features,
+    steps: [
+      'Create a free SocialMate account.',
+      'Connect the platforms your customers use.',
+      'Write the week\'s posts with photos or a video, and pick a time for each.',
+      'Check the Calendar to see the week laid out.',
+    ],
+    limits: [
+      'Instagram and Facebook are not available yet. They need Meta\'s app review, which SocialMate has not passed.',
+      o.notThis,
+      'Posting to X needs the Pro plan. YouTube uploads are limited to 3 a day and 30 a month.',
+    ],
+    faq: [
+      { q: `Is there a free social media scheduler for ${o.noun.toLowerCase()}?`, a: PRICE_ANSWER },
+      ...o.faq,
+      { q: 'Does it post to Facebook or Instagram?', a: 'Not yet. Both need Meta\'s app review, which SocialMate has not passed.' },
+    ],
+    related: o.related,
+  }
+}
+
+const SMB = { href: '/for/small-business', label: 'SocialMate for small businesses' }
+const HOME = { href: '/for/home-services', label: 'SocialMate for home service businesses' }
+const TEAM: { icon: FeatureIcon; title: string; body: string } = { icon: 'users', title: 'Someone else can help', body: 'The free plan has 2 seats, so a partner or office manager can draft posts for you.' }
+const SEASON = (what: string): { icon: FeatureIcon; title: string; body: string } => ({ icon: 'repeat', title: 'Reminders that repeat', body: `Campaign mode rotates ${what} on the days you pick until the end date you set.` })
+
+const LOCAL_AUDIENCES: Audience[] = [
+  local({
+    slug: 'plumbers', noun: 'Plumbers', one: 'a plumbing business', eyebrow: 'For plumbers',
+    h1: 'Stay the first plumber people think of, without posting from a crawlspace',
+    posts: 'job photos, seasonal tips, service-area updates and open slots', video: 'short fix and how-to clips',
+    features: [
+      { icon: 'image', title: 'Before and after jobs', body: 'A new water heater, a cleared line, a finished bathroom: attach the photos and schedule the post for the evening.' },
+      SEASON('frozen pipe warnings, water heater flushes and sump pump checks'),
+      { icon: 'send', title: 'Short clips to TikTok and YouTube', body: 'A 30-second "why your drain smells" clip builds trust before anyone calls.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not book jobs, send quotes or take payments.',
+    faq: [{ q: 'What should a plumber post on social media?', a: 'Finished jobs with the town named, seasonal warnings like frozen pipes, short how-to clips, and open slots this week.' }],
+    related: [HOME, { href: '/for/electricians', label: 'SocialMate for electricians' }, SMB],
+  }),
+  local({
+    slug: 'electricians', noun: 'Electricians', one: 'an electrical contractor', eyebrow: 'For electricians',
+    h1: 'Show your work and keep the phone ringing, without stopping a job',
+    posts: 'panel upgrades, finished installs, safety tips and open slots', video: 'short install and safety clips',
+    features: [
+      { icon: 'image', title: 'Clean installs', body: 'A tidy panel or a lighting job is the best proof of your work. Attach the photos and pick a time.' },
+      SEASON('generator checks, holiday lighting safety and storm season reminders'),
+      { icon: 'send', title: 'Short clips to TikTok and YouTube', body: 'Explain one thing a homeowner should never do. Clips like that get shared.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not book jobs, send quotes or take payments.',
+    faq: [{ q: 'What should an electrician post on social media?', a: 'Finished installs, panel upgrades, safety tips, EV charger and generator jobs, and open slots this week.' }],
+    related: [HOME, { href: '/for/plumbers', label: 'SocialMate for plumbers' }, SMB],
+  }),
+  local({
+    slug: 'hvac', noun: 'HVAC Companies', one: 'an HVAC company', eyebrow: 'For HVAC companies',
+    h1: 'Be booked before the first heat wave and the first cold snap',
+    posts: 'tune-up reminders, finished installs, maintenance tips and open slots', video: 'short maintenance and install clips',
+    features: [
+      SEASON('spring A/C tune-ups and fall furnace checks'),
+      { icon: 'image', title: 'Finished installs', body: 'New units and clean ductwork, with the town named, posted at the times homeowners scroll.' },
+      { icon: 'send', title: 'Short clips to TikTok and YouTube', body: 'How to change a filter, what that noise means. Short answers bring calls.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not book jobs, send quotes or take payments.',
+    faq: [{ q: 'When should an HVAC company post tune-up reminders?', a: 'A few weeks before each season turns: spring for air conditioning, early fall for heating. Schedule them ahead so they go out on time.' }],
+    related: [HOME, { href: '/for/plumbers', label: 'SocialMate for plumbers' }, SMB],
+  }),
+  local({
+    slug: 'landscapers', noun: 'Landscapers', one: 'a landscaping or lawn care business', eyebrow: 'For landscapers and lawn care',
+    h1: 'Post the yards you transform while you are out transforming them',
+    posts: 'before and after yards, seasonal reminders and open spots on the route', video: 'short transformation clips',
+    features: [
+      { icon: 'image', title: 'Before and after yards', body: 'Overgrown to clean edges is the most convincing post a landscaper can make.' },
+      SEASON('spring cleanups, mulch, fall leaf removal and snow service sign-ups'),
+      { icon: 'globe', title: 'Your route', body: 'Post which neighborhoods you are in this week so neighbors ask for a quote.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not schedule crews, send quotes or take payments.',
+    faq: [{ q: 'What should a landscaper post in winter?', a: 'Snow service sign-ups, spring booking reminders, and your best before and after yards from the season.' }],
+    related: [HOME, { href: '/for/cleaning-services', label: 'SocialMate for cleaning services' }, SMB],
+  }),
+  local({
+    slug: 'cleaning-services', noun: 'Cleaning Services', one: 'a cleaning business', eyebrow: 'For cleaning services',
+    h1: 'Keep your schedule full with posts that go out while you clean',
+    posts: 'before and after rooms, move-out specials, cleaning tips and open slots', video: 'short cleaning clips',
+    features: [
+      { icon: 'image', title: 'Before and after', body: 'A kitchen or a move-out clean, attached and scheduled for the evening.' },
+      { icon: 'send', title: 'Satisfying clips to TikTok and YouTube', body: 'Cleaning videos are some of the most watched short videos online.' },
+      SEASON('spring cleaning, move-out season and holiday deep cleans'),
+      TEAM,
+    ],
+    notThis: 'SocialMate does not book cleanings or take payments.',
+    faq: [{ q: 'Do cleaning videos work on TikTok?', a: 'Yes, they are one of its most watched kinds of video. Film vertically, keep it under a minute, and schedule it in Studio.' }],
+    related: [HOME, { href: '/for/landscapers', label: 'SocialMate for landscapers' }, SMB],
+  }),
+  local({
+    slug: 'dentists', noun: 'Dental Practices', one: 'a dental practice', eyebrow: 'For dentists and dental offices',
+    h1: 'Stay in front of patients between cleanings',
+    posts: 'checkup reminders, office news, team introductions and oral care tips', video: 'short tip and office tour clips',
+    features: [
+      SEASON('six-month checkup and back-to-school reminders'),
+      { icon: 'users', title: 'Meet the team', body: 'Introduce a hygienist or a new dentist. Nervous patients like to see who they will meet.' },
+      { icon: 'send', title: 'Tips to TikTok and YouTube', body: 'Short answers to common questions, like how often to replace a toothbrush.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not book appointments or store patient information. Never post patient details or photos without written consent.',
+    faq: [{ q: 'Can a dental office post patient photos?', a: 'Only with the patient\'s written consent, and never with health details. Most offices post tips, team news and office updates instead.' }],
+    related: [{ href: '/for/chiropractors', label: 'SocialMate for chiropractors' }, SMB, { href: '/for/coaches', label: 'SocialMate for coaches' }],
+  }),
+  local({
+    slug: 'chiropractors', noun: 'Chiropractors', one: 'a chiropractic or wellness practice', eyebrow: 'For chiropractors and wellness practices',
+    h1: 'Post helpful tips on a schedule, not between adjustments',
+    posts: 'posture tips, office news, open appointments and team introductions', video: 'short stretch and tip clips',
+    features: [
+      { icon: 'send', title: 'Stretch and posture clips', body: 'Short videos people save and share, scheduled to TikTok and YouTube.' },
+      { icon: 'calendar', title: 'A week planned at once', body: 'Write tips and office news on a slow afternoon and let them go out through the week.' },
+      SEASON('new patient specials and holiday hours'),
+      TEAM,
+    ],
+    notThis: 'SocialMate does not book appointments or store patient information.',
+    faq: [{ q: 'What should a chiropractor post?', a: 'Stretching and posture tips, desk setup advice, office hours, new patient offers and introductions to the team.' }],
+    related: [{ href: '/for/dentists', label: 'SocialMate for dentists' }, { href: '/for/fitness-coaches', label: 'SocialMate for fitness coaches' }, SMB],
+  }),
+  local({
+    slug: 'gyms', noun: 'Gyms', one: 'a gym or fitness studio', eyebrow: 'For gyms and fitness studios',
+    h1: 'Fill classes and keep members coming back',
+    posts: 'class schedules, member shout-outs, challenges and holiday hours', video: 'short workout and class clips',
+    features: [
+      { icon: 'calendar', title: 'The week\'s classes', body: 'Post each day\'s schedule the morning of, written once on Sunday.' },
+      SEASON('New Year sign-ups, summer challenges and holiday hours'),
+      { icon: 'send', title: 'Workout clips to TikTok and YouTube', body: 'A move of the week or a class highlight, scheduled ahead.' },
+      { icon: 'users', title: 'Members\' group chats', body: 'Post schedule changes to a Discord server or Telegram channel your members follow.' },
+    ],
+    notThis: 'SocialMate does not book classes or manage memberships.',
+    faq: [{ q: 'How often should a gym post?', a: 'Daily works well: the day\'s classes, plus a few clips and member shout-outs a week. Writing them ahead makes daily possible.' }],
+    related: [{ href: '/for/fitness-coaches', label: 'SocialMate for fitness coaches' }, { href: '/for/yoga-studios', label: 'SocialMate for yoga studios' }, SMB],
+  }),
+  local({
+    slug: 'yoga-studios', noun: 'Yoga Studios', one: 'a yoga or pilates studio', eyebrow: 'For yoga and pilates studios',
+    h1: 'Share the week\'s classes and workshops ahead of time',
+    posts: 'class schedules, workshops, teacher introductions and retreat dates', video: 'short pose and flow clips',
+    features: [
+      { icon: 'calendar', title: 'The week\'s schedule', body: 'Each day\'s classes posted the morning of, written once.' },
+      SEASON('workshop, teacher training and retreat reminders'),
+      { icon: 'send', title: 'Flow clips to TikTok and YouTube', body: 'A short pose breakdown or a calm flow, scheduled ahead.' },
+      { icon: 'users', title: 'Meet the teachers', body: 'Introduce each teacher so new students know who they will practice with.' },
+    ],
+    notThis: 'SocialMate does not book classes or take payments.',
+    faq: [{ q: 'Can I schedule workshop reminders?', a: 'Yes. Campaign mode rotates reminders on the days you pick until the workshop date.' }],
+    related: [{ href: '/for/gyms', label: 'SocialMate for gyms' }, { href: '/for/fitness-coaches', label: 'SocialMate for fitness coaches' }, SMB],
+  }),
+  local({
+    slug: 'wedding-vendors', noun: 'Wedding Vendors', one: 'a wedding planner, venue, florist, DJ or caterer', eyebrow: 'For wedding vendors',
+    h1: 'Book next season while this season keeps you busy',
+    posts: 'real weddings, open dates, styled shoots and booking reminders', video: 'short highlight clips',
+    features: [
+      { icon: 'image', title: 'Real weddings', body: 'Space one wedding\'s photos out over a week of posts, with the couple\'s permission.' },
+      SEASON('open dates and engagement season (December to February) booking posts'),
+      { icon: 'send', title: 'Highlight clips to TikTok and YouTube', body: 'Setup, first dance, the send-off: short clips couples share.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not book dates, send contracts or take deposits.',
+    faq: [{ q: 'When do couples book wedding vendors?', a: 'Many get engaged between December and February and book soon after, so have booking posts scheduled before then.' }],
+    related: [{ href: '/for/photographers', label: 'SocialMate for photographers' }, { href: '/for/florists', label: 'SocialMate for florists' }, { href: '/for/event-organizers', label: 'SocialMate for event organizers' }],
+  }),
+  local({
+    slug: 'florists', noun: 'Florists', one: 'a florist or flower shop', eyebrow: 'For florists',
+    h1: 'Get ahead of every flower holiday',
+    posts: 'arrangements, holiday pre-order reminders, wedding work and seasonal stems', video: 'short arranging clips',
+    features: [
+      SEASON('Valentine\'s Day, Mother\'s Day and prom pre-order reminders'),
+      { icon: 'image', title: 'Today\'s arrangements', body: 'Photos of the day\'s work, scheduled for the hours people order.' },
+      { icon: 'send', title: 'Arranging clips to TikTok and YouTube', body: 'Watching a bouquet come together is short video people stop for.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not take orders or deliveries.',
+    faq: [{ q: 'When should a florist post Valentine\'s reminders?', a: 'Start about three weeks ahead and post more often in the last week. Schedule them all in January.' }],
+    related: [{ href: '/for/wedding-vendors', label: 'SocialMate for wedding vendors' }, { href: '/for/etsy-sellers', label: 'SocialMate for Etsy sellers' }, SMB],
+  }),
+  local({
+    slug: 'bakeries', noun: 'Bakeries', one: 'a bakery', eyebrow: 'For bakeries',
+    h1: 'Tell people what is fresh before it sells out',
+    posts: 'today\'s bakes, pre-order deadlines, holiday menus and custom cake work', video: 'short baking clips',
+    features: [
+      { icon: 'clock', title: 'Out of the oven, on time', body: 'Schedule "fresh this morning" posts for when you open, written the night before.' },
+      SEASON('holiday pre-order deadlines and seasonal menus'),
+      { icon: 'send', title: 'Baking clips to TikTok and YouTube', body: 'Decorating and pulling bread are made for short video.' },
+      { icon: 'image', title: 'Custom work', body: 'Cakes and orders become a portfolio people scroll before ordering.' },
+    ],
+    notThis: 'SocialMate does not take orders or payments.',
+    faq: [{ q: 'Can I schedule a post for when we open?', a: 'Yes. Pick any time, like 7 AM, and it goes out then.' }],
+    related: [{ href: '/for/coffee-shops', label: 'SocialMate for coffee shops' }, { href: '/for/restaurants', label: 'SocialMate for restaurants' }, { href: '/for/food-trucks', label: 'SocialMate for food trucks' }],
+  }),
+  local({
+    slug: 'coffee-shops', noun: 'Coffee Shops', one: 'a coffee shop or cafe', eyebrow: 'For coffee shops and cafes',
+    h1: 'Bring regulars back for the new seasonal drink',
+    posts: 'seasonal drinks, events, new beans and holiday hours', video: 'short latte art and behind-the-bar clips',
+    features: [
+      SEASON('seasonal drink launches and holiday hours'),
+      { icon: 'calendar', title: 'Events', body: 'Open mics, trivia and live music, with reminders the day before and the morning of.' },
+      { icon: 'send', title: 'Clips to TikTok and YouTube', body: 'Latte art and a pour are short video people watch twice.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not take orders or run a loyalty program.',
+    faq: [{ q: 'What should a coffee shop post?', a: 'New and seasonal drinks, events, staff, new beans, and any change in hours.' }],
+    related: [{ href: '/for/bakeries', label: 'SocialMate for bakeries' }, { href: '/for/restaurants', label: 'SocialMate for restaurants' }, SMB],
+  }),
+  local({
+    slug: 'breweries', noun: 'Breweries', one: 'a brewery, taproom or winery', eyebrow: 'For breweries and taprooms',
+    h1: 'Announce every release and event without leaving the brewhouse',
+    posts: 'new releases, tap lists, food truck schedules and events', video: 'short brew day and pour clips',
+    features: [
+      { icon: 'calendar', title: 'The week\'s lineup', body: 'Tap list, food trucks and events, written once and posted day by day.' },
+      SEASON('release day and event reminders'),
+      { icon: 'users', title: 'Regulars\' group chats', body: 'Post release news to a Discord server or Telegram channel your regulars follow.' },
+      { icon: 'send', title: 'Clips to TikTok and YouTube', body: 'Brew days and canning runs, scheduled ahead.' },
+    ],
+    notThis: 'SocialMate does not sell tickets or take orders. Follow each platform\'s rules on alcohol content and age limits.',
+    faq: [{ q: 'Can I post about alcohol on these platforms?', a: 'Generally yes for a licensed business, but each platform has its own rules, and some limit who sees it. Check them before posting.' }],
+    related: [{ href: '/for/food-trucks', label: 'SocialMate for food trucks' }, { href: '/for/restaurants', label: 'SocialMate for restaurants' }, { href: '/for/event-organizers', label: 'SocialMate for event organizers' }],
+  }),
+  local({
+    slug: 'daycares', noun: 'Daycares', one: 'a daycare or preschool', eyebrow: 'For daycares and preschools',
+    h1: 'Keep parents in the loop and fill open spots',
+    posts: 'enrollment openings, closures, events and activity highlights', video: 'short activity clips without children\'s faces',
+    features: [
+      SEASON('enrollment openings and fall registration'),
+      { icon: 'calendar', title: 'Closures and events', body: 'Holiday closures and family nights scheduled ahead, so no parent is surprised.' },
+      { icon: 'users', title: 'Parents\' group chat', body: 'Post updates to a Telegram channel or Discord server for enrolled families.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not handle enrollment, billing or check-in. Only post children with written parental permission.',
+    faq: [{ q: 'Can a daycare post photos of children?', a: 'Only with written permission from each parent. Many post crafts, rooms and activities without faces instead.' }],
+    related: [{ href: '/for/educators', label: 'SocialMate for educators' }, { href: '/for/churches', label: 'SocialMate for churches' }, SMB],
+  }),
+  local({
+    slug: 'lawyers', noun: 'Law Firms', one: 'a law firm or solo attorney', eyebrow: 'For lawyers and law firms',
+    h1: 'Post useful legal basics on a schedule, between cases',
+    posts: 'plain-language explainers, firm news, community involvement and office hours', video: 'short explainer clips',
+    features: [
+      { icon: 'calendar', title: 'A month of explainers in one sitting', body: 'Write a series of short "what to do after..." posts and space them out.' },
+      { icon: 'send', title: 'Explainers to TikTok, YouTube and LinkedIn', body: 'Short clips answering common questions build trust before a consultation.' },
+      { icon: 'users', title: 'Review before it posts', body: 'Give a paralegal the Editor role to draft, and you approve.' },
+      { icon: 'globe', title: 'LinkedIn for referrals', body: 'Post firm news and wins to LinkedIn, where referral partners are.' },
+    ],
+    notThis: 'SocialMate does not review posts for compliance. Follow your bar\'s advertising rules, and never give individual legal advice in a post.',
+    faq: [{ q: 'Can lawyers advertise on social media?', a: 'Generally yes, within their state bar\'s advertising rules. Keep posts general and add any disclaimers your bar requires.' }],
+    related: [{ href: '/for/accountants', label: 'SocialMate for accountants' }, { href: '/for/linkedin-creators', label: 'SocialMate for LinkedIn creators' }, SMB],
+  }),
+  local({
+    slug: 'accountants', noun: 'Accountants', one: 'an accounting or bookkeeping firm', eyebrow: 'For accountants and bookkeepers',
+    h1: 'Have tax season reminders written before tax season',
+    posts: 'deadline reminders, plain-language tax tips, firm news and open client spots', video: 'short tip clips',
+    features: [
+      SEASON('quarterly estimated tax and filing deadline reminders'),
+      { icon: 'calendar', title: 'Write it in the slow months', body: 'Schedule January to April posts in December, before the rush.' },
+      { icon: 'globe', title: 'LinkedIn for business clients', body: 'Post tips and firm news where small business owners read.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not file taxes or keep books. Keep tips general and not individual advice.',
+    faq: [{ q: 'When should an accountant post tax reminders?', a: 'A few weeks before each deadline: quarterly estimates and the April filing date. Schedule them all ahead.' }],
+    related: [{ href: '/for/lawyers', label: 'SocialMate for law firms' }, { href: '/for/insurance-agents', label: 'SocialMate for insurance agents' }, SMB],
+  }),
+  local({
+    slug: 'insurance-agents', noun: 'Insurance Agents', one: 'an insurance agent or agency', eyebrow: 'For insurance agents',
+    h1: 'Stay top of mind before people need you',
+    posts: 'coverage explainers, seasonal reminders, enrollment dates and agency news', video: 'short explainer clips',
+    features: [
+      SEASON('open enrollment, storm season and new driver reminders'),
+      { icon: 'send', title: 'Explainers to TikTok, YouTube and LinkedIn', body: 'What a deductible is, what renters insurance covers. Short and useful.' },
+      { icon: 'globe', title: 'LinkedIn for business clients', body: 'Reach business owners where they read.' },
+      TEAM,
+    ],
+    notThis: 'SocialMate does not quote or sell policies. Follow your carrier\'s and state\'s rules on advertising.',
+    faq: [{ q: 'What should an insurance agent post?', a: 'Plain explainers of coverage, seasonal reminders, enrollment dates, community involvement and agency news.' }],
+    related: [{ href: '/for/accountants', label: 'SocialMate for accountants' }, { href: '/for/real-estate', label: 'SocialMate for real estate agents' }, SMB],
+  }),
+  local({
+    slug: 'car-dealerships', noun: 'Car Dealerships', one: 'a car dealership', eyebrow: 'For car dealerships',
+    h1: 'Post new inventory as fast as it hits the lot',
+    posts: 'new arrivals, sales events, service specials and customer deliveries', video: 'short walkaround clips',
+    features: [
+      { icon: 'image', title: 'New arrivals', body: 'Photos of each car as it arrives, spaced out through the week.' },
+      { icon: 'send', title: 'Walkarounds to TikTok and YouTube', body: 'A 45-second walkaround does more than a listing photo.' },
+      SEASON('sales events and service specials'),
+      { icon: 'users', title: 'The sales team', body: 'The free plan has 2 seats; Pro has 5 so more of the team can draft.' },
+    ],
+    notThis: 'SocialMate does not list inventory or handle leads. Follow advertising rules for prices and financing terms.',
+    faq: [{ q: 'Can a dealership schedule walkaround videos?', a: 'Yes. Upload them to TikTok Studio or YouTube in SocialMate and pick a time for each.' }],
+    related: [{ href: '/for/mechanics', label: 'SocialMate for mechanics' }, { href: '/for/auto-detailers', label: 'SocialMate for auto detailers' }, SMB],
+  }),
+  local({
+    slug: 'djs', noun: 'DJs', one: 'a DJ', eyebrow: 'For DJs',
+    h1: 'Promote every gig and mix without living on your phone',
+    posts: 'upcoming gigs, new mixes, booking openings and event recaps', video: 'short set clips',
+    features: [
+      { icon: 'calendar', title: 'Every gig, announced', body: 'A post a week before, the day before and the night of, all written at once.' },
+      { icon: 'send', title: 'Set clips to TikTok and YouTube', body: 'A 30-second drop from last weekend, scheduled for midweek.' },
+      { icon: 'users', title: 'Your crowd\'s group chat', body: 'Post gigs to a Discord server or Telegram channel your fans follow.' },
+      SEASON('booking openings for weddings, parties and the holiday season'),
+    ],
+    notThis: 'SocialMate does not sell tickets or host mixes.',
+    faq: [{ q: 'Can I post the same gig reminder on several platforms?', a: 'Yes. Write it once, pick the platforms, and it goes to each at the time you set.' }],
+    related: [{ href: '/for/musicians', label: 'SocialMate for musicians' }, { href: '/for/wedding-vendors', label: 'SocialMate for wedding vendors' }, { href: '/for/event-organizers', label: 'SocialMate for event organizers' }],
+  }),
+]
+
+export const AUDIENCES: Audience[] = [...BASE_AUDIENCES, ...LOCAL_AUDIENCES]
+
 export function audienceFor(slug: string): Audience | undefined {
   return AUDIENCES.find(a => a.slug === slug)
 }
@@ -1530,6 +1882,26 @@ export const AUDIENCE_GROUPS: Record<string, AudienceGroup> = {
   'food-trucks': 'Businesses and teams',
   'tattoo-artists': 'Businesses and teams',
   'pet-groomers': 'Businesses and teams',
+  'plumbers': 'Businesses and teams',
+  'electricians': 'Businesses and teams',
+  'hvac': 'Businesses and teams',
+  'landscapers': 'Businesses and teams',
+  'cleaning-services': 'Businesses and teams',
+  'dentists': 'Businesses and teams',
+  'chiropractors': 'Businesses and teams',
+  'gyms': 'Businesses and teams',
+  'yoga-studios': 'Businesses and teams',
+  'wedding-vendors': 'Businesses and teams',
+  'florists': 'Businesses and teams',
+  'bakeries': 'Businesses and teams',
+  'coffee-shops': 'Businesses and teams',
+  'breweries': 'Businesses and teams',
+  'daycares': 'Businesses and teams',
+  'lawyers': 'Businesses and teams',
+  'accountants': 'Businesses and teams',
+  'insurance-agents': 'Businesses and teams',
+  'car-dealerships': 'Businesses and teams',
+  'djs': 'Businesses and teams',
 }
 
 /** "For indie game developers" -> "Indie game developers". */
