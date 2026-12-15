@@ -48,7 +48,8 @@ export async function publishToDiscord(
   userId: string,
   content: string,
   destinationId?: string,
-  mediaUrls?: string[]
+  mediaUrls?: string[],
+  workspaceId?: string | null
 ): Promise<string> {
   // Enforce 2000 character limit
   if (content.length > MAX_DISCORD_LENGTH) {
@@ -74,11 +75,16 @@ export async function publishToDiscord(
 
   // Fall back to first saved Discord destination for this user
   if (!target) {
-    const { data: dest, error } = await getSupabaseAdmin()
+    const fallbackQuery = getSupabaseAdmin()
       .from('post_destinations')
       .select('webhook_url, destination_id')
       .eq('user_id', userId)
       .eq('platform', 'discord')
+    // A client workspace's channel, or a personal one: never another
+    // workspace's. Until Dec 15, 2026 this took the user's oldest channel, so a
+    // client workspace's posts went to the owner's own server.
+    const scoped = workspaceId ? fallbackQuery.eq('workspace_id', workspaceId) : fallbackQuery.is('workspace_id', null)
+    const { data: dest, error } = await scoped
       .order('created_at', { ascending: true })
       .limit(1)
       .maybeSingle()

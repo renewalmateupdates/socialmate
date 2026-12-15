@@ -11,7 +11,8 @@ export async function publishToTelegram(
   content:       string,
   destinationId?: string,
   mediaUrls?:    string[],
-  accountId?:    string
+  accountId?:    string,
+  workspaceId?:  string | null
 ): Promise<string> {
   // Enforce 4096 character limit
   if (content.length > MAX_TELEGRAM_LENGTH) {
@@ -32,6 +33,9 @@ export async function publishToTelegram(
     .eq('platform', 'telegram')
 
   if (accountId) acctQuery = acctQuery.eq('id', accountId)
+  // Each workspace has its own bot. Until Dec 15, 2026 the newest bot was used
+  // for every workspace, so one brand's posts went out with another's bot.
+  else acctQuery = workspaceId ? acctQuery.eq('workspace_id', workspaceId) : acctQuery.is('workspace_id', null)
 
   const { data: account, error: accountError } = await acctQuery
     .order('created_at', { ascending: false })
@@ -60,11 +64,14 @@ export async function publishToTelegram(
 
   // Fall back to first saved Telegram destination
   if (!chatId) {
-    const { data: dest, error: fallbackErr } = await getSupabaseAdmin()
+    const fallbackQuery = getSupabaseAdmin()
       .from('post_destinations')
       .select('destination_id')
       .eq('user_id', userId)
       .eq('platform', 'telegram')
+    // This workspace's channel only (personal: workspace_id null).
+    const scoped = workspaceId ? fallbackQuery.eq('workspace_id', workspaceId) : fallbackQuery.is('workspace_id', null)
+    const { data: dest, error: fallbackErr } = await scoped
       .order('created_at', { ascending: true })
       .limit(1)
       .maybeSingle()

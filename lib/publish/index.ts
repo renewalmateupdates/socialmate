@@ -64,7 +64,7 @@ export async function publishToAll(
 
       switch (platform) {
         case 'discord':
-          postId = await publishToDiscord(userId, content, destId, media)
+          postId = await publishToDiscord(userId, content, destId, media, workspaceId)
           break
         case 'bluesky':
           // publishToBluesky now returns { uri, cid } -- cid is needed to
@@ -73,7 +73,7 @@ export async function publishToAll(
           postId = (await publishToBluesky(userId, content, workspaceId, selectedAccountIds['bluesky'], media)).uri
           break
         case 'telegram':
-          postId = await publishToTelegram(userId, content, destId, media, selectedAccountIds['telegram'])
+          postId = await publishToTelegram(userId, content, destId, media, selectedAccountIds['telegram'], workspaceId)
           break
         case 'mastodon':
           postId = await publishToMastodon(userId, content, workspaceId, selectedAccountIds['mastodon'], media)

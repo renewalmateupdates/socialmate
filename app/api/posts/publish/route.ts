@@ -266,6 +266,15 @@ export async function POST(request: NextRequest) {
       }, { status: 500 })
     }
 
+    // Some platforms went out and every failure was a "try again shortly" one
+    // (a platform still processing a video, a busy API). Retry just those
+    // platforms in a few minutes instead of waiting for someone to press
+    // Retry (retryPartialPost in lib/inngest.ts, Dec 15, 2026).
+    if (someFailed && !allFailed && results.filter(r => !r.success).every(r => r.retryable)) {
+      await inngest.send({ name: 'post/retry-failed', data: { postId, attempt: 1 } })
+        .catch(err => console.error('[PUBLISH-RETRY] partial retry send failed:', err))
+    }
+
     // First-post credit trigger + streak update
     await handleFirstPostCredits(userId)
     if (!allFailed) await updateStreak(userId)

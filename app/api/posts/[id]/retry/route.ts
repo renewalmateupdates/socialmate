@@ -6,9 +6,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { publishToAll } from '@/lib/publish'
-import { postMediaUrls, publishOptionsFor } from '@/lib/publish/post-inputs'
-import { accountScopeFor, canManagePost } from '@/lib/team-workspaces'
+import { retryFailedPlatforms } from '@/lib/publish/retry-failed'
+import { canManagePost } from '@/lib/team-workspaces'
 import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST(
@@ -42,64 +41,14 @@ export async function POST(
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
-  // Determine failed platforms: those where platform_post_ids has no entry
-  const existingPostIds: Record<string, string> = post.platform_post_ids ?? {}
-  const failedPlatforms: string[] = (post.platforms ?? []).filter(
-    (p: string) => !existingPostIds[p]
-  )
-
-  if (failedPlatforms.length === 0) {
-    return NextResponse.json({ error: 'No failed platforms to retry' }, { status: 400 })
+  // Retry only the failed platforms, with the post's media and choices
+  // (lib/publish/retry-failed.ts, shared with the automatic retry).
+  const outcome = await retryFailedPlatforms(getSupabaseAdmin(), id, user.id)
+  if (!outcome.ok) {
+    if (outcome.reason === 'nothing_to_retry') {
+      return NextResponse.json({ error: 'No failed platforms to retry' }, { status: 400 })
+    }
+    return NextResponse.json({ error: outcome.message ?? 'Retry failed' }, { status: 500 })
   }
-
-  // The workspace owner's accounts, not necessarily the author's (see
-  // lib/team-workspaces.ts). Personal accounts have workspace_id = null.
-  const { ownerId: accountOwnerId, accountWorkspaceId } =
-    await accountScopeFor(getSupabaseAdmin(), post.workspace_id, user.id)
-
-  const destinations: Record<string, string> = post.destinations ?? {}
-
-  // Retry only the failed platforms, with the post's media and choices. This
-  // passed no media, so a retry sent the text without its picture or video.
-  const results = await publishToAll(
-    accountOwnerId,
-    failedPlatforms,
-    post.content,
-    destinations,
-    accountWorkspaceId,
-    {},
-    postMediaUrls(post.media_urls),
-    await publishOptionsFor(getSupabaseAdmin(), post),
-  )
-
-  // Merge new successes into existing platform_post_ids
-  const newPostIds = { ...existingPostIds }
-  results.forEach(r => {
-    if (r.success && r.postId) newPostIds[r.platform] = r.postId
-  })
-
-  // Determine new overall status
-  const allPlatforms: string[] = post.platforms ?? []
-  const allSucceeded = allPlatforms.every((p: string) => !!newPostIds[p])
-  const anySucceeded = allPlatforms.some((p: string) => !!newPostIds[p])
-  const newStatus = allSucceeded ? 'published' : anySucceeded ? 'partial' : 'failed'
-
-  const updatePayload: Record<string, unknown> = {
-    platform_post_ids: newPostIds,
-    status: newStatus,
-  }
-  if (newStatus === 'published') {
-    updatePayload.published_at = new Date().toISOString()
-  }
-
-  const { error: updateError } = await getSupabaseAdmin()
-    .from('posts')
-    .update(updatePayload)
-    .eq('id', id)
-
-  if (updateError) {
-    return NextResponse.json({ error: updateError.message }, { status: 500 })
-  }
-
-  return NextResponse.json({ status: newStatus, results })
+  return NextResponse.json({ status: outcome.status, results: outcome.results })
 }
