@@ -94,6 +94,7 @@ export const FUNNEL_EVENTS = [
   'pair_suggestion_clicked', // /accounts: { platform } the "Add X too" card's connect button
   'tiktok_slot_video_added', // server: { mode: schedule | now }; client: { mode: now | drafts } the slot's video went in
   // Dec 15, 2026: Studio's "Also post to YouTube Shorts" (lib/tiktok-youtube.ts).
+  'android_beta_clicked', // { from: dashboard | studio }
   'tiktok_youtube_crosspost', // { mode: now | schedule, ok, stage?: check | upload | create }
   'onboarding_video_targets', // { targets: 'tiktok,youtube' } onboarding's "where does your next video go"
 

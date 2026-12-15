@@ -23,6 +23,7 @@ import {
   cannotPostDirect, defaultCoverTime, fullTikTokCaption, postBlocker, tagsToAppend, type PostBlocker,
 } from '@/lib/tiktok-studio'
 import { TIKTOK_PACK, TIKTOK_PACK_PRICE } from '@/lib/tiktok-pack'
+import AndroidBetaNote from '@/components/AndroidBetaNote'
 import YouTubeAlsoCard, { type YouTubeAlsoProps } from '@/components/tiktok/YouTubeAlsoCard'
 import { youtubeCrossPostProblem, youtubeFileName, youtubePostBody, youtubeTextFrom, type YouTubeCrossPost } from '@/lib/tiktok-youtube'
 import { uploadMediaFile } from '@/lib/media-upload'
@@ -2151,6 +2152,9 @@ export default function TikTokStudioClient({ initialConnected }: {
                 <BlackFridayBanner plan={plan} from="tiktok_studio" />
               </div>
             )}
+            <div className="dark mt-4 text-left">
+              <AndroidBetaNote from="studio" />
+            </div>
           </div>
         </div>
       </div>
