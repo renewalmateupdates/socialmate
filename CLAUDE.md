@@ -992,7 +992,8 @@ partner. `/growth` (signed in) shows a partner their tracked links
 (`utm_campaign=growth-<code>`) and counts only: signups, connected, first post
 within 24 h, against `GROWTH_KPIS` (30 signups, 40%, 20%). Partners live in the
 `GROWTH_PARTNERS` env var (`email=code@start-day`), never in this repo; the
-admin sees all. `scripts/test-growth-partners.mjs`.
+admin sees all. `scripts/test-growth-partners.mjs`. `GROWTH_PARTNERS` was set in
+Vercel (Production) on Dec 14; the first partner counts from Dec 15.
 
 **Dec 14: client workspaces with their own accounts, and an audit (#945 to #949).**
 - A connect started in a client workspace saves into it (#945); Accounts cards
