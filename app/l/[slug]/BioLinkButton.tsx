@@ -14,7 +14,8 @@ export default function BioLinkButton({ linkId, userId, href, title, style }: Bi
     fetch('/api/bio/click', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ link_id: linkId, user_id: userId }),
+      body: JSON.stringify({ link_id: linkId, user_id: userId, from: document.referrer || null }),
+      keepalive: true,
     }).catch(() => {/* ignore */})
   }
 
