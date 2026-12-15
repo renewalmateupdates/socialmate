@@ -326,7 +326,7 @@ const BASE_AUDIENCES: Audience[] = [
     description: 'Find top clips on any public Twitch channel and schedule them to X, Bluesky, Discord, TikTok and YouTube from one place. Free plan; X needs Pro.',
     eyebrow: 'For clippers and clip channels',
     h1: 'Find clips and schedule clip posts, free',
-    answer: 'SocialMate shows the most-viewed clips on any public Twitch channel and turns one into a scheduled post with the clip link, for X, Bluesky, Mastodon, Discord, Telegram and LinkedIn. Clip videos you edit yourself go to TikTok through TikTok Studio and to YouTube from Compose, posted or scheduled. Paid plans connect several accounts on each platform, so one queue can run several clip channels.',
+    answer: 'SocialMate shows the most-viewed clips on any public Twitch channel and turns one into a scheduled post with the clip link, for X, Bluesky, Mastodon, Discord, Telegram and LinkedIn. Clip videos you edit yourself go to TikTok through Video Studio and to YouTube from Compose, posted or scheduled. Paid plans connect several accounts on each platform, so one queue can run several clip channels.',
     features: [
       { icon: 'radio', title: 'Clips from any Twitch channel', body: 'Search a public Twitch channel and see its 20 most-viewed clips with thumbnails. The free plan includes 100 channel lookups a month, Pro 1,000.' },
       { icon: 'calendar', title: 'One click to a post', body: 'Pick a clip and Compose opens with its title and link filled in. Add your caption, choose platforms and a time.' },
@@ -348,7 +348,7 @@ const BASE_AUDIENCES: Audience[] = [
     faq: [
       { q: 'Is there a free tool for Twitch clippers?', a: 'Yes. SocialMate\'s free plan includes 100 Twitch channel lookups a month and up to 250 scheduled posts a month to Bluesky, Discord, Telegram, Mastodon, LinkedIn and YouTube (up to 30 videos), plus 20 TikTok videos. X needs Pro, $8 a month.' },
       { q: 'Can SocialMate post new clips automatically?', a: 'No. You choose each clip, so nothing goes out under your name that you did not pick.' },
-      { q: 'Can I post the same clip to TikTok and X?', a: 'Yes, in two steps: the link post goes out from Compose, and the video goes to TikTok from TikTok Studio.' },
+      { q: 'Can I post the same clip to TikTok and X?', a: 'Yes, in two steps: the link post goes out from Compose, and the video goes to TikTok from Video Studio.' },
       { q: 'Can I run more than one clip channel?', a: 'Yes. The free plan connects 1 account per platform, Pro up to 5 and Agency up to 10.' },
     ],
     related: [
@@ -528,7 +528,7 @@ const BASE_AUDIENCES: Audience[] = [
     faq: [
       { q: 'Is there a free scheduler for cosplayers?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus 20 TikTok videos and YouTube uploads. X needs Pro, $8 a month.' },
       { q: 'Does it post to Instagram?', a: 'Not yet. Instagram needs Meta\'s app review, which SocialMate has not passed yet. It posts to Bluesky, X, TikTok, YouTube, Mastodon, Discord, Telegram and LinkedIn.' },
-      { q: 'Can I schedule a TikTok video?', a: 'Yes. Upload it in TikTok Studio, pick the privacy and the time, and it posts on schedule.' },
+      { q: 'Can I schedule a TikTok video?', a: 'Yes. Upload it in Video Studio, pick the privacy and the time, and it posts on schedule.' },
     ],
     related: [
       { href: '/for/tiktok-creators', label: 'TikTok scheduler' },
@@ -841,7 +841,7 @@ const BASE_AUDIENCES: Audience[] = [
     ],
     limits: [
       'SocialMate does not post to Steam, itch.io or Reddit.',
-      'Trailers and clips post to TikTok through TikTok Studio and to YouTube from Compose. Instagram is not available.',
+      'Trailers and clips post to TikTok through Video Studio and to YouTube from Compose. Instagram is not available.',
       'Posting to X needs the Pro plan.',
     ],
     faq: [
@@ -861,7 +861,7 @@ const BASE_AUDIENCES: Audience[] = [
     description: 'Schedule uploads to your YouTube channel, then share each video to Bluesky, X, LinkedIn, Discord and more. Free plan included; X needs Pro.',
     eyebrow: 'For YouTubers',
     h1: 'Share every upload everywhere your audience is',
-    answer: 'SocialMate uploads your videos to YouTube on a schedule, then turns one into a post with its link for Bluesky, X, LinkedIn, Mastodon, Discord and Telegram. Vertical clips can also go to TikTok through TikTok Studio. Every plan allows 3 YouTube uploads a day and 30 a month. The free plan covers 250 posts a month; X needs Pro.',
+    answer: 'SocialMate uploads your videos to YouTube on a schedule, then turns one into a post with its link for Bluesky, X, LinkedIn, Mastodon, Discord and Telegram. Vertical clips can also go to TikTok through Video Studio. Every plan allows 3 YouTube uploads a day and 30 a month. The free plan covers 250 posts a month; X needs Pro.',
     features: [
       { icon: 'calendar', title: 'Uploads on a schedule', body: 'Add a video in Compose, give it a title, say whether it is made for kids, choose Public, Unlisted or Private, and pick the time.' },
       { icon: 'radio', title: 'Your uploads, one click from a post', body: 'Paste your channel address in Clips and your latest videos show up with thumbnails. Pick one and Compose opens with its title and link.' },
@@ -901,7 +901,7 @@ const BASE_AUDIENCES: Audience[] = [
     answer: 'SocialMate schedules your own posts to TikTok, YouTube, LinkedIn, X, Bluesky, Mastodon, Discord and Telegram, so your profile keeps showing brands fresh work while you deliver theirs. Plan a week in one sitting. The free plan covers 250 posts a month, including 20 TikTok videos; X needs Pro.',
     features: [
       { icon: 'calendar', title: 'A week of posts in one sitting', body: 'Write and schedule your posts in one go, then get back to filming. The bulk scheduler takes several at once.' },
-      { icon: 'send', title: 'TikTok from your computer', body: 'Upload a finished video in TikTok Studio, set who can see it and TikTok\'s content disclosure, and post it now or schedule it.' },
+      { icon: 'send', title: 'TikTok from your computer', body: 'Upload a finished video in Video Studio, set who can see it and TikTok\'s content disclosure, and post it now or schedule it.' },
       { icon: 'users', title: 'Show your work where brands look', body: 'Post your best results to LinkedIn, X and Bluesky from the same place, so the people who hire creators see them.' },
       { icon: 'sparkles', title: 'Captions when you are stuck', body: 'AI tools write a caption, three opening hooks or a thread from a topic. The free plan includes 50 credits a month.' },
       { icon: 'globe', title: 'A link in bio page', body: 'One page for your portfolio, rates and contact links, on the free plan.' },
@@ -909,17 +909,17 @@ const BASE_AUDIENCES: Audience[] = [
     steps: [
       'Create a free SocialMate account.',
       'Connect TikTok, LinkedIn, Bluesky or X.',
-      'Schedule your week in Compose or the bulk scheduler, and your TikTok videos in TikTok Studio.',
+      'Schedule your week in Compose or the bulk scheduler, and your TikTok videos in Video Studio.',
       'Check the Queue to see what goes out and when.',
     ],
     limits: [
       'SocialMate posts to your own accounts. It posts to a brand\'s accounts only if the brand connects them and invites you.',
       'Instagram is not available. Posting to X needs the Pro plan.',
-      'TikTok takes video, posted from TikTok Studio, and YouTube takes video from Compose.',
+      'TikTok takes video, posted from Video Studio, and YouTube takes video from Compose.',
     ],
     faq: [
       { q: 'Is there a free scheduler for UGC creators?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to TikTok, YouTube, LinkedIn, Bluesky, Mastodon, Discord and Telegram, including up to 20 TikTok videos. X needs Pro, $8 a month.' },
-      { q: 'Can I mark a TikTok as branded content?', a: 'Yes. TikTok Studio includes TikTok\'s content disclosure, with "Your brand" for your own business and "Branded content" for paid partnerships.' },
+      { q: 'Can I mark a TikTok as branded content?', a: 'Yes. Video Studio includes TikTok\'s content disclosure, with "Your brand" for your own business and "Branded content" for paid partnerships.' },
       { q: 'Can I post to a brand\'s account for them?', a: 'Yes, if the brand connects its accounts to SocialMate and invites you as an Editor. You post from your own login without their passwords.' },
     ],
     related: [
@@ -1046,13 +1046,13 @@ const BASE_AUDIENCES: Audience[] = [
       { icon: 'calendar', title: 'Match day, planned ahead', body: 'Schedule the hype post, the lineup and the start-time reminder before the match, so your team can focus on playing.' },
       { icon: 'users', title: 'Your Discord server', body: 'Announcements go to the channel you pick through the SocialMate bot, with images.' },
       { icon: 'clock', title: 'Start times for every region', body: 'The free Discord timestamp generator shows match times in each fan\'s own time zone.' },
-      { icon: 'send', title: 'Clips to TikTok and YouTube', body: 'Upload a highlight in TikTok Studio, or to YouTube from Compose, and post it now or schedule it.' },
+      { icon: 'send', title: 'Clips to TikTok and YouTube', body: 'Upload a highlight in Video Studio, or to YouTube from Compose, and post it now or schedule it.' },
       { icon: 'reply', title: 'Seats for your social team', body: 'The free plan has 2 seats, Pro 5 and Agency 15, and owners can approve teammates\' posts on Pro and Agency.' },
     ],
     steps: [
       'Create a free SocialMate account.',
       'Connect X or Bluesky and add the SocialMate bot to your Discord server.',
-      'Schedule match-day posts in Compose, and highlights in TikTok Studio or to YouTube from Compose.',
+      'Schedule match-day posts in Compose, and highlights in Video Studio or to YouTube from Compose.',
       'Invite your social team as Editors.',
     ],
     limits: [
@@ -1341,7 +1341,7 @@ const BASE_AUDIENCES: Audience[] = [
     ],
     faq: [
       { q: 'Is there a free post scheduler for auto detailers?', a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok videos and YouTube uploads. X needs Pro, $8 a month.' },
-      { q: 'Can I schedule TikTok videos of my details?', a: 'Yes. Upload the video in TikTok Studio and pick a time, or post it now. TikTok is free on every plan.' },
+      { q: 'Can I schedule TikTok videos of my details?', a: 'Yes. Upload the video in Video Studio and pick a time, or post it now. TikTok is free on every plan.' },
       { q: 'Does it post to Instagram?', a: 'Not yet. Instagram needs Meta\'s app review, which SocialMate has not passed.' },
     ],
     related: [
@@ -1788,7 +1788,7 @@ const LOCAL_AUDIENCES: Audience[] = [
       { icon: 'users', title: 'The sales team', body: 'The free plan has 2 seats; Pro has 5 so more of the team can draft.' },
     ],
     notThis: 'SocialMate does not list inventory or handle leads. Follow advertising rules for prices and financing terms.',
-    faq: [{ q: 'Can a dealership schedule walkaround videos?', a: 'Yes. Upload them to TikTok Studio or YouTube in SocialMate and pick a time for each.' }],
+    faq: [{ q: 'Can a dealership schedule walkaround videos?', a: 'Yes. Upload them to Video Studio or YouTube in SocialMate and pick a time for each.' }],
     related: [{ href: '/for/mechanics', label: 'SocialMate for mechanics' }, { href: '/for/auto-detailers', label: 'SocialMate for auto detailers' }, SMB],
   }),
   local({
@@ -1835,7 +1835,7 @@ function creator(o: Niche): Audience {
     steps: [
       'Create a free SocialMate account.',
       'Connect TikTok, YouTube and the other platforms you post to.',
-      'Upload videos in TikTok Studio or Compose, write captions and pick times.',
+      'Upload videos in Video Studio or Compose, write captions and pick times.',
       'Check the Calendar to see your week across every platform.',
     ],
     limits: [

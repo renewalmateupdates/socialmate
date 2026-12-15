@@ -987,6 +987,22 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 **Pick up here (updated Dec 14, 2026).** #786 through #955 are merged, and no
 branch holds unmerged work.
 
+**Dec 15, evening: one video to TikTok and YouTube Shorts (#974 to #976).**
+- #974: Studio's "Also post to YouTube Shorts" (`lib/tiktok-youtube.ts`,
+  `components/tiktok/YouTubeAlsoCard.tsx`) stores its own copy and creates a
+  YouTube post through `/api/posts/create` with the same time; not for TikTok
+  drafts. Onboarding asks TikTok-first signups "Where does your next video
+  go?" (TikTok, YouTube Shorts; Reels greyed "After Meta's review").
+- #975: one-off email to confirmed TikTok-only accounts
+  (`/api/admin/youtube-shorts-email`, opt-outs skipped): 50 sent Dec 15, the
+  last 36 by a scheduled task Dec 16, 7:30 PM ET.
+- #976: TikTok Studio is "Video Studio" in every label and locale; the route
+  stays `/tiktok/studio`.
+- Play closed test: testers join through the Google Group
+  socialmate-testers@googlegroups.com (anyone can join), then
+  play.google.com/apps/testing/studio.socialmate.app. 2 of 12 opted in Dec 15.
+- Ace signed the growth partner agreement Dec 15 (trial Dec 15 to 28).
+
 **Dec 15, afternoon: agency outreach (#967, #968).**
 - #967: /for/agencies leads with the per-seat pain and the Meta wait, matching
   the LinkedIn outreach (all nine locales). 26 agency leads sit in Joshua's

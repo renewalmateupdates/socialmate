@@ -20,7 +20,7 @@ export type YouTubeAlsoProps = {
 }
 
 /**
- * TikTok Studio's "Also post to YouTube Shorts" (lib/tiktok-youtube.ts).
+ * Video Studio's "Also post to YouTube Shorts" (lib/tiktok-youtube.ts).
  * Inside a `dark` wrapper: Studio is always dark, and YouTubeVisibility is
  * shared with Compose, which follows the app's theme.
  */

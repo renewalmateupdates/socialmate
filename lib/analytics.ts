@@ -71,7 +71,7 @@ export const FUNNEL_EVENTS = [
   'post_scheduled',       // { platforms, count }
   'post_published',       // { platforms, count }
 
-  // ── TikTok Studio ────────────────────────────────────────────────────────
+  // ── Video Studio ────────────────────────────────────────────────────────
   // Most people who connect anything connect only TikTok, and it takes video,
   // not text, so their first post happens here rather than in Compose. These
   // say where they stop. Flags and sizes only, never the video or caption.

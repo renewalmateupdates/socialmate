@@ -11,7 +11,7 @@ const LS_DISMISSED_KEY = 'sm_black_friday_2026_dismissed'
 
 /**
  * The Black Friday deal for people on Free, Nov 26 to Dec 4 (lib/promos.ts),
- * on the Dashboard and on TikTok Studio's screen after a post (`from` says
+ * on the Dashboard and on Video Studio's screen after a post (`from` says
  * which, on promo_clicked). One line and a close button, gone for good once
  * closed, in both places: upgrade prompts here are dismissible and never in
  * the way. Its link opens /pricing with the code already applied.

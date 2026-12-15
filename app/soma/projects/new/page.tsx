@@ -339,7 +339,7 @@ export default function NewSomaProjectPage() {
               {hasTiktok && (
                 <p className="text-xs text-gray-500 -mt-2 mb-4">
                   TikTok isn&apos;t listed because SOMA writes text and TikTok takes video. Post videos from{' '}
-                  <Link href="/tiktok/studio" className="text-amber-400 hover:text-amber-300">TikTok Studio</Link>.
+                  <Link href="/tiktok/studio" className="text-amber-400 hover:text-amber-300">Video Studio</Link>.
                 </p>
               )}
 

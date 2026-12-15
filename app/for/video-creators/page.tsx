@@ -32,7 +32,7 @@ const PAIN_POINTS = [
   {
     icon: Clapperboard,
     problem: 'Managing TikTok, Twitter, and Discord separately for every video upload — three tabs, three captions, three times the effort.',
-    solution: 'One dashboard for all 8 platforms. Post the video from TikTok Studio, then upload it once in Compose for YouTube, Discord, Bluesky and LinkedIn together.',
+    solution: 'One dashboard for all 8 platforms. Post the video from Video Studio, then upload it once in Compose for YouTube, Discord, Bluesky and LinkedIn together.',
   },
   {
     icon: PenLine,
@@ -85,7 +85,7 @@ const FEATURES = [
   },
   {
     title: 'Cross-Platform Posting',
-    desc:  'Upload a video once in Compose and send it to YouTube, X, Bluesky, Mastodon, Discord, Telegram and LinkedIn together (X needs Pro). TikTok videos go out from TikTok Studio. Per-platform previews show how each post will look.',
+    desc:  'Upload a video once in Compose and send it to YouTube, X, Bluesky, Mastodon, Discord, Telegram and LinkedIn together (X needs Pro). TikTok videos go out from Video Studio. Per-platform previews show how each post will look.',
     icon:  Rocket,
     live:  true,
     badge: 'Live now',

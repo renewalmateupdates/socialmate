@@ -6,7 +6,7 @@
  * phone photos, was refused before the route ran, and Compose said "check
  * your connection". Now the browser asks /api/media/upload-url for a signed
  * URL (same checks as before) and puts the file straight into storage, the
- * way TikTok Studio already did.
+ * way Video Studio already did.
  */
 
 export const MEDIA_ALLOWED_TYPES = [

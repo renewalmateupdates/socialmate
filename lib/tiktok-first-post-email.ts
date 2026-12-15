@@ -95,7 +95,7 @@ export function firstPostEmailHtml(name: string, gotOct23: boolean, appUrl: stri
     headline: first ? `${first}, your TikTok is connected and ready.` : 'Your TikTok is connected and ready.',
     paragraphs: [
       "You connected TikTok to SocialMate but haven't posted a video yet, so here's the short version.",
-      'Open TikTok Studio, add a video, write a caption, and press Post now or pick a time. The free plan includes 20 TikTok videos a month.',
+      'Open Video Studio, add a video, write a caption, and press Post now or pick a time. The free plan includes 20 TikTok videos a month.',
       'If anything goes wrong, reply to this email. It comes straight to me, and SocialMate now saves the error, so I can see what happened and fix it.',
     ],
     ctaLabel: 'Post a TikTok video',

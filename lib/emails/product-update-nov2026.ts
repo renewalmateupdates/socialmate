@@ -123,7 +123,7 @@ export function updateEmailHtml(name: string, signups: number, appUrl: string): 
     panel: {
       label: 'What changed',
       lines: [
-        'The sidebar is short now: Dashboard, Compose, Schedule, Drafts, TikTok Studio, Accounts, Notifications and Settings. Everything else is under More tools. Press + to pin a tool, or Customize to choose your own.',
+        'The sidebar is short now: Dashboard, Compose, Schedule, Drafts, Video Studio, Accounts, Notifications and Settings. Everything else is under More tools. Press + to pin a tool, or Customize to choose your own.',
         'Schedule has the Calendar and the List in one place. The Calendar opens on today and has a week view.',
         'Compose opens in Simple mode. Switch to Full for threads, A/B tests, hashtag sets, templates and repeating posts. The AI writing tools are together in one Write with AI menu.',
         'Bulk is a tab in Compose. Download the CSV template, fill in a month of posts and upload it.',

@@ -278,7 +278,7 @@ export default function TikTokScriptPage() {
                   href="/tiktok/studio"
                   className="flex-1 text-center bg-black dark:bg-white text-white dark:text-black text-sm font-bold py-2.5 rounded-xl hover:opacity-80 transition-all"
                 >
-<Music size={13} strokeWidth={2} className="inline align-text-bottom mr-1.5" />Go to TikTok Studio →
+<Music size={13} strokeWidth={2} className="inline align-text-bottom mr-1.5" />Go to Video Studio →
                 </Link>
               </div>
             </div>

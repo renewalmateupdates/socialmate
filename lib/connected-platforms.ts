@@ -198,7 +198,7 @@ export function streakDayMap(
 }
 
 /**
- * Can a TikTok Studio video go out? Studio's scheduled publisher posts from
+ * Can a Video Studio video go out? Studio's scheduled publisher posts from
  * its author's TikTok account whatever the workspace (getValidAccessToken in
  * lib/tiktok-auth.ts reads by user and platform only), so any TikTok row of
  * the author's counts. `rows` must be the author's own.

@@ -4341,7 +4341,7 @@ SocialMate's Creator Studio trims a video and adds a caption on top in the brows
 
 ## Post the video where video lives
 
-TikTok, YouTube Shorts and Instagram Reels want the video file itself. SocialMate posts videos to TikTok through TikTok Studio, publicly or on a schedule, 20 a month on the free plan, 60 on Pro and 200 on Agency. Shorts and Reels are not available in SocialMate, so post those in their own apps.
+TikTok, YouTube Shorts and Instagram Reels want the video file itself. SocialMate posts videos to TikTok through Video Studio, publicly or on a schedule, 20 a month on the free plan, 60 on Pro and 200 on Agency. Shorts and Reels are not available in SocialMate, so post those in their own apps.
 
 ## Post the link where links work
 
@@ -4557,7 +4557,7 @@ Write the messages once, set the days and the end date, and the launch keeps run
 - Bluesky has an active book community, and Mastodon has readers on most servers.
 - LinkedIn works well for nonfiction and anything tied to your profession.
 - A Discord server or Telegram channel keeps your most loyal readers close.
-- TikTok's book community wants video. SocialMate posts videos to TikTok through TikTok Studio.
+- TikTok's book community wants video. SocialMate posts videos to TikTok through Video Studio.
 
 SocialMate does not post to Goodreads, Amazon or Instagram. Posting to X needs the Pro plan.
 

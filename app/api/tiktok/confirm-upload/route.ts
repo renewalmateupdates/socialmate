@@ -7,7 +7,7 @@ import { inngest } from '@/lib/inngest'
 import { getSignedInUser } from '@/lib/mfa'
 
 /**
- * Records a video TikTok Studio has just finished uploading to TikTok, counts
+ * Records a video Video Studio has just finished uploading to TikTok, counts
  * it toward the month, and starts the follow-up that asks TikTok what it did
  * with it (settleTiktokPublishes in lib/inngest.ts).
  *

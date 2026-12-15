@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Could not read your planned TikTok. Try again.' }, { status: 500 })
     }
     if (!slot || !isOpenSlot(slot)) {
-      return NextResponse.json({ error: 'That planned TikTok already has a video or was deleted. Reload TikTok Studio.' }, { status: 409 })
+      return NextResponse.json({ error: 'That planned TikTok already has a video or was deleted. Reload Video Studio.' }, { status: 409 })
     }
   }
 
@@ -214,7 +214,7 @@ export async function POST(request: NextRequest) {
     if (insertErr) console.error('[tiktok/post] could not save the post:', insertErr.message)
     if (allowance.usesPack) await givePackVideoBack(getSupabaseAdmin(), user.id, 'tiktok/post')
     if (slotId && !insertErr) {
-      return NextResponse.json({ error: 'That planned TikTok already has a video or was deleted. Reload TikTok Studio.' }, { status: 409 })
+      return NextResponse.json({ error: 'That planned TikTok already has a video or was deleted. Reload Video Studio.' }, { status: 409 })
     }
     return NextResponse.json({ error: 'Failed to create post record' }, { status: 500 })
   }

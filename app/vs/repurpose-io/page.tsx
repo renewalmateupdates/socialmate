@@ -28,7 +28,7 @@ export default function VsRepurposePage() {
         { feature: 'Free option',           them: '14-day trial and 10 free videos, no card',              us: `Free plan, ${SM.freePosts} posts/month, no card` },
         { feature: 'Video to Instagram, Facebook, Snapchat', them: '✅',                                   us: '❌ Not yet' },
         { feature: 'Video to YouTube',    them: '✅ Shorts',                                             us: '✅ Video uploads' },
-        { feature: 'TikTok video',          them: '✅',                                                    us: `✅ TikTok Studio, ${SM.freeTikTok}/month free` },
+        { feature: 'TikTok video',          them: '✅',                                                    us: `✅ Video Studio, ${SM.freeTikTok}/month free` },
         { feature: 'Text posts to Discord, Telegram, Bluesky, Mastodon', them: 'Not listed',              us: '✅' },
         { feature: 'Watermark removal',     them: '✅',                                                    us: 'Not needed: you upload your own file' },
         { feature: 'AI writing',            them: 'Not listed',                                            us: '15+ AI writing tools' },
@@ -38,7 +38,7 @@ export default function VsRepurposePage() {
         'You need Instagram Reels, Facebook or Snapchat.',
       ]}
       weWin={[
-        { title: 'You write posts, not just videos', desc: 'SocialMate schedules text and image posts to LinkedIn, X, Bluesky, Discord, Telegram and Mastodon, TikTok video from TikTok Studio, and video to YouTube.' },
+        { title: 'You write posts, not just videos', desc: 'SocialMate schedules text and image posts to LinkedIn, X, Bluesky, Discord, Telegram and Mastodon, TikTok video from Video Studio, and video to YouTube.' },
         { title: 'Free to keep', desc: `Repurpose.io's free videos and trial run out. SocialMate's free plan does not: ${SM.freePosts} posts every month.` },
       ]}
       faq={[

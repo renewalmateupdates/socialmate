@@ -231,7 +231,7 @@ export const PLATFORMS: PlatformFacts[] = [
     id: 'tiktok', name: 'TikTok', minPlan: 'free', charLimit: 2200,
     text: false, maxImages: 0, video: true, threads: false, analytics: false, inbox: false,
     connect: 'TikTok sign-in',
-    notes: 'Video only, posted or scheduled from TikTok Studio. Direct posting to public profiles was approved by TikTok on October 23, 2026.',
+    notes: 'Video only, posted or scheduled from Video Studio. Direct posting to public profiles was approved by TikTok on October 23, 2026.',
   },
   {
     id: 'youtube', name: 'YouTube', minPlan: 'free', charLimit: 5000,
@@ -362,7 +362,7 @@ export const FEATURES: FeatureFacts[] = [
   { name: 'Compose', what: 'Write one post and send it to several platforms, now or later, with per-platform previews and character counts', status: 'live', href: '/compose', minPlan: 'free' },
   { name: 'Schedule (calendar and list) and Drafts', what: 'See, move, retry and edit everything scheduled, by month, week or list, TikTok posts included', status: 'live', href: '/calendar', minPlan: 'free' },
   { name: 'Bulk scheduler', what: 'Schedule many posts at once, typed in or imported from a CSV file, each checked against its platform character limit', status: 'live', href: '/bulk-scheduler', minPlan: 'free' },
-  { name: 'TikTok Studio', what: 'Upload, caption and schedule TikTok videos', status: 'live', href: '/tiktok/studio', minPlan: 'free' },
+  { name: 'Video Studio', what: 'Upload, caption and schedule TikTok videos', status: 'live', href: '/tiktok/studio', minPlan: 'free' },
   { name: 'Campaigns', what: 'Write a set of messages once and have them post in rotation on the days and times you choose', status: 'live', href: '/campaigns', minPlan: 'free' },
   { name: 'Recurring and evergreen posts', what: 'Repeat a post on a schedule, or requeue evergreen posts', status: 'live', href: '/evergreen', minPlan: 'free' },
   { name: 'RSS import', what: 'Turn items from an RSS or Atom feed into drafts', status: 'live', href: '/rss-import', minPlan: 'free' },

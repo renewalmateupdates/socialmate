@@ -108,7 +108,7 @@ const sections = [
       },
       {
         q: 'Is TikTok fully live?',
-        a: 'Yes — TikTok Production API was approved in May 2026. Connect your account at /accounts and publish videos directly from TikTok Studio at /tiktok/studio. You can upload, trim, add filters and captions, schedule, and post. Available on all plans.',
+        a: 'Yes — TikTok Production API was approved in May 2026. Connect your account at /accounts and publish videos directly from Video Studio at /tiktok/studio. You can upload, trim, add filters and captions, schedule, and post. Available on all plans.',
       },
       {
         q: 'Can I schedule YouTube Shorts?',
@@ -116,7 +116,7 @@ const sections = [
       },
       {
         q: 'Can I schedule TikToks ahead of time?',
-        a: 'Yes. In TikTok Studio, choose the video, write the caption, pick who can see it and the content disclosure, then choose Schedule and a time. Free schedules 20 TikTok videos a month, Pro 60 and Agency 200. Post now and sending to TikTok drafts are never limited.',
+        a: 'Yes. In Video Studio, choose the video, write the caption, pick who can see it and the content disclosure, then choose Schedule and a time. Free schedules 20 TikTok videos a month, Pro 60 and Agency 200. Post now and sending to TikTok drafts are never limited.',
       },
       {
         q: 'My Telegram post failed with "Chat not found". What do I do?',

@@ -35,7 +35,7 @@ const PAIN_POINTS = [
   },
   {
     before: 'Post the same transformation photo caption on TikTok, then retype it for X, then Bluesky.',
-    after:  'Write once, tick your platforms, and it goes to all of them at your time. TikTok videos go from TikTok Studio, on the same calendar.',
+    after:  'Write once, tick your platforms, and it goes to all of them at your time. TikTok videos go from Video Studio, on the same calendar.',
     icon: RefreshCw,
   },
   {

@@ -118,11 +118,11 @@ export function slotReminderText(caption: string | null, scheduledAt: string, mi
   if (missed) {
     return {
       title:   'Your TikTok slot passed without a video',
-      message: `The TikTok you planned${quoted} had no video at its time, so nothing went to TikTok. Your caption is saved: open TikTok Studio, add the video and pick a new time.`,
+      message: `The TikTok you planned${quoted} had no video at its time, so nothing went to TikTok. Your caption is saved: open Video Studio, add the video and pick a new time.`,
     }
   }
   return {
     title:   'Add the video to your TikTok',
-    message: `Your TikTok${quoted} goes out soon and still needs its video. Open TikTok Studio and add it, or it won't post.`,
+    message: `Your TikTok${quoted} goes out soon and still needs its video. Open Video Studio and add it, or it won't post.`,
   }
 }

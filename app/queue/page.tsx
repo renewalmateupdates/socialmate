@@ -603,7 +603,7 @@ function QueueInner() {
       }
       setConnectionRows(await connections)
 
-      // TikTok posts scheduled via TikTok Studio — separate table, separate
+      // TikTok posts scheduled via Video Studio — separate table, separate
       // query, not merged into `posts` (see tiktokScheduled comment above).
       let tiktokQuery = supabase
         .from('tiktok_posts')
@@ -868,7 +868,7 @@ function QueueInner() {
   const viewerOwnsThis    = !!activeWorkspace && isOwnWorkspace(activeWorkspace)
   const unconnectedFor    = (post: Parameters<typeof unconnectedForPost>[0]): string[] =>
     connectionRows && viewerOwnsThis ? unconnectedForPost(post, connectionRows, ownedWorkspaces) : []
-  // TikTok Studio posts are always the viewer's own and go out from their
+  // Video Studio posts are always the viewer's own and go out from their
   // TikTok account in any workspace.
   const tiktokUnconnected = connectionRows !== null && !tiktokStudioConnected(connectionRows)
 
@@ -901,7 +901,7 @@ function QueueInner() {
     return true
   })
 
-  // TikTok Studio posts join their day in the list, read-only (they live in
+  // Video Studio posts join their day in the list, read-only (they live in
   // tiktok_posts, and drag and bulk actions here write to `posts`).
   const filteredTiktok = tiktokScheduled.filter(tp => {
     if (!inWindow(tp.scheduled_at)) return false
@@ -958,7 +958,7 @@ function QueueInner() {
               <div className="flex items-center gap-3 mt-0.5">
                 <p className="text-sm text-gray-400">
                   {loading ? 'Loading...' : (() => {
-                    // Both tables: `posts` and TikTok Studio's tiktok_posts.
+                    // Both tables: `posts` and Video Studio's tiktok_posts.
                     const total = posts.length + tiktokScheduled.length
                     return `${total} post${total !== 1 ? 's' : ''} scheduled${allDayCount > 0 ? ` across ${allDayCount} day${allDayCount !== 1 ? 's' : ''}` : ''}`
                   })()}
@@ -1589,7 +1589,7 @@ function QueueInner() {
                                         {new Date(tp.scheduled_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                                       </span>
                                       {tiktokUnconnected && <NotConnectedBadge platforms={['tiktok']} />}
-                                      <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">TikTok Studio</span>
+                                      <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Video Studio</span>
                                     </div>
                                     <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed line-clamp-2">
                                       {tp.post_caption || <span className="italic text-gray-400">No caption</span>}

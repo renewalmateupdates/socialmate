@@ -30,7 +30,7 @@ export default function VsMixpostPage() {
         { feature: 'YouTube',             them: '✅ (Pro and Cloud)',                                       us: '✅ Video uploads' },
         { feature: 'Discord and Telegram', them: 'Not listed',                                              us: '✅' },
         { feature: 'Bluesky and Mastodon', them: '✅',                                                      us: '✅' },
-        { feature: 'TikTok',              them: '✅',                                                       us: `✅ TikTok Studio, ${SM.freeTikTok} videos/month free` },
+        { feature: 'TikTok',              them: '✅',                                                       us: `✅ Video Studio, ${SM.freeTikTok} videos/month free` },
         { feature: 'AI',                  them: 'AI assistant (Pro; Cloud with monthly credits)',           us: `15+ AI writing tools; ${SM.freeCredits} credits/month free` },
       ]}
       theyWin={[

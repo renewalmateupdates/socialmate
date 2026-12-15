@@ -1,5 +1,5 @@
 /**
- * TikTok Studio's "Also post to YouTube Shorts": one video, two platforms.
+ * Video Studio's "Also post to YouTube Shorts": one video, two platforms.
  *
  * Studio used to post to TikTok only, so a creator who wanted the same video
  * on YouTube Shorts uploaded it a second time in Compose. That second upload

@@ -5,7 +5,7 @@
  *
  * Added Nov 11, 2026. TikTok, LinkedIn and X sign-ins came back without their
  * state cookie 5 times in 45 days, most likely on phones where the platform's
- * app hands the sign-in back to a different browser, and a Nov 9 TikTok Studio
+ * app hands the sign-in back to a different browser, and a Nov 9 Video Studio
  * user failed twice in a row. No funnel event said which device any of it was.
  * Pure, so it can be tested without a browser.
  */
