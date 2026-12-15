@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Does PostPickr support TikTok scheduling?',
-    a: 'No. As of 2026, PostPickr does not support TikTok scheduling. SocialMate has full TikTok Production API integration — connect at /accounts and schedule videos directly from TikTok Studio.',
+    a: 'No. As of 2026, PostPickr does not support TikTok scheduling. SocialMate has full TikTok Production API integration — connect at /accounts and schedule videos directly from Video Studio.',
   },
   {
     q: 'Does SocialMate have a free plan compared to PostPickr?',

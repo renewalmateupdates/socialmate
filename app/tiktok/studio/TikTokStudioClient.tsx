@@ -776,7 +776,7 @@ export default function TikTokStudioClient({ initialConnected }: {
   // For the Black Friday line after a post: TikTok creators are most of the
   // people who publish and rarely open the Dashboard, where the deal showed.
   const { plan, activeWorkspace } = useWorkspace()
-  // Which workspace's TikTok Studio posts from: a client workspace's own
+  // Which workspace's Video Studio posts from: a client workspace's own
   // account, or the personal one (workspace_id null on connected_accounts).
   const accountWs = !activeWorkspace || activeWorkspace.is_personal ? null : activeWorkspace.id
   const viaConnect = useRef(searchParams.get('connected') === '1')
@@ -1996,7 +1996,7 @@ export default function TikTokStudioClient({ initialConnected }: {
             <div className="w-20 h-20 rounded-2xl bg-[#fe2c55]/10 border border-[#fe2c55]/20 flex items-center justify-center mx-auto mb-6">
               <Music className="w-9 h-9 text-[#fe2c55]" strokeWidth={1.5} />
             </div>
-            <h1 className="text-2xl font-extrabold text-white mb-2">TikTok Studio</h1>
+            <h1 className="text-2xl font-extrabold text-white mb-2">Video Studio</h1>
             <p className="text-ink-muted mb-8 text-sm leading-relaxed">
               Connect your TikTok account to edit, trim, and publish videos directly from SocialMate.
             </p>
@@ -2189,7 +2189,7 @@ export default function TikTokStudioClient({ initialConnected }: {
             >
               T
             </div>
-            <span className="font-extrabold text-white tracking-tight text-sm md:text-base">TikTok Studio</span>
+            <span className="font-extrabold text-white tracking-tight text-sm md:text-base">Video Studio</span>
             <span className="text-xs bg-green-500/15 text-green-400 font-bold px-2 py-0.5 rounded-full border border-green-500/20">LIVE</span>
             {videoFile && !postSuccess && (
               <button
@@ -2303,7 +2303,7 @@ export default function TikTokStudioClient({ initialConnected }: {
 
                     <div className="text-center">
                       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#fe2c55] mb-2">
-                        TikTok Studio
+                        Video Studio
                       </p>
                       <h2 className="text-2xl md:text-[28px] font-extrabold tracking-tight text-ink-high leading-tight">
                         {/* Nobody drags a file on a phone: touch screens are

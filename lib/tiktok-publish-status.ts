@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 /**
  * Did TikTok actually publish it? One answer, used in two places:
  *
- *  - /api/tiktok/publish-status, which TikTok Studio polls every few seconds
+ *  - /api/tiktok/publish-status, which Video Studio polls every few seconds
  *    for two minutes after an upload, while the creator watches.
  *  - settleTiktokPublishes in lib/inngest.ts, which keeps asking after the
  *    creator leaves the page, and sweeps once a day for anything still open.

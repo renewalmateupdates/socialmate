@@ -27,7 +27,7 @@ const LIVE_PLATFORMS = [
   { id: 'linkedin', label: 'LinkedIn' },
 ]
 
-// TikTok takes video and posts from TikTok Studio, so it is not a row option
+// TikTok takes video and posts from Video Studio, so it is not a row option
 // here. YouTube posts come from Compose, which asks for what an upload needs
 // (title, visibility, made for kids); where it isn't open it shows as not open.
 // Instagram, Facebook, Threads, Pinterest and Reddit are not coming soon, so

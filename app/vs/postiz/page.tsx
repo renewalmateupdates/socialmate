@@ -44,7 +44,7 @@ export default function VsPostizPage() {
       weWin={[
         { title: 'Start free without a server', desc: `Postiz's free option is self-hosting: a server, a database, Redis, Temporal, and a developer app of your own on each network, some of which Postiz says take weeks to approve. SocialMate's free plan is a signup: ${SM.freePosts} posts a month, no card.` },
         { title: 'A small team on a small budget', desc: `Postiz Standard is $29 a month for one person, and Team is $39. SocialMate Pro is $${SM.proPrice} a month with ${SM.proSeats} seats, and Agency is $${SM.agencyPrice} with ${SM.agencySeats}.` },
-        { title: 'TikTok without your own app review', desc: `TikTok approved SocialMate's Direct Post audit in October 2026, so videos post publicly from TikTok Studio, ${SM.freeTikTok} a month on the free plan. Self-hosting means taking your own TikTok app through that review.` },
+        { title: 'TikTok without your own app review', desc: `TikTok approved SocialMate's Direct Post audit in October 2026, so videos post publicly from Video Studio, ${SM.freeTikTok} a month on the free plan. Self-hosting means taking your own TikTok app through that review.` },
       ]}
       faq={[
         { q: 'Is Postiz free?', a: `The software is free to self-host under the AGPL-3.0 license. You pay for your own server, run Postgres, Redis and Temporal, and Postiz says you need your own approved developer app on each network. The hosted version starts at $29 a month after a 7-day trial. SocialMate's free plan is hosted: ${SM.freePosts} posts a month, no card.` },

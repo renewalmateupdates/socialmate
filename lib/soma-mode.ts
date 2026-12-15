@@ -39,7 +39,7 @@ export const SOMA_MODE_LIMITS: Record<SomaMode, SomaModeLimits> = {
 /**
  * Platforms SOMA writes for. SOMA writes text, and TikTok takes video only:
  * lib/publish/index.ts refuses a text post to TikTok, so a TikTok row in a SOMA
- * project could only ever fail. Videos go out from TikTok Studio.
+ * project could only ever fail. Videos go out from Video Studio.
  */
 export const SOMA_PLATFORMS = ['bluesky', 'twitter', 'mastodon', 'discord', 'telegram', 'linkedin'] as const
 

@@ -147,7 +147,7 @@ export default function VsDiscordBotsPage() {
               {
                 n: '2',
                 title: 'Discord is one platform. SocialMate covers eight.',
-                desc: "A Discord bot handles Discord. But your community announcement also needs to go out on Bluesky, Telegram, LinkedIn, Mastodon, and X. SocialMate sends one scheduled post to all of them, Discord included, with no extra steps. Videos go to YouTube from Compose and to TikTok from TikTok Studio.",
+                desc: "A Discord bot handles Discord. But your community announcement also needs to go out on Bluesky, Telegram, LinkedIn, Mastodon, and X. SocialMate sends one scheduled post to all of them, Discord included, with no extra steps. Videos go to YouTube from Compose and to TikTok from Video Studio.",
               },
               {
                 n: '3',

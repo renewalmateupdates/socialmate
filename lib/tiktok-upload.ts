@@ -1,5 +1,5 @@
 /**
- * Getting a video's bytes where they need to go from TikTok Studio, on phone
+ * Getting a video's bytes where they need to go from Video Studio, on phone
  * connections that drop.
  *
  *  - uploadToTiktok sends a video to TikTok's upload_url piece by piece (the

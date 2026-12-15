@@ -1,5 +1,5 @@
 /**
- * Pure helpers shared by TikTok Studio (browser) and the TikTok post routes
+ * Pure helpers shared by Video Studio (browser) and the TikTok post routes
  * (server). Keeping them in one place means the character count Studio shows
  * and the caption TikTok receives are the same string.
  */
@@ -97,7 +97,7 @@ export function defaultCoverTime(frames: { time: number; light?: FrameLight }[])
   return null
 }
 
-/** A choice the creator still has to make before TikTok Studio can post. */
+/** A choice the creator still has to make before Video Studio can post. */
 export type PostBlocker = 'disclosure' | 'branded_private' | 'privacy' | 'schedule'
 
 /**

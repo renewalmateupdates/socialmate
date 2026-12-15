@@ -397,7 +397,7 @@ export default function AdminFunnelPage() {
                   </div>
                   <p className="border-t border-edge px-5 py-3 text-xs text-ink-muted">
                     Composer steps ({NEW_EVENTS.join(', ')}) are recorded from {NEW_EVENTS_SINCE} onward, and
-                    TikTok Studio steps ({TIKTOK_EVENTS.join(', ')}) from {TIKTOK_EVENTS_SINCE}, and the
+                    Video Studio steps ({TIKTOK_EVENTS.join(', ')}) from {TIKTOK_EVENTS_SINCE}, and the
                     onboarding starter save ({STARTER_EVENTS.join(', ')}) from {STARTER_EVENTS_SINCE}, and
                     free tool posts ({TOOL_EVENTS.join(', ')}) from {TOOL_EVENTS_SINCE}.
                     Anything earlier was not measured, so read a missing number there as unknown, not zero.

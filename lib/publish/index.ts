@@ -102,7 +102,7 @@ export async function publishToAll(
         case 'tiktok':
           throw new Error(
             'TikTok only supports video posts — text scheduling is not available for TikTok. ' +
-            'Use TikTok Studio (/tiktok/studio) to upload and schedule videos directly.'
+            'Use Video Studio (/tiktok/studio) to upload and schedule videos directly.'
           )
         default:
           return {

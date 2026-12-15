@@ -8,7 +8,7 @@ import { BULK_BATCH_SIZE, bulkSentLast24h, runBulkSend, sendOrThrow } from '@/li
 import { isInternalEmail } from '@/lib/internal-accounts'
 import { emailOptOutIds } from '@/lib/email-optouts'
 
-// One-shot note, Dec 15, 2026: TikTok Studio can now send the same video to
+// One-shot note, Dec 15, 2026: Video Studio can now send the same video to
 // YouTube Shorts ("Also post to YouTube Shorts", lib/tiktok-youtube.ts). It goes
 // to outside accounts that connected TikTok but not YouTube: the people who
 // connected one platform and stopped, and who never saw why a scheduler beats
@@ -34,7 +34,7 @@ function shortsHtml(name: string): string {
   return lifecycleEmail({
     headline: name ? `${name}, one upload can go to TikTok and YouTube Shorts now.` : 'One upload can go to TikTok and YouTube Shorts now.',
     paragraphs: [
-      'You connected TikTok to SocialMate. As of today, TikTok Studio has an "Also post to YouTube Shorts" box: tick it, and the same video goes to YouTube at the same time, or at the time you schedule.',
+      'You connected TikTok to SocialMate. As of today, Video Studio has an "Also post to YouTube Shorts" box: tick it, and the same video goes to YouTube at the same time, or at the time you schedule.',
       'To turn it on, connect your YouTube channel once on the Accounts page. It is free on every plan, up to 3 YouTube uploads a day and 30 a month.',
       'If anything about it does not work the way you expect, reply to this. It comes straight to me and I read every one.',
     ],

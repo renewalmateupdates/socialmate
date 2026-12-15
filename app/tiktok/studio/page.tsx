@@ -7,7 +7,7 @@ import TikTokStudioClient from './TikTokStudioClient'
 import { getSignedInUser } from '@/lib/mfa'
 
 export const metadata: Metadata = {
-  title: 'TikTok Studio — SocialMate',
+  title: 'Video Studio — SocialMate',
   description: 'Edit, schedule, and publish videos to TikTok — directly from SocialMate.',
 }
 
@@ -38,7 +38,7 @@ export default async function Page() {
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-gray-950">
-        <div className="text-sm text-gray-400">Loading TikTok Studio…</div>
+        <div className="text-sm text-gray-400">Loading Video Studio…</div>
       </div>
     }>
       <TikTokStudioClient initialConnected={initialConnected} />

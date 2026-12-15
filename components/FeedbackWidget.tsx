@@ -30,7 +30,7 @@ export default function FeedbackWidget() {
   // Compose pins its Post bar to the bottom of the screen, full width below
   // the desktop layout, where this button would cover its right-hand button.
   const onCompose = pathname === '/compose'
-  // TikTok Studio pins a "Next: caption and post" bar (73 px plus the safe
+  // Video Studio pins a "Next: caption and post" bar (73 px plus the safe
   // area) to the bottom below the desktop layout, and this button sat on its
   // right end, so a tap there opened feedback. There it moves up above the bar
   // rather than hiding: Studio is where people get stuck most (Nov 19, 2026).

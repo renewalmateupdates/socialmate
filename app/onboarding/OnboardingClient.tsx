@@ -75,7 +75,7 @@ const LIVE_PLATFORMS: {
     caveat: 'Posting to X needs the Pro plan ($8/month)' },
   { id: 'tiktok',   label: 'TikTok',      desc: 'For video creators',
     connect: 'oauth',  needs: null,                          badge: '2 clicks',
-    caveat: 'Videos only. Post and schedule them from TikTok Studio' },
+    caveat: 'Videos only. Post and schedule them from Video Studio' },
   { id: 'bluesky',  label: 'Bluesky',     desc: 'Decentralized social — great for builders & creators',
     connect: 'modal',  needs: 'an app password from bsky.app', badge: null },
   { id: 'mastodon', label: 'Mastodon',    desc: 'Federated network — engaged, ad-free community',
@@ -583,7 +583,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     const platforms = (selectedPlatform && connectionDetected) ? [selectedPlatform] : []
     // TikTok takes video, and the scheduler has no text path for it, so a text
     // starter post "scheduled" to TikTok would just fail at publish time. Save it
-    // as a draft instead; TikTok posting happens in TikTok Studio.
+    // as a draft instead; TikTok posting happens in Video Studio.
     const textPlatforms = platforms.filter(p => p !== 'tiktok')
     // `use_case` was in this payload and has never existed on user_settings.
     // Nothing reads it either. `default_platforms` also did not exist until the
@@ -774,7 +774,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   const didDraft    = saveResult?.kind === 'draft'
   // Their draft is waiting on a channel: the last button goes to add one.
   const needsChannel = didDraft && saveResult?.why === 'channel'
-  // Connected only TikTok: the last step goes to TikTok Studio, not Compose.
+  // Connected only TikTok: the last step goes to Video Studio, not Compose.
   const tiktokFirst = connectionDetected && selectedPlatform === 'tiktok'
 
   return (
@@ -1165,7 +1165,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 <Smartphone className="w-12 h-12 mx-auto mb-4" strokeWidth={1.5} />
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">Your first TikTok is a video</h2>
                 <p className="text-gray-400 dark:text-gray-500 text-sm">
-                  In TikTok Studio you pick a video from your phone or computer, trim it, choose who can
+                  In Video Studio you pick a video from your phone or computer, trim it, choose who can
                   see it, and post it now or schedule it.
                 </p>
               </div>
@@ -1364,7 +1364,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 <a href="/api/accounts/youtube/connect" target="_blank" rel="noopener"
                   className="flex flex-col items-center justify-center w-full min-h-[48px] py-3 mb-5 border-2 border-red-500 text-red-600 dark:text-red-400 text-sm font-extrabold rounded-2xl hover:bg-red-50 dark:hover:bg-red-950/30 transition-all">
                   <span className="inline-flex items-center gap-2"><PlatformGlyph id="youtube" size={16} /> Connect YouTube Shorts too</span>
-                  <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Then every video you post in TikTok Studio can go to both</span>
+                  <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Then every video you post in Video Studio can go to both</span>
                 </a>
               )}
 

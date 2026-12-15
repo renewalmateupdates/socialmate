@@ -215,7 +215,7 @@ const FAQ = [
   },
   {
     q: 'What other platforms can I post to at the same time?',
-    a: 'Bluesky, Mastodon, Discord and Telegram from the same compose window, and X on Pro. A video post can go to YouTube from there too, and TikTok videos go out from TikTok Studio.',
+    a: 'Bluesky, Mastodon, Discord and Telegram from the same compose window, and X on Pro. A video post can go to YouTube from there too, and TikTok videos go out from Video Studio.',
   },
 ]
 

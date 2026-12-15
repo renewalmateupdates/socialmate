@@ -40,7 +40,7 @@ export default function TikTokStudioLandingPage() {
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4 leading-tight">
-            TikTok Studio
+            Video Studio
           </h1>
           <p className="text-xl text-gray-300 mb-3">
             {t('tiktok_landing.hero_tagline')}

@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: 'Can I post the same video to YouTube Shorts?',
-    a: `Yes. TikTok videos go out from TikTok Studio. For YouTube, upload the same clip in Compose, tick YouTube, add a title, answer the made-for-kids question and pick a time. A vertical or square video of up to 3 minutes becomes a Short. Use your original file rather than a download with a TikTok watermark. It is free on every plan, up to ${YOUTUBE_UPLOADS_PER_DAY} uploads a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month per account.`,
+    a: `Yes. TikTok videos go out from Video Studio. For YouTube, upload the same clip in Compose, tick YouTube, add a title, answer the made-for-kids question and pick a time. A vertical or square video of up to 3 minutes becomes a Short. Use your original file rather than a download with a TikTok watermark. It is free on every plan, up to ${YOUTUBE_UPLOADS_PER_DAY} uploads a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month per account.`,
   },
 ]
 
@@ -88,8 +88,8 @@ const FEATURES = [
     badge: 'Live now',
   },
   {
-    title: 'TikTok Studio',
-    desc:  'Browse and manage your TikTok content in one place. Connect your account at /accounts and access TikTok Studio at /tiktok/studio for a full content management experience.',
+    title: 'Video Studio',
+    desc:  'Browse and manage your TikTok content in one place. Connect your account at /accounts and access Video Studio at /tiktok/studio for a full content management experience.',
     icon:  Clapperboard,
     live:  true,
     badge: 'Live now',
@@ -103,7 +103,7 @@ const FEATURES = [
   },
   {
     title: 'Cross-Platform Posting',
-    desc:  'Post TikTok videos from TikTok Studio, then upload the same clip in Compose and it goes to YouTube as a Short. Bluesky, X, Mastodon, Discord, Telegram and LinkedIn go out from there too.',
+    desc:  'Post TikTok videos from Video Studio, then upload the same clip in Compose and it goes to YouTube as a Short. Bluesky, X, Mastodon, Discord, Telegram and LinkedIn go out from there too.',
     icon:  Rocket,
     live:  true,
     badge: 'Live now',

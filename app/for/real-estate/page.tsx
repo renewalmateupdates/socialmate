@@ -66,7 +66,7 @@ const FEATURES = [
   },
   {
     title: 'Cross-Post Your Listings',
-    desc:  'Write the listing once and it goes to LinkedIn, Bluesky, Mastodon, Discord and Telegram together (X needs Pro). Upload the walkthrough video for YouTube from the same app, and post it to TikTok from TikTok Studio.',
+    desc:  'Write the listing once and it goes to LinkedIn, Bluesky, Mastodon, Discord and Telegram together (X needs Pro). Upload the walkthrough video for YouTube from the same app, and post it to TikTok from Video Studio.',
     icon:  Satellite,
     badge: 'Free',
   },

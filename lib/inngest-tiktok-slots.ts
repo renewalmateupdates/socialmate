@@ -39,7 +39,7 @@ export function slotReminderEmailHtml(title: string, message: string): string {
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;color:#18181b;">
   <p style="font-size:15px;line-height:1.7;margin:0 0 16px;">Hi,</p>
   <p style="font-size:15px;line-height:1.7;margin:0 0 24px;">${escapeHtml(message)}</p>
-  <a href="${APP_URL}${STUDIO_PATH}" style="display:inline-block;background:#18181b;color:#ffffff;font-size:14px;font-weight:700;padding:12px 24px;border-radius:10px;text-decoration:none;">${escapeHtml(title.startsWith('Add') ? 'Add the video' : 'Open TikTok Studio')}</a>
+  <a href="${APP_URL}${STUDIO_PATH}" style="display:inline-block;background:#18181b;color:#ffffff;font-size:14px;font-weight:700;padding:12px 24px;border-radius:10px;text-decoration:none;">${escapeHtml(title.startsWith('Add') ? 'Add the video' : 'Open Video Studio')}</a>
   <p style="font-size:13px;color:#71717a;margin-top:28px;">You're getting this because you planned a TikTok in SocialMate. Reply "unsubscribe" and we won't email you again.</p>
 </div>`
 }

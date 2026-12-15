@@ -371,7 +371,7 @@ function DashboardInner() {
         setConnectionRows(toConnectionRows((accounts || []) as ConnectionRow[], (dests || []) as ConnectionRow[]))
       }
 
-      // TikTok connected, nothing ever posted or scheduled from TikTok Studio:
+      // TikTok connected, nothing ever posted or scheduled from Video Studio:
       // show the first-post card. Most people who connect TikTok connect only
       // TikTok, and in Nov 2026 almost none of them had posted; an email did
       // not move them (CLAUDE.md, Nov 11-13). Dismissible, never shown again.

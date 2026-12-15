@@ -185,7 +185,7 @@ function PlatformCard({
       )}
       {platform === 'tiktok' && !atLimit && (
         <p className="text-xs text-gray-400 leading-relaxed pl-1">
-          Videos only. Post and schedule them from TikTok Studio.
+          Videos only. Post and schedule them from Video Studio.
         </p>
       )}
       {platform === 'youtube' && !atLimit && (
@@ -342,8 +342,8 @@ function AccountsInner() {
       // because the onboarding tab that would have done it is behind this one
       // and nobody goes back to it.
       const activated = markActivated()
-      // TikTok goes on to TikTok Studio, because uploading a video is the only
-      // next step it has. Its "Open TikTok Studio" card on this page was
+      // TikTok goes on to Video Studio, because uploading a video is the only
+      // next step it has. Its "Open Video Studio" card on this page was
       // skipped by half of the people who connected TikTok from Oct 15 to 23.
       // Recorded and activated first, which is why the callback still lands here.
       if (platform === 'tiktok') {
@@ -725,8 +725,8 @@ function AccountsInner() {
                 const next =
                   xNeedsPro ? { href: '/pricing', cta: 'See Pro →',
                     sub: 'X charges per tweet, so posting to X needs Pro or an X Booster pack. Connecting a free platform like Bluesky, Mastodon or Discord gets you posting right now at no cost.' }
-                  : justConnected === 'tiktok' ? { href: '/tiktok/studio', cta: 'Open TikTok Studio →',
-                    sub: 'TikTok takes video — upload your first one in TikTok Studio.' }
+                  : justConnected === 'tiktok' ? { href: '/tiktok/studio', cta: 'Open Video Studio →',
+                    sub: 'TikTok takes video — upload your first one in Video Studio.' }
                   : needsChannel ? {
                       // Discord picks its channel inline on the card below now.
                       // Telegram still needs a username typed in, so it keeps

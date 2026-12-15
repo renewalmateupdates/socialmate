@@ -982,7 +982,7 @@ export default function Pricing() {
             </div>
             <p className="text-xs text-ink-muted max-w-xl leading-relaxed">
               Used this month&apos;s TikTok videos? Post now still works. To keep scheduling, a pack adds {TIKTOK_PACK.videos} scheduled
-              videos. Packs stack and never expire, and you can buy one in TikTok Studio when you need it.
+              videos. Packs stack and never expire, and you can buy one in Video Studio when you need it.
             </p>
           </div>
           <div className="flex items-center gap-4 flex-shrink-0">
@@ -990,7 +990,7 @@ export default function Pricing() {
             <Link
               href="/tiktok/studio"
               className="min-h-[44px] inline-flex items-center text-xs font-bold px-4 rounded-lg bg-raised hover:bg-edge-lit transition-colors text-ink-high">
-              Open TikTok Studio →
+              Open Video Studio →
             </Link>
           </div>
         </div>

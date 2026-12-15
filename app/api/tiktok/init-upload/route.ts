@@ -8,7 +8,7 @@ import { buildTikTokCaption } from '@/lib/tiktok-studio'
 import { friendlyTiktokError } from '@/lib/tiktok-scheduled'
 import { getSignedInUser } from '@/lib/mfa'
 
-// Every failure answers with JSON and a `code`, so TikTok Studio can show it and
+// Every failure answers with JSON and a `code`, so Video Studio can show it and
 // the funnel can record it. On Nov 9 a new user's Post now failed here, and the
 // funnel could only say "init": TikTok's own errors carried a code, ours didn't,
 // and an exception came back as a bare 500 page Studio could not read.

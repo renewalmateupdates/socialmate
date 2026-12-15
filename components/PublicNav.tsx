@@ -47,7 +47,7 @@ const PRODUCTS = [
   { label: 'Studio Stax',   href: '/studio-stax' },
   { label: 'SOMA',          href: '/soma'        },
   { label: 'Monetize',      href: '/monetize'    },
-  { label: 'TikTok Studio', href: '/tiktok'      },
+  { label: 'Video Studio', href: '/tiktok'      },
   { label: 'Gilgamesh Shop', href: shopHomeUrl('nav') },
 ]
 
@@ -339,7 +339,7 @@ export default function PublicNav() {
                   { label: 'Studio Stax',   href: '/studio-stax' },
                   { label: 'SOMA',          href: '/soma'        },
                   { label: 'Monetize',      href: '/monetize'    },
-                  { label: 'TikTok Studio', href: '/tiktok'      },
+                  { label: 'Video Studio', href: '/tiktok'      },
                   { label: 'Enterprise',    href: '/enterprise'  },
                   { label: 'Gilgamesh Shop', href: shopHomeUrl('nav') },
                 ].map(link => (

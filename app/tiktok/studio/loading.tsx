@@ -1,4 +1,4 @@
-// TikTok Studio was the one app route the loading.tsx sweeps (PRs #459, #466)
+// Video Studio was the one app route the loading.tsx sweeps (PRs #459, #466)
 // missed, and it is the route that needed it most: unlike the other app pages
 // it is a SERVER component that awaits getSignedInUser() — a network
 // round trip to Supabase Auth — before it returns any JSX. Without a loading

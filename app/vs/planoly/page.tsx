@@ -26,7 +26,7 @@ export default function VsPlanolyPage() {
         { feature: 'Cheapest paid plan',   them: '$14/mo Starter: 1 social set, 1 user',                     us: `$${SM.proPrice}/mo Pro: ${SM.proAccounts} per platform, ${SM.proSeats} seats` },
         { feature: 'Free option',          them: 'Mobile app, 10 uploads/month; 14-day trial of paid plans',  us: `Free plan on the web, ${SM.freePosts} posts/month` },
         { feature: 'Instagram',            them: '✅ Grid planner and posting',                                us: '❌ Not yet' },
-        { feature: 'TikTok',               them: '✅ Auto-posts videos with original audio, otherwise a reminder', us: '✅ Posts directly from TikTok Studio' },
+        { feature: 'TikTok',               them: '✅ Auto-posts videos with original audio, otherwise a reminder', us: '✅ Posts directly from Video Studio' },
         { feature: 'X / Twitter',          them: 'Reminders only',                                             us: '✅ Posts directly (Pro and up)' },
         { feature: 'LinkedIn',             them: '✅',                                                         us: '✅ Personal profiles' },
         { feature: 'YouTube',              them: '✅',                                                         us: '✅ Video uploads' },
@@ -42,7 +42,7 @@ export default function VsPlanolyPage() {
       ]}
       weWin={[
         { title: 'You post to X, Bluesky, Discord, Telegram or Mastodon', desc: 'Planoly lists none of these except X, and X is reminders only. SocialMate posts to all five directly.' },
-        { title: 'TikTok videos that just post', desc: `Planoly auto-posts a TikTok only when the video has its original audio; otherwise it sends a reminder. SocialMate's TikTok Studio posts the video directly, ${SM.freeTikTok} a month on the free plan.` },
+        { title: 'TikTok videos that just post', desc: `Planoly auto-posts a TikTok only when the video has its original audio; otherwise it sends a reminder. SocialMate's Video Studio posts the video directly, ${SM.freeTikTok} a month on the free plan.` },
         { title: 'More seats for less', desc: `$${SM.proPrice} a month gets ${SM.proSeats} seats on SocialMate Pro. Planoly's $14 Starter has 1 user.` },
       ]}
       faq={[

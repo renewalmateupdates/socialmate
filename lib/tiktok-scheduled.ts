@@ -87,7 +87,7 @@ async function callTiktok(fetchImpl: typeof fetch, url: string, token: string, b
  * What to tell the creator, in their terms rather than TikTok's error codes.
  *
  * `when` is how the video was going out: `scheduled` (this file's sender, at
- * the time the creator picked) or `now` (TikTok Studio's Post now and Send to
+ * the time the creator picked) or `now` (Video Studio's Post now and Send to
  * drafts, through /api/tiktok/init-upload). Only the next step differs.
  *
  * Studio showed TikTok's raw text until Nov 29, 2026. For a creator with 5

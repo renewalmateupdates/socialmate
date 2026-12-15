@@ -26,7 +26,7 @@ import { loadWorkspacePosts } from '@/lib/workspace-posts'
 import VideoPeek from '@/components/VideoPeek'
 import ScheduleTabs from '@/components/ScheduleTabs'
 
-/** A TikTok Studio row (tiktok_posts). Published ones are copied into `posts`
+/** A Video Studio row (tiktok_posts). Published ones are copied into `posts`
  * (lib/tiktok-post-sync.ts) and show from there, so only unsynced rows are used. */
 interface TiktokItem {
   id: string
@@ -245,7 +245,7 @@ function CalendarDayCell({
   selectedDay: string | null
   onSelectDay: (key: string) => void
   dayPosts: Post[]
-  /** TikTok Studio posts for this day. Shown as a static badge, not a
+  /** Video Studio posts for this day. Shown as a static badge, not a
    * draggable pill — see the tiktokScheduled note where it's fetched. */
   tiktokCount: number
 }) {
@@ -415,7 +415,7 @@ export default function CalendarPage() {
   const [currentYear,  setCurrentYear]  = useState(today.getFullYear())
   const [currentMonth, setCurrentMonth] = useState(today.getMonth())
   const [posts,        setPosts]        = useState<Post[]>([])
-  // TikTok Studio posts: a separate table, read-only here (same reason as
+  // Video Studio posts: a separate table, read-only here (same reason as
   // Queue — drag/reschedule writes straight to `posts` and would silently
   // no-op against a tiktok_posts id). Until this existed, the calendar had
   // no idea these posts existed at all: "No posts this month" showed with a
@@ -558,7 +558,7 @@ export default function CalendarPage() {
     setLoading(false)
   }, [activeWorkspace, router])
 
-  // Scheduled, sending and failed TikTok Studio posts. Published ones are
+  // Scheduled, sending and failed Video Studio posts. Published ones are
   // already in `posts` (synced_post_id), so they'd show twice if read here.
   const fetchTiktokPosts = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -605,7 +605,7 @@ export default function CalendarPage() {
     if (!wsLoading) fetchPosts()
   }, [fetchPosts, wsLoading])
 
-  // Every scheduled date across both sources — a TikTok Studio post is a
+  // Every scheduled date across both sources — a Video Studio post is a
   // scheduled post same as any other for this purpose, see tiktokScheduled above.
   const scheduledDates = [
     ...posts.filter(p => p.scheduled_at).map(p => new Date(p.scheduled_at!)),
@@ -652,7 +652,7 @@ export default function CalendarPage() {
     return d >= monthStart && d <= monthEnd
   }) || scheduledDates.some(d => d >= monthStart && d <= monthEnd)
 
-  // Day -> how many TikTok Studio posts, for the read-only badge in
+  // Day -> how many Video Studio posts, for the read-only badge in
   // CalendarDayCell. Not merged into postMap: those pills are draggable and
   // write straight to `posts`, which would silently no-op on a tiktok_posts id.
   const tiktokByDay = tiktokPosts.reduce<Record<string, TiktokItem[]>>((acc, p) => {
@@ -1033,7 +1033,7 @@ export default function CalendarPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 mb-2">
                             <PlatformGlyph id="tiktok" size={16} />
-                            <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">TikTok Studio</span>
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Video Studio</span>
                           </div>
                           <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
                             {(tp.post_caption || 'No caption').slice(0, 80)}{(tp.post_caption || '').length > 80 ? '…' : ''}

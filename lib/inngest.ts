@@ -3089,7 +3089,7 @@ export const comebackEmails = inngest.createFunction(
               <div style="background:#111111;border:1px solid #222222;border-radius:12px;padding:20px;margin-bottom:28px;">
                 <p style="font-size:13px;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">Worth a look</p>
                 <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">▶️ Upload and schedule YouTube videos (${YOUTUBE_UPLOADS_PER_DAY} a day, ${YOUTUBE_UPLOADS_PER_MONTH} a month)</p>
-                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">🎵 Post a TikTok now, or schedule it, from TikTok Studio</p>
+                <p style="font-size:14px;color:#d4d4d8;margin:0 0 8px;">🎵 Post a TikTok now, or schedule it, from Video Studio</p>
                 <p style="font-size:14px;color:#d4d4d8;margin:0;">🖼️ Make quote cards and resize images with the free tools</p>
               </div>
               <a href="${appUrl}/dashboard" style="display:inline-block;background:#7C3AED;color:#ffffff;font-size:14px;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:28px;">Come back and take a look →</a>

@@ -8,7 +8,7 @@
  * person is actually on:
  *
  *   - nothing connected: connect one account, on the platform they came for
- *     (TikTok Studio for a TikTok lead, which shows TikTok's connect screen)
+ *     (Video Studio for a TikTok lead, which shows TikTok's connect screen)
  *   - connected, nothing posted: the first post, in Studio for TikTok-only
  *     accounts and in Compose for everyone else
  *
@@ -77,6 +77,6 @@ export function day1Nudge(f: Day1Facts): Day1Nudge {
     body: tiktokOnly
       ? 'Pick a video and post it now, schedule it, or send it to your TikTok drafts. No video ready? Plan the caption and the time now and add the video later.'
       : 'Your account is connected, so the hard part is done. Write one post and schedule it. It doesn\'t have to be perfect; it just has to be out there.',
-    cta: tiktokOnly ? 'Open TikTok Studio →' : 'Write my first post →',
+    cta: tiktokOnly ? 'Open Video Studio →' : 'Write my first post →',
   }
 }

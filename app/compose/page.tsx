@@ -761,7 +761,7 @@ function ComposeInner() {
   // X on Free needs an X Booster pack (lib/x-posting.ts).
   const xAllowed = canPostToX(plan, twitterQuota?.boosterBalance ?? boosterBalance)
   // Connected platforms this composer can actually post to. TikTok takes video
-  // (TikTok Studio) and X may be locked on Free, so someone whose only
+  // (Video Studio) and X may be locked on Free, so someone whose only
   // connections are those has nothing to select and, until now, no explanation.
   // 22 of the 36 outside accounts with a connection are in exactly that state.
   const selectableConnected = livePlatforms.filter(
@@ -2124,14 +2124,14 @@ function ComposeInner() {
                     </p>
                     <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
                       {connectedPlatforms.has('tiktok')
-                        ? 'Post to TikTok from TikTok Studio. To send text posts from here, connect Bluesky, Discord, LinkedIn or Mastodon. You can still save this as a draft.'
+                        ? 'Post to TikTok from Video Studio. To send text posts from here, connect Bluesky, Discord, LinkedIn or Mastodon. You can still save this as a draft.'
                         : 'X charges per post, so posting there takes Pro or an X Booster pack. Connect Bluesky, Discord, LinkedIn or Mastodon to post for free. You can still save this as a draft.'}
                     </p>
                     <div className="flex flex-wrap gap-2 mt-2.5">
                       {connectedPlatforms.has('tiktok') && (
                         <Link href="/tiktok/studio"
                           className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
-                          Open TikTok Studio →
+                          Open Video Studio →
                         </Link>
                       )}
                       {!connectedPlatforms.has('tiktok') && (
@@ -2208,7 +2208,7 @@ function ComposeInner() {
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/tiktok/studio" title="TikTok takes video — post it from TikTok Studio"
+                  <Link href="/tiktok/studio" title="TikTok takes video — post it from Video Studio"
                     className="flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-dashed border-pink-200 dark:border-pink-900 text-pink-500 dark:text-pink-400 hover:border-pink-400 transition-all">
                     <PlatformGlyph id="tiktok" size={14} className="text-pink-500 dark:text-pink-400" /><span>TikTok</span>
                     {connectedPlatforms.has('tiktok') && (

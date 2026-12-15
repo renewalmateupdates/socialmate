@@ -29,8 +29,8 @@ const FAQ = [
     a: "Yes. TikTok's own tools let you schedule videos ahead of time, but only to TikTok. You cannot use them to schedule content for YouTube, Discord, LinkedIn, Bluesky, or any other platform.",
   },
   {
-    q: 'Why use SocialMate instead of TikTok Studio?',
-    a: "If TikTok is your only platform, TikTok Studio is a reasonable free option. SocialMate helps when you also post to YouTube, Discord, LinkedIn, Bluesky, Telegram or Mastodon: TikTok videos go out from its TikTok Studio, everything else from Compose, and it all shows on one calendar. You also get a TikTok Script AI generator, 15+ other AI tools, and analytics.",
+    q: 'Why use SocialMate instead of Video Studio?',
+    a: "If TikTok is your only platform, Video Studio is a reasonable free option. SocialMate helps when you also post to YouTube, Discord, LinkedIn, Bluesky, Telegram or Mastodon: TikTok videos go out from its Video Studio, everything else from Compose, and it all shows on one calendar. You also get a TikTok Script AI generator, 15+ other AI tools, and analytics.",
   },
   {
     q: 'Does SocialMate support TikTok scheduling?',
@@ -79,7 +79,7 @@ export default function VsTiktokSchedulerPage() {
             SocialMate vs TikTok Native Scheduler
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            TikTok Studio only schedules to TikTok. SocialMate schedules TikTok plus 7 other platforms, YouTube included — with a TikTok Script AI generator and analytics. Free to start.
+            Video Studio only schedules to TikTok. SocialMate schedules TikTok plus 7 other platforms, YouTube included — with a TikTok Script AI generator and analytics. Free to start.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -137,23 +137,23 @@ export default function VsTiktokSchedulerPage() {
         </div>
 
         <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why TikTok creators need more than TikTok Studio</h2>
+          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why TikTok creators need more than Video Studio</h2>
           <div className="space-y-4">
             {[
               {
                 n: '1',
                 title: 'Your audience is not only on TikTok',
-                desc: "TikTok creators often have Discord servers, LinkedIn profiles, Bluesky followings, and Telegram channels. TikTok Studio ignores all of them. In SocialMate, one Compose post announces your new video to all of those at once, and the clip itself can go to YouTube as a Short.",
+                desc: "TikTok creators often have Discord servers, LinkedIn profiles, Bluesky followings, and Telegram channels. Video Studio ignores all of them. In SocialMate, one Compose post announces your new video to all of those at once, and the clip itself can go to YouTube as a Short.",
               },
               {
                 n: '2',
                 title: 'TikTok Script Generator — free with SocialMate',
-                desc: "SocialMate includes a dedicated TikTok Script AI generator. Enter your topic, preferred duration (30s, 60s, 3min), and tone — get a complete hook, body breakdown, and CTA. TikTok Studio has no equivalent AI tool.",
+                desc: "SocialMate includes a dedicated TikTok Script AI generator. Enter your topic, preferred duration (30s, 60s, 3min), and tone — get a complete hook, body breakdown, and CTA. Video Studio has no equivalent AI tool.",
               },
               {
                 n: '3',
                 title: 'Queue the posts around every video',
-                desc: "SocialMate's bulk scheduler lets you upload a spreadsheet of text posts and queue them in one sitting: teasers before a video, links and reminders after it. TikTok videos themselves are scheduled one at a time in TikTok Studio.",
+                desc: "SocialMate's bulk scheduler lets you upload a spreadsheet of text posts and queue them in one sitting: teasers before a video, links and reminders after it. TikTok videos themselves are scheduled one at a time in Video Studio.",
               },
               {
                 n: '4',

@@ -1,6 +1,6 @@
 // How a video is split for TikTok's FILE_UPLOAD (Content Posting API, Media
 // Transfer Guide). Shared by /api/tiktok/init-upload, which tells TikTok the
-// plan, and TikTok Studio, which PUTs the pieces, so the two can't disagree.
+// plan, and Video Studio, which PUTs the pieces, so the two can't disagree.
 //
 // TikTok takes a file of up to 64 MB as one piece. Anything bigger must be
 // split: pieces of 5 to 64 MB, sent in order, at most 1,000 of them, with the
@@ -15,7 +15,7 @@ export const TIKTOK_CHUNK_BYTES = 10_000_000
 
 /**
  * From this size up a video goes in 10 MB pieces, although TikTok would take
- * anything up to 64 MB whole. A piece is the unit TikTok Studio resends when a
+ * anything up to 64 MB whole. A piece is the unit Video Studio resends when a
  * phone's connection drops (lib/tiktok-upload.ts), so a smaller piece means a
  * dropped connection costs seconds instead of the whole video. Multi-piece
  * uploads have worked in production since Nov 9, 2026 (68 to 182 MB videos).

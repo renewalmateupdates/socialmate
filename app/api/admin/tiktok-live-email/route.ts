@@ -47,7 +47,7 @@ function tiktokLiveHtml(name: string, tiktokOnly: boolean): string {
     headline: name ? `${name}, your TikTok videos can go public now.` : 'Your TikTok videos can go public now.',
     paragraphs: [
       'When you connected TikTok to SocialMate, TikTok was still reviewing our app, so videos could only go to your TikTok drafts or to a private account.',
-      'That review is done. Videos you post or schedule from TikTok Studio now go straight to your public profile at the time you pick.',
+      'That review is done. Videos you post or schedule from Video Studio now go straight to your public profile at the time you pick.',
       tiktokOnly
         ? 'The free plan includes 20 TikTok videos a month. Upload one, write a caption, pick a time, and it goes out on its own.'
         : 'The free plan includes 20 TikTok videos a month, alongside the other platforms you already have connected.',
