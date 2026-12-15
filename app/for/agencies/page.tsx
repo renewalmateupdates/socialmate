@@ -6,8 +6,8 @@ import { useI18n } from '@/contexts/I18nContext'
 import { Banknote, BarChart3, Bot, Building2, Clapperboard, Globe, Package, Puzzle, Recycle, Satellite, Sparkles, Tag, Users } from 'lucide-react'
 const PAIN_POINTS = [
   {
-    before: 'Pay $299+/month for Sprout Social. Hope the client doesn\'t notice you\'re reselling it.',
-    after:  'Pay $29/month for SocialMate Agency. White label it. Your brand, your price.',
+    before: 'Pay per seat, so every writer and client you add raises the bill.',
+    after:  'One flat $29 a month for 5 client workspaces and 15 seats. White label it if you want.',
     icon: Banknote,
   },
   {
@@ -22,7 +22,7 @@ const PAIN_POINTS = [
   },
   {
     before: 'Manually report results to clients every month. 3 hours in spreadsheets.',
-    after:  'Built-in analytics. Export-ready. Done.',
+    after:  'Post history and results for each client, kept in its own workspace.',
     icon: BarChart3,
   },
 ]
