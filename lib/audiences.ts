@@ -1807,7 +1807,157 @@ const LOCAL_AUDIENCES: Audience[] = [
   }),
 ]
 
-export const AUDIENCES: Audience[] = [...BASE_AUDIENCES, ...LOCAL_AUDIENCES]
+/**
+ * Creator audience pages (Dec 14, 2026), built the same way as the local ones:
+ * the shared facts once, each niche's own headline, post ideas and question.
+ */
+type Niche = {
+  slug: string
+  noun: string
+  eyebrow: string
+  h1: string
+  /** What they post, for the answer and description. */
+  posts: string
+  features: { icon: FeatureIcon; title: string; body: string }[]
+  faq: { q: string; a: string }[]
+  related: { href: string; label: string }[]
+}
+
+function creator(o: Niche): Audience {
+  return {
+    slug: o.slug,
+    title: `Free Social Media Scheduler for ${o.noun}`,
+    description: `Schedule ${o.posts} to TikTok, YouTube, Bluesky, LinkedIn and more. Free plan; X needs Pro.`,
+    eyebrow: o.eyebrow,
+    h1: o.h1,
+    answer: `SocialMate lets ${o.noun.toLowerCase()} plan a week of content in one sitting: ${o.posts}, scheduled to TikTok, YouTube, Bluesky, X, Mastodon, Discord, Telegram and LinkedIn. TikTok and YouTube are free on every plan. The free plan covers 250 posts a month; X needs Pro.`,
+    features: o.features,
+    steps: [
+      'Create a free SocialMate account.',
+      'Connect TikTok, YouTube and the other platforms you post to.',
+      'Upload videos in TikTok Studio or Compose, write captions and pick times.',
+      'Check the Calendar to see your week across every platform.',
+    ],
+    limits: [
+      'Instagram and Facebook are not available yet. They need Meta\'s app review, which SocialMate has not passed.',
+      'YouTube uploads are limited to 3 a day and 30 a month. Free TikTok scheduling covers 20 videos a month; a $1.99 pack adds 20 more.',
+      'Posting to X needs the Pro plan.',
+    ],
+    faq: [
+      { q: `Is there a free scheduler for ${o.noun.toLowerCase()}?`, a: 'Yes. SocialMate\'s free plan schedules up to 250 posts a month to Bluesky, Discord, Telegram, Mastodon and LinkedIn, plus TikTok videos and YouTube uploads. X needs Pro, $8 a month.' },
+      ...o.faq,
+      { q: 'Does it post to Instagram Reels?', a: 'Not yet. Instagram needs Meta\'s app review, which SocialMate has not passed.' },
+    ],
+    related: o.related,
+  }
+}
+
+const TT = { href: '/for/tiktok-creators', label: 'Schedule TikToks free' }
+const YT = { href: '/for/youtubers', label: 'SocialMate for YouTubers' }
+const CC = { href: '/for/content-creators', label: 'SocialMate for content creators' }
+const ONE_UPLOAD: { icon: FeatureIcon; title: string; body: string } = { icon: 'send', title: 'One video, TikTok and YouTube', body: 'Schedule the same vertical clip to TikTok and as a YouTube Short, each at its own time.' }
+const BATCH: { icon: FeatureIcon; title: string; body: string } = { icon: 'calendar', title: 'Batch a week in one sitting', body: 'Film on one day, then schedule the clips across the week so you post daily without being online daily.' }
+
+const CREATOR_AUDIENCES: Audience[] = [
+  creator({
+    slug: 'gaming-creators', noun: 'Gaming Creators', eyebrow: 'For gaming creators',
+    h1: 'Post your clips every day without leaving the game',
+    posts: 'gameplay clips, stream announcements, highlights and patch takes',
+    features: [ONE_UPLOAD, { icon: 'calendar', title: 'Stream schedule posts', body: 'Post your week\'s stream times to Bluesky, X, Discord and Telegram, written once.' }, { icon: 'users', title: 'Your Discord server', body: 'Schedule updates and clip drops to your community\'s server.' }, BATCH],
+    faq: [{ q: 'Can I schedule gaming clips to TikTok and YouTube Shorts?', a: 'Yes. Upload a vertical clip and pick a time for each. Clips under three minutes post to YouTube as Shorts.' }],
+    related: [{ href: '/for/streamers', label: 'SocialMate for streamers' }, { href: '/for/clippers', label: 'SocialMate for clippers' }, TT],
+  }),
+  creator({
+    slug: 'beauty-creators', noun: 'Beauty Creators', eyebrow: 'For beauty and makeup creators',
+    h1: 'Post your looks on schedule, not mid-glam',
+    posts: 'tutorials, get-ready-with-me videos, product reviews and looks',
+    features: [ONE_UPLOAD, BATCH, { icon: 'image', title: 'Looks as photo posts', body: 'Post finished looks with photos to Bluesky, X and Mastodon.' }, { icon: 'sparkles', title: 'Captions with AI', body: 'Write a hook or caption with AI credits, 50 a month on the free plan.' }],
+    faq: [{ q: 'Do I need to disclose sponsored beauty posts?', a: 'Yes. Mark paid posts as ads, and on TikTok use its branded content toggle, which SocialMate shows when you post.' }],
+    related: [{ href: '/for/fashion-creators', label: 'SocialMate for fashion creators' }, { href: '/for/ugc-creators', label: 'SocialMate for UGC creators' }, TT],
+  }),
+  creator({
+    slug: 'fashion-creators', noun: 'Fashion Creators', eyebrow: 'For fashion creators',
+    h1: 'Keep the outfits coming, even on the days you do not film',
+    posts: 'outfit videos, try-ons, hauls and styling tips',
+    features: [ONE_UPLOAD, BATCH, { icon: 'image', title: 'Outfit photos', body: 'Photo posts to Bluesky, X and Mastodon, scheduled with your videos.' }, { icon: 'chart', title: 'Best times', body: 'See when your posts have done best and schedule for then.' }],
+    faq: [{ q: 'How often should a fashion creator post?', a: 'Many post daily on TikTok. Filming several outfits in one session and scheduling them makes that possible.' }],
+    related: [{ href: '/for/beauty-creators', label: 'SocialMate for beauty creators' }, { href: '/for/ugc-creators', label: 'SocialMate for UGC creators' }, TT],
+  }),
+  creator({
+    slug: 'travel-creators', noun: 'Travel Creators', eyebrow: 'For travel creators',
+    h1: 'Keep posting from home after the trip ends',
+    posts: 'destination clips, itineraries, tips and trip recaps',
+    features: [{ icon: 'calendar', title: 'One trip, weeks of posts', body: 'Edit the footage when you are back and space it out over the weeks after.' }, ONE_UPLOAD, { icon: 'globe', title: 'Your time zone, not theirs', body: 'Schedule for your audience\'s evening wherever you are.' }, { icon: 'thread', title: 'Itinerary threads', body: 'Post a day-by-day itinerary as a Bluesky or X thread.' }],
+    faq: [{ q: 'Can I schedule posts while traveling?', a: 'Yes. Schedule before you go, or from your phone on the road. Posts go out at the times you set wherever you are.' }],
+    related: [{ href: '/for/video-creators', label: 'SocialMate for video creators' }, YT, TT],
+  }),
+  creator({
+    slug: 'food-creators', noun: 'Food Creators', eyebrow: 'For food and recipe creators',
+    h1: 'Cook once, post all week',
+    posts: 'recipe videos, cooking clips, restaurant reviews and meal ideas',
+    features: [BATCH, ONE_UPLOAD, { icon: 'thread', title: 'Recipes as threads', body: 'Post the ingredients and steps as a Bluesky or X thread alongside the video.' }, { icon: 'users', title: 'A recipe channel', body: 'Send each new recipe to a Telegram channel your followers join.' }],
+    faq: [{ q: 'What time should food creators post?', a: 'Late afternoon, when people decide what to cook, works for many. SocialMate shows which times worked for your own posts.' }],
+    related: [{ href: '/for/restaurants', label: 'SocialMate for restaurants' }, { href: '/for/bakeries', label: 'SocialMate for bakeries' }, TT],
+  }),
+  creator({
+    slug: 'parenting-creators', noun: 'Parenting Creators', eyebrow: 'For parenting and family creators',
+    h1: 'Post on nap-time energy, not all day',
+    posts: 'family moments, parenting tips, product picks and routines',
+    features: [{ icon: 'calendar', title: 'Write it during nap time', body: 'Schedule the week in one quiet hour and let it post itself.' }, ONE_UPLOAD, { icon: 'users', title: 'A partner can help', body: 'The free plan has 2 seats.' }, { icon: 'sparkles', title: 'Captions with AI', body: 'Turn a quick note into a caption with AI credits.' }],
+    faq: [{ q: 'Should I show my kids\' faces?', a: 'That is your call, and many parenting creators choose not to. Plan what you share before you post it.' }],
+    related: [CC, { href: '/for/ugc-creators', label: 'SocialMate for UGC creators' }, TT],
+  }),
+  creator({
+    slug: 'book-creators', noun: 'Book Creators', eyebrow: 'For BookTok and book reviewers',
+    h1: 'Share every book you finish, on a schedule',
+    posts: 'reviews, monthly wrap-ups, recommendations and reading vlogs',
+    features: [ONE_UPLOAD, { icon: 'thread', title: 'Reviews as threads', body: 'Longer reviews post as threads on Bluesky and X.' }, { icon: 'users', title: 'A book club server', body: 'Schedule discussion prompts to your Discord server.' }, BATCH],
+    faq: [{ q: 'Can I schedule monthly wrap-up posts?', a: 'Yes. Write them ahead and pick the first of the month, or any time you choose.' }],
+    related: [{ href: '/for/authors', label: 'SocialMate for authors' }, { href: '/for/bloggers', label: 'SocialMate for bloggers' }, TT],
+  }),
+  creator({
+    slug: 'faith-creators', noun: 'Faith Creators', eyebrow: 'For faith creators',
+    h1: 'Post a daily verse or reflection, written a week ahead',
+    posts: 'daily verses, devotionals, sermon clips and reflections',
+    features: [{ icon: 'calendar', title: 'A daily verse, every day', body: 'Write a week or a month of verses and give each its morning.' }, ONE_UPLOAD, { icon: 'users', title: 'Telegram and Discord', body: 'Send each devotional to a channel or server your community follows.' }, { icon: 'repeat', title: 'Upload a month at once', body: 'Import a CSV of posts on the Bulk tab.' }],
+    faq: [{ q: 'Can I schedule a month of daily verses at once?', a: 'Yes. Upload them as a CSV on the Bulk tab, each with its date and time.' }],
+    related: [{ href: '/for/churches', label: 'SocialMate for churches' }, { href: '/for/telegram-channels', label: 'Schedule Telegram posts' }, TT],
+  }),
+  creator({
+    slug: 'comedy-creators', noun: 'Comedy Creators', eyebrow: 'For comedians and sketch creators',
+    h1: 'Keep the bits coming on a schedule',
+    posts: 'sketches, stand-up clips, show dates and jokes',
+    features: [ONE_UPLOAD, { icon: 'calendar', title: 'Show dates', body: 'Announce shows a week ahead, the day before and the night of.' }, { icon: 'reply', title: 'Text jokes too', body: 'Schedule one-liners to Bluesky, X and Mastodon.' }, BATCH],
+    faq: [{ q: 'Can I promote my stand-up shows?', a: 'Yes. Schedule the announcement and reminders, and campaign mode can rotate them until the show date.' }],
+    related: [{ href: '/for/event-organizers', label: 'SocialMate for event organizers' }, CC, TT],
+  }),
+  creator({
+    slug: 'tech-reviewers', noun: 'Tech Reviewers', eyebrow: 'For tech reviewers',
+    h1: 'Spread one review across every platform',
+    posts: 'reviews, unboxings, quick takes and setup tours',
+    features: [ONE_UPLOAD, { icon: 'thread', title: 'Spec threads', body: 'Post the key specs and your verdict as a thread on Bluesky and X.' }, { icon: 'globe', title: 'LinkedIn for industry takes', body: 'Post longer opinions where the industry reads.' }, BATCH],
+    faq: [{ q: 'Can I upload full YouTube reviews?', a: 'Yes, MP4 or MOV up to 50 MB, with title, visibility and the made-for-kids choice. 3 uploads a day and 30 a month.' }],
+    related: [YT, { href: '/for/video-creators', label: 'SocialMate for video creators' }, TT],
+  }),
+  creator({
+    slug: 'diy-creators', noun: 'DIY Creators', eyebrow: 'For DIY, craft and maker creators',
+    h1: 'Turn one project into a week of posts',
+    posts: 'project builds, how-tos, before and afters and finished pieces',
+    features: [{ icon: 'calendar', title: 'One project, many posts', body: 'Post the start, the middle and the reveal on different days.' }, ONE_UPLOAD, { icon: 'image', title: 'Progress photos', body: 'Photo posts to Bluesky, X and Mastodon between videos.' }, { icon: 'store', title: 'Sell what you make', body: 'Point posts at your Etsy or Shopify shop.' }],
+    faq: [{ q: 'Can I post the same project to TikTok and YouTube?', a: 'Yes. Schedule the clip to each at its own time.' }],
+    related: [{ href: '/for/etsy-sellers', label: 'SocialMate for Etsy sellers' }, { href: '/for/artists', label: 'SocialMate for artists' }, TT],
+  }),
+  creator({
+    slug: 'pet-creators', noun: 'Pet Creators', eyebrow: 'For pet accounts',
+    h1: 'Your pet posts every day, you post once a week',
+    posts: 'pet clips, photos, daily routines and funny moments',
+    features: [BATCH, ONE_UPLOAD, { icon: 'image', title: 'Photo days', body: 'Photo posts to Bluesky, X and Mastodon between videos.' }, { icon: 'chart', title: 'Best times', body: 'See when your posts did best and schedule for then.' }],
+    faq: [{ q: 'How do pet accounts post daily?', a: 'They film when the moment happens and schedule the clips across the week.' }],
+    related: [{ href: '/for/pet-groomers', label: 'SocialMate for pet groomers' }, CC, TT],
+  }),
+]
+
+export const AUDIENCES: Audience[] = [...BASE_AUDIENCES, ...LOCAL_AUDIENCES, ...CREATOR_AUDIENCES]
 
 export function audienceFor(slug: string): Audience | undefined {
   return AUDIENCES.find(a => a.slug === slug)
@@ -1902,6 +2052,18 @@ export const AUDIENCE_GROUPS: Record<string, AudienceGroup> = {
   'insurance-agents': 'Businesses and teams',
   'car-dealerships': 'Businesses and teams',
   'djs': 'Businesses and teams',
+  'gaming-creators': 'Creators',
+  'beauty-creators': 'Creators',
+  'fashion-creators': 'Creators',
+  'travel-creators': 'Creators',
+  'food-creators': 'Creators',
+  'parenting-creators': 'Creators',
+  'book-creators': 'Creators',
+  'faith-creators': 'Creators',
+  'comedy-creators': 'Creators',
+  'tech-reviewers': 'Creators',
+  'diy-creators': 'Creators',
+  'pet-creators': 'Creators',
 }
 
 /** "For indie game developers" -> "Indie game developers". */
