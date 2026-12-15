@@ -987,6 +987,22 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 **Pick up here (updated Dec 14, 2026).** #786 through #955 are merged, and no
 branch holds unmerged work.
 
+**Dec 15: the day 1 nudge names the step (#964); brands kept apart (#965).**
+- #964: the day 1 email and note say "connect X" to anyone with nothing
+  connected (the platform they clicked, TikTok Studio for TikTok leads) and
+  "first post" only to connected people (`lib/day1-nudge.ts`). TikTok Studio
+  posts count as posting.
+- #965: with no channel picked, Discord and Telegram took the user's oldest
+  channel in any workspace, and Telegram the newest bot. The Sacred Shelves'
+  verses landed in SocialMate's Discord #general (Dec 14 and 15) and its bot
+  was refused in SocialMate's Telegram. Both now scope to the post's workspace.
+- #965: a scheduled post that goes out partly with only retryable failures
+  (Instagram still processing a video) retries the failed platforms after 3, 6
+  and 9 minutes (`retry-partial-post`, registered Dec 15). The Retry button
+  shares `lib/publish/retry-failed.ts`. First real test: the next video post.
+- BDAY31 ends Dec 15, 11:59 PM Eastern in both the `coupons` row and Stripe.
+- 12 creator-niche blog posts (Guides) link the #962 pages.
+
 **Dec 14, night: 37 more /for pages and 25 blog posts (#960 to #962).**
 Mechanics, auto detailers, food trucks, tattoo artists, pet groomers (#960);
 20 local businesses from one `local()` helper in `lib/audiences.ts` (#961);
