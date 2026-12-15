@@ -23,6 +23,10 @@ import {
   cannotPostDirect, defaultCoverTime, fullTikTokCaption, postBlocker, tagsToAppend, type PostBlocker,
 } from '@/lib/tiktok-studio'
 import { TIKTOK_PACK, TIKTOK_PACK_PRICE } from '@/lib/tiktok-pack'
+import YouTubeAlsoCard, { type YouTubeAlsoProps } from '@/components/tiktok/YouTubeAlsoCard'
+import { youtubeCrossPostProblem, youtubeFileName, youtubePostBody, youtubeTextFrom, type YouTubeCrossPost } from '@/lib/tiktok-youtube'
+import { uploadMediaFile } from '@/lib/media-upload'
+import { supabase } from '@/lib/supabase'
 import { SlotList, SlotPlanner, formatSlotTime, slotLocalInputValue, slotTimeNextWeek, type TiktokSlot } from './TikTokSlots'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -218,6 +222,8 @@ interface PostSettingsPanelProps {
   /** Share of a multi-piece upload TikTok has, 0 to 100; null when not measured. */
   uploadPercent:   number | null
   handlePost:      () => void
+  /** "Also post to YouTube Shorts" (lib/tiktok-youtube.ts). */
+  youtube:         YouTubeAlsoProps
 }
 
 // What the creator is told, and taken to, when a press finds something missing.
@@ -241,7 +247,7 @@ function PostSettingsPanel({
   scheduleMode, setScheduleMode,
   scheduledAt, setScheduledAt,
   postError, accountName, postRemedy, sendToDraftsInstead, videoUrl, isWorking, uploading, posting,
-  uploadPercent, handlePost, buyTiktokPack, packBusy, packNotice, scheduleRoom,
+  uploadPercent, handlePost, buyTiktokPack, packBusy, packNotice, scheduleRoom, youtube,
 }: PostSettingsPanelProps) {
   const roomLeft = scheduleRoom ? Math.max(0, scheduleRoom.monthly - scheduleRoom.used) : 0
   // Computed once, not on every render — it only needs to be "about now",
@@ -613,6 +619,7 @@ function PostSettingsPanel({
 
       {/* CTA */}
       <div className="pt-4 mt-4 border-t border-edge space-y-2">
+        <YouTubeAlsoCard {...youtube} />
         {packNotice && (
           <div className="flex items-start gap-2 p-3 bg-emerald-950/40 border border-emerald-800/50 rounded-xl">
             <CheckCircle2 className="text-emerald-400 mt-0.5 shrink-0" size={13} strokeWidth={2} />
@@ -893,6 +900,29 @@ export default function TikTokStudioClient({ initialConnected }: {
   const [disableStitch, setDisableStitch]       = useState(true)
   const [scheduleMode, setScheduleMode]         = useState<'now' | 'schedule' | 'drafts'>('now')
   const [scheduledAt, setScheduledAt]           = useState('')
+  // "Also post to YouTube Shorts": whether this workspace has YouTube (null
+  // until known), the choice, YouTube's own details, and how the send went.
+  const [ytConnected, setYtConnected] = useState<boolean | null>(null)
+  const [ytOn, setYtOn]               = useState(true)
+  const [ytDetails, setYtDetails]     = useState<YouTubeCrossPost>({ privacy: 'public', title: '', madeForKids: null })
+  const [ytResult, setYtResult]       = useState<{ state: 'sending' | 'sent' | 'scheduled' | 'failed'; message?: string } | null>(null)
+  // Asked again when the tab regains focus: "Connect YouTube" opens in a new tab.
+  useEffect(() => {
+    let live = true
+    const check = async () => {
+      const { data, error } = await supabase
+        .from('connected_accounts')
+        .select('platform, workspace_id')
+        .eq('platform', 'youtube')
+      if (!live) return
+      if (error) { console.warn('[tiktok/studio] youtube lookup failed:', error.message); setYtConnected(false); return }
+      setYtConnected((data ?? []).some(r => (r.workspace_id ?? null) === (accountWs ?? null)))
+    }
+    void check()
+    const onFocus = () => { void check() }
+    window.addEventListener('focus', onFocus)
+    return () => { live = false; window.removeEventListener('focus', onFocus) }
+  }, [accountWs])
   // TikTok slots (lib/tiktok-slots.ts): planned TikToks waiting for a video,
   // the one this video is filling, and the planner on the empty stage.
   const [slots, setSlots]               = useState<TiktokSlot[]>([])
@@ -1458,6 +1488,41 @@ export default function TikTokStudioClient({ initialConnected }: {
         mimeType = 'video/mp4'
       }
 
+      // The same video to YouTube Shorts, once TikTok has it (lib/tiktok-youtube.ts).
+      // Its own copy in storage: the TikTok staging file is TikTok's to pull and
+      // is not kept. Runs after the TikTok success screen shows, and reports there.
+      const ytType = hasEdits ? 'video/mp4' : (videoFile.type || 'video/mp4')
+      const ytWanted = mode !== 'drafts' && ytConnected === true && ytOn
+        && !youtubeCrossPostProblem({ size: uploadBlob.size, type: ytType })
+      const ytBlob = uploadBlob
+      const sendYouTube = async () => {
+        let ytStage = 'upload'
+        setYtResult({ state: 'sending' })
+        try {
+          const file = new File([ytBlob], youtubeFileName(ytType), { type: ytType === 'video/mov' ? 'video/quicktime' : ytType })
+          const up = await uploadMediaFile(file)
+          if (!up.ok) throw new Error(up.error)
+          ytStage = 'create'
+          const scheduledIso = mode === 'schedule' && scheduledAt ? new Date(scheduledAt).toISOString() : null
+          const res = await fetch('/api/posts/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(youtubePostBody({
+              caption: postCaption, hashtags, videoUrl: up.url,
+              scheduledAtIso: scheduledIso, workspaceId: activeWorkspace?.id ?? null, youtube: ytDetails,
+            })),
+          })
+          const data = await readJson(res)
+          if (!res.ok) throw new Error(String(data.error || `YouTube post failed (${res.status})`))
+          setYtResult({ state: scheduledIso ? 'scheduled' : 'sent' })
+          track('tiktok_youtube_crosspost', { mode, ok: true })
+        } catch (e: unknown) {
+          const message = e instanceof Error ? e.message : 'Something went wrong'
+          setYtResult({ state: 'failed', message })
+          track('tiktok_youtube_crosspost', { mode, ok: false, stage: ytStage, detail: message.slice(0, 140) })
+        }
+      }
+
       // Scheduled posts cannot go to TikTok now. TikTok's Direct Post API has
       // no "publish later" parameter -- it publishes (or, unaudited, privately
       // posts) the moment the upload completes. This used to call TikTok via
@@ -1556,6 +1621,7 @@ export default function TikTokStudioClient({ initialConnected }: {
           setActiveSlot(null)
         }
         setPostSuccess(true)
+        if (ytWanted) void sendYouTube()
         return
       }
 
@@ -1674,6 +1740,7 @@ export default function TikTokStudioClient({ initialConnected }: {
         void fetch(`/api/tiktok/slots/${done.id}`, { method: 'DELETE', keepalive: true }).catch(() => {})
       }
       setPostSuccess(true)
+      if (ytWanted) void sendYouTube()
 
       // Uploading the bytes is not publishing. TikTok returns 200 for the
       // transfer and then decides separately whether the video is acceptable —
@@ -1733,7 +1800,7 @@ export default function TikTokStudioClient({ initialConnected }: {
     postCaption, hashtags, captionOverlay, captionPosition, captionColor,
     activeFilter, selectedSound, privacyLevel, disableDuet, disableComment,
     disableStitch, brandedContent, yourBrand, scheduleMode, scheduledAt,
-    activeSlot,
+    activeSlot, ytConnected, ytOn, ytDetails, activeWorkspace,
   ])
 
   // ── TikTok slots ────────────────────────────────────────────────────────────
@@ -1882,6 +1949,14 @@ export default function TikTokStudioClient({ initialConnected }: {
     // Wrapped: the panel passes this straight to onClick, and the click event
     // must not arrive as handlePost's mode override.
     handlePost: () => { void handlePost() },
+    youtube: {
+      connected: ytConnected, on: ytOn, setOn: setYtOn,
+      details: ytDetails, setDetails: setYtDetails,
+      content: youtubeTextFrom(postCaption, hashtags),
+      problem: videoFile ? youtubeCrossPostProblem({ size: videoFile.size, type: videoFile.type || 'video/mp4' }) : null,
+      videoSeconds: videoDuration,
+      mode: scheduleMode,
+    },
   }
 
   // Phones: the post form is a tab under the video, and the editor opens on
@@ -1999,7 +2074,15 @@ export default function TikTokStudioClient({ initialConnected }: {
                     <Icon className={`w-9 h-9 ${publishState === 'checking' ? 'animate-spin' : ''}`} strokeWidth={1.5} />
                   </div>
                   <h2 className="text-2xl font-extrabold text-ink-high mb-2">{heading}</h2>
-                  <p className="text-ink-muted mb-8 text-sm leading-relaxed">{body}</p>
+                  <p className={`text-ink-muted text-sm leading-relaxed ${ytResult ? 'mb-3' : 'mb-8'}`}>{body}</p>
+                  {ytResult && (
+                    <p className={`mb-8 text-sm leading-relaxed ${ytResult.state === 'failed' ? 'text-red-400' : 'text-ink-muted'}`}>
+                      {ytResult.state === 'sending'   ? 'YouTube Shorts: sending the same video now. Keep this screen open for a moment.'
+                      : ytResult.state === 'scheduled' ? 'YouTube Shorts: scheduled for the same time. It shows in your Queue.'
+                      : ytResult.state === 'sent'      ? 'YouTube Shorts: uploaded. It shows in your Queue with its link.'
+                      : `YouTube Shorts didn't go: ${ytResult.message ?? 'unknown error'}. Your TikTok is unaffected; you can post it to YouTube from Compose.`}
+                    </p>
+                  )}
                 </>
               )
             })()}
@@ -2007,6 +2090,8 @@ export default function TikTokStudioClient({ initialConnected }: {
               <button
                 onClick={() => {
                   setPostSuccess(false)
+                  setYtResult(null)
+                  setYtDetails(d => ({ ...d, title: '' }))
                   setVideoFile(null)
                   setVideoUrl(null)
                   setPostCaption('')

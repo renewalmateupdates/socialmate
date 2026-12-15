@@ -93,6 +93,9 @@ export const FUNNEL_EVENTS = [
   'tiktok_next_plan_opened', // Studio's done screen: Plan your next one opened
   'pair_suggestion_clicked', // /accounts: { platform } the "Add X too" card's connect button
   'tiktok_slot_video_added', // server: { mode: schedule | now }; client: { mode: now | drafts } the slot's video went in
+  // Dec 15, 2026: Studio's "Also post to YouTube Shorts" (lib/tiktok-youtube.ts).
+  'tiktok_youtube_crosspost', // { mode: now | schedule, ok, stage?: check | upload | create }
+  'onboarding_video_targets', // { targets: 'tiktok,youtube' } onboarding's "where does your next video go"
 
   // ── Money ────────────────────────────────────────────────────────────────
   'tiktok_pack_clicked',  // { from: refusal | schedule_line } the TikTok pack's checkout was opened (lib/tiktok-pack.ts)

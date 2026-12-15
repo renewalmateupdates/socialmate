@@ -152,6 +152,8 @@ function defaultSchedule(): { date: string; time: string } {
   return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: '09:00' }
 }
 
+const VIDEO_TARGETS_KEY = 'sm_video_targets'
+
 export default function OnboardingInner({ initialReferralCode, leadWithTiktok, returning }: {
   initialReferralCode: string | null
   leadWithTiktok: boolean
@@ -163,6 +165,18 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
 
   const [user, setUser] = useState<any>(null)
   const [step, setStep] = useState(1)
+  // "Where does your next video go?" (Dec 15, 2026). TikTok-first signups were
+  // asked to connect TikTok and nothing else, so nothing showed why SocialMate
+  // beats posting in TikTok's own app: one upload to TikTok and YouTube Shorts.
+  // Kept in this browser, since connecting TikTok leaves the page.
+  const [videoYouTube, setVideoYouTube] = useState(true)
+  useEffect(() => {
+    try { if (localStorage.getItem(VIDEO_TARGETS_KEY) === 'tiktok') setVideoYouTube(false) } catch { /* private mode */ }
+  }, [])
+  const chooseVideoYouTube = (on: boolean) => {
+    setVideoYouTube(on)
+    try { localStorage.setItem(VIDEO_TARGETS_KEY, on ? 'tiktok,youtube' : 'tiktok') } catch { /* private mode */ }
+  }
   // A spinner instead of step 1 while someone is put back where they were.
   const [restoring, setRestoring] = useState(returning)
   // True until that is settled, so the passing step 1 is not counted as a visit.
@@ -931,6 +945,45 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 <p className="text-gray-400 dark:text-gray-500 text-sm">Pick one to start — you can connect more later from Settings.</p>
               </div>
 
+              {/* TikTok-first signups see the multi-platform case before any
+                  connect button: the same video to TikTok and YouTube Shorts. */}
+              {leadWithTiktok && (
+                <div className="mb-6 rounded-2xl border-2 border-black dark:border-white p-4 sm:p-5">
+                  <p className="text-sm font-extrabold">Where does your next video go?</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">Upload it once in SocialMate and it posts to every one you tick.</p>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl bg-gray-50 dark:bg-gray-800/60">
+                      <input type="checkbox" checked readOnly disabled className="h-4 w-4" aria-label="TikTok" />
+                      <PlatformGlyph id="tiktok" size={18} />
+                      <span className="text-sm font-bold flex-1">TikTok</span>
+                    </div>
+                    <label className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 cursor-pointer">
+                      <input type="checkbox" checked={videoYouTube} onChange={e => chooseVideoYouTube(e.target.checked)} className="h-4 w-4" />
+                      <PlatformGlyph id="youtube" size={18} />
+                      <span className="text-sm font-bold flex-1">YouTube Shorts</span>
+                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 rounded-full">Free</span>
+                    </label>
+                    <div className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl opacity-50">
+                      <input type="checkbox" disabled className="h-4 w-4" aria-label="Instagram Reels, not available yet" />
+                      <PlatformGlyph id="instagram" size={18} />
+                      <span className="text-sm font-bold flex-1">Instagram Reels</span>
+                      <span className="text-[11px] text-gray-500 dark:text-gray-400">After Meta&apos;s review</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      track('onboarding_video_targets', { targets: videoYouTube ? 'tiktok,youtube' : 'tiktok' })
+                      setSelectedPlatform('tiktok')
+                      setConnectError(null); setCheckMissed(false); setPollExpired(false)
+                      setStep(3)
+                    }}
+                    className="mt-4 w-full min-h-[48px] bg-black dark:bg-white text-white dark:text-black text-sm font-extrabold rounded-2xl hover:opacity-90 transition-all">
+                    {videoYouTube ? 'Connect TikTok first, YouTube next →' : 'Connect TikTok →'}
+                  </button>
+                  <p className="text-[11px] text-gray-400 dark:text-gray-500 text-center mt-3">Or start somewhere else:</p>
+                </div>
+              )}
+
               {/* Two groups, because "which platform" and "how much work is
                   this about to be" are the same question at this step, and
                   hiding the second half is what loses people one screen later. */}
@@ -1302,6 +1355,17 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                     ? <><Smartphone size={14} strokeWidth={2} /> Make Your First TikTok →</>
                     : <><PenLine size={14} strokeWidth={2} /> Write Your First Post →</>}
                 </Link>
+              )}
+
+              {/* They ticked YouTube Shorts on step 2: connect it now, in a new
+                  tab so this page and its button stay. Studio then offers
+                  "Also post to YouTube Shorts" on every video. */}
+              {!saving && tiktokFirst && videoYouTube && (
+                <a href="/api/accounts/youtube/connect" target="_blank" rel="noopener"
+                  className="flex flex-col items-center justify-center w-full min-h-[48px] py-3 mb-5 border-2 border-red-500 text-red-600 dark:text-red-400 text-sm font-extrabold rounded-2xl hover:bg-red-50 dark:hover:bg-red-950/30 transition-all">
+                  <span className="inline-flex items-center gap-2"><PlatformGlyph id="youtube" size={16} /> Connect YouTube Shorts too</span>
+                  <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Then every video you post in TikTok Studio can go to both</span>
+                </a>
               )}
 
               {/* Upgrade CTA — only if still on free */}
