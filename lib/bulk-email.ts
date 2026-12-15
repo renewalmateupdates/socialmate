@@ -28,6 +28,7 @@ export const BULK_EMAIL_EVENTS: string[] = [
   'tiktok_live_email',
   'reactivation_email',
   'unblocked_email',
+  'youtube_shorts_email',
 ]
 
 export function positiveInt(raw: string | undefined, fallback: number): number {
