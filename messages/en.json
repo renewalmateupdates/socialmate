@@ -1704,7 +1704,8 @@
     "bottom_title": "Your agency deserves better margins.",
     "bottom_desc": "Start the Agency plan today. 15 seats, 5 client workspaces, 2,000 AI credits. White label when you're ready.",
     "bottom_cta": "Start Agency plan — $29/month →",
-    "bottom_note": "No contract · No setup fee · Month-to-month · Cancel anytime"
+    "bottom_note": "No contract · No setup fee · Month-to-month · Cancel anytime",
+    "comparison_col_reports": "Client reports"
   },
   "for_small_biz": {
     "eyebrow": "Built for small business",

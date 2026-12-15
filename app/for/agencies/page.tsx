@@ -22,7 +22,7 @@ const PAIN_POINTS = [
   },
   {
     before: 'Manually report results to clients every month. 3 hours in spreadsheets.',
-    after:  'Post history and results for each client, kept in its own workspace.',
+    after:  'Download a monthly report per client: posts sent and failed on each platform, plus likes, reposts and replies where the platform shares them.',
     icon: BarChart3,
   },
 ]
@@ -45,6 +45,11 @@ const FEATURES = [
     desc:  'Go further: serve the platform from your own domain. app.youragency.com instead of socialmate.studio.',
     icon:  Globe,
     badge: 'Add-on',
+  },
+  {
+    title: 'Monthly Client Reports',
+    desc:  'One click on Analytics downloads a month of a client workspace as a spreadsheet: every post, where it went, what failed, and likes, reposts and replies from Bluesky and Mastodon. Included on every plan.',
+    icon: BarChart3,
   },
   {
     title: '15 Team Seats',
@@ -124,11 +129,11 @@ const PRICING = [
 ]
 
 const COMPARISON = [
-  { tool: 'Sprout Social', price: '$249–$799/mo', seats: '1–5', ai: 'Add-on',    wl: '✗' },
-  { tool: 'Hootsuite',     price: '$69–$399/user/mo', seats: '1, then per user', ai: '100 cr',  wl: '✗' },
-  { tool: 'Buffer',        price: '$64–$124/mo (11 channels)', seats: '1 (Team: more)', ai: 'Included', wl: '✗' },
-  { tool: 'Sendible',      price: '$89–$299/mo',  seats: '3–7', ai: 'Limited',   wl: 'Paid' },
-  { tool: 'SocialMate',    price: '$29/mo',        seats: '15',  ai: '2,000 cr',  wl: '+$20', highlight: true },
+  { tool: 'Sprout Social', price: '$249–$799/mo', seats: '1–5', ai: 'Add-on',    wl: '✗', reports: 'Included' },
+  { tool: 'Hootsuite',     price: '$69–$399/user/mo', seats: '1, then per user', ai: '100 cr',  wl: '✗', reports: '$199/user plan+' },
+  { tool: 'Buffer',        price: '$64–$124/mo (11 channels)', seats: '1 (Team: more)', ai: 'Included', wl: '✗', reports: 'Paid plans' },
+  { tool: 'Sendible',      price: '$89–$299/mo',  seats: '3–7', ai: 'Limited',   wl: 'Paid', reports: 'Included' },
+  { tool: 'SocialMate',    price: '$29/mo',        seats: '15',  ai: '2,000 cr',  wl: '+$20', reports: 'Included (CSV)', highlight: true },
 ]
 
 const FAQ = [
@@ -231,7 +236,8 @@ export default function AgenciesPage() {
                   <th className="text-left py-3 pr-4">{t('for_agencies.comparison_col_cost')}</th>
                   <th className="text-left py-3 pr-4">{t('for_agencies.comparison_col_seats')}</th>
                   <th className="text-left py-3 pr-4">{t('for_agencies.comparison_col_ai')}</th>
-                  <th className="text-left py-3">{t('for_agencies.comparison_col_wl')}</th>
+                  <th className="text-left py-3 pr-4">{t('for_agencies.comparison_col_wl')}</th>
+                  <th className="text-left py-3">{t('for_agencies.comparison_col_reports')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -243,7 +249,8 @@ export default function AgenciesPage() {
                     <td className={`py-3 pr-4 ${row.highlight ? 'text-amber font-extrabold' : 'text-ink-body'}`}>{row.price}</td>
                     <td className={`py-3 pr-4 ${row.highlight ? 'text-ink-high font-bold' : 'text-ink-body'}`}>{row.seats}</td>
                     <td className={`py-3 pr-4 ${row.highlight ? 'text-ink-high font-bold' : 'text-ink-body'}`}>{row.ai}</td>
-                    <td className={`py-3 ${row.highlight ? 'text-ink-high font-bold' : 'text-ink-body'}`}>{row.wl}</td>
+                    <td className={`py-3 pr-4 ${row.highlight ? 'text-ink-high font-bold' : 'text-ink-body'}`}>{row.wl}</td>
+                    <td className={`py-3 ${row.highlight ? 'text-ink-high font-bold' : 'text-ink-body'}`}>{row.reports}</td>
                   </tr>
                 ))}
               </tbody>

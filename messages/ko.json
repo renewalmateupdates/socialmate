@@ -1704,7 +1704,8 @@
     "bottom_title": "귀하의 에이전시는 더 나은 마진을 누릴 자격이 있습니다.",
     "bottom_desc": "오늘 Agency 요금제를 시작하세요. 15개 시트, 5개 클라이언트 워크스페이스, 2,000 AI 크레딧. 준비되면 화이트 레이블 추가.",
     "bottom_cta": "Agency 요금제 시작 — $29/월 →",
-    "bottom_note": "계약 없음 · 설치비 없음 · 월별 결제 · 언제든지 취소 가능"
+    "bottom_note": "계약 없음 · 설치비 없음 · 월별 결제 · 언제든지 취소 가능",
+    "comparison_col_reports": "고객 보고서"
   },
   "for_small_biz": {
     "eyebrow": "소상공인을 위해 제작",

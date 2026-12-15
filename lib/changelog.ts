@@ -17,6 +17,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 15, 2026',
+    version: 'Client reports',
+    changes: [
+      { type: 'New',      text: 'Download a monthly report for any workspace from Analytics: every post, where it went and what failed, with likes, reposts and replies from Bluesky and Mastodon. It is a spreadsheet you can send a client, on every plan.' },
+      { type: 'New',      text: 'Link in Bio analytics show which platform your clicks came from, so you can see whether TikTok, X or Bluesky sends people to your page.' },
+      { type: 'Fixed',    text: 'Discord and Telegram posts now always go to the channel of the workspace they were made in.' },
+    ],
+  },
+  {
     date: 'December 10, 2026',
     version: 'AI Video Editor',
     changes: [
