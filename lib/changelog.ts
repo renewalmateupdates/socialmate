@@ -20,6 +20,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: 'December 15, 2026',
     version: 'Client reports',
     changes: [
+      { type: 'New',      text: 'Using SocialMate in an Android browser? The Dashboard now invites you to test the Android app early on Google Play.' },
       { type: 'New',      text: 'Post one video to TikTok and YouTube Shorts from a single upload: tick "Also post to YouTube Shorts" in Video Studio (formerly TikTok Studio), and it goes to both at the same time.' },
       { type: 'New',      text: 'Download a monthly report for any workspace from Analytics: every post, where it went and what failed, with likes, reposts and replies from Bluesky and Mastodon. It is a spreadsheet you can send a client, on every plan.' },
       { type: 'New',      text: 'Link in Bio analytics show which platform your clicks came from, so you can see whether TikTok, X or Bluesky sends people to your page.' },

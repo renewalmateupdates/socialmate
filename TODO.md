@@ -66,7 +66,7 @@ replies expired long ago.)
 
 ## Decided (Nov 27, 2026)
 
-1. **TikTok Studio's Post now and Send to drafts are never refused at the
+1. **Video Studio's (was TikTok Studio) Post now and Send to drafts are never refused at the
    monthly TikTok cap.** Asked which way to go, Joshua said "do whatever you
    think it best moving forward", and Claude kept them unrefused. They upload
    from the creator's browser straight to TikTok and cost SocialMate nothing,

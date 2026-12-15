@@ -208,7 +208,7 @@ claiming otherwise. Enterprise seats are the single exception.
   video is marked `tiktok_posts.used_pack_video` and gets it back if it is
   cancelled or refused.
 - Uses PULL_FROM_URL — TikTok pulls video from Supabase storage. Cost: only egress (~$0.09/GB)
-- Production API approved May 17, 2026. Connect button live on /accounts. TikTok Studio live at /tiktok/studio. Sandbox banner removed.
+- Production API approved May 17, 2026. Connect button live on /accounts. Video Studio (TikTok Studio until Dec 15) live at /tiktok/studio; it also posts the same video to YouTube Shorts. Sandbox banner removed.
 - Content sharing audit (Direct Post) approved Oct 23, 2026: videos post to public profiles with the privacy the creator picks. Verified with a public post that day.
 
 **Platform philosophy:** Open social (Bluesky, Mastodon, Discord, Telegram, TikTok, YouTube) = free. Gatekept social (X/Twitter charges $0.01/tweet) = Pro+, or a paid X Booster pack.
@@ -984,7 +984,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 14, 2026).** #786 through #955 are merged, and no
+**Pick up here (updated Dec 15, 2026).** #786 through #977 are merged, and no
 branch holds unmerged work.
 
 **Dec 15, evening: one video to TikTok and YouTube Shorts (#974 to #976).**
@@ -1002,6 +1002,16 @@ branch holds unmerged work.
   socialmate-testers@googlegroups.com (anyone can join), then
   play.google.com/apps/testing/studio.socialmate.app. 2 of 12 opted in Dec 15.
 - Ace signed the growth partner agreement Dec 15 (trial Dec 15 to 28).
+- Proven live Dec 15: one upload from Video Studio published to TikTok and
+  YouTube Shorts (youtube.com/shorts/DCMPD5VZvb4). 7 demo clips are scheduled
+  through Studio, noon ET Dec 16 to 22 (Dec 22 is TikTok only: December's 30
+  YouTube uploads are used, Sacred Shelves verses included).
+- #977: Android browsers (never the app) see a dismissible "Get SocialMate on
+  Android early" note on the Dashboard and Studio's done screen, linking the
+  testers Google Group (`components/AndroidBetaNote.tsx`,
+  `android_beta_clicked`). Checked live at phone size.
+- Studio's caption box: typing outside a field fires the app's keyboard
+  shortcuts (it opened Compose). Browser automation sets fields by value.
 
 **Dec 15, afternoon: agency outreach (#967, #968).**
 - #967: /for/agencies leads with the per-seat pain and the Meta wait, matching
