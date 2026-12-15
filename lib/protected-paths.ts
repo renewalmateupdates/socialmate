@@ -40,6 +40,7 @@ export const PROTECTED_PATHS = [
   '/competitor-tracking',
   '/content-gap',
   '/search',
+  '/growth',
   // App screens that rendered an empty shell or "Loading..." to logged-out
   // visitors and sat in the sitemap. Signing in is the only useful next step.
   '/achievements',

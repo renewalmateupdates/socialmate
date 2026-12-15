@@ -987,6 +987,13 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 **Pick up here (updated Dec 14, 2026).** #786 through #955 are merged, and no
 branch holds unmerged work.
 
+**Dec 14, evening: growth partner page.** For a 2-week go-to-market trial
+partner. `/growth` (signed in) shows a partner their tracked links
+(`utm_campaign=growth-<code>`) and counts only: signups, connected, first post
+within 24 h, against `GROWTH_KPIS` (30 signups, 40%, 20%). Partners live in the
+`GROWTH_PARTNERS` env var (`email=code@start-day`), never in this repo; the
+admin sees all. `scripts/test-growth-partners.mjs`.
+
 **Dec 14: client workspaces with their own accounts, and an audit (#945 to #949).**
 - A connect started in a client workspace saves into it (#945); Accounts cards
   drop down their account names (#946); a Telegram channel added on
