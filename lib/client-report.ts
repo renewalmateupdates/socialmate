@@ -50,8 +50,11 @@ export function engagementOf(p: EngagementPost, platform: string): Engagement | 
 }
 
 function sentTo(p: ReportPost): string[] {
+  // TikTok Studio's copy in posts is 'published' with no post id, so a
+  // published post with no error for a platform counts as sent there.
   const ids = p.platform_post_ids ?? {}
-  return (p.platforms ?? []).filter(pl => ids[pl] != null)
+  const errs = p.platform_errors ?? {}
+  return (p.platforms ?? []).filter(pl => ids[pl] != null || (p.status === 'published' && errs[pl] == null))
 }
 
 function failedOn(p: ReportPost): string[] {
