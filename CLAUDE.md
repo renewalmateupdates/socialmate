@@ -987,6 +987,17 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 **Pick up here (updated Dec 14, 2026).** #786 through #955 are merged, and no
 branch holds unmerged work.
 
+**Dec 15, afternoon: agency outreach (#967, #968).**
+- #967: /for/agencies leads with the per-seat pain and the Meta wait, matching
+  the LinkedIn outreach (all nine locales). 26 agency leads sit in Joshua's
+  `Documents\SocialMate outreach` sheet; his LinkedIn profile is SocialMate-only
+  since Dec 15 (Open to work removed).
+- #968: Link in Bio analytics lists clicks by source platform
+  (`lib/bio-source.ts`). Clicks had stored the bio page as referrer, so no
+  source was ever known; older rows count as "Direct or unknown".
+- Platform landing pages were skipped: every live platform already has 2 to 6
+  "how to schedule" blog posts.
+
 **Dec 15: the day 1 nudge names the step (#964); brands kept apart (#965).**
 - #964: the day 1 email and note say "connect X" to anyone with nothing
   connected (the platform they clicked, TikTok Studio for TikTok leads) and
