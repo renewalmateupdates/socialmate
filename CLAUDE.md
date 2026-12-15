@@ -987,6 +987,14 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 **Pick up here (updated Dec 14, 2026).** #786 through #955 are merged, and no
 branch holds unmerged work.
 
+**Dec 14, night: 37 more /for pages and 25 blog posts (#960 to #962).**
+Mechanics, auto detailers, food trucks, tattoo artists, pet groomers (#960);
+20 local businesses from one `local()` helper in `lib/audiences.ts` (#961);
+12 creator niches from `creator()` (#962). The helpers hold the shared facts,
+so a price or platform change is one edit there. Go-live alerts stay off these
+pages (unannounced). A blog post per trade links each page (Guides). Never an
+NSFW or adult page: Stripe restricts adult businesses (Joshua asked Dec 14).
+
 **Dec 14, evening: growth partner page.** For a 2-week go-to-market trial
 partner. `/growth` (signed in) shows a partner their tracked links
 (`utm_campaign=growth-<code>`) and counts only: signups, connected, first post
