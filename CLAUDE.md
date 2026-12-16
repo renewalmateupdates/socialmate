@@ -984,8 +984,25 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
-**Pick up here (updated Dec 15, 2026).** #786 through #977 are merged, and no
+**Pick up here (updated Dec 16, 2026).** #786 through #980 are merged, and no
 branch holds unmerged work.
+
+**Dec 16: checks, and the last Speed Insights Plus read.**
+- Read-only: The Sacred Shelves' Dec 15 13:00 UTC video verse published to
+  YouTube, Instagram and Threads (post ids for all three), so Instagram and
+  Threads work for the client workspace. Dec 16's first Studio demo clip
+  (17:00 UTC) published to TikTok and YouTube; a second Short at 17:00 was the
+  Dec 11 calendar's "YouTube Shorts on a schedule", a different video, not a
+  duplicate. Every post due in both windows published.
+- Speed Insights, 7 days to Dec 16 (Plus ends Dec 19). Mobile RES 96 (99 on
+  Dec 9), 851 events, no Poor route; /onboarding 70, /queue 78, /login 82.
+  Desktop RES 95, 1,661 events; /onboarding 65 (unchanged, the sign-in
+  redirects), /blog Poor at 42 on 9 events. Poor countries: Switzerland and
+  Estonia (mobile), Brazil (desktop).
+- /blog did not reproduce: headless Chrome on the live site, beacons blocked,
+  desktop size: 99 KB over the wire, LCP 0.53 to 0.77 s (0.90 to 1.24 s at 4x
+  CPU on a slow network), CLS 0, cache HIT. The 9 events are likely from
+  before #920 (Dec 9) or distant visitors. No code change.
 
 **Dec 16: Google sign-in names SocialMate (#979).**
 Google's screen read "Sign in to arwziubvjqfekkpohbbp.supabase.co" (Supabase's
