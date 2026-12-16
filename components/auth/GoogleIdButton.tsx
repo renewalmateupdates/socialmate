@@ -73,7 +73,8 @@ export default function GoogleIdButton({
           client_id: GOOGLE_WEB_CLIENT_ID,
           nonce: hashed,
           ux_mode: 'popup',
-          use_fedcm_for_button: true,
+          // Classic popup, not Chrome's FedCM dialog: pressing the button with FedCM closed Chrome outright in testing (Dec 16).
+          use_fedcm_for_button: false,
           callback: async ({ credential }: GisCredential) => {
             if (!credential) { live.current.onError('Google sign-in was cancelled.'); return }
             live.current.onStart?.()
