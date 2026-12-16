@@ -65,7 +65,7 @@ test('/login forwards signed-in visitors, and asks for the 2FA code first', () =
   assert.ok(page.indexOf("currentLevel !== 'aal2'") < page.indexOf('claimLoginForward(() => window.sessionStorage)'))
   assert.match(page, /router\.replace\(redirectTo\)/)
   // A sign-in the visitor starts is theirs to finish.
-  assert.equal((page.match(/signingInRef\.current = true/g) ?? []).length, 2, 'both ways of signing in set the flag')
+  assert.equal((page.match(/signingInRef\.current = true/g) ?? []).length, 3, 'every way of signing in (password, Google redirect, Google button) sets the flag')
 })
 
 test('a wrong password says how a Google account signs in', () => {

@@ -987,6 +987,22 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 **Pick up here (updated Dec 15, 2026).** #786 through #977 are merged, and no
 branch holds unmerged work.
 
+**Dec 16: Google sign-in names SocialMate (#979).**
+Google's screen read "Sign in to arwziubvjqfekkpohbbp.supabase.co" (Supabase's
+client, project 841580062685, which socialmatehq can't open). /login and /signup
+now use Google's own button (Google Identity Services) with the verified
+"SocialMate Web" client (`lib/google-id.ts`, `components/auth/GoogleIdButton.tsx`);
+`/api/auth/google` signs in with `signInWithIdToken` and runs `finishLinkSignIn`
+like `/auth/callback`. The old redirect button stays for the Android app,
+previews, and sign-up before Terms is ticked. Supabase's Google provider lists
+both client IDs (Joshua, Dec 15), and SocialMate Web allows
+`http://localhost:3000`. Walked Dec 16 in Chrome on localhost: Google's window
+read "Sign in to SocialMate", and socialmatehq landed on /dashboard with
+`last_active` written. The button uses Google's classic popup
+(`use_fedcm_for_button: false`): with Chrome's FedCM dialog, pressing it closed
+Chrome outright twice while Claude in Chrome drove the tab. Not walked: a
+brand-new Google signup (same `finishLinkSignIn` as /auth/callback).
+
 **Dec 15, evening: one video to TikTok and YouTube Shorts (#974 to #976).**
 - #974: Studio's "Also post to YouTube Shorts" (`lib/tiktok-youtube.ts`,
   `components/tiktok/YouTubeAlsoCard.tsx`) stores its own copy and creates a
