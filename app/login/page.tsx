@@ -356,11 +356,6 @@ function LoginInner() {
         }
       />
 
-      <p className="mt-3 text-small leading-relaxed text-ink-faint">
-        Google may show an unfamiliar URL during sign-in. That&apos;s our auth provider,
-        not a third party.
-      </p>
-
       <div className="my-7 flex items-center gap-4">
         <span className="h-px flex-1 bg-edge" />
         <span className="font-mono text-eyebrow uppercase text-ink-faint">{t('login.or')}</span>
