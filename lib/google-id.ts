@@ -24,7 +24,7 @@ export const GOOGLE_WEB_CLIENT_ID =
   '976460126505-c8rvmmtvhe0ejkk5t6ojpihl11c280gn.apps.googleusercontent.com'
 
 /** Origins the client allows. GIS refuses any other, so don't try there. */
-export const GIS_ORIGINS = ['https://socialmate.studio', 'https://www.socialmate.studio', 'http://localhost:3000']
+export const GIS_ORIGINS = ['https://socialmate.studio', 'http://localhost:3000']
 
 export function gisAllowedOrigin(origin: string): boolean {
   return GIS_ORIGINS.includes(origin)
