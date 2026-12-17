@@ -23,6 +23,12 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
       setError('Bot token is required.')
       return
     }
+    // Without a channel the bot connects but no post can go out (4 of 16
+    // Telegram connections to Dec 17 had none, 3 of them after #893).
+    if (!chat.trim()) {
+      setError('Add the channel or group your bot posts to (for example @yourchannel). Add the bot there as an admin first.')
+      return
+    }
 
     setLoading(true)
 
@@ -75,12 +81,23 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
 
         {/* Instructions */}
         <div className="bg-sky-500/10 border border-sky-500/20 rounded-lg p-3 text-xs text-sky-300 space-y-1">
-          <p className="font-medium">How to get a Bot Token:</p>
-          <ol className="list-decimal list-inside space-y-0.5 text-sky-400/80">
-            <li>Open Telegram and search for <span className="font-medium">@BotFather</span></li>
-            <li>Send <span className="font-medium">/newbot</span> and follow the prompts</li>
-            <li>Copy the token BotFather gives you (looks like <span className="font-medium">123456:ABC-DEF...</span>)</li>
+          <p className="font-medium">Two minutes in Telegram:</p>
+          <ol className="list-decimal list-inside space-y-1 text-sky-400/80">
+            <li>
+              Open{' '}
+              <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="font-medium underline text-sky-300">@BotFather</a>
+              , send <span className="font-medium">/newbot</span> and copy the token it gives you (looks like <span className="font-medium">123456:ABC-DEF...</span>)
+            </li>
+            <li>Add your new bot to your channel or group as an admin</li>
+            <li>Paste the token and the channel below</li>
           </ol>
+          {/* Desktop visitors gave up here most (4 of 6 to Dec 17, against 1 of
+              about 16 on phones): Telegram is often not open on the computer. */}
+          <p className="text-sky-400/70 pt-1">
+            No Telegram on this computer? Use{' '}
+            <a href="https://web.telegram.org/k/#@BotFather" target="_blank" rel="noopener noreferrer" className="underline text-sky-300">Telegram Web</a>
+            {' '}or your phone, then paste the token here.
+          </p>
         </div>
 
         {/* Form */}
@@ -101,7 +118,7 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
 
         <div>
           <label className="block text-sm text-gray-300 mb-1.5">
-            Channel or group <span className="text-gray-500">(optional)</span>
+            Channel or group
           </label>
           <input
             type="text"
@@ -114,7 +131,7 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
             className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-sky-500 transition-colors"
             onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
           />
-          <p className="text-xs text-gray-500 mt-1.5">Add your bot to it as an admin first. Without one, posts have nowhere to go.</p>
+          <p className="text-xs text-gray-500 mt-1.5">Your bot must be an admin there. This is where your posts go.</p>
         </div>
 
         {/* Error */}
