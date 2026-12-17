@@ -69,6 +69,7 @@ const GUIDE_TITLES: Record<string, string> = {
   'email-list-building': 'Email List Building From Zero',
   'seo-for-beginners': 'SEO for Normal People',
   'reddit-marketing': 'Reddit Marketing Without Getting Banned',
+  'getting-found-by-ai': 'Getting Found by AI: $0 Marketing in Real Numbers',
 }
 
 const TOOL_NOTES: Record<string, string> = {

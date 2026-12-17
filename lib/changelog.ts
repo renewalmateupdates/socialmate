@@ -17,6 +17,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 17, 2026',
+    version: "Gilgamesh's Guide Vol. 15",
+    changes: [
+      { type: 'New',      text: "A new free guide, Getting Found by AI, shares SocialMate's real growth numbers: where six weeks of signups came from, how long Google took, and what a page needs for AI to cite it. Read it at /guides/getting-found-by-ai." },
+    ],
+  },
+  {
     date: 'December 15, 2026',
     version: 'Client reports',
     changes: [

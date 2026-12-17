@@ -602,6 +602,10 @@ export default function RedditMarketingPage() {
                   <Link href="/guides/seo-for-beginners" className="font-bold text-white hover:text-amber-400 transition-colors">
                     ← Vol. 13: SEO for Normal People
                   </Link>
+                  <p className="mt-4 text-sm text-gray-600 mb-1">Up next</p>
+                  <Link href="/guides/getting-found-by-ai" className="font-bold text-white hover:text-amber-400 transition-colors">
+                    Vol. 15: Getting Found by AI →
+                  </Link>
                 </div>
                 <Link href="/guides" className="text-sm text-gray-600 hover:text-amber-400 transition-colors text-center">
                   ← Back to All Guides

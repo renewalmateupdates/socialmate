@@ -312,6 +312,27 @@ const GUIDES = [
     readTime: '30 min read',
     tags: ['Reddit', 'Community Marketing', 'Growth', 'Organic'],
   },
+  {
+    number: 'Vol. 15',
+    title: 'Getting Found by AI',
+    subtitle: 'Nine Months of $0 Marketing, in Real Numbers',
+    description:
+      'ChatGPT sent 38 of our 67 signups in six weeks while Google sent 10. What a page needs for AI to cite it, why Google is slow for a new site, llms.txt and structured data, and what to do in week one. Real numbers, no budget.',
+    href: '/guides/getting-found-by-ai',
+    available: true,
+    chapters: [
+      'The Numbers Up Front',
+      'Why Google Is Slow for a New Site',
+      'Why AI Answers Send Buyers',
+      'Building a Page AI Will Cite',
+      'llms.txt, Structured Data, IndexNow',
+      'Read Your Site the Way a Crawler Does',
+      'Record Where Every Signup Came From',
+      'What I Would Do in Week One',
+    ],
+    readTime: '20 min read',
+    tags: ['AI Search', 'SEO', 'Growth', 'Zero Budget'],
+  },
 ]
 
 export default function GuidesHubPage() {
