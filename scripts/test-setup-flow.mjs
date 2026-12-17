@@ -195,3 +195,12 @@ test('the X and TikTok marks show on white buttons and light cards', () => {
 test('the feedback bubble stays off setup on a phone', () => {
   assert.match(read('components/FeedbackWidget.tsx'), /onAuthPage = [^\n]*pathname === '\/onboarding'/)
 })
+
+test('Skip on the welcome step goes to connecting, not to an empty dashboard', () => {
+  const src = read('app/onboarding/OnboardingClient.tsx')
+  const skip = src.slice(src.indexOf("track('onboarding_skipped'") - 400, src.indexOf('Skip setup →') + 20)
+  const stepOne = skip.indexOf('if (step === 1)')
+  assert.ok(stepOne > -1, 'the skip button checks for step 1')
+  assert.ok(skip.indexOf('setStep(2)', stepOne) < skip.indexOf("router.push('/dashboard')"), 'step 1 goes to the platform step before any dashboard push')
+  assert.match(skip, /Skip to connecting/)
+})

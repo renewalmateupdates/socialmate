@@ -790,6 +790,16 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
           {!restoring && <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold">Step {step} of {STEPS.length}</span>}
           <button
             onClick={async () => {
+              // On the welcome step, Skip goes to connecting, not to an empty
+              // dashboard: 16 of the 41 signups in the 30 days to Dec 17 who
+              // never connected anything pressed Skip here, on step 1.
+              if (step === 1) {
+                track('onboarding_skipped', { step, to: 'connect' })
+                setQuickMode(true)
+                if (!displayName.trim()) setDisplayName(user?.email?.split('@')[0] || 'Friend')
+                setStep(2)
+                return
+              }
               track('onboarding_skipped', { step })
               setReady(false)
               clearStoredSetup()
@@ -798,7 +808,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
               router.push('/dashboard')
             }}
             className="text-xs text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white transition-colors font-semibold">
-            Skip setup →
+            {step === 1 ? 'Skip to connecting →' : 'Skip setup →'}
           </button>
         </div>
       </div>
