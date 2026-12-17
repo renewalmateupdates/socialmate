@@ -114,6 +114,7 @@ const PICKS: Record<string, { pdf: GuidePdf; note: string }> = {
   'email-list-building': { pdf: PDFS.worksheets, note: 'Includes the Email List Launch Checklist for this guide.' },
   'seo-for-beginners': { pdf: PDFS.worksheets, note: 'Includes the Local SEO and Google Business Profile Checklist for this guide.' },
   'reddit-marketing': { pdf: PDFS.complete, note: ALL_GUIDES },
+  'getting-found-by-ai': { pdf: PDFS.complete, note: 'This guide is web only for now; the Complete Edition holds the first 14.' },
 }
 
 export function pdfPickFor(guide: string): GuidePdfPick | null {
