@@ -82,3 +82,12 @@ test('the Destinations page saves Telegram through the checked route', () => {
   assert.ok(route.indexOf('checkChat(') < route.indexOf('.insert('), 'checked before saving')
   assert.match(read('app/api/accounts/telegram/connect/route.ts'), /from '@\/lib\/telegram-chat-check'/)
 })
+
+test('the connect form asks for the channel and links BotFather, on the computer too', () => {
+  const form = read('components/TelegramConnectModal.tsx')
+  const submit = form.slice(form.indexOf('async function handleSubmit'), form.indexOf("fetch('/api/accounts/telegram/connect'"))
+  assert.match(submit, /if \(!chat\.trim\(\)\)/, 'no channel, no connect: posts would have nowhere to go')
+  assert.doesNotMatch(form, /\(optional\)/)
+  assert.match(form, /href="https:\/\/t\.me\/BotFather"/)
+  assert.match(form, /href="https:\/\/web\.telegram\.org\/k\/#@BotFather"/)
+})
