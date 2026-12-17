@@ -2,6 +2,7 @@ import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { THREADS_GRAPH, metaError } from '@/lib/meta'
 import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } from './video'
+import { RetryablePublishError } from './retry'
 
 /**
  * Threads publishing (Threads API, Nov 2026).
@@ -17,6 +18,16 @@ import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } fr
 const MAX_TEXT = PLATFORM_TEXT_LIMITS.threads
 const MAX_CAROUSEL = 20
 const IMAGE_WAIT_MS = 30_000
+/** A text container is usually ready at once; wait this long at most. */
+const TEXT_WAIT_MS = 10_000
+/**
+ * Waits before asking threads_publish again when Threads says the container
+ * "cannot be found": it was created but not yet visible to the publish step.
+ * Seen Dec 16, 2026 on a text post (code 24, "The media with id ... cannot be
+ * found"). Meta's guide suggests waiting before publishing for this reason.
+ */
+export const PUBLISH_RETRY_DELAYS_MS = [3_000, 8_000, 15_000]
+const NOT_READY = /cannot be found|does not exist|not (yet )?ready|media id is not available/i
 /** Refresh the 60-day token when it has less than this left. */
 const REFRESH_WITHIN_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -159,16 +170,46 @@ export async function publishToThreads(
   } else {
     if (!content.trim()) throw new Error('Threads needs text, a photo or a video.')
     containerId = await createContainer(threadsUserId, token, { media_type: 'TEXT', text: content })
+    // Publishing a text container the moment it is created can fail with
+    // "cannot be found". Give it a short wait; publishContainer retries anyway.
+    await waitForContainer(containerId, token, Date.now() + TEXT_WAIT_MS).catch(err => {
+      console.warn('[Threads] text container status check failed:', err instanceof Error ? err.message : err)
+    })
   }
 
-  const pubRes = await fetch(`${THREADS_GRAPH}/${threadsUserId}/threads_publish`, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body:    new URLSearchParams({ creation_id: containerId, access_token: token }),
-  })
-  if (!pubRes.ok) throw await metaError(pubRes, 'Threads')
-  const published = await pubRes.json().catch(() => ({}))
-  if (!published.id) throw new Error('Threads accepted the post but returned no id.')
-  console.log(`[Threads] Published ${published.id}`)
-  return String(published.id)
+  const published = await publishContainer(threadsUserId, containerId, token)
+  console.log(`[Threads] Published ${published}`)
+  return published
+}
+
+/**
+ * threads_publish, asked again when the container is not visible yet. Past the
+ * last wait the failure is retryable, so a scheduled post's retry job tries the
+ * platform again instead of leaving it failed.
+ */
+export async function publishContainer(
+  threadsUserId: string,
+  containerId:   string,
+  token:         string,
+  wait:          (ms: number) => Promise<void> = sleep,
+): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    const pubRes = await fetch(`${THREADS_GRAPH}/${threadsUserId}/threads_publish`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body:    new URLSearchParams({ creation_id: containerId, access_token: token }),
+    })
+    if (pubRes.ok) {
+      const published = await pubRes.json().catch(() => ({}))
+      if (!published.id) throw new Error('Threads accepted the post but returned no id.')
+      return String(published.id)
+    }
+    const err = await metaError(pubRes, 'Threads')
+    if (!NOT_READY.test(err.message)) throw err
+    if (attempt >= PUBLISH_RETRY_DELAYS_MS.length) {
+      throw new RetryablePublishError(`${err.message} Threads was not ready yet; SocialMate will try again.`)
+    }
+    console.warn(`[Threads] container ${containerId} not ready, asking again (${attempt + 1})`)
+    await wait(PUBLISH_RETRY_DELAYS_MS[attempt])
+  }
 }
