@@ -79,7 +79,7 @@ export function buildMcpServer(caller: McpCaller): McpServer {
       'The social accounts connected in one SocialMate workspace (your personal one unless workspace_id is given), by platform. ' +
       'Client workspaces have their own accounts.',
     inputSchema: { workspace_id: WORKSPACE },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { title: 'List connected accounts', readOnlyHint: true, openWorldHint: false },
   }, async ({ workspace_id }) => {
     const admin = getSupabaseAdmin()
     const wsId = await workspaceFor(caller.user, workspace_id)
@@ -117,7 +117,7 @@ export function buildMcpServer(caller: McpCaller): McpServer {
       scheduled_at: z.string().describe('When to post: ISO 8601 with offset, e.g. 2026-12-20T14:00:00Z.'),
       workspace_id: WORKSPACE,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: 'Schedule a post', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   }, async ({ content, platforms, scheduled_at, workspace_id }) => {
     const when = scheduledAtProblem(scheduled_at)
     if (when) return fail(when)
@@ -146,7 +146,7 @@ export function buildMcpServer(caller: McpCaller): McpServer {
       workspace_id: WORKSPACE,
       limit: z.number().int().min(1).max(100).optional().describe('How many to return (default 25).'),
     },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { title: 'List scheduled posts', readOnlyHint: true, openWorldHint: false },
   }, async ({ workspace_id, limit }) => {
     const qs = new URLSearchParams({ view: 'queue' })
     if (workspace_id) qs.set('workspaceId', workspace_id)
@@ -160,7 +160,7 @@ export function buildMcpServer(caller: McpCaller): McpServer {
     title: 'Cancel a scheduled post',
     description: 'Stop a scheduled post from going out. It moves back to Drafts in SocialMate, as Cancel does in the Queue.',
     inputSchema: { post_id: z.string().uuid().describe('The post id from list_queue or schedule_post.') },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: 'Cancel a scheduled post', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ post_id }) => {
     const found = await onePost(caller, post_id)
     if (found.error) return fail(found.error)
@@ -177,7 +177,7 @@ export function buildMcpServer(caller: McpCaller): McpServer {
     title: 'Delete a post',
     description: 'Delete a draft or scheduled post you can manage. This cannot be undone.',
     inputSchema: { post_id: z.string().uuid().describe('The post id.') },
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { title: 'Delete a post', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
   }, async ({ post_id }) => {
     const found = await onePost(caller, post_id)
     if (found.error) return fail(found.error)

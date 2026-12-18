@@ -146,3 +146,9 @@ test('queued posts name their workspace, and the tools say accounts are per work
   assert.match(src, /each post names its workspace_id/)
   assert.match(src, /Client workspaces have their own accounts/)
 })
+
+// Dec 18: Claude's directory form asks for annotations.title on every tool.
+test('every tool repeats its title in its annotations', () => {
+  const src = read('lib/mcp/server.ts')
+  assert.equal((src.match(/annotations: \{ title: '/g) || []).length, 5)
+})
