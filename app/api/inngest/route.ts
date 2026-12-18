@@ -33,6 +33,7 @@ import {
 import { newsletterAgent, clientReportAgent, repurposeAgent, captionAgent, trendScoutAgent, inboxAgent } from '@/lib/inngest-agents'
 import { hermesFollowUpCron, hermesAutoDiscoverCron } from '@/lib/inngest-hermes'
 import { stoppedPostingEmails } from '@/lib/inngest-lifecycle'
+import { endProPassRenewals } from '@/lib/inngest-pro-pass'
 import { tokenExpiryWarnings } from '@/lib/inngest-token-expiry'
 import { farEndDeliveryCheck } from '@/lib/inngest-delivery-check'
 import { campaignTopUp } from '@/lib/inngest-campaigns'
@@ -84,6 +85,7 @@ export const { GET, POST, PUT } = serve({
     hermesFollowUpCron,
     hermesAutoDiscoverCron,
     stoppedPostingEmails,
+    endProPassRenewals,
     tokenExpiryWarnings,
     farEndDeliveryCheck,
     campaignTopUp,

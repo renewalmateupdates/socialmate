@@ -17,6 +17,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 18, 2026',
+    version: 'One-month Pro pass',
+    changes: [
+      { type: 'New',      text: 'You can now buy one month of Pro for $8 with no renewal, so there is nothing to cancel. It is under the Pro plan on /pricing.' },
+    ],
+  },
+  {
     date: 'December 17, 2026',
     version: "Gilgamesh's Guide Vol. 15",
     changes: [
