@@ -6,9 +6,10 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { inngest } from '@/lib/inngest'
 import { resolveWorkspacePlan } from '@/lib/plan'
 import { CAMPAIGN_PLATFORMS, PAID_ONLY_PLATFORMS } from '@/lib/campaigns'
-import { WAITING_NOTE, checkAlertPlatforms, validateTemplate } from '@/lib/live-alerts'
+import { WAITING_NOTE, channelUrl, checkAlertPlatforms, isKickChannel, kickBroadcasterId, validateTemplate } from '@/lib/live-alerts'
 import { postLiveAlert, syncChannelSubscription, type LiveAlertRow } from '@/lib/live-alert-run'
 import { channelInfo } from '@/lib/twitch'
+import { kickChannelInfo } from '@/lib/kick'
 import { getSignedInUser } from '@/lib/mfa'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { canPostToX } from '@/lib/x-posting'
@@ -48,12 +49,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const db = getSupabaseAdmin()
 
   if (body.action === 'test') {
-    const info = await channelInfo(alert.twitch_user_id).catch(() => null)
+    const info = await (isKickChannel(alert.twitch_user_id)
+      ? kickChannelInfo(kickBroadcasterId(alert.twitch_user_id))
+      : channelInfo(alert.twitch_user_id)).catch(() => null)
     const res = await postLiveAlert(db, alert, {
       name:  alert.twitch_name,
       title: info?.title ?? '',
       game:  info?.game ?? '',
-      url:   `https://twitch.tv/${alert.twitch_login}`,
+      url:   channelUrl(alert.twitch_user_id, alert.twitch_login),
     }, async items => {
       await inngest.send(items.map(p => ({ name: 'post/scheduled', data: p })))
     }, { streamId: null, test: true })

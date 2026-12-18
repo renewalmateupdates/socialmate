@@ -123,7 +123,7 @@
     },
     {
       "path": "/guides",
-      "lastModified": "2026-11-20"
+      "lastModified": "2026-12-17"
     },
     {
       "path": "/guides/ai-tools-for-creators-2026",
@@ -155,7 +155,7 @@
     },
     {
       "path": "/guides/getting-found-by-ai",
-      "lastModified": null
+      "lastModified": "2026-12-17"
     },
     {
       "path": "/guides/local-business-website",
@@ -167,7 +167,7 @@
     },
     {
       "path": "/guides/reddit-marketing",
-      "lastModified": "2026-12-04"
+      "lastModified": "2026-12-17"
     },
     {
       "path": "/guides/seo-for-beginners",
@@ -202,12 +202,16 @@
       "lastModified": "2026-10-26"
     },
     {
+      "path": "/obs",
+      "lastModified": null
+    },
+    {
       "path": "/press",
       "lastModified": "2026-12-04"
     },
     {
       "path": "/pricing",
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-18"
     },
     {
       "path": "/privacy",

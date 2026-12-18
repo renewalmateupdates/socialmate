@@ -6,7 +6,8 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { accountsPerPlatformFor, resolveWorkspacePlan } from '@/lib/plan'
 import { CAMPAIGN_PLATFORMS, PAID_ONLY_PLATFORMS } from '@/lib/campaigns'
 import { campaignWorkspace } from '@/lib/campaign-access'
-import { WAITING_NOTE, checkAlertPlatforms, normalizeTwitchLogin, validateTemplate } from '@/lib/live-alerts'
+import { DEFAULT_KICK_TEMPLATE, DEFAULT_TEMPLATE, WAITING_NOTE, checkAlertPlatforms, kickChannelKey, normalizeKickSlug, normalizeTwitchLogin, validateTemplate } from '@/lib/live-alerts'
+import { kickConfigured, lookupKickChannel } from '@/lib/kick'
 import { syncChannelSubscription } from '@/lib/live-alert-run'
 import { lookupTwitchUser, twitchConfigured } from '@/lib/twitch'
 import { recordUsage } from '@/lib/usage'
@@ -41,22 +42,27 @@ export async function GET() {
     console.error('[live-alerts] list failed:', error.message)
     return NextResponse.json({ error: 'Could not load your alerts.' }, { status: 500 })
   }
-  return NextResponse.json({ alerts: data ?? [] })
+  // `kick` says whether Kick alerts can be made yet (the app's keys are set).
+  return NextResponse.json({ alerts: data ?? [], kick: kickConfigured() })
 }
 
 export async function POST(req: NextRequest) {
   const user = await currentUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!twitchConfigured()) return NextResponse.json({ error: 'Go-live alerts are not available right now.' }, { status: 503 })
-
   const body = await req.json().catch(() => ({}))
+  const isKick = body.service === 'kick'
+  if (isKick ? !kickConfigured() : !twitchConfigured()) {
+    return NextResponse.json({ error: isKick ? 'Kick alerts are not available yet.' : 'Go-live alerts are not available right now.' }, { status: 503 })
+  }
   const db = getSupabaseAdmin()
 
   const ws = await campaignWorkspace(db, user, body.workspaceId)
   if (!ws.ok) return NextResponse.json({ error: ws.error }, { status: ws.status })
 
-  const login = normalizeTwitchLogin(body.channel)
-  if (!login) return NextResponse.json({ error: 'Type a Twitch channel name, like the part after twitch.tv/.' }, { status: 400 })
+  const login = isKick ? normalizeKickSlug(body.channel) : normalizeTwitchLogin(body.channel)
+  if (!login) {
+    return NextResponse.json({ error: isKick ? 'Type a Kick channel name, like the part after kick.com/.' : 'Type a Twitch channel name, like the part after twitch.tv/.' }, { status: 400 })
+  }
 
   const plan = await resolveWorkspacePlan(db, user.id, ws.workspaceId)
   const { count, error: countErr } = await db.from('live_alerts').select('id', { count: 'exact', head: true }).eq('user_id', user.id)
@@ -81,17 +87,23 @@ export async function POST(req: NextRequest) {
   })
   if (!platformCheck.ok) return NextResponse.json({ error: platformCheck.error }, { status: 400 })
 
-  const template = validateTemplate(body.template)
+  const template = validateTemplate(body.template, isKick ? DEFAULT_KICK_TEMPLATE : DEFAULT_TEMPLATE)
   if (!template.ok) return NextResponse.json({ error: template.error }, { status: 400 })
 
-  let twitchUser
+  // A Kick channel is stored in the same columns with a `kick:` id (lib/kick.ts).
+  let twitchUser: { id: string; login: string; display_name: string } | null
   try {
-    twitchUser = await lookupTwitchUser(login)
+    if (isKick) {
+      const ch = await lookupKickChannel(login)
+      twitchUser = ch ? { id: kickChannelKey(ch.id), login: ch.slug, display_name: ch.name } : null
+    } else {
+      twitchUser = await lookupTwitchUser(login)
+    }
   } catch (err) {
-    console.error('[live-alerts] Twitch lookup failed:', err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: 'Could not reach Twitch. Try again in a minute.' }, { status: 502 })
+    console.error(`[live-alerts] ${isKick ? 'Kick' : 'Twitch'} lookup failed:`, err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: `Could not reach ${isKick ? 'Kick' : 'Twitch'}. Try again in a minute.` }, { status: 502 })
   }
-  if (!twitchUser) return NextResponse.json({ error: `There's no Twitch channel called ${login}.` }, { status: 404 })
+  if (!twitchUser) return NextResponse.json({ error: `There's no ${isKick ? 'Kick' : 'Twitch'} channel called ${login}.` }, { status: 404 })
 
   const { data: row, error: insertErr } = await db.from('live_alerts').insert({
     user_id:        user.id,
@@ -119,6 +131,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: sync.error }, { status: 502 })
   }
 
-  recordUsage(db, user.id, 'live_alert_created', { channel: twitchUser.login, platforms: platformCheck.platforms.join(',') })
+  recordUsage(db, user.id, 'live_alert_created', { channel: twitchUser.login, service: isKick ? 'kick' : 'twitch', platforms: platformCheck.platforms.join(',') })
   return NextResponse.json({ alert: row })
 }

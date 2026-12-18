@@ -7,12 +7,13 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { PAID_ONLY_PLATFORMS } from './campaigns'
-import { WAITING_NOTE, renderAlert, type AlertVars } from './live-alerts'
+import { WAITING_NOTE, isKickChannel, kickBroadcasterId, renderAlert, type AlertVars } from './live-alerts'
 import { postLimitFor, postsUsedThisMonth } from './post-limits'
 import { resolveWorkspacePlan } from './plan'
 import { boosterBalanceOf } from './x-booster'
 import { canPostToX } from './x-posting'
 import { deleteSub, ensureStreamOnlineSub } from './twitch'
+import { deleteKickSub, ensureKickLiveSub } from './kick'
 
 export interface LiveAlertRow {
   id:             string
@@ -104,7 +105,11 @@ export async function syncChannelSubscription(
 
   try {
     if (wanted) {
-      const sub = await ensureStreamOnlineSub(twitchUserId)
+      // Kick confirms a subscription in its answer (no callback), so a Kick
+      // sub counts as enabled straight away.
+      const sub = isKickChannel(twitchUserId)
+        ? { ...(await ensureKickLiveSub(kickBroadcasterId(twitchUserId))), fresh: false, status: 'enabled' }
+        : await ensureStreamOnlineSub(twitchUserId)
       const { error: upErr } = await db.from('live_alerts')
         .update({ eventsub_id: sub.id, updated_at: new Date().toISOString() })
         .eq('twitch_user_id', twitchUserId)
@@ -120,7 +125,7 @@ export async function syncChannelSubscription(
       }
     } else {
       const ids = Array.from(new Set(alerts.map(a => a.eventsub_id).concat(knownSubIds).filter((x): x is string => !!x)))
-      for (const id of ids) await deleteSub(id)
+      for (const id of ids) await (isKickChannel(twitchUserId) ? deleteKickSub(id) : deleteSub(id))
       if (alerts.length) {
         const { error: upErr } = await db.from('live_alerts')
           .update({ eventsub_id: null, updated_at: new Date().toISOString() })
@@ -132,6 +137,6 @@ export async function syncChannelSubscription(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     console.error('[live-alerts] Twitch subscription sync failed:', twitchUserId, message)
-    return { ok: false, error: 'Twitch did not accept the alert right now. Try again in a minute.' }
+    return { ok: false, error: `${isKickChannel(twitchUserId) ? 'Kick' : 'Twitch'} did not accept the alert right now. Try again in a minute.` }
   }
 }
