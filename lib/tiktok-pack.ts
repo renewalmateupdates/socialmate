@@ -126,3 +126,10 @@ export async function givePackVideoBack(db: SupabaseClient, userId: string, labe
     .eq('id', ws.id)
   if (backErr) console.error(`[${label}] could not give the TikTok pack video back:`, backErr.message)
 }
+
+/**
+ * Scheduled TikToks a month for our own accounts (lib/internal-accounts.ts),
+ * which post each brand's clips (Joshua, Dec 17, 2026). TikTok still holds
+ * every account to about 15 posts a day. Customers keep PLAN_TIKTOK_VIDEOS.
+ */
+export const INTERNAL_TIKTOK_VIDEOS = 10_000

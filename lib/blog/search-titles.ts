@@ -19,7 +19,7 @@ export const SEARCH_TITLES: Record<string, { title: string; description: string 
   },
   'agorapulse-alternative': {
     title: 'Agorapulse Alternatives From $0 a Month (2026)',
-    description: 'Agorapulse alternatives at every price, including free. SocialMate schedules 250 posts a month free and Pro is $8, with no per-seat charge up to 5 seats.',
+    description: 'Agorapulse alternatives at every price, including free. Free covers 250 posts a month, and the $8 Pro plan includes 5 seats.',
   },
   'later-alternative-social-media': {
     title: 'Later Alternatives With a Real Free Plan (2026)',

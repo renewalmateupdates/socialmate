@@ -242,3 +242,14 @@ test('every typed "N a day and M a month" matches the real limits', () => {
     }
   }
 })
+
+test('our own accounts get the higher YouTube and TikTok limits, customers do not', async () => {
+  const { readFileSync } = await import('node:fs')
+  const limits = readFileSync('lib/youtube-limits.ts', 'utf8')
+  assert.match(limits, /INTERNAL_YOUTUBE_UPLOADS_PER_DAY = 10\b/)
+  assert.match(limits, /youtubeSpans\(await ownerIsInternal\(db, ownerId\)\)/)
+  assert.doesNotMatch(limits, /\bSPANS\b/)
+  for (const route of ['app/api/tiktok/post/route.ts', 'app/api/tiktok/pack/route.ts']) {
+    assert.match(readFileSync(route, 'utf8'), /isInternalEmail\(user\.email\) \? INTERNAL_TIKTOK_VIDEOS/, route)
+  }
+})

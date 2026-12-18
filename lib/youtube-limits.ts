@@ -19,6 +19,14 @@ export const YOUTUBE_UPLOADS_PER_DAY = 3
 export const YOUTUBE_UPLOADS_PER_MONTH = 30
 export const YOUTUBE_UPLOAD_EVENT = 'youtube_upload'
 
+/**
+ * Our own accounts (lib/internal-accounts.ts) post each brand's clips (Joshua,
+ * Dec 17, 2026): 10 a day leaves about 90 of the app's 100 for everyone else.
+ * Customers keep the limits above, and nothing public names these.
+ */
+export const INTERNAL_YOUTUBE_UPLOADS_PER_DAY = 10
+export const INTERNAL_YOUTUBE_UPLOADS_PER_MONTH = 300
+
 export const YOUTUBE_LIMIT_NOTE =
   `SocialMate sends up to ${YOUTUBE_UPLOADS_PER_DAY} videos a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month to YouTube per account, ` +
   `up to 50 MB each. These are our limits, not YouTube's.`
@@ -55,14 +63,31 @@ export function youtubeMonthWindow(at: Date): Window {
   return { start: pacificMidnight(year, month, 1), end: pacificMidnight(year, month + 1, 1) }
 }
 
-const SPANS: { span: Span; window: (at: Date) => Window; limit: number }[] = [
-  { span: 'day', window: youtubeDayWindow, limit: YOUTUBE_UPLOADS_PER_DAY },
-  { span: 'month', window: youtubeMonthWindow, limit: YOUTUBE_UPLOADS_PER_MONTH },
-]
+type SpanRule = { span: Span; window: (at: Date) => Window; limit: number }
+
+export function youtubeSpans(internal: boolean): SpanRule[] {
+  return [
+    { span: 'day', window: youtubeDayWindow, limit: internal ? INTERNAL_YOUTUBE_UPLOADS_PER_DAY : YOUTUBE_UPLOADS_PER_DAY },
+    { span: 'month', window: youtubeMonthWindow, limit: internal ? INTERNAL_YOUTUBE_UPLOADS_PER_MONTH : YOUTUBE_UPLOADS_PER_MONTH },
+  ]
+}
+
+/** Whether the owner is one of ours. A failed lookup means the customer limits. */
+async function ownerIsInternal(db: SupabaseClient, ownerId: string): Promise<boolean> {
+  try {
+    // Loaded here, not at the top, so scripts that read the limits can load
+    // this file without the app's path aliases.
+    const { isInternalEmail } = await import('@/lib/internal-accounts')
+    const { data, error } = await db.auth.admin.getUserById(ownerId)
+    if (error) console.warn('[youtube-limits] owner lookup failed:', error.message)
+    return isInternalEmail(data?.user?.email)
+  } catch {
+    return false
+  }
+}
 
 /** What someone reads when a limit stops an upload, or stops one being planned. */
-export function youtubeLimitMessage(span: Span, when: 'upload' | 'plan'): string {
-  const limit = span === 'day' ? YOUTUBE_UPLOADS_PER_DAY : YOUTUBE_UPLOADS_PER_MONTH
+export function youtubeLimitMessage(span: Span, when: 'upload' | 'plan', limit = span === 'day' ? YOUTUBE_UPLOADS_PER_DAY : YOUTUBE_UPLOADS_PER_MONTH): string {
   if (when === 'upload') {
     const retry = span === 'day' ? 'after midnight Pacific time' : 'next month'
     return `You've used your ${limit} YouTube uploads for this ${span} (SocialMate's limit, not YouTube's). Press Retry on the post ${retry}.`
@@ -101,7 +126,7 @@ export async function reserveYouTubeUpload(db: SupabaseClient, ownerId: string):
     if (deleteError) console.warn('[youtube-limits] could not hand the upload back:', deleteError.message)
   }
 
-  for (const { span, window, limit } of SPANS) {
+  for (const { span, window, limit } of youtubeSpans(await ownerIsInternal(db, ownerId))) {
     const { start, end } = window(new Date(mine.created_at))
     const { data: first, error: readError } = await db
       .from('usage_events')
@@ -119,7 +144,7 @@ export async function reserveYouTubeUpload(db: SupabaseClient, ownerId: string):
     }
     if (!first.some(row => row.id === mine.id)) {
       await release()
-      throw new Error(youtubeLimitMessage(span, 'upload'))
+      throw new Error(youtubeLimitMessage(span, 'upload', limit))
     }
   }
 
@@ -141,7 +166,7 @@ export async function youtubePlanProblem(db: SupabaseClient, ownerId: string, at
   }
   const workspaceIds = (spaces ?? []).map(w => w.id as string)
 
-  for (const { span, window, limit } of SPANS) {
+  for (const { span, window, limit } of youtubeSpans(await ownerIsInternal(db, ownerId))) {
     const { start, end } = window(at)
     const [sent, planned] = await Promise.all([
       db.from('usage_events')
@@ -164,7 +189,7 @@ export async function youtubePlanProblem(db: SupabaseClient, ownerId: string, at
       console.warn('[youtube-limits] count failed:', sent.error?.message ?? planned.error?.message)
       continue
     }
-    if ((sent.count ?? 0) + (planned.count ?? 0) >= limit) return youtubeLimitMessage(span, 'plan')
+    if ((sent.count ?? 0) + (planned.count ?? 0) >= limit) return youtubeLimitMessage(span, 'plan', limit)
   }
   return null
 }
