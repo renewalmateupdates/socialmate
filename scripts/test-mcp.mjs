@@ -128,3 +128,12 @@ test('the metadata is served where clients look', () => {
   const src = read('app/.well-known/oauth-protected-resource/[[...path]]/route.ts')
   assert.match(src, /protectedResourceMetadata\(/)
 })
+
+// Dec 18: the page passed supabase.auth, so getSignedInUser read
+// supabase.auth.auth.getUser() and threw; the page sat on "Checking the
+// request" and nobody could connect.
+test('the consent page hands getSignedInUser the client, not its auth', () => {
+  const src = read('app/oauth/consent/page.tsx')
+  assert.match(src, /getSignedInUser\(supabase\)/)
+  assert.doesNotMatch(src, /getSignedInUser\(supabase\.auth/)
+})
