@@ -156,7 +156,7 @@ test('a tagline excerpt carries on into the opening of the post in the meta desc
 
 test('blog cards and the feed keep the excerpt as written; only the page\'s metadata uses the longer description', () => {
   const page = read('app/blog/[slug]/page.tsx')
-  assert.equal((page.match(/describeForSearch\(post\)/g) ?? []).length, 4, 'metadata, Open Graph, Twitter and the Article schema')
+  assert.equal((page.match(/describeForSearch\(post\)/g) ?? []).length, 2, 'metadata (unless lib/blog/search-titles.ts names the post) and the Article schema')
   assert.match(page, /excerpt:  db\.excerpt \|\| describePost\(db\)/)
   assert.match(read('app/blog/(index)/page.tsx'), /describePost\(d\)/)
   assert.match(read('app/blog/feed.xml/route.ts'), /describePost\(/)

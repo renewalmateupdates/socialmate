@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Vista Social (2026) — Full Comparison',
+  title: 'Vista Social Alternative With a Free Plan (Pro $8/mo)',
   description: "Vista Social starts at $39/month with no permanent free plan. SocialMate is free forever with TikTok included, plus Discord, Telegram, and Mastodon that Vista Social doesn't support.",
   openGraph: {
     title: 'SocialMate vs Vista Social (2026)',

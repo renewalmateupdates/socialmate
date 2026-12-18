@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Later Free Plan (2026) — Full Comparison',
+  title: 'Later Free Plan vs SocialMate: 5 Posts vs 250 a Month',
   description: "Later's free plan limits you to 1 social set and 5 posts/month. SocialMate's free plan covers 7 platforms (X needs Pro) with 50 AI credits and no social set limit.",
   openGraph: {
     title:       'SocialMate vs Later Free Plan (2026)',
