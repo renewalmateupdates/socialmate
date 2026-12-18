@@ -990,6 +990,20 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
+**Dec 18: a remote MCP server (schedule from Claude or ChatGPT).**
+`/api/mcp` (streamable HTTP, stateless; `lib/mcp/`), tools
+`list_connected_accounts`, `schedule_post`, `list_queue`,
+`cancel_scheduled_post`, `delete_post`. Each tool calls the app's own route
+(`/api/posts/create`, `/api/workspaces/posts`) with the caller's token as a
+bearer (`lib/request-supabase.ts`), so every plan, length, X and YouTube rule
+applies. Auth is Supabase's OAuth 2.1 server (consent page `/oauth/consent`,
+metadata at `/.well-known/oauth-protected-resource/api/mcp`); only tokens with
+a `client_id` claim are taken. 20 calls a minute per instance and 120 an hour
+per account (`usage_events` `mcp_call`). **Not live until Joshua turns on the
+OAuth server and dynamic registration in Supabase** (`docs/MCP_LISTING.md`,
+which also holds the directory drafts; nothing submitted). Walked locally with
+MCP Inspector (dev-only `MCP_DEV_SESSION_TOKENS=1`). `scripts/test-mcp.mjs`.
+
 **Pick up here (updated Dec 16, 2026).** #786 through #980 are merged, and no
 branch holds unmerged work.
 

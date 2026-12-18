@@ -18,6 +18,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: 'December 18, 2026',
+    version: 'Schedule from Claude or ChatGPT',
+    changes: [
+      { type: 'New',      text: 'You can schedule posts from Claude or ChatGPT: add SocialMate as a connector, sign in, and ask. It lists your accounts, schedules text posts and manages your queue within your plan. How to connect it is at /mcp.' },
+    ],
+  },
+  {
+    date: 'December 18, 2026',
     version: 'One-month Pro pass',
     changes: [
       { type: 'New',      text: 'You can now buy one month of Pro for $8 with no renewal, so there is nothing to cancel. It is under the Pro plan on /pricing.' },

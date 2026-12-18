@@ -144,6 +144,7 @@ function pagesSection(): string[] {
     ['/tiktok', 'TikTok scheduling', 'how TikTok posting works in SocialMate, including Video Studio, which posts one upload to TikTok and YouTube Shorts'],
     ['/soma', 'SOMA', 'the AI system that drafts a week of posts from your own document'],
     ['/integrations', 'Integrations', 'platforms and services SocialMate connects to'],
+    ['/mcp', 'MCP server', 'schedule posts from Claude or ChatGPT: the remote MCP server at /api/mcp, its tools and how to connect it'],
     ['/about', 'About', 'who builds SocialMate and why'],
     ['/story', 'Our story', 'how SocialMate started'],
     ['/affiliates', 'Affiliate program', `${AFFILIATE.recurringPercent}% recurring commission`],

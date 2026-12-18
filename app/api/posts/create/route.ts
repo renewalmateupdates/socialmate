@@ -5,8 +5,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 import { NextRequest, NextResponse, after } from 'next/server'
 import { dispatchWebhook } from '@/lib/webhooks'
-import { cookies } from 'next/headers'
-import { createServerClient } from '@supabase/ssr'
+import { supabaseForRequest } from '@/lib/request-supabase'
 import { createClient } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { publishToAll } from '@/lib/publish'
@@ -33,25 +32,12 @@ import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-post
 
 
 export async function POST(request: NextRequest) {
-  const cookieStore = await cookies()
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          )
-        },
-      },
-    }
-  )
+  // Cookies from the browser, or a bearer token from the MCP server
+  // (lib/request-supabase.ts). Every check below runs the same either way.
+  const { supabase, bearer } = await supabaseForRequest(request)
 
   try {
-    const { data: { user } } = await getSignedInUser(supabase)
+    const { data: { user } } = await getSignedInUser(supabase, bearer)
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body = await request.json()
