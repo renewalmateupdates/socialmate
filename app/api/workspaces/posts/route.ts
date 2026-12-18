@@ -1,7 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
-import { createServerClient } from '@supabase/ssr'
+import { supabaseForRequest } from '@/lib/request-supabase'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { canManagePost, managesTeamPosts, realWorkspaceId, resolveWorkspaceAccess, type TeamRole } from '@/lib/team-workspaces'
@@ -23,14 +22,11 @@ import { getSignedInUser } from '@/lib/mfa'
  * Writes go through canManagePost: the author, or the workspace owner/admin.
  */
 
-async function currentUser(): Promise<User | null> {
-  const cookieStore = await cookies()
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll() } },
-  )
-  const { data: { user } } = await getSignedInUser(supabase)
+// Cookies from the browser, or a bearer token from the MCP server
+// (lib/request-supabase.ts).
+async function currentUser(request: Request): Promise<User | null> {
+  const { supabase, bearer } = await supabaseForRequest(request)
+  const { data: { user } } = await getSignedInUser(supabase, bearer)
   return user
 }
 
@@ -65,7 +61,7 @@ async function scopeFor(admin: SupabaseClient, user: User, requested: string | n
 }
 
 export async function GET(request: NextRequest) {
-  const user = await currentUser()
+  const user = await currentUser(request)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const admin = getSupabaseAdmin()
@@ -154,7 +150,7 @@ function idsFrom(body: unknown): string[] {
 }
 
 export async function PATCH(request: NextRequest) {
-  const user = await currentUser()
+  const user = await currentUser(request)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const body = await request.json().catch(() => null)
   const ids = idsFrom(body)
@@ -188,7 +184,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const user = await currentUser()
+  const user = await currentUser(request)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const ids = idsFrom(await request.json().catch(() => null))
   if (!ids.length) return NextResponse.json({ error: 'ids are required' }, { status: 400 })

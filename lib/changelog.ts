@@ -18,6 +18,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: 'December 18, 2026',
+    version: 'Schedule from Claude or ChatGPT',
+    changes: [
+      { type: 'New',      text: 'You can schedule posts from Claude or ChatGPT: add SocialMate as a connector, sign in, and ask. It lists your accounts, schedules text posts and manages your queue within your plan. How to connect it is at /mcp.' },
+    ],
+  },
+  {
+    date: 'December 18, 2026',
     version: 'One-month Pro pass, and SocialMate in OBS',
     changes: [
       { type: 'New',      text: 'Streamers can add SocialMate to OBS Studio as a dock and post their go-live everywhere without leaving OBS. Setup takes a minute at /obs.' },

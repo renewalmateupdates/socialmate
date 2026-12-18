@@ -399,7 +399,8 @@ export default function AdminFunnelPage() {
                     Composer steps ({NEW_EVENTS.join(', ')}) are recorded from {NEW_EVENTS_SINCE} onward, and
                     Video Studio steps ({TIKTOK_EVENTS.join(', ')}) from {TIKTOK_EVENTS_SINCE}, and the
                     onboarding starter save ({STARTER_EVENTS.join(', ')}) from {STARTER_EVENTS_SINCE}, and
-                    free tool posts ({TOOL_EVENTS.join(', ')}) from {TOOL_EVENTS_SINCE}.
+                    free tool posts ({TOOL_EVENTS.join(', ')}) from {TOOL_EVENTS_SINCE}, and the
+                    Claude/ChatGPT connector ({MCP_EVENTS.join(', ')}) from {MCP_EVENTS_SINCE}.
                     Anything earlier was not measured, so read a missing number there as unknown, not zero.
                   </p>
                 </Panel>
@@ -434,10 +435,16 @@ const STARTER_EVENTS_SINCE = 'Nov 3, 2026'
 const TOOL_EVENTS = ['tool_draft_saved', 'tool_draft_used']
 const TOOL_EVENTS_SINCE = 'Nov 4, 2026'
 
+// The MCP connector (Claude, ChatGPT): saw the consent screen, approved, denied.
+// Each tool call after that is a usage_events row (mcp_call, with client_id).
+const MCP_EVENTS = ['mcp_consent_viewed', 'mcp_connected', 'mcp_denied']
+const MCP_EVENTS_SINCE = 'Dec 18, 2026'
+
 // The day each later step started being recorded.
 const RECORDED_FROM: Record<string, string> = Object.fromEntries([
   ...NEW_EVENTS.map(e => [e, NEW_EVENTS_SINCE]),
   ...TIKTOK_EVENTS.map(e => [e, TIKTOK_EVENTS_SINCE]),
   ...STARTER_EVENTS.map(e => [e, STARTER_EVENTS_SINCE]),
   ...TOOL_EVENTS.map(e => [e, TOOL_EVENTS_SINCE]),
+  ...MCP_EVENTS.map(e => [e, MCP_EVENTS_SINCE]),
 ])

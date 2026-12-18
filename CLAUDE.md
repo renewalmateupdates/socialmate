@@ -1004,6 +1004,23 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   platforms, coming up, link to alerts). `/obs` is the public setup page.
 - `scripts/test-kick-alerts.mjs`.
 
+**Dec 18: a remote MCP server (schedule from Claude or ChatGPT).**
+`/api/mcp` (streamable HTTP, stateless; `lib/mcp/`), tools
+`list_connected_accounts`, `schedule_post`, `list_queue`,
+`cancel_scheduled_post`, `delete_post`. Each tool calls the app's own route
+(`/api/posts/create`, `/api/workspaces/posts`) with the caller's token as a
+bearer (`lib/request-supabase.ts`), so every plan, length, X and YouTube rule
+applies. Auth is Supabase's OAuth 2.1 server (consent page `/oauth/consent`,
+metadata at `/.well-known/oauth-protected-resource/api/mcp`); only tokens with
+a `client_id` claim are taken. 20 calls a minute per instance and 120 an hour
+per account (`usage_events` `mcp_call`). Directory drafts in `docs/MCP_LISTING.md` (nothing submitted). Walked locally with
+MCP Inspector (dev-only `MCP_DEV_SESSION_TOKENS=1`). `scripts/test-mcp.mjs`.
+Tracking: the consent page records `mcp_consent_viewed`, `mcp_connected` and
+`mcp_denied` with the app's name (on `/admin/funnel`); a new account that came
+through it has `/oauth/consent` as its landing page; tool calls are
+`usage_events` `mcp_call` rows with `client_id`. Supabase's OAuth server and
+dynamic registration were turned on Dec 18 (Joshua's yes).
+
 **Pick up here (updated Dec 16, 2026).** #786 through #980 are merged, and no
 branch holds unmerged work.
 
