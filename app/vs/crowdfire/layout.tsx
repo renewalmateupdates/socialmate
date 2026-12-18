@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Crowdfire (2026) — Full Comparison',
-  description: 'Crowdfire free plan allows only 1 social account and 10 scheduled posts per month. Plus plan is $7.48/month and still very limited. No Discord/Telegram/Mastodon support. SocialMate is free forever.',
+  title: 'Crowdfire Alternative: 250 Free Posts a Month, TikTok Too',
+  description: "Crowdfire's free plan allows 1 account and 10 scheduled posts a month. SocialMate is free for 250 posts a month, with TikTok, Discord, Telegram and Mastodon.",
   openGraph: {
     title:       'SocialMate vs Crowdfire (2026)',
     description: 'Crowdfire free plan caps at 10 posts/month across 1 account. SocialMate is free forever with 250 posts a month, 7 platforms (X needs Pro), and 15+ AI tools.',

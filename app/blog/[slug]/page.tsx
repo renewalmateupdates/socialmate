@@ -1,3 +1,4 @@
+import { searchTitleFor } from '@/lib/blog/search-titles'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Fragment } from 'react'
@@ -262,21 +263,24 @@ export async function generateMetadata(
     return { title: 'SocialMate Blog', robots: { index: false, follow: true } }
   }
   const published = postPublishedISO(post)
+  const search = searchTitleFor(slug)
+  const searchTitle = search?.title ?? post.title
+  const searchDescription = search?.description ?? describeForSearch(post)
   return {
-    title: `${post.title} — SocialMate Blog`,
-    description: describeForSearch(post),
+    title: searchTitle,
+    description: searchDescription,
     openGraph: {
       type:        'article',
-      title:       post.title,
-      description: describeForSearch(post),
+      title:       searchTitle,
+      description: searchDescription,
       url:         `https://socialmate.studio/blog/${slug}`,
       images:      [{ url: '/og-image.png', width: 1270, height: 760, alt: post.title }],
       ...(published ? { publishedTime: published } : {}),
     },
     twitter: {
       card:        'summary_large_image',
-      title:       post.title,
-      description: describeForSearch(post),
+      title:       searchTitle,
+      description: searchDescription,
       images:      ['/og-image.png'],
     },
     alternates: {
