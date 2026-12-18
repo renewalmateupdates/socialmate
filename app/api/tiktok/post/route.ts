@@ -1,4 +1,6 @@
 export const dynamic = 'force-dynamic'
+import { isInternalEmail } from '@/lib/internal-accounts'
+import { INTERNAL_TIKTOK_VIDEOS } from '@/lib/tiktok-pack'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
@@ -111,7 +113,9 @@ export async function POST(request: NextRequest) {
   // read, so a workspace-specific plan override isn't silently ignored the way
   // workspaces.plan was for the first paying customer (see lib/plan.ts).
   const plan  = await resolveWorkspacePlan(getSupabaseAdmin(), user.id, workspace_id || null)
-  const quota = PLAN_TIKTOK_VIDEOS[plan] ?? PLAN_TIKTOK_VIDEOS.free
+  // Our own accounts post each brand's clips (Joshua, Dec 17, 2026). TikTok
+  // still holds every account to about 15 posts a day.
+  const quota = isInternalEmail(user.email) ? INTERNAL_TIKTOK_VIDEOS : (PLAN_TIKTOK_VIDEOS[plan] ?? PLAN_TIKTOK_VIDEOS.free)
 
   const { data: ws, error: wsErr } = await getSupabaseAdmin()
     .from('workspaces')

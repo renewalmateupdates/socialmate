@@ -1,4 +1,6 @@
 export const dynamic = 'force-dynamic'
+import { isInternalEmail } from '@/lib/internal-accounts'
+import { INTERNAL_TIKTOK_VIDEOS } from '@/lib/tiktok-pack'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
@@ -33,7 +35,7 @@ export async function GET() {
 
   const db      = getSupabaseAdmin()
   const plan    = await resolveWorkspacePlan(db, user.id, null)
-  const monthly = PLAN_TIKTOK_VIDEOS[plan] ?? PLAN_TIKTOK_VIDEOS.free
+  const monthly = isInternalEmail(user.email) ? INTERNAL_TIKTOK_VIDEOS : (PLAN_TIKTOK_VIDEOS[plan] ?? PLAN_TIKTOK_VIDEOS.free)
 
   const { data: ws, error } = await db
     .from('workspaces')
