@@ -13,6 +13,7 @@ import DashboardWidgets from '@/components/DashboardWidgets'
 import WelcomeOfferBanner from '@/components/WelcomeOfferBanner'
 import BlackFridayBanner from '@/components/BlackFridayBanner'
 import AndroidBetaNote from '@/components/AndroidBetaNote'
+import ProPassConfirm from '@/components/ProPassConfirm'
 import WhatsNewBanner from '@/components/WhatsNewBanner'
 import PlatformIcon from '@/components/landing/PlatformIcon'
 import { useWorkspace, PLAN_CONFIG, isOwnWorkspace } from '@/contexts/WorkspaceContext'
@@ -630,6 +631,7 @@ function DashboardInner() {
           )}
 
           <WhatsNewBanner />
+          <ProPassConfirm />
           <AndroidBetaNote from="dashboard" />
 
           {user && plan === 'free' && (

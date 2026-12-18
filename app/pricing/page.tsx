@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { PRO_PASS } from '@/lib/pro-pass'
 import { useRouter } from 'next/navigation'
 import PublicLayout from '@/components/PublicLayout'
 import { useI18n } from '@/contexts/I18nContext'
@@ -237,6 +238,10 @@ const WHITE_LABEL_TIERS = [
 
 const FAQ = [
   {
+    q: 'Can I get Pro for just one month?',
+    a: `Yes. The ${PRO_PASS.days}-day Pro pass is $${PRO_PASS.price} once and does not renew, so there is nothing to cancel. It suits one campaign or a launch. When it ends you go back to Free, and your posts and accounts stay.`,
+  },
+  {
     q: 'How is the Free plan this generous?',
     a: "We built SocialMate lean from the start. By controlling AI costs through a credit system and keeping infrastructure efficient, we can offer genuinely powerful tools for free without burning out.",
   },
@@ -446,6 +451,26 @@ export default function Pricing() {
       }
     } catch {
       console.error('Checkout failed')
+    } finally {
+      setLoading(null)
+    }
+  }
+
+  // One month of Pro, no renewal (lib/pro-pass.ts).
+  const handlePassCheckout = async () => {
+    track('checkout_started', { plan: 'Pro pass' })
+    setLoading('Pro pass')
+    try {
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ pass: true }),
+      })
+      const data = await res.json()
+      if (data.url) window.location.href = data.url
+      else if (data.error === 'Unauthorized') router.push(`/login?redirect=${encodeURIComponent('/pricing')}`)
+      else if (data.error) alert(data.error)
+    } catch {
+      console.error('Pass checkout failed')
     } finally {
       setLoading(null)
     }
@@ -720,6 +745,12 @@ export default function Pricing() {
                       {plan.cta}
                     </Link>
                   ) : null}
+                  {plan.name === 'Pro' && (
+                    <button onClick={handlePassCheckout} disabled={loading === 'Pro pass'}
+                      className="mt-3 w-full text-center text-xs font-semibold text-ink-muted underline underline-offset-2 hover:text-ink-body disabled:opacity-60">
+                      {loading === 'Pro pass' ? 'Loading...' : `Just need a month? Get a ${PRO_PASS.days}-day pass, $${PRO_PASS.price}, no renewal`}
+                    </button>
+                  )}
                 </div>
               </div>
                 }

@@ -166,6 +166,12 @@ capped, the caps are above, and four blog posts had to be corrected in August fo
 claiming otherwise. Enterprise seats are the single exception.
 
 **Add-ons:**
+- One-month Pro pass (Dec 18, 2026): $8 once, 30 days of Pro, no renewal
+  (`lib/pro-pass.ts`). It is a Pro Monthly subscription marked
+  `metadata.pass = month`; `/api/stripe/pass-confirm` (dashboard) and the
+  daily `end-pro-pass-renewals` job turn renewal off. The webhook is
+  unchanged: Pro ends on `customer.subscription.deleted`. Not for accounts
+  already on a paid plan; no codes.
 - White Label Basic: $20/mo (custom logo/colors/branding)
 - White Label Pro: $40/mo (everything + custom domain)
 - Credit packs: $1.99 (100cr) / $4.99 (300cr) / $9.99 (750cr) / $19.99 (2,000cr)

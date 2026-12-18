@@ -4,11 +4,14 @@ import { stripe } from '@/lib/stripe'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
-import { FINAL_SALE_CHECKOUT_TEXT } from '@/lib/refund-policy'
+import { FINAL_SALE_CHECKOUT_TEXT, ALL_SALES_FINAL } from '@/lib/refund-policy'
 import { recordCodeReferral } from '@/lib/partner-commission'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { paidWithCode, schoolEmailProblem, worksAtCheckout } from '@/lib/coupon-redemption'
 import { getSignedInUser } from '@/lib/mfa'
+import { PRO_PASS, PRO_PASS_CHECKOUT_TEXT } from '@/lib/pro-pass'
+import { normalizePlan } from '@/lib/plan'
+import { STRIPE_PLAN_PRICE_IDS } from '@/lib/site-facts'
 
 function getSupabaseAdmin() {
   return createClient(
@@ -28,7 +31,21 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { priceId, fromOnboarding, coupon_code, returnStep, workspaceId } = await req.json()
+  const body = await req.json()
+  const { fromOnboarding, returnStep, workspaceId } = body
+  // The one-month pass is the Pro Monthly price, marked so renewal is turned
+  // off once it's paid (lib/pro-pass.ts). No codes on a pass.
+  const isPass = body.pass === true
+  const priceId: string = isPass ? (STRIPE_PLAN_PRICE_IDS.proMonthly) : body.priceId
+  const coupon_code = isPass ? undefined : body.coupon_code
+
+  if (isPass) {
+    const { data: s, error: sErr } = await getSupabaseAdmin().from('user_settings').select('plan').eq('user_id', user.id).maybeSingle()
+    if (sErr) console.warn('[Checkout] pass plan lookup failed:', sErr.message)
+    if (normalizePlan((s?.plan as string) ?? null) !== 'free') {
+      return NextResponse.json({ error: 'You already have a paid plan, so a pass would only overlap it.' }, { status: 400 })
+    }
+  }
 
   // workspaceId reaches Stripe metadata and the webhook later trusts it
   // outright to flip workspace-level entitlements (SOMA Autopilot/Full Send)
@@ -51,9 +68,11 @@ export async function POST(req: NextRequest) {
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
 
-  const successUrl = fromOnboarding
-    ? `${appUrl}/onboarding?upgraded=true&step=${returnStep ?? 3}`
-    : `${appUrl}/dashboard?upgraded=true`
+  const successUrl = isPass
+    ? `${appUrl}/dashboard?upgraded=true&pass_session={CHECKOUT_SESSION_ID}`
+    : fromOnboarding
+      ? `${appUrl}/onboarding?upgraded=true&step=${returnStep ?? 3}`
+      : `${appUrl}/dashboard?upgraded=true`
 
   // ── Coupon validation ────────────────────────────────────────────────────
   let couponRecord: {
@@ -116,6 +135,7 @@ export async function POST(req: NextRequest) {
   // ── Build Stripe session params ──────────────────────────────────────────
   const metadata: Record<string, string> = {
     user_id: user.id,
+    ...(isPass ? { [PRO_PASS.metaKey]: PRO_PASS.metaValue } : {}),
     ...(verifiedWorkspaceId ? { workspace_id: verifiedWorkspaceId } : {}),
     ...(couponRecord ? {
       coupon_code:  couponRecord.code,
@@ -142,7 +162,7 @@ export async function POST(req: NextRequest) {
     metadata,
     automatic_tax: { enabled: true },
     // allow_promotion_codes only when no coupon applied (can't combine with discounts[])
-    ...(discounts ? { discounts } : { allow_promotion_codes: true }),
+    ...(discounts ? { discounts } : isPass ? {} : { allow_promotion_codes: true }),
     // Checkout Session metadata does not carry over to the Subscription object
     // Stripe creates from it — copying it into subscription_data.metadata too
     // means customer.subscription.updated/deleted (which only ever see the
@@ -152,7 +172,9 @@ export async function POST(req: NextRequest) {
       metadata,
       ...(trialDays ? { trial_period_days: trialDays } : {}),
     },
-    custom_text: FINAL_SALE_CHECKOUT_TEXT,
+    custom_text: isPass
+      ? { submit: { message: `${PRO_PASS_CHECKOUT_TEXT} ${ALL_SALES_FINAL}` } }
+      : FINAL_SALE_CHECKOUT_TEXT,
     success_url: successUrl,
     cancel_url: fromOnboarding ? `${appUrl}/onboarding?step=2` : `${appUrl}/pricing`,
   })
