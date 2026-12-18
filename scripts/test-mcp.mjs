@@ -91,7 +91,7 @@ test('accounts never show a token', () => {
 test('queued posts are trimmed', () => {
   const p = core.publicPost({ id: 'p', status: 'scheduled', scheduled_at: 't', platforms: ['x'], content: 'a'.repeat(400), access: 'no' })
   assert.equal(p.content.length, 280)
-  assert.deepEqual(Object.keys(p).sort(), ['can_manage', 'content', 'id', 'platforms', 'scheduled_at', 'status'])
+  assert.deepEqual(Object.keys(p).sort(), ['can_manage', 'content', 'id', 'platforms', 'scheduled_at', 'status', 'workspace_id'])
 })
 
 test('tools call the app routes, not copies of them', () => {
@@ -136,4 +136,13 @@ test('the consent page hands getSignedInUser the client, not its auth', () => {
   const src = read('app/oauth/consent/page.tsx')
   assert.match(src, /getSignedInUser\(supabase\)/)
   assert.doesNotMatch(src, /getSignedInUser\(supabase\.auth/)
+})
+
+// Dec 18: list_queue spans client workspaces while list_connected_accounts
+// reads one, so Claude called Mastodon missing for client-workspace posts.
+test('queued posts name their workspace, and the tools say accounts are per workspace', () => {
+  assert.match(read('lib/mcp/core.ts'), /workspace_id: typeof row\.workspace_id === 'string'/)
+  const src = read('lib/mcp/server.ts')
+  assert.match(src, /each post names its workspace_id/)
+  assert.match(src, /Client workspaces have their own accounts/)
 })
