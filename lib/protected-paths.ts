@@ -13,6 +13,7 @@ export const PROTECTED_PATHS = [
   '/compose',
   '/campaigns',
   '/live-alerts',
+  '/dock',
   '/calendar',
   '/queue',
   '/drafts',

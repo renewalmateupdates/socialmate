@@ -990,6 +990,20 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
+**Dec 18: Kick go-live alerts and the OBS dock.**
+- Kick alerts share `live_alerts` with Twitch: a Kick channel's id is stored
+  as `kick:<broadcaster_user_id>` in `twitch_user_id` (slug in
+  `twitch_login`), so no SQL. `lib/kick.ts` (app token, channel lookup,
+  `livestream.status.updated` subscriptions, RSA webhook check),
+  `app/api/kick/webhook`. Off until `KICK_CLIENT_ID` and
+  `KICK_CLIENT_SECRET` are set in Vercel; the Kick app (kick.com/settings/
+  developer, needs 2FA) must have webhooks on with the URL
+  `https://socialmate.studio/api/kick/webhook`. The alerts page shows the
+  Twitch/Kick switch only once those keys exist.
+- `/dock`: SocialMate as an OBS custom browser dock (post now to text
+  platforms, coming up, link to alerts). `/obs` is the public setup page.
+- `scripts/test-kick-alerts.mjs`.
+
 **Pick up here (updated Dec 16, 2026).** #786 through #980 are merged, and no
 branch holds unmerged work.
 
