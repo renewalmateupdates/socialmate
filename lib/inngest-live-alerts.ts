@@ -3,8 +3,11 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { COOLDOWN_MINUTES, shouldAlert } from '@/lib/live-alerts'
 import { postLiveAlert, type LiveAlertRow } from '@/lib/live-alert-run'
 import { channelInfo } from '@/lib/twitch'
+import { kickChannelInfo } from '@/lib/kick'
+import { channelUrl, isKickChannel, kickBroadcasterId } from '@/lib/live-alerts'
 
-// A Twitch channel went live (sent by app/api/twitch/eventsub): post every
+// A Twitch or Kick channel went live (sent by app/api/twitch/eventsub or
+// app/api/kick/webhook; a Kick id carries the `kick:` prefix): post every
 // alert that follows it.
 //
 // Each alert is claimed before it posts: the row is only updated if this
@@ -30,7 +33,8 @@ export const liveAlertFire = inngest.createFunction(
     })
     if (!alerts.length) return { posted: 0, reason: 'no alerts follow this channel' }
 
-    const info = await step.run('channel-info', async () => channelInfo(broadcasterId))
+    const info = await step.run('channel-info', async () =>
+      isKickChannel(broadcasterId) ? kickChannelInfo(kickBroadcasterId(broadcasterId)) : channelInfo(broadcasterId))
 
     let posted = 0
     for (const alert of alerts) {
@@ -53,7 +57,7 @@ export const liveAlertFire = inngest.createFunction(
           name:  alert.twitch_name || name || login,
           title: info?.title ?? '',
           game:  info?.game ?? '',
-          url:   `https://twitch.tv/${alert.twitch_login || login}`,
+          url:   channelUrl(broadcasterId, alert.twitch_login || login),
         }, async items => {
           await inngest.send(items.map(p => ({ name: 'post/scheduled', data: p })))
         }, { streamId: stream, test: false })

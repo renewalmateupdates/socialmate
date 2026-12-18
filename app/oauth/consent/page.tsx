@@ -1,4 +1,5 @@
 'use client'
+import { track } from '@/lib/analytics'
 
 /**
  * /oauth/consent: where Supabase's OAuth 2.1 server sends someone whose AI
@@ -50,6 +51,7 @@ export default function OAuthConsentPage() {
       }
       if ('redirect_url' in data && data.redirect_url) { window.location.assign(data.redirect_url); return }
       const d = data as { authorization_id: string; client: { name: string; uri?: string }; user: { email: string }; scope: string }
+      track('mcp_consent_viewed', { client: d.client?.name || 'unknown' })
       setState({
         kind: 'ask',
         details: {
@@ -67,6 +69,7 @@ export default function OAuthConsentPage() {
   async function decide(approve: boolean) {
     if (state.kind !== 'ask') return
     const id = state.details.authorizationId
+    const client = state.details.clientName
     setState({ kind: 'working' })
     const { data, error } = approve
       ? await supabase.auth.oauth.approveAuthorization(id, { skipBrowserRedirect: true })
@@ -76,6 +79,8 @@ export default function OAuthConsentPage() {
       setState({ kind: 'error', message: 'That did not go through. Start connecting again from your AI assistant.' })
       return
     }
+    // Recorded after Supabase accepted the decision, not on the press.
+    track(approve ? 'mcp_connected' : 'mcp_denied', { client })
     window.location.assign(data.redirect_url)
   }
 

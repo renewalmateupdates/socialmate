@@ -25,8 +25,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: 'December 18, 2026',
-    version: 'One-month Pro pass',
+    version: 'One-month Pro pass, and SocialMate in OBS',
     changes: [
+      { type: 'New',      text: 'Streamers can add SocialMate to OBS Studio as a dock and post their go-live everywhere without leaving OBS. Setup takes a minute at /obs.' },
       { type: 'New',      text: 'You can now buy one month of Pro for $8 with no renewal, so there is nothing to cancel. It is under the Pro plan on /pricing.' },
     ],
   },

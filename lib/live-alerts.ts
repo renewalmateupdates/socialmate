@@ -50,6 +50,31 @@ export function renderAlert(template: string, vars: AlertVars): string {
     .trim()
 }
 
+export const DEFAULT_KICK_TEMPLATE = '{name} is live on Kick: {title}\n\n{url}'
+
+// Kick channels share the live_alerts row shape (lib/kick.ts): their id is
+// stored as `kick:<broadcaster_user_id>`, so a Twitch id can never match one.
+export const KICK_PREFIX = 'kick:'
+export const kickChannelKey = (broadcasterId: string) => `${KICK_PREFIX}${broadcasterId}`
+export const isKickChannel = (channelId: string | null | undefined) => !!channelId?.startsWith(KICK_PREFIX)
+export const kickBroadcasterId = (channelId: string) => channelId.slice(KICK_PREFIX.length)
+export type StreamService = 'twitch' | 'kick'
+export const serviceOf = (channelId: string | null | undefined): StreamService => (isKickChannel(channelId) ? 'kick' : 'twitch')
+/** The public address of a channel, for the {url} placeholder. */
+export function channelUrl(channelId: string, login: string): string {
+  return isKickChannel(channelId) ? `https://kick.com/${login}` : `https://twitch.tv/${login}`
+}
+
+/** A Kick slug from 'name', '@name' or a kick.com link. */
+export function normalizeKickSlug(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  let s = raw.trim()
+  const link = s.match(/kick\.com\/([A-Za-z0-9_-]+)/i)
+  if (link) s = link[1]
+  s = s.replace(/^@/, '').toLowerCase()
+  return /^[a-z0-9_-]{3,25}$/.test(s) ? s : null
+}
+
 /** A Twitch login from whatever was typed: 'name', '@name', or a twitch.tv link. */
 export function normalizeTwitchLogin(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
@@ -60,8 +85,8 @@ export function normalizeTwitchLogin(raw: unknown): string | null {
   return /^[a-z0-9_]{3,25}$/.test(s) ? s : null
 }
 
-export function validateTemplate(raw: unknown): { ok: true; template: string } | { ok: false; error: string } {
-  const template = typeof raw === 'string' && raw.trim() ? raw.trim() : DEFAULT_TEMPLATE
+export function validateTemplate(raw: unknown, fallback: string = DEFAULT_TEMPLATE): { ok: true; template: string } | { ok: false; error: string } {
+  const template = typeof raw === 'string' && raw.trim() ? raw.trim() : fallback
   if (template.length > MAX_TEMPLATE_CHARS) return { ok: false, error: `Keep the message under ${MAX_TEMPLATE_CHARS} characters.` }
   return { ok: true, template }
 }

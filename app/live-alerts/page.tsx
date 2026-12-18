@@ -6,13 +6,14 @@ import Toast from '@/components/Toast'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
 import { useXBoosterBalance } from '@/hooks/useXBoosterBalance'
 import { CAMPAIGN_PLATFORMS, PAID_ONLY_PLATFORMS } from '@/lib/campaigns'
-import { DEFAULT_TEMPLATE, renderAlert } from '@/lib/live-alerts'
+import { DEFAULT_KICK_TEMPLATE, DEFAULT_TEMPLATE, channelUrl, isKickChannel, renderAlert, type StreamService } from '@/lib/live-alerts'
 import { X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 import { Radio, Trash2, X } from 'lucide-react'
 import { PLATFORM_NAMES } from '../campaigns/shared'
 
 type Alert = {
   id: string
+  twitch_user_id: string
   twitch_login: string
   twitch_name: string
   platforms: string[]
@@ -25,9 +26,10 @@ type Alert = {
 const SAMPLE = { title: 'Ranked grind to Diamond', game: 'League of Legends' }
 const FIELDS = ['{name}', '{title}', '{game}', '{url}']
 
-function preview(template: string, login: string, name?: string) {
+function preview(template: string, login: string, name?: string, service: StreamService = 'twitch') {
   const handle = login || 'yourchannel'
-  return renderAlert(template || DEFAULT_TEMPLATE, { name: name || handle, ...SAMPLE, url: `https://twitch.tv/${handle}` })
+  const url = service === 'kick' ? `https://kick.com/${handle}` : `https://twitch.tv/${handle}`
+  return renderAlert(template || (service === 'kick' ? DEFAULT_KICK_TEMPLATE : DEFAULT_TEMPLATE), { name: name || handle, ...SAMPLE, url })
 }
 
 function toggle(list: string[], item: string): string[] {
@@ -106,8 +108,8 @@ function AlertCard({ alert, connected, plan, onChanged, flash }: {
     <div className="bg-surface border border-theme rounded-2xl p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <a href={`https://twitch.tv/${alert.twitch_login}`} target="_blank" rel="noopener noreferrer" className="font-black text-theme hover:underline">
-            twitch.tv/{alert.twitch_login}
+          <a href={channelUrl(alert.twitch_user_id, alert.twitch_login)} target="_blank" rel="noopener noreferrer" className="font-black text-theme hover:underline">
+            {isKickChannel(alert.twitch_user_id) ? 'kick.com' : 'twitch.tv'}/{alert.twitch_login}
           </a>
           <p className="text-xs text-muted mt-0.5">
             {alert.last_alert_at
@@ -144,7 +146,7 @@ function AlertCard({ alert, connected, plan, onChanged, flash }: {
           maxLength={500}
           className="w-full bg-theme border border-theme rounded-xl px-3 py-2 text-sm text-theme focus:outline-none focus:border-amber-400 resize-y"
         />
-        <p className="text-xs text-muted mt-1 whitespace-pre-line">Looks like: {preview(template, alert.twitch_login, alert.twitch_name)}</p>
+        <p className="text-xs text-muted mt-1 whitespace-pre-line">Looks like: {preview(template, alert.twitch_login, alert.twitch_name, isKickChannel(alert.twitch_user_id) ? 'kick' : 'twitch')}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -196,12 +198,15 @@ export default function LiveAlertsPage() {
   const [saving,    setSaving]    = useState(false)
   const [error,     setError]     = useState('')
   const [toast,     setToast]     = useState<{ message: string; ok: boolean } | null>(null)
+  const [service,   setService]   = useState<StreamService>('twitch')
+  const [kickReady, setKickReady] = useState(false)
 
   async function load() {
     try {
       const res = await fetch('/api/live-alerts')
       const d = await res.json().catch(() => ({}))
       setAlerts(res.ok ? d.alerts ?? [] : [])
+      setKickReady(Boolean(d.kick))
     } finally {
       setLoading(false)
     }
@@ -231,13 +236,13 @@ export default function LiveAlertsPage() {
       const res = await fetch('/api/live-alerts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ channel, platforms, template, workspaceId: activeWorkspaceId }),
+        body: JSON.stringify({ channel, platforms, template, service, workspaceId: activeWorkspaceId }),
       })
       const d = await res.json().catch(() => ({}))
       if (!res.ok) { setError(d.error || 'Could not create the alert.'); return }
       setShowForm(false)
       setChannel('')
-      setTemplate(DEFAULT_TEMPLATE)
+      setTemplate(service === 'kick' ? DEFAULT_KICK_TEMPLATE : DEFAULT_TEMPLATE)
       flash(`Alert on. SocialMate will post the next time ${d.alert?.twitch_name ?? 'the channel'} goes live.`)
       await load()
     } catch {
@@ -247,7 +252,7 @@ export default function LiveAlertsPage() {
     }
   }
 
-  const loginGuess = channel.trim().replace(/^@/, '').replace(/.*twitch\.tv\//i, '').split(/[/?#]/)[0].toLowerCase()
+  const loginGuess = channel.trim().replace(/^@/, '').replace(/.*(twitch\.tv|kick\.com)\//i, '').split(/[/?#]/)[0].toLowerCase()
 
   return (
     <div className="flex min-h-screen bg-theme">
@@ -257,7 +262,7 @@ export default function LiveAlertsPage() {
         <div className="flex items-start justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-black text-theme">Go-Live Alerts</h1>
-            <p className="text-muted text-sm mt-1">When your Twitch stream starts, SocialMate posts it everywhere you pick, on its own.</p>
+            <p className="text-muted text-sm mt-1">When your {kickReady ? 'Twitch or Kick' : 'Twitch'} stream starts, SocialMate posts it everywhere you pick, on its own.</p>
           </div>
           {!showForm && (
             <button onClick={() => { setShowForm(true); setError('') }}
@@ -274,10 +279,25 @@ export default function LiveAlertsPage() {
               <button onClick={() => setShowForm(false)} aria-label="Close" className="text-muted hover:text-theme"><X className="w-4 h-4" /></button>
             </div>
 
+            {kickReady && (
+              <div role="radiogroup" aria-label="Streaming service" className="flex gap-2">
+                {(['twitch', 'kick'] as const).map(s => (
+                  <button key={s} type="button" role="radio" aria-checked={service === s}
+                    onClick={() => {
+                      setService(s)
+                      setTemplate(t => (t === DEFAULT_TEMPLATE || t === DEFAULT_KICK_TEMPLATE) ? (s === 'kick' ? DEFAULT_KICK_TEMPLATE : DEFAULT_TEMPLATE) : t)
+                    }}
+                    className={`px-4 py-2 rounded-xl text-sm font-bold border min-h-[44px] ${service === s ? 'border-amber-400 bg-amber-400/10 text-theme' : 'border-theme text-muted hover:text-theme'}`}>
+                    {s === 'kick' ? 'Kick' : 'Twitch'}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div>
-              <label htmlFor="alert-channel" className="block text-xs font-bold text-muted uppercase tracking-wide mb-1">Twitch channel</label>
+              <label htmlFor="alert-channel" className="block text-xs font-bold text-muted uppercase tracking-wide mb-1">{service === 'kick' ? 'Kick' : 'Twitch'} channel</label>
               <div className="flex items-center bg-theme border border-theme rounded-xl focus-within:border-amber-400">
-                <span className="pl-4 text-sm text-muted">twitch.tv/</span>
+                <span className="pl-4 text-sm text-muted">{service === 'kick' ? 'kick.com/' : 'twitch.tv/'}</span>
                 <input
                   id="alert-channel"
                   value={channel}
@@ -287,7 +307,7 @@ export default function LiveAlertsPage() {
                   className="flex-1 min-w-0 bg-transparent px-1 py-2.5 text-sm text-theme placeholder:text-gray-400 focus:outline-none"
                 />
               </div>
-              <p className="text-xs text-muted mt-1">No Twitch login needed. Any public channel works.</p>
+              <p className="text-xs text-muted mt-1">No {service === 'kick' ? 'Kick' : 'Twitch'} login needed. Any public channel works.</p>
             </div>
 
             <div>
@@ -315,7 +335,7 @@ export default function LiveAlertsPage() {
               </div>
               <div className="mt-3 rounded-xl border border-theme bg-theme px-3 py-2">
                 <p className="text-xs font-bold text-muted mb-1">Preview, with a sample stream title</p>
-                <p className="text-sm text-theme whitespace-pre-line">{preview(template, loginGuess)}</p>
+                <p className="text-sm text-theme whitespace-pre-line">{preview(template, loginGuess, undefined, service)}</p>
               </div>
             </div>
 

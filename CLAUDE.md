@@ -990,6 +990,20 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
+**Dec 18: Kick go-live alerts and the OBS dock.**
+- Kick alerts share `live_alerts` with Twitch: a Kick channel's id is stored
+  as `kick:<broadcaster_user_id>` in `twitch_user_id` (slug in
+  `twitch_login`), so no SQL. `lib/kick.ts` (app token, channel lookup,
+  `livestream.status.updated` subscriptions, RSA webhook check),
+  `app/api/kick/webhook`. Off until `KICK_CLIENT_ID` and
+  `KICK_CLIENT_SECRET` are set in Vercel; the Kick app (kick.com/settings/
+  developer, needs 2FA) must have webhooks on with the URL
+  `https://socialmate.studio/api/kick/webhook`. The alerts page shows the
+  Twitch/Kick switch only once those keys exist.
+- `/dock`: SocialMate as an OBS custom browser dock (post now to text
+  platforms, coming up, link to alerts). `/obs` is the public setup page.
+- `scripts/test-kick-alerts.mjs`.
+
 **Dec 18: a remote MCP server (schedule from Claude or ChatGPT).**
 `/api/mcp` (streamable HTTP, stateless; `lib/mcp/`), tools
 `list_connected_accounts`, `schedule_post`, `list_queue`,
@@ -999,10 +1013,13 @@ bearer (`lib/request-supabase.ts`), so every plan, length, X and YouTube rule
 applies. Auth is Supabase's OAuth 2.1 server (consent page `/oauth/consent`,
 metadata at `/.well-known/oauth-protected-resource/api/mcp`); only tokens with
 a `client_id` claim are taken. 20 calls a minute per instance and 120 an hour
-per account (`usage_events` `mcp_call`). **Not live until Joshua turns on the
-OAuth server and dynamic registration in Supabase** (`docs/MCP_LISTING.md`,
-which also holds the directory drafts; nothing submitted). Walked locally with
+per account (`usage_events` `mcp_call`). Directory drafts in `docs/MCP_LISTING.md` (nothing submitted). Walked locally with
 MCP Inspector (dev-only `MCP_DEV_SESSION_TOKENS=1`). `scripts/test-mcp.mjs`.
+Tracking: the consent page records `mcp_consent_viewed`, `mcp_connected` and
+`mcp_denied` with the app's name (on `/admin/funnel`); a new account that came
+through it has `/oauth/consent` as its landing page; tool calls are
+`usage_events` `mcp_call` rows with `client_id`. Supabase's OAuth server and
+dynamic registration were turned on Dec 18 (Joshua's yes).
 
 **Pick up here (updated Dec 16, 2026).** #786 through #980 are merged, and no
 branch holds unmerged work.

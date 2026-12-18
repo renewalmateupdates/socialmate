@@ -31,6 +31,10 @@ import { deviceClass, inAppBrowser } from '@/lib/device-class'
  * server rather than writing a step nobody will ever think to query.
  */
 export const FUNNEL_EVENTS = [
+  // ── MCP connector (Dec 18, 2026): signed in on /oauth/consent ────────────
+  'mcp_consent_viewed',      // { client } saw "Connect an app to SocialMate"
+  'mcp_connected',           // { client } approved: Claude/ChatGPT is connected
+  'mcp_denied',              // { client } pressed Deny
   // ── AI Video Editor add-on (Dec 10, 2026) ─────────────────────────────────
   'video_editor_checkout',   // { kind: monthly | pack } opened checkout
   'ai_video_edit_started',   // { seconds } pressed Edit with AI
