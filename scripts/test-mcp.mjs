@@ -143,7 +143,7 @@ test('the consent page hands getSignedInUser the client, not its auth', () => {
 test('queued posts name their workspace, and the tools say accounts are per workspace', () => {
   assert.match(read('lib/mcp/core.ts'), /workspace_id: typeof row\.workspace_id === 'string'/)
   const src = read('lib/mcp/server.ts')
-  assert.match(src, /each post names its workspace_id/)
+  assert.match(src, /each post names its workspace_id\. Connected accounts belong to a workspace/)
   assert.match(src, /Client workspaces have their own accounts/)
 })
 

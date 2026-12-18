@@ -140,8 +140,7 @@ export function buildMcpServer(caller: McpCaller): McpServer {
     title: 'List scheduled posts',
     description:
       'Posts waiting to go out, soonest first. Without workspace_id this includes posts you wrote in client ' +
-      'workspaces too; each post names its workspace_id. Accounts are per workspace, so check a post\'s ' +
-      'platforms with list_connected_accounts for that same workspace_id before calling one missing.',
+      'workspaces too; each post names its workspace_id. Connected accounts belong to a workspace.',
     inputSchema: {
       workspace_id: WORKSPACE,
       limit: z.number().int().min(1).max(100).optional().describe('How many to return (default 25).'),
