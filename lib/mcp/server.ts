@@ -75,7 +75,9 @@ export function buildMcpServer(caller: McpCaller): McpServer {
 
   server.registerTool('list_connected_accounts', {
     title: 'List connected accounts',
-    description: 'The social accounts connected to SocialMate that a post can go to, by platform.',
+    description:
+      'The social accounts connected in one SocialMate workspace (your personal one unless workspace_id is given), by platform. ' +
+      'Client workspaces have their own accounts.',
     inputSchema: { workspace_id: WORKSPACE },
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ workspace_id }) => {
@@ -136,7 +138,10 @@ export function buildMcpServer(caller: McpCaller): McpServer {
 
   server.registerTool('list_queue', {
     title: 'List scheduled posts',
-    description: 'Posts waiting to go out, soonest first.',
+    description:
+      'Posts waiting to go out, soonest first. Without workspace_id this includes posts you wrote in client ' +
+      'workspaces too; each post names its workspace_id. Accounts are per workspace, so check a post\'s ' +
+      'platforms with list_connected_accounts for that same workspace_id before calling one missing.',
     inputSchema: {
       workspace_id: WORKSPACE,
       limit: z.number().int().min(1).max(100).optional().describe('How many to return (default 25).'),

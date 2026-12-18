@@ -151,6 +151,7 @@ export function publicPost(row: Record<string, unknown>) {
     status: String(row.status ?? ''),
     scheduled_at: typeof row.scheduled_at === 'string' ? row.scheduled_at : null,
     platforms: Array.isArray(row.platforms) ? row.platforms.map(String) : [],
+    workspace_id: typeof row.workspace_id === 'string' ? row.workspace_id : null,
     content: content.length > 280 ? `${content.slice(0, 277)}...` : content,
     can_manage: row.can_manage !== false,
   }
