@@ -35,7 +35,7 @@ export default function OAuthConsentPage() {
     if (!id) { setState({ kind: 'error', message: 'This link is missing its authorization id. Start connecting again from your AI assistant.' }); return }
     let cancelled = false
     ;(async () => {
-      const { data: { user }, error: authError } = await getSignedInUser(supabase.auth as never)
+      const { data: { user }, error: authError } = await getSignedInUser(supabase)
       if (!user) {
         const back = `/oauth/consent?authorization_id=${encodeURIComponent(id)}`
         const extra = authError?.code === SECOND_FACTOR_CODE ? '&mfa=1' : ''
