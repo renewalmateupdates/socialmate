@@ -61,6 +61,7 @@ export const FUNNEL_EVENTS = [
   'connect_clicked',      // { platform } — intent
   'connect_succeeded',    // { platform } — outcome
   'connect_failed',       // { platform, reason } — the gap between the two
+  'empty_connect_card_clicked', // { platform? } the Dashboard card shown only to accounts with nothing connected
 
   // ── First value ──────────────────────────────────────────────────────────
   'compose_opened',

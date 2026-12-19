@@ -1,4 +1,5 @@
 'use client'
+import { DISCORD_NEEDS_SERVER, DISCORD_CREATE_SERVER_URL } from '@/lib/discord-connect'
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { normalizePlan, resolveWorkspacePlan } from '@/lib/plan'
@@ -1107,6 +1108,13 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                   <p className="text-xs text-center text-gray-400 dark:text-gray-500 mb-4">
                     {platformData && connectHint(platformData)}
                   </p>
+                  {selectedPlatform === 'discord' && (
+                    <p className="text-xs text-center text-gray-500 dark:text-gray-400 -mt-2 mb-4 leading-relaxed">
+                      {DISCORD_NEEDS_SERVER}{' '}
+                      <a href={DISCORD_CREATE_SERVER_URL} target="_blank" rel="noopener noreferrer"
+                        className="font-semibold underline">No server yet? Make one free</a>
+                    </p>
+                  )}
 
                   {/* The escape hatch for when polling and the focus check both
                       miss. Without it, someone who has genuinely connected has
