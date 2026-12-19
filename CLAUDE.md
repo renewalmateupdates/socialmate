@@ -1013,7 +1013,7 @@ bearer (`lib/request-supabase.ts`), so every plan, length, X and YouTube rule
 applies. Auth is Supabase's OAuth 2.1 server (consent page `/oauth/consent`,
 metadata at `/.well-known/oauth-protected-resource/api/mcp`); only tokens with
 a `client_id` claim are taken. 20 calls a minute per instance and 120 an hour
-per account (`usage_events` `mcp_call`). Directory drafts in `docs/MCP_LISTING.md` (nothing submitted). Walked locally with
+per account (`usage_events` `mcp_call`). Submitted to Claude's directory Dec 18 after a live run of all five tools (fixes #991 consent crash, #992 to #994 tool text); status in `docs/MCP_LISTING.md`. Walked locally with
 MCP Inspector (dev-only `MCP_DEV_SESSION_TOKENS=1`). `scripts/test-mcp.mjs`.
 Tracking: the consent page records `mcp_consent_viewed`, `mcp_connected` and
 `mcp_denied` with the app's name (on `/admin/funnel`); a new account that came

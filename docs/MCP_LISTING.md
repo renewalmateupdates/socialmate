@@ -2,7 +2,7 @@
 
 The server is `https://socialmate.studio/api/mcp` (streamable HTTP, stateless,
 JSON responses). Code: `app/api/mcp/route.ts`, `lib/mcp/`. Public page: `/mcp`.
-Nothing here has been submitted. **Joshua says yes before any listing goes in.**
+**Claude directory: submitted Dec 18, 2026** (slug `socialmate`, contact socialmatehq@gmail.com; review takes weeks). Every tool was run live on socialmatehq first. mcp.so is paid only and Smithery no longer takes submissions; the official MCP Registry needs a GitHub personal access token from Joshua. ChatGPT not submitted.
 
 ## 1. Before it works at all (Joshua, Supabase dashboard)
 
