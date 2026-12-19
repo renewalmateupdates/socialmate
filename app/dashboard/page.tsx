@@ -19,6 +19,7 @@ import PlatformIcon from '@/components/landing/PlatformIcon'
 import { useWorkspace, PLAN_CONFIG, isOwnWorkspace } from '@/contexts/WorkspaceContext'
 import { platformDisplayName, streakTimeOf, toConnectionRows, unconnectedForPost, type ConnectionRow } from '@/lib/connected-platforms'
 import { useI18n } from '@/contexts/I18nContext'
+import { track } from '@/lib/analytics'
 import { localeToBCP47 } from '@/lib/i18n'
 import {
   ArrowRight, ArrowUpRight, Bot, CalendarDays, CheckCircle2, ChevronRight,
@@ -541,6 +542,8 @@ function DashboardInner() {
   const monthlyLimit = planConfig?.credits ?? 50
   const creditPct    = monthlyLimit > 0 ? Math.min((monthlyCredits / monthlyLimit) * 100, 100) : 0
 
+  // Nothing connected in the workspace on screen, and the read answered.
+  const needsFirstConnection = !!user && connectionRows !== null && connectedPlatforms.length === 0
   const showBooster  = connectedPlatforms.includes('twitter') || xBoosterBalance > 0
   const planName     = plan === 'free' ? t('app_dashboard.plan_free')
                      : plan === 'pro'  ? t('app_dashboard.plan_pro')
@@ -597,8 +600,27 @@ function DashboardInner() {
             </div>
           </div>
 
+          {/* ── NOTHING CONNECTED ───────────────────────────────────────────
+              7 of the 55 outside signups who never connected (30 days to Dec
+              18) finished setup and landed here with nowhere to post. Until
+              something is connected, this is the one thing the page asks for,
+              and it can't be dismissed. Shown only once the accounts read has
+              answered, so a connected person never sees it flash. */}
+          {needsFirstConnection && (
+            <Panel className="relative p-5 sm:p-6 mb-4 overflow-hidden border-amber/40">
+              <Label className="!text-amber-ink">{t('app_dashboard.connect_first_eyebrow')}</Label>
+              <h2 className="font-display text-xl font-semibold mt-1.5 mb-1.5 text-theme">{t('app_dashboard.connect_first_title')}</h2>
+              <p className="text-sm text-app-muted mb-4 leading-relaxed max-w-xl">{t('app_dashboard.connect_first_sub')}</p>
+              <Link href="/accounts"
+                onClick={() => track('empty_connect_card_clicked', {})}
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-xl bg-amber text-black text-sm font-bold hover:opacity-90 active:scale-[0.98] transition-all">
+                <Plug className="w-4 h-4" />{t('app_dashboard.connect_first_cta')}<ArrowRight className="w-4 h-4" />
+              </Link>
+            </Panel>
+          )}
+
           {/* ── WELCOME BANNER — first-time users only ─────────────────── */}
-          {!welcomeDismissed && stats.published === 0 && stats.scheduled === 0 && (
+          {!needsFirstConnection && !welcomeDismissed && stats.published === 0 && stats.scheduled === 0 && (
             <Panel className="relative p-5 mb-4 overflow-hidden">
               <div className="absolute inset-0 opacity-[0.07] pointer-events-none"
                 style={{ backgroundImage: 'radial-gradient(circle at 85% 40%, var(--color-amber) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />

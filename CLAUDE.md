@@ -998,6 +998,21 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
+**Dec 19: Discord connect and a Dashboard card for empty accounts.**
+- Discord, 30 days to Dec 19, 4 outside people pressed Connect: 1 connected
+  with a channel, 1 connected before the Dec 3 channel picker (#893), 1
+  pressed it three times on desktop and never came back, 1 tapped it on a
+  phone and never came back. Setup and /accounts now say before leaving that
+  Discord only lists servers you own or manage, with a link to make one
+  (`lib/discord-connect.ts`); /accounts leaves in the same tab instead of a new
+  one (the #891 rule).
+- Dashboard: an account with nothing connected in the workspace on screen sees
+  one undismissable "Connect your first account" card in place of the welcome
+  box (`empty_connect_card_clicked`). 7 of 55 never-connected signups had
+  finished setup and landed there with nowhere to post.
+- Read in a week: Discord `connect_succeeded` against `connect_clicked`, and
+  card clicks against first connections.
+
 **Dec 18: Kick go-live alerts and the OBS dock.**
 - Kick alerts share `live_alerts` with Twitch: a Kick channel's id is stored
   as `kick:<broadcaster_user_id>` in `twitch_user_id` (slug in

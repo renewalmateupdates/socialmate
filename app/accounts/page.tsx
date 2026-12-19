@@ -11,6 +11,7 @@ import BlueskyConnectModal from '@/components/BlueskyConnectModal'
 import TelegramConnectModal from '@/components/TelegramConnectModal'
 import MastodonConnectModal from '@/components/MastodonConnectModal'
 import { track, trackOnce } from '@/lib/analytics'
+import { DISCORD_NEEDS_SERVER, DISCORD_CREATE_SERVER_URL } from '@/lib/discord-connect'
 import { composeWithStarterHref } from '@/lib/starter-post'
 import StarterDraftBuilder from '@/components/StarterDraftBuilder'
 import { isLegacyDiscordAccount } from '@/lib/discord-accounts'
@@ -1153,8 +1154,12 @@ function AccountsInner() {
             <p className="text-lg font-bold mb-2 flex items-center gap-2"><PlatformGlyph id="discord" size={18} /> Connect Discord</p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
               You&apos;ll pick the server to add SocialMate to, then choose a channel here.
-              Make sure you&apos;re logged into the right Discord account first, and that you can
-              add apps to that server.
+              Make sure you&apos;re logged into the right Discord account first.
+            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
+              {DISCORD_NEEDS_SERVER}{' '}
+              <a href={DISCORD_CREATE_SERVER_URL} target="_blank" rel="noopener noreferrer"
+                className="font-semibold text-indigo-600 dark:text-indigo-400 underline">No server yet? Make one free</a>
             </p>
             <div className="flex gap-3">
               <button onClick={() => setShowDiscordModal(false)}
@@ -1169,7 +1174,9 @@ function AccountsInner() {
                   document.cookie = `pending_workspace_id=; path=/; max-age=0`
                 }
                 setShowDiscordModal(false)
-                window.open('/api/accounts/discord/bot-connect', '_blank')
+                // Same tab, like setup since #891: on a phone a new tab often
+                // never makes it back from Discord, and the callback lands here.
+                window.location.assign('/api/accounts/discord/bot-connect')
               }}
                 className="flex-1 text-sm font-semibold px-4 py-2.5 bg-indigo-600 text-white rounded-xl hover:opacity-80 transition-all">
                 Continue to Discord →
