@@ -1,3 +1,4 @@
+import Tomo from '@/components/Tomo'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
@@ -59,6 +60,7 @@ export default async function MilestonesPage() {
   return (
     <PublicLayout>
       <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-24">
+        <Tomo name="desk-celebrating" size={140} className="mb-4 -ml-2" alt="Tomo, the SocialMate fox, celebrating at a gaming desk" />
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-amber-500 mb-3">Milestone</p>
         <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 dark:text-white mb-4">
           1,000 pull requests

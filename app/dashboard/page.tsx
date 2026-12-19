@@ -1,4 +1,5 @@
 'use client'
+import Tomo from '@/components/Tomo'
 import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -608,6 +609,7 @@ function DashboardInner() {
               answered, so a connected person never sees it flash. */}
           {needsFirstConnection && (
             <Panel className="relative p-5 sm:p-6 mb-4 overflow-hidden border-amber/40">
+              <Tomo name="laptop" size={112} className="hidden sm:block absolute right-5 bottom-2" />
               <Label className="!text-amber-ink">{t('app_dashboard.connect_first_eyebrow')}</Label>
               <h2 className="font-display text-xl font-semibold mt-1.5 mb-1.5 text-theme">{t('app_dashboard.connect_first_title')}</h2>
               <p className="text-sm text-app-muted mb-4 leading-relaxed max-w-xl">{t('app_dashboard.connect_first_sub')}</p>
