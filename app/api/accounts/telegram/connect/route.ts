@@ -36,11 +36,11 @@ export async function POST(request: NextRequest) {
   const typedChat = typeof body.chat === 'string' ? body.chat.trim() : ''
 
   if (!botToken) {
-    return NextResponse.json({ error: 'Bot token is required' }, { status: 400 })
+    return NextResponse.json({ error: 'Bot token is required', code: 'empty_token' }, { status: 400 })
   }
   const chatId = typedChat ? normalizeTelegramChat(typedChat) : null
   if (typedChat && !chatId) {
-    return NextResponse.json({ error: "That doesn't look like a channel name. Use @yourchannel or a numeric chat ID (private ones start with -100)." }, { status: 400 })
+    return NextResponse.json({ error: "That doesn't look like a channel name. Use @yourchannel or a numeric chat ID (private ones start with -100).", code: 'bad_chat_format' }, { status: 400 })
   }
 
   // Verify token against Telegram API
@@ -49,20 +49,26 @@ export async function POST(request: NextRequest) {
     verifyRes = await fetch(`https://api.telegram.org/bot${botToken}/getMe`, { signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS) })
   } catch (err) {
     console.warn('[telegram connect] getMe failed:', err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: "Couldn't reach Telegram. Try again." }, { status: 502 })
+    return NextResponse.json({ error: "Couldn't reach Telegram. Try again.", code: 'unreachable' }, { status: 502 })
   }
 
   if (!verifyRes.ok) {
-    return NextResponse.json({ error: 'Invalid bot token. Check it and try again.' }, { status: 400 })
+    return NextResponse.json({ error: 'Telegram says that token is not valid. Copy it again from @BotFather.', code: 'invalid_token' }, { status: 400 })
   }
 
   const { ok, result } = await verifyRes.json()
 
   if (!ok || !result) {
-    return NextResponse.json({ error: 'Invalid bot token. Check it and try again.' }, { status: 400 })
+    return NextResponse.json({ error: 'Telegram says that token is not valid. Copy it again from @BotFather.', code: 'invalid_token' }, { status: 400 })
   }
 
   const { id, username, first_name } = result
+
+  // Step 1 of the guided setup checks the token alone, before the person goes
+  // off to add the bot to a channel. Nothing is saved.
+  if (body.check === 'token') {
+    return NextResponse.json({ ok: true, username: username ?? null, name: first_name ?? null })
+  }
   const account_name = username || first_name || 'Telegram Bot'
   const platform_user_id = String(id)
 
@@ -71,12 +77,13 @@ export async function POST(request: NextRequest) {
   const verdict = await checkReconnect('telegram', platform_user_id, user.id)
   if (!verdict.allowed) {
     if (verdict.reason === 'already_connected') {
-      return NextResponse.json({ error: 'This Telegram bot is already connected to another SocialMate account.' }, { status: 409 })
+      return NextResponse.json({ error: 'This Telegram bot is already connected to another SocialMate account.', code: 'bot_taken' }, { status: 409 })
     }
     const until = new Date(verdict.until).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
     return NextResponse.json({
       error: `This Telegram bot was recently disconnected from another SocialMate account. It can be connected to a new one on ${until}.`,
       cooldown_until: verdict.until,
+      code: 'bot_cooldown',
     }, { status: 429 })
   }
 
@@ -112,7 +119,7 @@ export async function POST(request: NextRequest) {
   let chatTitle: string | null = null
   if (chatId) {
     const checked = await checkChat(botToken, chatId, id)
-    if ('error' in checked) return NextResponse.json({ error: checked.error }, { status: 400 })
+    if ('error' in checked) return NextResponse.json({ error: checked.error, code: checked.code }, { status: 400 })
     chatTitle = checked.title
   }
 
@@ -126,7 +133,7 @@ export async function POST(request: NextRequest) {
       .eq('id', existing.id)
     if (updateError) {
       console.error('Telegram DB error:', updateError)
-      return NextResponse.json({ error: 'Failed to save account' }, { status: 500 })
+      return NextResponse.json({ error: 'Failed to save account', code: 'save_failed' }, { status: 500 })
     }
   } else {
     const { error: dbError } = await supabase
@@ -145,7 +152,7 @@ export async function POST(request: NextRequest) {
 
     if (dbError) {
       console.error('Telegram DB error:', dbError)
-      return NextResponse.json({ error: 'Failed to save account' }, { status: 500 })
+      return NextResponse.json({ error: 'Failed to save account', code: 'save_failed' }, { status: 500 })
     }
   }
 

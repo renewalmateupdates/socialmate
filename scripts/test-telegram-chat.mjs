@@ -61,7 +61,7 @@ test('the connect route checks the channel before saving, and saves it in the sa
   const insert = route.slice(route.indexOf("from('post_destinations').insert("))
   assert.match(insert.slice(0, 300), /destination_id: chatId[\s\S]*workspace_id:\s*workspaceId \?\? null/)
   const form = read('components/TelegramConnectModal.tsx')
-  assert.match(form, /chat: chat\.trim\(\)/)
+  assert.match(form, /chat: target/)
   assert.match(form, /autoCapitalize="none"/)
   assert.match(form, /z-\[60\]/, 'above the cookie bar')
 })
@@ -85,8 +85,8 @@ test('the Destinations page saves Telegram through the checked route', () => {
 
 test('the connect form asks for the channel and links BotFather, on the computer too', () => {
   const form = read('components/TelegramConnectModal.tsx')
-  const submit = form.slice(form.indexOf('async function handleSubmit'), form.indexOf("fetch('/api/accounts/telegram/connect'"))
-  assert.match(submit, /if \(!chat\.trim\(\)\)/, 'no channel, no connect: posts would have nowhere to go')
+  const submit = form.slice(form.indexOf('async function connect'))
+  assert.match(submit.slice(0, submit.indexOf('fetch(')), /if \(!target\)/, 'no channel, no connect: posts would have nowhere to go')
   assert.doesNotMatch(form, /\(optional\)/)
   assert.match(form, /href="https:\/\/t\.me\/BotFather"/)
   assert.match(form, /href="https:\/\/web\.telegram\.org\/k\/#@BotFather"/)
