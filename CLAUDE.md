@@ -1072,9 +1072,8 @@ brand-new Google signup (same `finishLinkSignIn` as /auth/callback).
   drafts. Onboarding asks TikTok-first signups "Where does your next video
   go?" (TikTok, YouTube Shorts; Reels greyed "After Meta's review").
 - #975: one-off email to confirmed TikTok-only accounts
-  (`/api/admin/youtube-shorts-email`, opt-outs skipped): 50 sent Dec 15; the
-  last 36 are still unsent (the Dec 17 run found no Chrome window signed in as
-  socialmatehq, and sent 0).
+  (`/api/admin/youtube-shorts-email`, opt-outs skipped): 88 sent in all (50 on Dec 15, the
+  rest by Dec 19); none left.
 - #976: TikTok Studio is "Video Studio" in every label and locale; the route
   stays `/tiktok/studio`.
 - Play closed test: testers join through the Google Group
