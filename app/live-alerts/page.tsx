@@ -1,4 +1,5 @@
 'use client'
+import StreamerGearLink from '@/components/StreamerGearLink'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Sidebar from '@/components/Sidebar'
@@ -377,6 +378,7 @@ export default function LiveAlertsPage() {
             ))}
           </div>
         )}
+        <StreamerGearLink from="live_alerts" className="mt-8 max-w-md" />
        </div>
       </main>
       <Toast message={toast?.message ?? ''} type={toast ? (toast.ok ? 'success' : 'error') : undefined} />

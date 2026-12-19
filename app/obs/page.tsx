@@ -1,3 +1,4 @@
+import StreamerGearLink from '@/components/StreamerGearLink'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
@@ -63,6 +64,7 @@ export default function ObsPage() {
             </div>
           ))}
         </dl>
+        <StreamerGearLink from="obs" className="mt-12 max-w-md" />
       </div>
     </PublicLayout>
   )

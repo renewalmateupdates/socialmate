@@ -16,3 +16,9 @@ export function shopHomeUrl(medium: 'nav' | 'footer' | 'landing'): string {
   const q = new URLSearchParams({ utm_source: 'socialmate', utm_medium: medium })
   return `${SHOP}/?${q}`
 }
+
+/** The streamer and creator gear collection (PR 1000), for the OBS, dock and alerts pages. */
+export function streamerGearUrl(medium: 'obs' | 'dock' | 'live_alerts'): string {
+  const q = new URLSearchParams({ utm_source: 'socialmate', utm_medium: medium, utm_campaign: 'streamer_gear' })
+  return `${SHOP}/collections/streamer-and-creator-merch?${q}`
+}
