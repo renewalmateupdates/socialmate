@@ -837,7 +837,13 @@
     "tiktok_first_title": "你的 TikTok 已连接。发布你的第一个视频吧。",
     "tiktok_first_body": "在 Video Studio 中添加视频、写好文案，然后立即发布或选择时间。",
     "tiktok_first_cta": "打开 Video Studio",
-    "not_connected": "未连接"
+    "not_connected": "未连接",
+    "first_post_eyebrow": "你的第一条帖子",
+    "first_post_title": "你的第一条帖子已经写好了",
+    "first_post_tiktok_sub": "TikTok 发布视频。在 Video Studio 添加一个视频，今天就能发布，也可以预约。",
+    "first_post_cta": "立即发布或预约",
+    "first_post_cta_tiktok": "制作你的第一个 TikTok",
+    "first_post_own": "我自己写"
   },
   "app_queue": {
     "title": "队列",

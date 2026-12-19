@@ -837,7 +837,13 @@
     "tiktok_first_title": "TikTokが接続されました。最初の動画を投稿しましょう。",
     "tiktok_first_body": "Video Studioで動画を追加し、キャプションを書いて、今すぐ投稿するか時間を選びましょう。",
     "tiktok_first_cta": "Video Studioを開く",
-    "not_connected": "未接続"
+    "not_connected": "未接続",
+    "first_post_eyebrow": "最初の投稿",
+    "first_post_title": "最初の投稿はもう書いてあります",
+    "first_post_tiktok_sub": "TikTokは動画を投稿します。Video Studioで動画を追加すれば今日投稿でき、予約もできます。",
+    "first_post_cta": "今すぐ投稿または予約",
+    "first_post_cta_tiktok": "最初のTikTokを作る",
+    "first_post_own": "自分で書く"
   },
   "app_queue": {
     "title": "キュー",

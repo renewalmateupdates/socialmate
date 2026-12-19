@@ -837,7 +837,13 @@
     "tiktok_first_title": "Ваш TikTok подключён. Опубликуйте первое видео.",
     "tiktok_first_body": "Добавьте видео в Video Studio, напишите подпись и опубликуйте сразу или выберите время.",
     "tiktok_first_cta": "Открыть Video Studio",
-    "not_connected": "Не подключено"
+    "not_connected": "Не подключено",
+    "first_post_eyebrow": "Ваш первый пост",
+    "first_post_title": "Ваш первый пост уже написан",
+    "first_post_tiktok_sub": "TikTok публикует видео. Добавьте его в Video Studio, и оно выйдет сегодня или позже по расписанию.",
+    "first_post_cta": "Опубликовать сейчас или запланировать",
+    "first_post_cta_tiktok": "Создать первый TikTok",
+    "first_post_own": "Напишу сам"
   },
   "app_queue": {
     "title": "Очередь",

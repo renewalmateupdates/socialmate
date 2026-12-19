@@ -837,7 +837,13 @@
     "tiktok_first_title": "TikTok이 연결되었습니다. 첫 동영상을 올려 보세요.",
     "tiktok_first_body": "Video Studio에서 동영상을 추가하고 캡션을 쓴 다음, 바로 올리거나 시간을 정하세요.",
     "tiktok_first_cta": "Video Studio 열기",
-    "not_connected": "연결 안 됨"
+    "not_connected": "연결 안 됨",
+    "first_post_eyebrow": "첫 게시물",
+    "first_post_title": "첫 게시물이 이미 작성되어 있어요",
+    "first_post_tiktok_sub": "TikTok은 동영상을 올립니다. Video Studio에서 동영상을 추가하면 오늘 올리거나 예약할 수 있어요.",
+    "first_post_cta": "지금 게시하거나 예약하기",
+    "first_post_cta_tiktok": "첫 TikTok 만들기",
+    "first_post_own": "직접 쓸게요"
   },
   "app_queue": {
     "title": "큐",

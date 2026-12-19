@@ -837,7 +837,13 @@
     "tiktok_first_title": "Seu TikTok está conectado. Publique seu primeiro vídeo.",
     "tiktok_first_body": "Adicione um vídeo no Video Studio, escreva uma legenda e publique agora ou escolha um horário.",
     "tiktok_first_cta": "Abrir o Video Studio",
-    "not_connected": "Não conectado"
+    "not_connected": "Não conectado",
+    "first_post_eyebrow": "Sua primeira publicação",
+    "first_post_title": "Sua primeira publicação já está escrita",
+    "first_post_tiktok_sub": "O TikTok publica vídeo. Adicione um no Video Studio e ele pode sair hoje, ou agende para depois.",
+    "first_post_cta": "Publique agora ou agende",
+    "first_post_cta_tiktok": "Crie seu primeiro TikTok",
+    "first_post_own": "Prefiro escrever a minha"
   },
   "app_queue": {
     "title": "Fila",

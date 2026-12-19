@@ -837,7 +837,13 @@
     "tiktok_first_title": "Your TikTok is connected. Post your first video.",
     "tiktok_first_body": "Add a video in Video Studio, write a caption, then post it now or pick a time.",
     "tiktok_first_cta": "Open Video Studio",
-    "not_connected": "Not connected"
+    "not_connected": "Not connected",
+    "first_post_eyebrow": "Your first post",
+    "first_post_title": "Your first post is already written",
+    "first_post_tiktok_sub": "TikTok takes video. Add one in Video Studio and it can go out today, or schedule it for later.",
+    "first_post_cta": "Post this now or schedule it",
+    "first_post_cta_tiktok": "Make your first TikTok",
+    "first_post_own": "Write my own instead"
   },
   "app_queue": {
     "title": "Queue",

@@ -837,7 +837,13 @@
     "tiktok_first_title": "Tu TikTok está conectado. Publica tu primer video.",
     "tiktok_first_body": "Añade un video en Video Studio, escribe una descripción y publícalo ahora o elige una hora.",
     "tiktok_first_cta": "Abrir Video Studio",
-    "not_connected": "No conectado"
+    "not_connected": "No conectado",
+    "first_post_eyebrow": "Tu primera publicación",
+    "first_post_title": "Tu primera publicación ya está escrita",
+    "first_post_tiktok_sub": "TikTok publica video. Añade uno en Video Studio y puede salir hoy, o prográmalo para más tarde.",
+    "first_post_cta": "Publícala ahora o prográmala",
+    "first_post_cta_tiktok": "Crea tu primer TikTok",
+    "first_post_own": "Prefiero escribir la mía"
   },
   "app_queue": {
     "title": "Cola",
