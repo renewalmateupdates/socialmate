@@ -100,11 +100,11 @@ export default async function MilestonesPage() {
         <section className="mt-16 rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] p-6 sm:p-8 text-center">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Every change, in the open</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-5 max-w-lg mx-auto">
-            See all 1,000 pull requests by month, or start posting for free.
+            See every merged pull request by month, or start posting for free.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/built" className="min-h-[44px] inline-flex items-center justify-center px-6 rounded-xl border border-gray-300 dark:border-white/15 text-sm font-semibold text-gray-900 dark:text-white hover:border-amber-500 transition-colors">
-              Browse all 1,000 →
+              Browse every change →
             </Link>
             <Link href="/signup" className="min-h-[44px] inline-flex items-center justify-center px-6 rounded-xl bg-amber-500 text-black text-sm font-bold hover:opacity-90 transition-opacity">
               Start free

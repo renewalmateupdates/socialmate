@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { listAllAuthUsers } from '@/lib/supabase-paging'
 import { isInternalEmail } from '@/lib/internal-accounts'
 import { AI_TOOLS, LIVE_PLATFORM_NAMES, FREE_PLATFORM_NAMES } from '@/lib/site-facts'
+import BUILT_PRS from '@/lib/built-prs.json'
 
 // The numbers on /milestones and in the PR 1000 launch posts. One place, so a
 // post and the page can never disagree.
@@ -14,8 +15,11 @@ import { AI_TOOLS, LIVE_PLATFORM_NAMES, FREE_PLATFORM_NAMES } from '@/lib/site-f
 
 export const LAUNCH_DATE = '2026-03-26'
 
-/** Pull requests merged into SocialMate when this page shipped. Moves by hand. */
-export const PRS_SHIPPED = 1000
+export interface BuiltPr { n: number; t: string; d: string }
+/** Every merged pull request, newest first (scripts/gen-built.mjs writes it). */
+export const BUILT: BuiltPr[] = BUILT_PRS as BuiltPr[]
+/** Merged, not opened: some numbers were closed unmerged and issues share the count. */
+export const PRS_SHIPPED = BUILT.length
 
 export interface MilestoneStats {
   outsideAccounts: number
@@ -105,5 +109,5 @@ export const TIMELINE: Milestone[] = [
   { date: '2026-12-04', title: 'YouTube opens to everyone', detail: 'Google verifies SocialMate; uploads and Shorts on every plan, Free included.' },
   { date: '2026-12-15', title: 'One video, TikTok and YouTube Shorts', detail: 'Video Studio posts the same upload to both.' },
   { date: '2026-12-18', title: 'Schedule from Claude and ChatGPT', detail: 'A remote MCP server lets AI assistants schedule posts for you.' },
-  { date: '2026-12-19', title: 'Pull request #1000', detail: 'One thousand merged changes since March, every one public on GitHub.' },
+  { date: '2026-12-19', title: 'Pull request #1000', detail: 'The thousandth pull request, and the biggest one yet. Every change since March is public on GitHub.' },
 ]
