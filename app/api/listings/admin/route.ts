@@ -207,14 +207,6 @@ export async function PATCH(req: NextRequest) {
           This link expires in 7 days. Reply to this email if you need more time.
         </p>
 
-        <div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px 20px;">
-          <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">From the SocialMate family</p>
-          <p style="margin:0 0 10px;font-size:13px;font-weight:700;color:#111;">Track every recurring expense free with RenewalMate</p>
-          <p style="margin:0 0 12px;font-size:12px;color:#6b7280;line-height:1.5;">
-            Keep tabs on all your subscriptions — including this one — with RenewalMate. Always free to start.
-          </p>
-          <a href="https://renewalmate.com" style="font-size:12px;font-weight:700;color:#f59e0b;text-decoration:none;">renewalmate.com →</a>
-        </div>
       </div>
     </div>
   </div>

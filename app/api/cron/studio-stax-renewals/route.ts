@@ -71,14 +71,6 @@ function renewalEmail(opts: {
           Renew now — $${opts.renewalPrice}/year →
         </a>
 
-        <div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px 20px;margin-bottom:16px;">
-          <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">From the SocialMate family</p>
-          <p style="margin:0 0 10px;font-size:13px;font-weight:700;color:#111;">Track every recurring expense free with RenewalMate</p>
-          <p style="margin:0 0 12px;font-size:12px;color:#6b7280;line-height:1.5;">
-            Keep tabs on your Studio Stax renewal — and all your other tools — with RenewalMate. Always free to start.
-          </p>
-          <a href="https://renewalmate.com" style="font-size:12px;font-weight:700;color:#f59e0b;text-decoration:none;">renewalmate.com →</a>
-        </div>
 
         <p style="margin:0;font-size:11px;color:#9ca3af;text-align:center;">
           Questions? Reply to this email or reach us at <a href="${SUPPORT_MAILTO}" style="color:#9ca3af;">${SUPPORT_EMAIL}</a>
