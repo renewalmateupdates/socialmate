@@ -59,9 +59,17 @@ Joshua handles the marketing, web, software and business side.
 
 ---
 
-## Freely Scripture (separate project)
+## The Sacred Shelves (separate project)
 
-A free scripture app Joshua started Nov 1–2, 2026: the Bible, Catholic Bible, Tanakh, Quran (Arabic + English), Bhagavad Gita, Dhammapada, Tao Te Ching, Analects and Book of Mormon, all public domain, offline, no ads, no account. Motto: give away what costs nothing to run, charge only for what costs money, at cost. Code in `renewalmateupdates/freelybible` (its README and COSTS.md hold the details), live at freelybible.vercel.app. Not part of SocialMate: never put SocialMate code or claims in it, or the reverse.
+Renamed from Freely Scripture on Dec 8, 2026. A scripture library: the Bible, Catholic Bible,
+Tanakh, Quran (Arabic + English), Bhagavad Gita, Dhammapada, Tao Te Ching, Analects and Book of
+Mormon, all public domain, offline, no ads. **Live at sacredshelves.com** (bought and live Dec 17,
+2026). Every book and every free feature stays free; a free account adds sync, study tools and
+offline downloads. **Sacred Shelves Plus** ($4.99 a month or $39.99 a year, web only) pays for
+Ask Shelby, the AI study buddy (60 answers a day, 5 free), and "Explain" on any verse. Code in
+`renewalmateupdates/freelybible` (README and COSTS.md hold the details; the repo name and storage
+keys keep the old name on purpose). Daily verse posts run from its client workspace in
+socialmatehq. Not part of SocialMate: never put SocialMate code or claims in it, or the reverse.
 
 ---
 
@@ -1064,8 +1072,9 @@ brand-new Google signup (same `finishLinkSignIn` as /auth/callback).
   drafts. Onboarding asks TikTok-first signups "Where does your next video
   go?" (TikTok, YouTube Shorts; Reels greyed "After Meta's review").
 - #975: one-off email to confirmed TikTok-only accounts
-  (`/api/admin/youtube-shorts-email`, opt-outs skipped): 50 sent Dec 15, the
-  last 36 by a scheduled task Dec 16, 7:30 PM ET.
+  (`/api/admin/youtube-shorts-email`, opt-outs skipped): 50 sent Dec 15; the
+  last 36 are still unsent (the Dec 17 run found no Chrome window signed in as
+  socialmatehq, and sent 0).
 - #976: TikTok Studio is "Video Studio" in every label and locale; the route
   stays `/tiktok/studio`.
 - Play closed test: testers join through the Google Group
