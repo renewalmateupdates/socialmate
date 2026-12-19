@@ -660,6 +660,14 @@ function DashboardInner() {
             </Panel>
           )}
 
+          {stats.published > 0 && (
+            <Link href="/my-month" onClick={() => track('month_card_opened', { from: 'dashboard' })}
+              className="flex items-center gap-3 mb-4 px-4 py-3 rounded-xl border border-theme bg-app-raised hover:border-amber/40 transition-all">
+              <Tomo name="proud" size={40} />
+              <span className="text-sm font-semibold text-theme flex-1">{t('app_dashboard.month_card_link')}</span>
+              <ArrowRight className="w-4 h-4 text-amber-ink" />
+            </Link>
+          )}
           <WhatsNewBanner />
           <ProPassConfirm />
           <AndroidBetaNote from="dashboard" />

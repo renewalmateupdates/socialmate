@@ -843,7 +843,8 @@
     "first_post_tiktok_sub": "TikTok takes video. Add one in Video Studio and it can go out today, or schedule it for later.",
     "first_post_cta": "Post this now or schedule it",
     "first_post_cta_tiktok": "Make your first TikTok",
-    "first_post_own": "Write my own instead"
+    "first_post_own": "Write my own instead",
+    "month_card_link": "Share your month: a card of what you posted"
   },
   "app_queue": {
     "title": "Queue",

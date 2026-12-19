@@ -843,7 +843,8 @@
     "first_post_tiktok_sub": "TikTok은 동영상을 올립니다. Video Studio에서 동영상을 추가하면 오늘 올리거나 예약할 수 있어요.",
     "first_post_cta": "지금 게시하거나 예약하기",
     "first_post_cta_tiktok": "첫 TikTok 만들기",
-    "first_post_own": "직접 쓸게요"
+    "first_post_own": "직접 쓸게요",
+    "month_card_link": "이번 달 공유하기: 게시한 내용을 담은 카드"
   },
   "app_queue": {
     "title": "큐",

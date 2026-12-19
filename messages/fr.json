@@ -843,7 +843,8 @@
     "first_post_tiktok_sub": "TikTok publie des vidéos. Ajoutez-en une dans Video Studio : elle peut partir aujourd'hui, ou plus tard.",
     "first_post_cta": "La publier ou la programmer",
     "first_post_cta_tiktok": "Créer votre premier TikTok",
-    "first_post_own": "Écrire la mienne"
+    "first_post_own": "Écrire la mienne",
+    "month_card_link": "Partagez votre mois : une carte de vos publications"
   },
   "app_queue": {
     "title": "File d'attente",

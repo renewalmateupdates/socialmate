@@ -843,7 +843,8 @@
     "first_post_tiktok_sub": "TikTok публикует видео. Добавьте его в Video Studio, и оно выйдет сегодня или позже по расписанию.",
     "first_post_cta": "Опубликовать сейчас или запланировать",
     "first_post_cta_tiktok": "Создать первый TikTok",
-    "first_post_own": "Напишу сам"
+    "first_post_own": "Напишу сам",
+    "month_card_link": "Поделитесь своим месяцем: карточка с вашими постами"
   },
   "app_queue": {
     "title": "Очередь",

@@ -843,7 +843,8 @@
     "first_post_tiktok_sub": "TikTok 发布视频。在 Video Studio 添加一个视频，今天就能发布，也可以预约。",
     "first_post_cta": "立即发布或预约",
     "first_post_cta_tiktok": "制作你的第一个 TikTok",
-    "first_post_own": "我自己写"
+    "first_post_own": "我自己写",
+    "month_card_link": "分享你的本月：一张发帖总结卡片"
   },
   "app_queue": {
     "title": "队列",
