@@ -2,7 +2,6 @@ import Tomo from '@/components/Tomo'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
-import { OG_IMAGES } from '@/lib/og-image'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { fetchMilestoneStats, staticFacts, TIMELINE, type MilestoneStats } from '@/lib/milestones'
 
@@ -16,7 +15,8 @@ const DESCRIPTION = 'Live numbers and the timeline behind SocialMate, a free soc
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, url: 'https://socialmate.studio/milestones', images: OG_IMAGES },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: 'https://socialmate.studio/milestones', images: [{ url: '/milestones/share.png', width: 1200, height: 630, alt: 'SocialMate: 1,000 pull requests, with live numbers' }] },
+  twitter: { card: 'summary_large_image', creator: '@socialmatehq', images: ['/milestones/share.png'] },
   alternates: { canonical: 'https://socialmate.studio/milestones' },
 }
 
