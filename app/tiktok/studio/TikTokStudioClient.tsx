@@ -2194,7 +2194,7 @@ export default function TikTokStudioClient({ initialConnected }: {
               T
             </div>
             <span className="font-extrabold text-white tracking-tight text-sm md:text-base">Video Studio</span>
-            <span className="text-xs bg-green-500/15 text-green-400 font-bold px-2 py-0.5 rounded-full border border-green-500/20">LIVE</span>
+            <span className="hidden sm:inline text-xs bg-green-500/15 text-green-400 font-bold px-2 py-0.5 rounded-full border border-green-500/20">LIVE</span>
             {videoFile && !postSuccess && (
               <button
                 onClick={saveCopy}
@@ -2205,16 +2205,16 @@ export default function TikTokStudioClient({ initialConnected }: {
               </button>
             )}
           </div>
-          <div className="flex items-center gap-2 md:gap-3">
+          <div className="flex min-w-0 shrink items-center gap-2 md:gap-3">
             {creator?.avatar_url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={creator.avatar_url} alt="" className="w-7 h-7 rounded-full ring-2 ring-edge" />
+              <img src={creator.avatar_url} alt="" className="hidden sm:block w-7 h-7 rounded-full ring-2 ring-edge" />
             )}
             {/* Visible at every width: the guidelines want the creator to see
                 which account the post goes to. It was hidden on phones. Until
                 TikTok answers, a placeholder of about the same width. */}
             {creator
-              ? <span className="max-w-32 truncate text-xs text-ink-muted">{creator.account_name}</span>
+              ? <span className="min-w-0 max-w-20 sm:max-w-32 truncate text-xs text-ink-muted">{creator.account_name}</span>
               : <span className="h-3 w-20 rounded-full bg-panel animate-pulse" aria-label="Checking your TikTok account" />}
             {creator?.connected && <button
               onClick={() => {
@@ -2224,7 +2224,7 @@ export default function TikTokStudioClient({ initialConnected }: {
                 if (!window.confirm('Disconnect this TikTok account from SocialMate? You can reconnect it any time.')) return
                 void fetch('/api/tiktok/disconnect', { method: 'POST' }).then(() => setCreator({ connected: false }))
               }}
-              className="text-xs text-ink-faint hover:text-ink-muted transition-colors"
+              className="hidden sm:inline text-xs text-ink-faint hover:text-ink-muted transition-colors"
             >
               Disconnect
             </button>}
