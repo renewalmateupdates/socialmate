@@ -17,6 +17,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 19, 2026',
+    version: 'Pull request #1,000',
+    changes: [
+      { type: 'New',      text: 'SocialMate reached its thousandth pull request. The live numbers behind it, people signed up, accounts connected and posts published, are at /milestones, and every merged change is listed by month at /built.' },
+      { type: 'Improved', text: 'If you connected an account but have not posted yet, the Dashboard now hands you a first post already written, ready to send or edit. TikTok-only accounts go straight to Video Studio.' },
+      { type: 'Improved', text: 'Setup is shorter: it no longer stops you for a name, and Tomo, the SocialMate fox, walks you through each step.' },
+      { type: 'New',      text: 'See your month on SocialMate as a card: posts published, days you posted and platforms used. Download it or share it to X or Bluesky from /my-month.' },
+      { type: 'New',      text: 'Tomo, the SocialMate fox, now shows up across the app, from empty queues to the 404 page, and has a merch line of 30 products in the shop.' },
+    ],
+  },
+  {
     date: 'December 18, 2026',
     version: 'Schedule from Claude or ChatGPT',
     changes: [
