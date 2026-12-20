@@ -17,8 +17,8 @@ export function shopHomeUrl(medium: 'nav' | 'footer' | 'landing'): string {
   return `${SHOP}/?${q}`
 }
 
-/** The streamer and creator gear collection (PR 1000), for the OBS, dock and alerts pages. */
+/** The Tomo the Fox collection (PR 1000, 30 products), for the OBS, dock and alerts pages. */
 export function streamerGearUrl(medium: 'obs' | 'dock' | 'live_alerts'): string {
-  const q = new URLSearchParams({ utm_source: 'socialmate', utm_medium: medium, utm_campaign: 'streamer_gear' })
-  return `${SHOP}/collections/streamer-and-creator-merch?${q}`
+  const q = new URLSearchParams({ utm_source: 'socialmate', utm_medium: medium, utm_campaign: 'tomo_merch' })
+  return `${SHOP}/collections/tomo-the-fox?${q}`
 }
