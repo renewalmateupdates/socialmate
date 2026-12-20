@@ -998,6 +998,18 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
+**Dec 19: PR 1000, the milestone release.** /milestones (live numbers, outside
+accounts only, `lib/milestones.ts`, hourly) and /built (every merged PR by month,
+`scripts/gen-built.mjs` writes `lib/built-prs.json`), each with its own share card
+(`/milestones/share.png`, `/built/share.png`, `lib/og/milestone-card.tsx`). Tomo the
+fox across the app (`components/Tomo.tsx`, `public/tomo/`), the Dashboard first-post
+nudge, a shorter onboarding, the My month card (`/my-month`), a Dashboard note and a
+homepage badge pointing at /milestones until Jan 19, 2027 (`lib/milestone-1000.ts`),
+and the streamer merch link going to the Tomo the Fox collection (30 products in the
+Gilgamesh shop). RenewalMate links and the webhook's RenewalMate card are gone
+(renewalmate.com expired). Video Studio's header fits 320 px. GitHub numbers it #1000;
+986 PRs have merged, so copy says "pull request number 1,000", never "1,000 merged".
+
 **Dec 19: Discord connect and a Dashboard card for empty accounts.**
 - Discord, 30 days to Dec 19, 4 outside people pressed Connect: 1 connected
   with a channel, 1 connected before the Dec 3 channel picker (#893), 1
