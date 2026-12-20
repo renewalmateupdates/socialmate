@@ -837,7 +837,17 @@
     "tiktok_first_title": "Seu TikTok está conectado. Publique seu primeiro vídeo.",
     "tiktok_first_body": "Adicione um vídeo no Video Studio, escreva uma legenda e publique agora ou escolha um horário.",
     "tiktok_first_cta": "Abrir o Video Studio",
-    "not_connected": "Não conectado"
+    "not_connected": "Não conectado",
+    "first_post_eyebrow": "Sua primeira publicação",
+    "first_post_title": "Sua primeira publicação já está escrita",
+    "first_post_tiktok_sub": "O TikTok publica vídeo. Adicione um no Video Studio e ele pode sair hoje, ou agende para depois.",
+    "first_post_cta": "Publique agora ou agende",
+    "first_post_cta_tiktok": "Crie seu primeiro TikTok",
+    "first_post_own": "Prefiro escrever a minha",
+    "month_card_link": "Compartilhe seu mês: um cartão com o que você publicou",
+    "milestone_title": "O SocialMate chegou a 1.000 pull requests",
+    "milestone_body": "Construído em público, uma mudança de cada vez. Veja os números ao vivo e tudo o que foi lançado.",
+    "milestone_cta": "Ver os números"
   },
   "app_queue": {
     "title": "Fila",
@@ -2626,7 +2636,8 @@
       "voice_title": "Legendas com a sua voz",
       "voice_body": "Defina a voz da sua marca uma vez. Cada legenda, gancho e reescrita com IA a segue.",
       "free_title": "Grátis não é um teste",
-      "free_body": "{posts} posts por mês em {platforms} plataformas e {credits} créditos de IA. Sem cartão, sem data de fim."
+      "free_body": "{posts} posts por mês em {platforms} plataformas e {credits} créditos de IA. Sem cartão, sem data de fim.",
+      "milestone_badge": "1.000 pull requests · Ver os números"
     },
     "demo": {
       "eyebrow": "Demo · 4 minutos",

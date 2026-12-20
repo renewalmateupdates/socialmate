@@ -998,6 +998,18 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 > in place: remove what is done, add what is new. What happened goes in the dated
 > entries above.
 
+**Dec 19: PR 1000, the milestone release.** /milestones (live numbers, outside
+accounts only, `lib/milestones.ts`, hourly) and /built (every merged PR by month,
+`scripts/gen-built.mjs` writes `lib/built-prs.json`), each with its own share card
+(`/milestones/share.png`, `/built/share.png`, `lib/og/milestone-card.tsx`). Tomo the
+fox across the app (`components/Tomo.tsx`, `public/tomo/`), the Dashboard first-post
+nudge, a shorter onboarding, the My month card (`/my-month`), a Dashboard note and a
+homepage badge pointing at /milestones until Jan 19, 2027 (`lib/milestone-1000.ts`),
+and the streamer merch link going to the Tomo the Fox collection (30 products in the
+Gilgamesh shop). RenewalMate links and the webhook's RenewalMate card are gone
+(renewalmate.com expired). Video Studio's header fits 320 px. GitHub numbers it #1000;
+986 PRs have merged, so copy says "pull request number 1,000", never "1,000 merged".
+
 **Dec 19: Discord connect and a Dashboard card for empty accounts.**
 - Discord, 30 days to Dec 19, 4 outside people pressed Connect: 1 connected
   with a channel, 1 connected before the Dec 3 channel picker (#893), 1
@@ -3392,7 +3404,7 @@ pack ($1.99, Nov 28) is one more, and it has no Price ID at all:
 
 ## What NOT to Touch Without Asking
 
-- Stripe webhook handler — live payments depend on it. The intentional additions are the coupon affiliate commission block (April 2026) and, okayed by Joshua on Nov 20, 2026, `logIfRejected` on its two emails and the `/studio-stax` refresh when a listing goes live (#824), and, okayed on Nov 28, 2026, the TikTok pack block (#854). Don't touch the rest without his OK by name
+- Stripe webhook handler — live payments depend on it. The intentional additions are the coupon affiliate commission block (April 2026) and, okayed by Joshua on Nov 20, 2026, `logIfRejected` on its two emails and the `/studio-stax` refresh when a listing goes live (#824), and, okayed on Nov 28, 2026, the TikTok pack block (#854), and, okayed on Dec 19, 2026, removing the RenewalMate promo card from the Studio Stax "you're live" email (PR 1000; renewalmate.com expired). Don't touch the rest without his OK by name
 - RLS policies — they're in place for security, don't remove or bypass
 - Inngest publish jobs — idempotency guards are critical, don't remove them. The deleted-post skip in `publishScheduledPost` (Nov 20, 2026) was okayed by Joshua by name, and so was the TikTok pack give-back in the scheduled TikTok send's failure step (Nov 28, 2026, #854)
 - The three-pool credit system logic — complex, tested, working. As of July 26, 2026 (PR #535) deduction is atomic via the `deduct_ai_credits` / `refund_ai_credits` Postgres RPCs (`lib/ai-credits.ts`); keep the pool/preference math in sync with the RPC if you ever change either

@@ -1,4 +1,5 @@
 'use client'
+import StreamerGearLink from '@/components/StreamerGearLink'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
@@ -126,6 +127,7 @@ export default function DockPage() {
         <span className="font-bold">Go-live alerts</span>
         <span className="block text-gray-400">Post automatically every time your stream starts.</span>
       </Link>
+      <StreamerGearLink from="dock" className="mt-3" />
     </main>
   )
 }

@@ -199,12 +199,6 @@ function CheckoutInner() {
         Secure payment via Stripe · One-time annual payment · No subscription
       </p>
 
-      <div className="mt-8 border border-edge rounded-2xl p-4">
-        <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">From the SocialMate family</p>
-        <p className="text-sm font-bold text-gray-900 dark:text-gray-100 mb-1">Track subscriptions free with RenewalMate</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Keep tabs on your Studio Stax renewal and all your tools automatically.</p>
-        <a href="https://renewalmate.com" className="text-xs font-bold text-amber-500 hover:text-amber-400">renewalmate.com →</a>
-      </div>
     </div>
   )
 }

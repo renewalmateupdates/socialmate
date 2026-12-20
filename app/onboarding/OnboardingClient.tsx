@@ -1,4 +1,5 @@
 'use client'
+import Tomo from '@/components/Tomo'
 import { DISCORD_NEEDS_SERVER, DISCORD_CREATE_SERVER_URL } from '@/lib/discord-connect'
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
@@ -19,8 +20,8 @@ import {
   readStoredSetup, setSetupReturnCookie, writeStoredSetup,
 } from '@/lib/setup-state'
 import {
-  CalendarDays, Check, FileText, Globe, Hand, Lightbulb, Link2,
-  Mailbox, PartyPopper, PenLine, Rocket, Smartphone, TrendingUp, Users,
+  CalendarDays, Check, FileText, Globe, Lightbulb, Link2,
+  Mailbox, PartyPopper, PenLine, Smartphone, TrendingUp, Users,
   X as CloseIcon, XCircle, Zap,
 } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
@@ -195,7 +196,16 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   useEffect(() => { if (!resumingRef.current) track('onboarding_step', { step }) }, [step])
   // Declared in FUNNEL_EVENTS since the funnel shipped but never fired anywhere,
   // so the top of onboarding had no denominator.
+  const [showBuilder, setShowBuilder] = useState(false)
   useEffect(() => { if (!resumingRef.current) track('onboarding_started') }, [])
+
+  // PR 1000: the first screen lost 23 of 145 starters (Oct 20 to Dec 19, 2026)
+  // when it refused to go on without a name. The name is optional now; an
+  // empty one falls back to the start of the email address.
+  const goToPlatforms = () => {
+    if (!displayName.trim()) setDisplayName(user?.email?.split('@')[0] || 'Friend')
+    setStep(2)
+  }
   // Each step starts at the top. Phones kept the last step's scroll position,
   // which left the next heading above the screen.
   const shownStep = useRef(1)
@@ -858,9 +868,9 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
               )}
 
               <div className="text-center mb-7">
-                <Hand className="w-12 h-12 mx-auto mb-4" strokeWidth={1.5} />
+                <Tomo name="happy" size={96} className="mx-auto mb-3" />
                 <h1 className="font-display text-3xl font-semibold tracking-tight mb-2">Welcome to SocialMate</h1>
-                <p className="text-gray-400 dark:text-gray-500 text-sm">Set up in under 2 minutes.</p>
+                <p className="text-gray-400 dark:text-gray-500 text-sm">Set up in under 2 minutes. Both questions are optional.</p>
               </div>
 
               <div className="mb-5">
@@ -870,7 +880,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                   value={displayName}
                   onChange={e => setDisplayName(e.target.value)}
                   placeholder="Your name or brand..."
-                  onKeyDown={e => e.key === 'Enter' && displayName.trim() && setStep(2)}
+                  onKeyDown={e => e.key === 'Enter' && goToPlatforms()}
                   className="w-full px-4 py-3 text-lg font-semibold text-center border border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 rounded-2xl focus:outline-none focus:border-black dark:focus:border-white transition-all"
                   autoFocus
                 />
@@ -930,7 +940,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
               </button>
 
               <button
-                onClick={() => displayName.trim() ? setStep(2) : showToast('Enter your name to continue')}
+                onClick={goToPlatforms}
                 className="w-full py-3.5 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150">
                 Let's go →
               </button>
@@ -1180,7 +1190,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
             if (tiktokOnly) return (
             <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
               <div className="text-center mb-6">
-                <Smartphone className="w-12 h-12 mx-auto mb-4" strokeWidth={1.5} />
+                <Tomo name="phone-recording" size={96} className="mx-auto mb-3" />
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">Your first TikTok is a video</h2>
                 <p className="text-gray-400 dark:text-gray-500 text-sm">
                   In Video Studio you pick a video from your phone or computer, trim it, choose who can
@@ -1196,7 +1206,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
             return (
             <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
               <div className="text-center mb-6">
-                <PenLine className="w-12 h-12 mx-auto mb-4" strokeWidth={1.5} />
+                <Tomo name="laptop-excited" size={96} className="mx-auto mb-3" />
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">Your first post is ready</h2>
                 <p className="text-gray-400 dark:text-gray-500 text-sm">
                   {toolDraftFrom
@@ -1205,7 +1215,12 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 </p>
               </div>
 
-              <StarterDraftBuilder
+              {!showBuilder ? (
+                <button type="button" onClick={() => setShowBuilder(true)}
+                  className="w-full text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 mb-3 min-h-[44px]">
+                  Rather write it from one sentence of your own? →
+                </button>
+              ) : <StarterDraftBuilder
                 where="onboarding"
                 tone="onboarding"
                 buttonLabel="Write it"
@@ -1215,7 +1230,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                   setBuiltFrom({ path, text })
                   setDraftIndex(0)
                 }}
-              />
+              />}
 
               <div className="border border-gray-200 dark:border-gray-700 rounded-2xl p-4 mb-5">
                 <div className="flex items-center justify-between mb-2">
@@ -1313,7 +1328,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 </div>
               )}
 
-              <Rocket className="w-14 h-14 mx-auto mb-4" strokeWidth={1.5} />
+              <Tomo name="celebrating" size={112} className="mx-auto mb-3" />
               <h2 className="font-display text-3xl font-semibold tracking-tight mb-2">
                 You're all set, {displayName || 'friend'}!
               </h2>

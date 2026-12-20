@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { milestone1000Live } from '@/lib/milestone-1000'
 import type { Metadata } from 'next'
 import ReferralBanner from '@/app/components/ReferralBanner'
 import PublicNav from '@/components/PublicNav'
@@ -225,12 +226,23 @@ export default function Landing({
             width and shoves the headline and buttons off a 360px screen. */}
         <div className="grid items-center gap-14 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-edge bg-panel px-3.5 py-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-jade" aria-hidden="true" />
-              <span className="font-mono text-eyebrow uppercase text-ink-muted">
-                {t('landing.hero.badge')}
-              </span>
-            </div>
+            {/* Until MILESTONE_1000_ENDS the badge points at /milestones. Same
+                pill, same place, so swapping it moves nothing on the page. */}
+            {milestone1000Live() ? (
+              <Link href="/milestones" className="inline-flex items-center gap-2.5 rounded-full border border-amber/40 bg-panel px-3.5 py-1.5 hover:border-amber transition-colors">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
+                <span className="font-mono text-eyebrow uppercase text-ink-muted">
+                  {t('landing.hero.milestone_badge')} →
+                </span>
+              </Link>
+            ) : (
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-edge bg-panel px-3.5 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-jade" aria-hidden="true" />
+                <span className="font-mono text-eyebrow uppercase text-ink-muted">
+                  {t('landing.hero.badge')}
+                </span>
+              </div>
+            )}
 
             {/* display-lg, not display-xl. In a split layout 76px forces this
                 headline onto four lines and it stops reading as confident and

@@ -1,4 +1,6 @@
 'use client'
+import Tomo from '@/components/Tomo'
+import { starterDraft } from '@/lib/starter-post'
 import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -13,6 +15,7 @@ import DashboardWidgets from '@/components/DashboardWidgets'
 import WelcomeOfferBanner from '@/components/WelcomeOfferBanner'
 import BlackFridayBanner from '@/components/BlackFridayBanner'
 import AndroidBetaNote from '@/components/AndroidBetaNote'
+import Milestone1000Note from '@/components/Milestone1000Note'
 import ProPassConfirm from '@/components/ProPassConfirm'
 import WhatsNewBanner from '@/components/WhatsNewBanner'
 import PlatformIcon from '@/components/landing/PlatformIcon'
@@ -544,6 +547,8 @@ function DashboardInner() {
 
   // Nothing connected in the workspace on screen, and the read answered.
   const needsFirstConnection = !!user && connectionRows !== null && connectedPlatforms.length === 0
+  const tiktokOnly = connectedPlatforms.length > 0 && connectedPlatforms.every(p => p === 'tiktok')
+  const firstPostText = starterDraft(null)
   const showBooster  = connectedPlatforms.includes('twitter') || xBoosterBalance > 0
   const planName     = plan === 'free' ? t('app_dashboard.plan_free')
                      : plan === 'pro'  ? t('app_dashboard.plan_pro')
@@ -608,6 +613,7 @@ function DashboardInner() {
               answered, so a connected person never sees it flash. */}
           {needsFirstConnection && (
             <Panel className="relative p-5 sm:p-6 mb-4 overflow-hidden border-amber/40">
+              <Tomo name="laptop" size={112} className="hidden sm:block absolute right-5 bottom-2" />
               <Label className="!text-amber-ink">{t('app_dashboard.connect_first_eyebrow')}</Label>
               <h2 className="font-display text-xl font-semibold mt-1.5 mb-1.5 text-theme">{t('app_dashboard.connect_first_title')}</h2>
               <p className="text-sm text-app-muted mb-4 leading-relaxed max-w-xl">{t('app_dashboard.connect_first_sub')}</p>
@@ -629,32 +635,44 @@ function DashboardInner() {
                 className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-lg text-app-faint hover:text-theme hover:bg-app-fill transition-all"
                 aria-label={t('app_common.close')}><X className="w-3.5 h-3.5" /></button>
               <div className="relative">
-                <Label className="!text-amber-ink">{t('app_dashboard.welcome_eyebrow')}</Label>
-                <h2 className="font-display text-lg font-semibold mt-1.5 mb-4 text-theme">{t('app_dashboard.welcome_title')}</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {[
-                    { step: '1', title: t('app_dashboard.welcome_step1'), sub: t('app_dashboard.welcome_step1_sub'), href: '/accounts', cta: t('app_dashboard.welcome_cta_connect') },
-                    { step: '2', title: t('app_dashboard.welcome_step2'), sub: t('app_dashboard.welcome_step2_sub'), href: '/compose',  cta: t('app_dashboard.welcome_cta_compose') },
-                    { step: '3', title: t('app_dashboard.welcome_step3'), sub: t('app_dashboard.welcome_step3_sub'), href: '/compose',  cta: t('app_dashboard.welcome_cta_schedule') },
-                  ].map(s => (
-                    <Link key={s.step} href={s.href}
-                      className="bg-app-raised border border-theme hover:border-amber/40 transition-all rounded-xl p-4 group">
-                      <Readout value={s.step} className="text-amber-ink text-xs font-semibold block mb-2" />
-                      <p className="text-sm font-semibold mb-1 text-theme">{s.title}</p>
-                      <p className="text-xs text-app-muted mb-2.5 leading-snug">{s.sub}</p>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-ink">
-                        {s.cta}<ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </Link>
-                  ))}
+                {/* Connected but never posted: hand them a written first post
+                    instead of a three-step list (PR 1000). TikTok takes video,
+                    so a TikTok-only account goes to the Studio. */}
+                <Tomo name="laptop-excited" size={104} className="hidden sm:block absolute right-2 -bottom-3" />
+                <Label className="!text-amber-ink">{t('app_dashboard.first_post_eyebrow')}</Label>
+                <h2 className="font-display text-lg font-semibold mt-1.5 mb-2 text-theme sm:pr-28">{t('app_dashboard.first_post_title')}</h2>
+                {tiktokOnly ? (
+                  <p className="text-sm text-app-muted mb-4 sm:pr-28">{t('app_dashboard.first_post_tiktok_sub')}</p>
+                ) : (
+                  <blockquote className="text-sm text-theme bg-app-raised border border-theme rounded-xl px-4 py-3 mb-4 leading-relaxed sm:mr-28">{firstPostText}</blockquote>
+                )}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Link
+                    href={tiktokOnly ? '/tiktok/studio?from=dashboard' : `/compose?content=${encodeURIComponent(firstPostText)}`}
+                    onClick={() => track('first_post_nudge_clicked', { target: tiktokOnly ? 'tiktok_studio' : 'compose' })}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-xl bg-amber text-black text-sm font-semibold hover:opacity-90 transition-all">
+                    {tiktokOnly ? t('app_dashboard.first_post_cta_tiktok') : t('app_dashboard.first_post_cta')}<ArrowRight className="w-4 h-4" />
+                  </Link>
+                  {!tiktokOnly && (
+                    <Link href="/compose" className="text-xs font-semibold text-app-muted hover:text-theme">{t('app_dashboard.first_post_own')}</Link>
+                  )}
                 </div>
               </div>
             </Panel>
           )}
 
+          {stats.published > 0 && (
+            <Link href="/my-month" onClick={() => track('month_card_opened', { from: 'dashboard' })}
+              className="flex items-center gap-3 mb-4 px-4 py-3 rounded-xl border border-theme bg-app-raised hover:border-amber/40 transition-all">
+              <Tomo name="proud" size={40} />
+              <span className="text-sm font-semibold text-theme flex-1">{t('app_dashboard.month_card_link')}</span>
+              <ArrowRight className="w-4 h-4 text-amber-ink" />
+            </Link>
+          )}
           <WhatsNewBanner />
           <ProPassConfirm />
           <AndroidBetaNote from="dashboard" />
+          <Milestone1000Note />
 
           {user && plan === 'free' && (
             <>

@@ -837,7 +837,17 @@
     "tiktok_first_title": "Votre TikTok est connecté. Publiez votre première vidéo.",
     "tiktok_first_body": "Ajoutez une vidéo dans Video Studio, écrivez une légende, puis publiez-la maintenant ou choisissez une heure.",
     "tiktok_first_cta": "Ouvrir Video Studio",
-    "not_connected": "Non connecté"
+    "not_connected": "Non connecté",
+    "first_post_eyebrow": "Votre première publication",
+    "first_post_title": "Votre première publication est déjà écrite",
+    "first_post_tiktok_sub": "TikTok publie des vidéos. Ajoutez-en une dans Video Studio : elle peut partir aujourd'hui, ou plus tard.",
+    "first_post_cta": "La publier ou la programmer",
+    "first_post_cta_tiktok": "Créer votre premier TikTok",
+    "first_post_own": "Écrire la mienne",
+    "month_card_link": "Partagez votre mois : une carte de vos publications",
+    "milestone_title": "SocialMate a atteint 1 000 pull requests",
+    "milestone_body": "Construit en public, un changement à la fois. Découvrez les chiffres en direct et tout ce qui a été livré.",
+    "milestone_cta": "Voir les chiffres"
   },
   "app_queue": {
     "title": "File d'attente",
@@ -2626,7 +2636,8 @@
       "voice_title": "Des légendes à votre image",
       "voice_body": "Définissez votre ton de marque une fois. Chaque légende, accroche et réécriture IA le suit.",
       "free_title": "Le gratuit n'est pas un essai",
-      "free_body": "{posts} publications par mois sur {platforms} plateformes et {credits} crédits IA. Sans carte, sans date de fin."
+      "free_body": "{posts} publications par mois sur {platforms} plateformes et {credits} crédits IA. Sans carte, sans date de fin.",
+      "milestone_badge": "1 000 pull requests · Voir les chiffres"
     },
     "demo": {
       "eyebrow": "Démo · 4 minutes",

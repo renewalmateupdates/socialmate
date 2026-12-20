@@ -837,7 +837,17 @@
     "tiktok_first_title": "TikTok이 연결되었습니다. 첫 동영상을 올려 보세요.",
     "tiktok_first_body": "Video Studio에서 동영상을 추가하고 캡션을 쓴 다음, 바로 올리거나 시간을 정하세요.",
     "tiktok_first_cta": "Video Studio 열기",
-    "not_connected": "연결 안 됨"
+    "not_connected": "연결 안 됨",
+    "first_post_eyebrow": "첫 게시물",
+    "first_post_title": "첫 게시물이 이미 작성되어 있어요",
+    "first_post_tiktok_sub": "TikTok은 동영상을 올립니다. Video Studio에서 동영상을 추가하면 오늘 올리거나 예약할 수 있어요.",
+    "first_post_cta": "지금 게시하거나 예약하기",
+    "first_post_cta_tiktok": "첫 TikTok 만들기",
+    "first_post_own": "직접 쓸게요",
+    "month_card_link": "이번 달 공유하기: 게시한 내용을 담은 카드",
+    "milestone_title": "SocialMate 풀 리퀘스트 1,000건 달성",
+    "milestone_body": "변경 하나하나를 공개하며 만들었습니다. 실시간 숫자와 지금까지 출시된 모든 것을 확인하세요.",
+    "milestone_cta": "숫자 보기"
   },
   "app_queue": {
     "title": "큐",
@@ -2626,7 +2636,8 @@
       "voice_title": "내 목소리로 쓰는 캡션",
       "voice_body": "브랜드 보이스를 한 번 설정하면 모든 AI 캡션, 훅, 리라이트가 이를 따릅니다.",
       "free_title": "무료는 체험판이 아닙니다",
-      "free_body": "월 {posts}개 게시물, {platforms}개 플랫폼, AI 크레딧 {credits}개. 카드 없이, 종료일 없이."
+      "free_body": "월 {posts}개 게시물, {platforms}개 플랫폼, AI 크레딧 {credits}개. 카드 없이, 종료일 없이.",
+      "milestone_badge": "풀 리퀘스트 1,000건 · 숫자 보기"
     },
     "demo": {
       "eyebrow": "데모 · 4분",

@@ -1,4 +1,5 @@
 'use client'
+import Tomo from '@/components/Tomo'
 import { useEffect, useState, useCallback, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { setScheduledTime } from '@/lib/post-schedule'
@@ -9,7 +10,7 @@ import Link from 'next/link'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
 import { useI18n } from '@/contexts/I18nContext'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
-import { AlertTriangle, CalendarDays, CheckCircle2, FolderOpen, Globe, Heart, MessageCircle, PenLine, Repeat, X as CloseIcon, XCircle } from 'lucide-react'
+import { AlertTriangle, CalendarDays, CheckCircle2, FolderOpen, Globe, Heart, MessageCircle, Repeat, X as CloseIcon, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { deletePosts, editPost, loadWorkspacePosts } from '@/lib/workspace-posts'
 
@@ -383,7 +384,7 @@ function DraftsInner() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="bg-surface border border-theme rounded-2xl p-12 text-center">
-              <PenLine className="w-9 h-9 mx-auto mb-3 text-gray-400" strokeWidth={1.5} />
+              <Tomo name="thinking" size={104} className="mx-auto mb-3" />
               <p className="text-sm font-bold mb-1">No {filter === 'all' ? '' : filter + ' '}posts yet</p>
               <p className="text-xs text-gray-400 dark:text-gray-500 mb-5">
                 {filter === 'scheduled' ? 'Schedule a post and it will appear here.' :

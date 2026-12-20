@@ -61,7 +61,10 @@ export const FUNNEL_EVENTS = [
   'connect_clicked',      // { platform } — intent
   'connect_succeeded',    // { platform } — outcome
   'connect_failed',       // { platform, reason } — the gap between the two
-  'empty_connect_card_clicked', // { platform? } the Dashboard card shown only to accounts with nothing connected
+  'empty_connect_card_clicked',
+  'first_post_nudge_clicked',
+  'month_card_shared',
+  'month_card_opened', // { platform? } the Dashboard card shown only to accounts with nothing connected
 
   // ── First value ──────────────────────────────────────────────────────────
   'compose_opened',
@@ -100,6 +103,8 @@ export const FUNNEL_EVENTS = [
   'tiktok_slot_video_added', // server: { mode: schedule | now }; client: { mode: now | drafts } the slot's video went in
   // Dec 15, 2026: Studio's "Also post to YouTube Shorts" (lib/tiktok-youtube.ts).
   'android_beta_clicked', // { from: dashboard | studio }
+  // Dec 19, 2026: the pull request #1,000 note (components/Milestone1000Note.tsx).
+  'milestone_note_clicked', // { from: dashboard }
   'tiktok_youtube_crosspost', // { mode: now | schedule, ok, stage?: check | upload | create }
   'onboarding_video_targets', // { targets: 'tiktok,youtube' } onboarding's "where does your next video go"
 

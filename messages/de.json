@@ -837,7 +837,17 @@
     "tiktok_first_title": "Dein TikTok ist verbunden. Poste dein erstes Video.",
     "tiktok_first_body": "Füge in Video Studio ein Video hinzu, schreib eine Beschreibung und poste es sofort oder wähle eine Uhrzeit.",
     "tiktok_first_cta": "Video Studio öffnen",
-    "not_connected": "Nicht verbunden"
+    "not_connected": "Nicht verbunden",
+    "first_post_eyebrow": "Dein erster Beitrag",
+    "first_post_title": "Dein erster Beitrag ist schon geschrieben",
+    "first_post_tiktok_sub": "TikTok braucht ein Video. Füge eins im Video Studio hinzu, dann geht es heute raus oder später.",
+    "first_post_cta": "Jetzt posten oder planen",
+    "first_post_cta_tiktok": "Dein erstes TikTok erstellen",
+    "first_post_own": "Lieber selbst schreiben",
+    "month_card_link": "Teile deinen Monat: eine Karte mit deinen Beiträgen",
+    "milestone_title": "SocialMate hat 1.000 Pull Requests erreicht",
+    "milestone_body": "Öffentlich gebaut, eine Änderung nach der anderen. Sieh dir die Live-Zahlen und alles an, was erschienen ist.",
+    "milestone_cta": "Zahlen ansehen"
   },
   "app_queue": {
     "title": "Warteschlange",
@@ -2626,7 +2636,8 @@
       "voice_title": "Texte in deiner Stimme",
       "voice_body": "Lege deine Markenstimme einmal fest. Jede KI-Caption, jeder Hook und jede Umformulierung folgt ihr.",
       "free_title": "Kostenlos ist keine Testversion",
-      "free_body": "{posts} Beiträge im Monat auf {platforms} Plattformen und {credits} KI-Credits. Keine Karte, kein Enddatum."
+      "free_body": "{posts} Beiträge im Monat auf {platforms} Plattformen und {credits} KI-Credits. Keine Karte, kein Enddatum.",
+      "milestone_badge": "1.000 Pull Requests · Zahlen ansehen"
     },
     "demo": {
       "eyebrow": "Demo · 4 Minuten",

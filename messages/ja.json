@@ -837,7 +837,17 @@
     "tiktok_first_title": "TikTokが接続されました。最初の動画を投稿しましょう。",
     "tiktok_first_body": "Video Studioで動画を追加し、キャプションを書いて、今すぐ投稿するか時間を選びましょう。",
     "tiktok_first_cta": "Video Studioを開く",
-    "not_connected": "未接続"
+    "not_connected": "未接続",
+    "first_post_eyebrow": "最初の投稿",
+    "first_post_title": "最初の投稿はもう書いてあります",
+    "first_post_tiktok_sub": "TikTokは動画を投稿します。Video Studioで動画を追加すれば今日投稿でき、予約もできます。",
+    "first_post_cta": "今すぐ投稿または予約",
+    "first_post_cta_tiktok": "最初のTikTokを作る",
+    "first_post_own": "自分で書く",
+    "month_card_link": "今月をシェア：投稿のまとめカード",
+    "milestone_title": "SocialMate のプルリクエストが 1,000 件に",
+    "milestone_body": "一つひとつの変更を公開しながら開発しています。リアルタイムの数字と、これまでのリリースをご覧ください。",
+    "milestone_cta": "数字を見る"
   },
   "app_queue": {
     "title": "キュー",
@@ -2626,7 +2636,8 @@
       "voice_title": "あなたの言葉でキャプション",
       "voice_body": "ブランドボイスを一度設定すれば、AIのキャプション、フック、書き直しがすべてそれに従います。",
       "free_title": "無料はお試しではありません",
-      "free_body": "月{posts}件の投稿、{platforms}つのプラットフォーム、{credits} AIクレジット。カード不要、期限なし。"
+      "free_body": "月{posts}件の投稿、{platforms}つのプラットフォーム、{credits} AIクレジット。カード不要、期限なし。",
+      "milestone_badge": "プルリクエスト 1,000 件 · 数字を見る"
     },
     "demo": {
       "eyebrow": "デモ · 4分",

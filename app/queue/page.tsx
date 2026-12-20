@@ -1,4 +1,5 @@
 'use client'
+import Tomo from '@/components/Tomo'
 import { useEffect, useState, useRef, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { setScheduledTime } from '@/lib/post-schedule'
@@ -1481,7 +1482,7 @@ function QueueInner() {
             </div>
           ) : !hasAnything ? (
             <div className="bg-surface border border-theme rounded-2xl p-12 text-center">
-              <CalendarClock className="w-10 h-10 mx-auto mb-3 text-gray-300 dark:text-gray-600" strokeWidth={1.5} />
+              <Tomo name="sleepy" size={104} className="mx-auto mb-3" />
               <p className="text-sm font-bold mb-1">{t('app_queue.empty')}</p>
               <p className="text-xs text-gray-400 mb-5">{t('app_queue.empty_sub')}</p>
               <Link href="/compose"
