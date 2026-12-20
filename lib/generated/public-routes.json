@@ -22,6 +22,10 @@
       "lastModified": "2026-12-09"
     },
     {
+      "path": "/built",
+      "lastModified": "2026-12-19"
+    },
+    {
       "path": "/changelog",
       "lastModified": "2026-12-05"
     },
@@ -195,11 +199,15 @@
     },
     {
       "path": "/mcp",
-      "lastModified": null
+      "lastModified": "2026-12-18"
     },
     {
       "path": "/meta/data-deletion",
       "lastModified": "2026-12-02"
+    },
+    {
+      "path": "/milestones",
+      "lastModified": "2026-12-19"
     },
     {
       "path": "/monetize",
@@ -207,7 +215,7 @@
     },
     {
       "path": "/obs",
-      "lastModified": null
+      "lastModified": "2026-12-19"
     },
     {
       "path": "/press",
