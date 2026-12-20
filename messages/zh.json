@@ -844,7 +844,10 @@
     "first_post_cta": "立即发布或预约",
     "first_post_cta_tiktok": "制作你的第一个 TikTok",
     "first_post_own": "我自己写",
-    "month_card_link": "分享你的本月：一张发帖总结卡片"
+    "month_card_link": "分享你的本月：一张发帖总结卡片",
+    "milestone_title": "SocialMate 的拉取请求达到 1,000 个",
+    "milestone_body": "公开构建，一次一个改动。查看实时数据和已发布的全部内容。",
+    "milestone_cta": "查看数据"
   },
   "app_queue": {
     "title": "队列",
@@ -2633,7 +2636,8 @@
       "voice_title": "用你的语气写文案",
       "voice_body": "只需设置一次品牌语气，每条 AI 文案、开头和改写都会遵循它。",
       "free_title": "免费不是试用",
-      "free_body": "每月 {posts} 篇帖子，{platforms} 个平台，{credits} 个 AI 积分。无需银行卡，没有到期日。"
+      "free_body": "每月 {posts} 篇帖子，{platforms} 个平台，{credits} 个 AI 积分。无需银行卡，没有到期日。",
+      "milestone_badge": "1,000 个拉取请求 · 查看数据"
     },
     "demo": {
       "eyebrow": "演示 · 4 分钟",

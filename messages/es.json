@@ -844,7 +844,10 @@
     "first_post_cta": "Publícala ahora o prográmala",
     "first_post_cta_tiktok": "Crea tu primer TikTok",
     "first_post_own": "Prefiero escribir la mía",
-    "month_card_link": "Comparte tu mes: una tarjeta con lo que publicaste"
+    "month_card_link": "Comparte tu mes: una tarjeta con lo que publicaste",
+    "milestone_title": "SocialMate llegó a 1.000 pull requests",
+    "milestone_body": "Construido en público, un cambio a la vez. Mira los números en vivo y todo lo que se lanzó.",
+    "milestone_cta": "Ver los números"
   },
   "app_queue": {
     "title": "Cola",
@@ -2633,7 +2636,8 @@
       "voice_title": "Textos con tu voz",
       "voice_body": "Define tu voz de marca una vez. Cada texto, gancho y reescritura con IA la sigue.",
       "free_title": "Gratis no es una prueba",
-      "free_body": "{posts} publicaciones al mes en {platforms} plataformas y {credits} créditos de IA. Sin tarjeta, sin fecha de fin."
+      "free_body": "{posts} publicaciones al mes en {platforms} plataformas y {credits} créditos de IA. Sin tarjeta, sin fecha de fin.",
+      "milestone_badge": "1.000 pull requests · Ver los números"
     },
     "demo": {
       "eyebrow": "Demo · 4 minutos",

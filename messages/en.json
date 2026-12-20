@@ -844,7 +844,10 @@
     "first_post_cta": "Post this now or schedule it",
     "first_post_cta_tiktok": "Make your first TikTok",
     "first_post_own": "Write my own instead",
-    "month_card_link": "Share your month: a card of what you posted"
+    "month_card_link": "Share your month: a card of what you posted",
+    "milestone_title": "SocialMate hit 1,000 pull requests",
+    "milestone_body": "Built in public, one change at a time. See the live numbers and everything that shipped.",
+    "milestone_cta": "See the numbers"
   },
   "app_queue": {
     "title": "Queue",
@@ -2633,7 +2636,8 @@
       "voice_title": "Captions in your voice",
       "voice_body": "Set your brand voice once. Every AI caption, hook and rewrite follows it.",
       "free_title": "Free isn't a trial",
-      "free_body": "{posts} posts a month on {platforms} platforms and {credits} AI credits. No card, no end date."
+      "free_body": "{posts} posts a month on {platforms} platforms and {credits} AI credits. No card, no end date.",
+      "milestone_badge": "1,000 pull requests · See the numbers"
     },
     "demo": {
       "eyebrow": "Demo · 4 minutes",

@@ -15,6 +15,7 @@ import DashboardWidgets from '@/components/DashboardWidgets'
 import WelcomeOfferBanner from '@/components/WelcomeOfferBanner'
 import BlackFridayBanner from '@/components/BlackFridayBanner'
 import AndroidBetaNote from '@/components/AndroidBetaNote'
+import Milestone1000Note from '@/components/Milestone1000Note'
 import ProPassConfirm from '@/components/ProPassConfirm'
 import WhatsNewBanner from '@/components/WhatsNewBanner'
 import PlatformIcon from '@/components/landing/PlatformIcon'
@@ -671,6 +672,7 @@ function DashboardInner() {
           <WhatsNewBanner />
           <ProPassConfirm />
           <AndroidBetaNote from="dashboard" />
+          <Milestone1000Note />
 
           {user && plan === 'free' && (
             <>
