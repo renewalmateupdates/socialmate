@@ -17,6 +17,9 @@ interface Props {
   nextEdition: number
 }
 
+/** Resend's free plan, per UTC day, for every email the app sends. */
+const DAILY_EMAILS = 100
+
 export default function IrisClient({ recipientCount, dispatches, nextEdition }: Props) {
   const [subject, setSubject]         = useState('')
   const [intro, setIntro]             = useState('')
@@ -310,6 +313,11 @@ export default function IrisClient({ recipientCount, dispatches, nextEdition }: 
               This will email <strong>{recipientCount} subscribers</strong> with subject:<br />
               <span className="text-gray-900 dark:text-gray-100 font-semibold">"{subject}"</span>
             </p>
+            {(recipientCount ?? 0) > DAILY_EMAILS && (
+              <p className="text-sm text-amber-700 dark:text-amber-400 text-center mb-6">
+                One day allows {DAILY_EMAILS} emails, sign-up confirmations and password resets included. At most {DAILY_EMAILS} people would get this, and those emails would stop until midnight UTC. The Sunday newsletter goes out in daily parts by itself.
+              </p>
+            )}
             <p className="text-xs text-gray-400 text-center mb-6">This cannot be undone.</p>
             <div className="flex gap-3">
               <button

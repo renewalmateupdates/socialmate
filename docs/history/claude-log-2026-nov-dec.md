@@ -2388,3 +2388,15 @@ these") is in `docs/history/claude-log-2026.md`. Check it before rebuilding
 anything that sounds familiar.
 
 ---
+
+### December 22, 2026: the April launch email is gone (PR 1004)
+
+Partner Admin still had "Send Launch Email to All Users", from the Product Hunt launch.
+One press emailed every confirmed account in one loop, saying the launch was today and
+offering SMLAUNCH50, and it went around the daily cap every other bulk send keeps
+(`lib/bulk-email.ts`), so sign-up confirmations and password resets would have stopped for
+the day. The button and `/api/newsletter/launch` are deleted, and
+`scripts/test-admin-command.mjs` keeps them out.
+
+The IRIS screen's own Send button has the same limit problem: the list is about 280 and a
+day allows 100. Its confirm box now says so. The Sunday job already sends in daily parts.

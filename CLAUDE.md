@@ -1018,7 +1018,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 22, 2026).** Everything through PR 1003 is merged. Joshua's
+**Pick up here (updated Dec 22, 2026).** Everything through PR 1004 is merged. Joshua's
 standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
 
 *Next to build, in order:*

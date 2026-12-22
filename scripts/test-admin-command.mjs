@@ -101,3 +101,11 @@ test('no screen brings its own frame back', () => {
     assert.doesNotMatch(read(f), /min-h-dvh|min-h-screen|minHeight: '100|← Admin|Admin hub/i, `${f} draws its own page frame`)
   }
 })
+
+// Partner Admin kept a "Send Launch Email to All Users" button from April until
+// Dec 22, 2026: one press, one loop over every account, past the daily limit
+// that sign-up confirmations and password resets share.
+test('no admin screen can send the April launch email', () => {
+  assert.ok(!existsSync(join(root, 'app/api/newsletter/launch')), 'the launch email route is back')
+  for (const f of walk('app/admin').filter(f => /\.tsx?$/.test(f))) assert.doesNotMatch(read(f), /newsletter\/launch/, f)
+})

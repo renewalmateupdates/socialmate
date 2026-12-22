@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Bug, CheckCircle2, Lightbulb, Mail, Mailbox, MessageCircle, Trash2 } from 'lucide-react'
+import { Bug, CheckCircle2, Lightbulb, Mailbox, MessageCircle, Trash2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import PageHeader from '@/components/admin/PageHeader'
 
@@ -156,10 +156,6 @@ export default function AdminPartnersClient() {
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [removeLoading, setRemoveLoading] = useState(false)
   const [deletingFeedbackId, setDeletingFeedbackId] = useState<string | null>(null)
-
-  // Launch email
-  const [launchEmailSending, setLaunchEmailSending] = useState(false)
-  const [launchEmailResult, setLaunchEmailResult]   = useState<{ sent: number; failed: number } | null>(null)
 
   // Promo code gen
   const [promoCode, setPromoCode]             = useState('')
@@ -372,20 +368,6 @@ export default function AdminPartnersClient() {
     await fetchAll()
   }
 
-  const handleSendLaunchEmail = async () => {
-    if (!confirm('Send the launch day email to ALL users? This cannot be undone.')) return
-    setLaunchEmailSending(true)
-    try {
-      const res = await fetch('/api/newsletter/launch', { method: 'POST' })
-      const data = await res.json()
-      setLaunchEmailResult({ sent: data.sent, failed: data.failed })
-    } catch {
-      alert('Failed to send launch email')
-    } finally {
-      setLaunchEmailSending(false)
-    }
-  }
-
   const filtered = filterStatus === 'all'
     ? affiliates
     : affiliates.filter(a => a.status === filterStatus)
@@ -438,22 +420,6 @@ export default function AdminPartnersClient() {
       </PageHeader>
 
       <div>
-
-        {/* Launch email */}
-        <div style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-          <button
-            onClick={handleSendLaunchEmail}
-            disabled={launchEmailSending}
-            style={{ padding: '8px 16px', background: '#ff6154', color: '#1a0503', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: launchEmailSending ? 'not-allowed' : 'pointer', opacity: launchEmailSending ? 0.6 : 1 }}
-          >
-            {launchEmailSending ? 'Sending...' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Mail size={14} strokeWidth={2} /> Send Launch Email to All Users</span>}
-          </button>
-          {launchEmailResult && (
-            <span style={{ fontSize: 12, color: '#4ade80', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <CheckCircle2 size={13} strokeWidth={2} /> Sent to {launchEmailResult.sent} users ({launchEmailResult.failed} failed)
-            </span>
-          )}
-        </div>
 
         {/* Revenue overview */}
         {stats && (
