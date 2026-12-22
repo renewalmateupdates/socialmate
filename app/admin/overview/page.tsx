@@ -1,7 +1,5 @@
 export const dynamic = 'force-dynamic'
 
-import { cookies } from 'next/headers'
-import { createServerClient } from '@supabase/ssr'
 import { redirect } from 'next/navigation'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getStripe } from '@/lib/stripe'
@@ -12,7 +10,9 @@ import {
   type AccountFacts,
 } from '@/lib/admin-metrics'
 import Link from 'next/link'
-import { getSignedInUser } from '@/lib/mfa'
+import { requireAdmin } from '@/lib/admin-auth'
+import { LIVE_PLATFORM_NAMES } from '@/lib/site-facts'
+import PageHeader from '@/components/admin/PageHeader'
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -35,19 +35,8 @@ function fmtMRR(n: number | null): string {
 
 export default async function AdminOverviewPage() {
   // ── auth check ─────────────────────────────────────────────────────────
-  const cookieStore = await cookies()
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cs) => cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
-      },
-    }
-  )
-  const { data: { user } } = await getSignedInUser(supabase)
-  if (!user || user.email !== 'socialmatehq@gmail.com') redirect('/dashboard')
+  const user = await requireAdmin()
+  if (!user) redirect('/dashboard')
 
   const admin = getSupabaseAdmin()
   const now = new Date()
@@ -82,9 +71,9 @@ export default async function AdminOverviewPage() {
     facts = await loadAccountFacts(admin)
   } catch (e) {
     return (
-      <div style={{ minHeight: '100dvh', background: '#060607', color: '#E6E2DA', padding: 40, fontFamily: 'ui-monospace, monospace' }}>
-        <p>Could not load account data: {e instanceof Error ? e.message : String(e)}</p>
-        <p style={{ marginTop: 12 }}><Link href="/admin" style={{ color: '#D4A017' }}>Admin hub</Link></p>
+      <div>
+        <PageHeader />
+        <p className="cmd-note is-bad">Account data did not load: {e instanceof Error ? e.message : String(e)}</p>
       </div>
     )
   }
@@ -100,8 +89,7 @@ export default async function AdminOverviewPage() {
   const since = (iso: string, from: string) => Date.parse(iso) >= Date.parse(from)
 
   // ── 1. Growth snapshot ────────────────────────────────────────────────
-  //   totalAccounts — every account, ours included: the figure the public
-  //                   counter and the admin hub show.
+  //   totalAccounts — every account, ours included: the figure the public counter shows.
   //   totalUsers    — customers, the denominator for every activation ratio.
   const totalAccounts = facts.users.length
   const totalUsers = customers.length
@@ -406,17 +394,6 @@ export default async function AdminOverviewPage() {
   } catch (e) { warn('Power users', e) }
 
   // ── render ─────────────────────────────────────────────────────────────
-  const QUICK_LINKS = [
-    { label: 'Users',          href: '/admin/users'          },
-    { label: 'Affiliates',     href: '/admin/affiliates'     },
-    { label: 'Coupons',        href: '/admin/coupons'        },
-    { label: 'Studio Stax',    href: '/admin/studio-stax'    },
-    { label: 'Feedback',       href: '/admin/feedback'       },
-    { label: 'Platform Stats', href: '/admin/platform-stats' },
-    { label: 'Account Jail',   href: '/admin/platform-jail'  },
-    { label: 'Admin Hub',      href: '/admin'                },
-  ]
-
   // Activation cascade, derived from the funnel counts above. Severity is
   // COMPUTED from the actual drop between stages — never hardcoded — so the
   // colour always reflects the live numbers:
@@ -451,7 +428,7 @@ export default async function AdminOverviewPage() {
   const ringFill = RING_C - (RING_C * Math.min(activationPct, 100)) / 100
 
   const platformsInUse = platformDist.filter(p => p.count > 0).length
-  const LIVE_PLATFORMS = 7 // bluesky, discord, telegram, mastodon, twitter, tiktok, linkedin
+  const LIVE_PLATFORMS = LIVE_PLATFORM_NAMES.length
   const topReferrer    = signupReferrers[0] ?? null
   const maxPlatform    = Math.max(1, ...platformDist.map(p => p.count))
   const maxReferrer    = Math.max(1, ...signupReferrers.map(r => r.count))
@@ -460,49 +437,22 @@ export default async function AdminOverviewPage() {
     <div className="hud">
       <style>{`
         .hud{
-          --obsidian:#060607; --panel:#0C0C0E; --raised:#141418;
-          --hair:rgba(212,160,23,.20); --hair-lit:rgba(212,160,23,.48);
-          --gold-deep:#8B6914; --gold:#D4A017; --gold-bright:#EAC020; --gold-pale:#F9EAC0;
+          --panel:rgb(10 17 24 / .86); --raised:#101B25;
+          --hair:#1A2B38; --hair-lit:rgb(92 225 255 / .42);
+          --gold-deep:#13566B; --gold:#5CE1FF; --gold-bright:#5CE1FF; --gold-pale:#F1F9FD;
           --pos-bright:#8FDCB4; --pos:#5FC894;
-          --sev-low:#EFD05A; --sev-mid:#F09A56; --sev-high:#E4655E;
-          --ink-high:#FFFFFF; --ink-body:#E6E2DA; --ink-muted:#B3ACA1; --ink-faint:#8B8478;
-          --mono:ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Mono",Menlo,Consolas,monospace;
-          background:var(--obsidian); color:var(--ink-body);
-          font-family:var(--mono); font-size:16px; line-height:1.6;
-          min-height:100dvh; padding:clamp(20px,3.4vw,44px);
-          position:relative; overflow-x:hidden;
+          --sev-low:#EFD05A; --sev-mid:#F09A56; --sev-high:#FF7A70;
+          --ink-high:#F1F9FD; --ink-body:#CBD9E1; --ink-muted:#94A9B6; --ink-faint:#7D93A1;
+          --mono:var(--font-mono);
+          color:var(--ink-body); font-family:var(--mono); font-size:15px; line-height:1.6;
         }
-        .hud::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-          background:
-            radial-gradient(ellipse 70% 44% at 50% -8%,rgba(212,160,23,.14),transparent 62%),
-            radial-gradient(ellipse 42% 30% at 88% 8%,rgba(212,160,23,.05),transparent 70%);}
-        .hud-shell{position:relative;z-index:1;max-width:min(1180px,100%);margin:0 auto}
 
-        .hud-rail{display:flex;flex-wrap:wrap;align-items:center;gap:12px 34px;
-          border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
-          padding:16px 2px;margin-bottom:44px}
-        .hud-sig{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.09em;color:var(--ink-muted)}
-        .hud-sig b{color:var(--ink-high);font-weight:500;letter-spacing:.03em}
-        .hud-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);
-          box-shadow:0 0 10px var(--gold);animation:hudPulse 3s ease-in-out infinite}
-        .hud-spacer{margin-left:auto}
-        @keyframes hudPulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-        .hud-kicker{font-size:12px;letter-spacing:.34em;text-transform:uppercase;
-          color:var(--gold-bright);margin:0 0 20px;font-weight:500}
-        .hud-mast{display:flex;flex-wrap:wrap;align-items:flex-end;gap:22px;margin-bottom:8px}
-        .hud-mast h1{margin:0;font-size:clamp(32px,5.6vw,60px);line-height:1;font-weight:300;
-          letter-spacing:.1em;text-transform:uppercase;
-          background:linear-gradient(172deg,var(--gold-pale) 4%,var(--gold-bright) 32%,var(--gold) 58%,var(--gold-deep) 98%);
-          -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--gold)}
-        .hud-stamp{margin-left:auto;font-size:13px;color:var(--ink-muted);letter-spacing:.08em;text-align:right;line-height:1.7}
-        .hud-rule{height:1px;background:linear-gradient(90deg,var(--gold),var(--hair) 42%,transparent);margin:22px 0 0}
-
-        .hud-sec{font-size:14px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-bright);
-          margin:54px 0 20px;display:flex;align-items:center;gap:18px;font-weight:500}
+        .hud-sec{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-bright);
+          margin:38px 0 16px;display:flex;align-items:center;gap:18px;font-weight:500}
         .hud-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hair),transparent)}
 
-        .hud-card{border:1px solid var(--hair);background:var(--panel);position:relative}
+        .hud-card{border-radius:6px;border:1px solid var(--hair);background:var(--panel);position:relative}
         .hud-card::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;
           background:linear-gradient(90deg,transparent,var(--hair-lit) 22%,var(--hair-lit) 78%,transparent)}
 
@@ -512,20 +462,20 @@ export default async function AdminOverviewPage() {
         .hud-reactor svg{width:100%;max-width:236px;height:auto;display:block}
         .hud-note{font-size:15px;color:var(--ink-body);margin:22px 0 0;letter-spacing:.03em;line-height:1.6}
         .hud-note b{color:var(--gold-bright);font-weight:500}
-        .hud-track{stroke:rgba(212,160,23,.13);fill:none;stroke-width:5}
+        .hud-track{stroke:rgb(92 225 255 / .13);fill:none;stroke-width:5}
         .hud-live{fill:none;stroke-width:5;stroke-linecap:round;stroke:url(#hudGoldArc);
-          filter:drop-shadow(0 0 9px rgba(234,192,32,.6));transform:rotate(-90deg);transform-origin:50% 50%}
-        .hud-tick{stroke:rgba(212,160,23,.34);stroke-width:1}
+          filter:drop-shadow(0 0 9px rgb(92 225 255 / .6));transform:rotate(-90deg);transform-origin:50% 50%}
+        .hud-tick{stroke:rgb(92 225 255 / .34);stroke-width:1}
 
         .hud-cascade{padding:26px 30px;display:flex;flex-direction:column}
         .hud-stage{display:grid;grid-template-columns:1fr auto;gap:7px 18px;padding:17px 0;
-          border-bottom:1px solid rgba(212,160,23,.09)}
+          border-bottom:1px solid rgb(92 225 255 / .09)}
         .hud-stage:last-child{border-bottom:0}
         .hud-name{font-size:15px;color:var(--ink-high);letter-spacing:.04em}
         .hud-nums{font-size:18px;color:var(--ink-high);font-variant-numeric:tabular-nums;
           letter-spacing:.02em;white-space:nowrap;font-weight:500}
         .hud-nums em{font-style:normal;color:var(--ink-muted);margin-left:12px;font-size:14px;font-weight:400}
-        .hud-bar{grid-column:1/-1;height:3px;background:rgba(212,160,23,.1);position:relative;overflow:hidden}
+        .hud-bar{grid-column:1/-1;height:3px;background:rgb(92 225 255 / .1);position:relative;overflow:hidden}
         .hud-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright))}
         .hud-bar i.s-low{background:linear-gradient(90deg,#7A6820,var(--sev-low))}
         .hud-bar i.s-mid{background:linear-gradient(90deg,#7A4A24,var(--sev-mid))}
@@ -559,12 +509,12 @@ export default async function AdminOverviewPage() {
         .hud-chip.mid{color:var(--sev-mid)} .hud-chip.high{color:var(--sev-high)}
         .hud-chip.idle{color:var(--ink-faint)}
 
-        .hud-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-        .hud-dist{padding:26px 30px;display:flex;flex-direction:column;gap:18px}
+        .hud-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+        .hud-dist{padding:22px clamp(16px,5vw,30px);display:flex;flex-direction:column;gap:18px}
         .hud-row{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:16px}
         .hud-row .k{font-size:14px;letter-spacing:.08em;color:var(--ink-high);text-transform:capitalize}
         .hud-row .v{font-size:15px;color:var(--gold-bright);text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
-        .hud-meter{height:3px;background:rgba(212,160,23,.1);position:relative;overflow:hidden}
+        .hud-meter{height:3px;background:rgb(92 225 255 / .1);position:relative;overflow:hidden}
         .hud-meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright))}
         .hud-caption{font-size:14px;color:var(--ink-body);margin:2px 0 0;letter-spacing:.02em;line-height:1.65}
         .hud-empty{font-size:14px;color:var(--ink-faint);letter-spacing:.03em}
@@ -573,7 +523,7 @@ export default async function AdminOverviewPage() {
         .hud table{width:100%;border-collapse:collapse;min-width:600px}
         .hud th{text-align:left;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-muted);
           font-weight:500;padding:18px 24px;border-bottom:1px solid var(--hair)}
-        .hud td{padding:16px 24px;font-size:14px;border-bottom:1px solid rgba(212,160,23,.07);letter-spacing:.02em}
+        .hud td{padding:16px 24px;font-size:14px;border-bottom:1px solid rgb(92 225 255 / .07);letter-spacing:.02em}
         .hud tbody tr:last-child td{border-bottom:0}
         .hud tbody tr{transition:background .18s}
         .hud tbody tr:hover{background:var(--raised)}
@@ -584,11 +534,6 @@ export default async function AdminOverviewPage() {
           font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;transition:border-color .18s}
         .hud-act:hover,.hud-act:focus-visible{border-bottom-color:var(--gold-bright);outline:none}
 
-        .hud-links{display:flex;flex-wrap:wrap;gap:10px}
-        .hud-link{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);
-          text-decoration:none;border:1px solid var(--hair);padding:10px 16px;transition:color .18s,border-color .18s}
-        .hud-link:hover{color:var(--gold-bright);border-color:var(--hair-lit)}
-
         .hud-foot{margin-top:52px;padding-top:22px;border-top:1px solid var(--hair);font-size:12px;
           color:var(--ink-faint);letter-spacing:.14em;text-transform:uppercase;
           display:flex;flex-wrap:wrap;gap:10px 32px}
@@ -596,15 +541,9 @@ export default async function AdminOverviewPage() {
         @media(prefers-reduced-motion:reduce){.hud *{animation:none!important}}
       `}</style>
 
-      <div className="hud-shell">
+      <div>
 
-        {/* ── Status rail ──────────────────────────────────────────────── */}
-        <div className="hud-rail">
-          <span className="hud-sig"><span className="hud-dot" />Systems <b>{failed24h === null ? 'unknown' : failed24h === 0 ? 'nominal' : 'degraded'}</b></span>
-          <span className="hud-sig">Publish 24h <b>{successRate === null ? '—' : `${successRate}%`}</b></span>
-          <span className="hud-sig">Revenue <b>{fmtMRR(estimatedMRR)}/mo</b></span>
-          <span className="hud-sig hud-spacer">Operator <b>{user.email?.split('@')[0] ?? 'admin'}</b></span>
-        </div>
+        <PageHeader sub={`${fmt(totalAccounts)} accounts tracked. Publishing ${failed24h === null ? 'status unknown' : failed24h === 0 ? 'is clean' : `had ${fmt(failed24h)} failure${failed24h === 1 ? '' : 's'}`} in the last 24 hours${successRate === null ? '' : `, ${successRate}% success`}.`} />
 
         {warnings.length > 0 && (
           <div className="hud-card" style={{ padding: '14px 18px', marginBottom: 18, borderColor: 'var(--sev-high)' }}>
@@ -614,16 +553,6 @@ export default async function AdminOverviewPage() {
           </div>
         )}
 
-        <p className="hud-kicker">Command Deck · God Mode</p>
-        <div className="hud-mast">
-          <h1>SocialMate</h1>
-          <div className="hud-stamp">
-            {new Date().toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
-            <br />{fmt(totalAccounts)} accounts tracked
-          </div>
-        </div>
-        <div className="hud-rule" />
-
         {/* ── Activation ───────────────────────────────────────────────── */}
         <h2 className="hud-sec">Activation</h2>
         <div className="hud-core">
@@ -631,10 +560,10 @@ export default async function AdminOverviewPage() {
             <svg viewBox="0 0 160 160" role="img" aria-label={`Activation rate ${activationPct.toFixed(1)} percent`}>
               <defs>
                 <linearGradient id="hudGoldArc" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#F9EAC0" /><stop offset="48%" stopColor="#EAC020" /><stop offset="100%" stopColor="#8B6914" />
+                  <stop offset="0%" stopColor="#F1F9FD" /><stop offset="48%" stopColor="#5CE1FF" /><stop offset="100%" stopColor="#1FA6CC" />
                 </linearGradient>
                 <linearGradient id="hudGoldTxt" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F9EAC0" /><stop offset="68%" stopColor="#EAC020" /><stop offset="100%" stopColor="#A87C15" />
+                  <stop offset="0%" stopColor="#F1F9FD" /><stop offset="68%" stopColor="#5CE1FF" /><stop offset="100%" stopColor="#1FA6CC" />
                 </linearGradient>
               </defs>
               <circle className="hud-track" cx="80" cy="80" r="68" />
@@ -648,7 +577,7 @@ export default async function AdminOverviewPage() {
                     style={{ fontFamily: 'var(--mono)', fontSize: '38px', fontWeight: 500, letterSpacing: '-.5px' }}>
                 {activationPct.toFixed(1)}%
               </text>
-              <text x="80" y="104" textAnchor="middle" fill="#B3ACA1"
+              <text x="80" y="104" textAnchor="middle" fill="#94A9B6"
                     style={{ fontFamily: 'var(--mono)', fontSize: '9px', letterSpacing: '2.4px' }}>
                 SIGNUP → PUBLISHED
               </text>
@@ -922,14 +851,6 @@ export default async function AdminOverviewPage() {
               </tbody>
             </table>
           )}
-        </div>
-
-        {/* ── Navigation ───────────────────────────────────────────────── */}
-        <h2 className="hud-sec">Console</h2>
-        <div className="hud-links">
-          {QUICK_LINKS.map(l => (
-            <Link key={l.href} href={l.href} className="hud-link">{l.label}</Link>
-          ))}
         </div>
 
         <div className="hud-foot">

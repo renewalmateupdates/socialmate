@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bug, CheckCircle2, Lightbulb, Mail, Mailbox, MessageCircle, Trash2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -110,12 +111,12 @@ function StatusBadge({ status }: { status: string }) {
   )
 }
 
-const dark    = '#0a0a0a'
-const surface = '#111111'
-const border  = '#222222'
-const muted   = '#6b7280'
+const dark    = 'transparent'
+const surface = 'var(--color-panel)'
+const border  = 'var(--color-edge)'
+const muted   = 'var(--color-ink-muted)'
 const gold    = '#F59E0B'
-const purple  = '#7C3AED'
+const purple  = '#B79BFF'
 
 // ─── Component ─────────────────────────────────────────────────────────────
 
@@ -401,7 +402,7 @@ export default function AdminPartnersClient() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', background: dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ minHeight: '50vh', background: dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ width: 32, height: 32, borderRadius: '50%', border: `3px solid ${gold}`, borderTopColor: 'transparent', animation: 'spin 0.7s linear infinite' }} />
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
@@ -410,7 +411,7 @@ export default function AdminPartnersClient() {
 
   if (authError) {
     return (
-      <div style={{ minHeight: '100vh', background: dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ minHeight: '50vh', background: dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', maxWidth: 400, padding: 32 }}>
           <p style={{ fontSize: 16, fontWeight: 700, color: '#f87171', marginBottom: 8 }}>Session expired</p>
           <p style={{ fontSize: 13, color: muted, marginBottom: 20 }}>Your admin session timed out. Sign out and sign back in to reload this page.</p>
@@ -426,31 +427,24 @@ export default function AdminPartnersClient() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: dark }}>
+    <div>
 
-      {/* Header */}
-      <header style={{ background: surface, borderBottom: `1px solid ${border}`, padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#f1f1f1', letterSpacing: '-0.02em' }}>Partner Admin</h1>
-          <p style={{ margin: '2px 0 0', fontSize: 12, color: muted }}>Manage affiliates, payouts, and invites</p>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {pendingPayouts.length > 0 && (
-            <span style={{ background: 'rgba(245,158,11,0.15)', color: gold, fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 20, border: `1px solid rgba(245,158,11,0.3)` }}>
-              {pendingPayouts.length} payout{pendingPayouts.length > 1 ? 's' : ''} pending
-            </span>
-          )}
-        </div>
-      </header>
+      <PageHeader sub="Manage partners, payouts and invites">
+        {pendingPayouts.length > 0 && (
+          <span style={{ background: 'rgba(245,158,11,0.15)', color: gold, fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 4, border: `1px solid rgba(245,158,11,0.3)` }}>
+            {pendingPayouts.length} payout{pendingPayouts.length > 1 ? 's' : ''} pending
+          </span>
+        )}
+      </PageHeader>
 
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 24px' }}>
+      <div>
 
         {/* Launch email */}
-        <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
           <button
             onClick={handleSendLaunchEmail}
             disabled={launchEmailSending}
-            style={{ padding: '8px 16px', background: '#ff6154', color: 'white', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: launchEmailSending ? 'not-allowed' : 'pointer', opacity: launchEmailSending ? 0.6 : 1 }}
+            style={{ padding: '8px 16px', background: '#ff6154', color: '#1a0503', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: launchEmailSending ? 'not-allowed' : 'pointer', opacity: launchEmailSending ? 0.6 : 1 }}
           >
             {launchEmailSending ? 'Sending...' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Mail size={14} strokeWidth={2} /> Send Launch Email to All Users</span>}
           </button>
@@ -480,7 +474,7 @@ export default function AdminPartnersClient() {
         )}
 
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: 4, background: '#0a0a0a', borderRadius: 12, padding: 4, marginBottom: 28, width: 'fit-content' }}>
+        <div style={{ display: 'flex', gap: 4, background: '#070C11', borderRadius: 6, padding: 4, marginBottom: 28, width: 'fit-content', maxWidth: '100%', flexWrap: 'wrap' }}>
           {[
             { key: 'affiliates', label: `Affiliates (${affiliates.length})` },
             { key: 'payouts',    label: `Payouts${pendingPayouts.length > 0 ? ` (${pendingPayouts.length})` : ''}` },
@@ -495,7 +489,7 @@ export default function AdminPartnersClient() {
               style={{
                 padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
                 fontSize: 13, fontWeight: 700, fontFamily: 'inherit',
-                background: activeTab === tab.key ? '#1a1a1a' : 'transparent',
+                background: activeTab === tab.key ? 'rgb(92 225 255 / .14)' : 'transparent',
                 color: activeTab === tab.key ? '#f1f1f1' : muted,
               }}
             >
@@ -508,7 +502,7 @@ export default function AdminPartnersClient() {
         {activeTab === 'affiliates' && (
           <div>
             {/* Filter */}
-            <div style={{ display: 'flex', gap: 6, marginBottom: 20 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
               {Object.entries(counts).map(([k, n]) => (
                 <button
                   key={k}
@@ -526,8 +520,8 @@ export default function AdminPartnersClient() {
             </div>
 
             {/* Table */}
-            <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 14, overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 14, overflowX: 'auto' }}>
+              <table style={{ width: '100%', minWidth: 860, borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr style={{ borderBottom: `1px solid ${border}` }}>
                     {['Affiliate', 'Status', 'Last Referral', 'Referrals', 'Active', 'Lifetime', 'Available', 'W-9', 'Stripe', 'Actions'].map(h => (
@@ -593,8 +587,8 @@ export default function AdminPartnersClient() {
 
         {/* PAYOUTS TAB */}
         {activeTab === 'payouts' && (
-          <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 14, overflow: 'hidden' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 14, overflowX: 'auto' }}>
+            <table style={{ width: '100%', minWidth: 620, borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${border}` }}>
                   {['Affiliate', 'Amount', 'Status', 'Requested', 'Actions'].map(h => (
@@ -653,7 +647,7 @@ export default function AdminPartnersClient() {
 
         {/* REVENUE TAB */}
         {activeTab === 'revenue' && stats && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 24 }}>
             <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 14, padding: 28 }}>
               <h3 style={{ margin: '0 0 20px', fontSize: 14, fontWeight: 700, color: '#f1f1f1' }}>Revenue Breakdown</h3>
               {[
@@ -710,7 +704,7 @@ export default function AdminPartnersClient() {
                     <div key={item.id} style={{
                       background: surface, border: `1px solid ${border}`,
                       borderRadius: 12, padding: '16px 20px',
-                      borderLeft: `3px solid ${typeColor[item.type] ?? '#4b5563'}`,
+                      borderLeft: `3px solid ${typeColor[item.type] ?? 'var(--color-ink-faint)'}`,
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -724,7 +718,7 @@ export default function AdminPartnersClient() {
                           )}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <span style={{ fontSize: 11, color: '#4b5563' }}>
+                          <span style={{ fontSize: 11, color: 'var(--color-ink-faint)' }}>
                             {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                           </span>
                           <button
@@ -782,7 +776,7 @@ export default function AdminPartnersClient() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
                           <span style={{ fontSize: 15, fontWeight: 800, color: '#f1f1f1' }}>{listing.name}</span>
                           <StatusBadge status={listing.status} />
-                          <span style={{ fontSize: 11, color: muted, background: '#1a1a1a', padding: '2px 8px', borderRadius: 6, fontWeight: 600 }}>{listing.category}</span>
+                          <span style={{ fontSize: 11, color: muted, background: 'rgb(92 225 255 / .14)', padding: '2px 8px', borderRadius: 6, fontWeight: 600 }}>{listing.category}</span>
                         </div>
                         <p style={{ margin: '0 0 6px', fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>{listing.tagline}</p>
                         <div style={{ display: 'flex', gap: 16, fontSize: 12, color: muted }}>
@@ -833,7 +827,7 @@ export default function AdminPartnersClient() {
                       </div>
                     </div>
                     {(listing.mission_statement || listing.why_apply) && (
-                      <div style={{ background: '#0a0a0a', borderRadius: 10, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ background: '#070C11', borderRadius: 10, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
                         {listing.mission_statement && (
                           <div>
                             <p style={{ margin: '0 0 3px', fontSize: 11, color: muted, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Mission</p>
@@ -873,7 +867,7 @@ export default function AdminPartnersClient() {
                   placeholder="partner@example.com"
                   style={{
                     flex: 1, padding: '10px 14px', borderRadius: 10,
-                    background: '#0a0a0a', border: `1px solid ${border}`,
+                    background: '#070C11', border: `1px solid ${border}`,
                     color: '#f1f1f1', fontSize: 14, outline: 'none', fontFamily: 'inherit',
                   }}
                 />
@@ -882,7 +876,7 @@ export default function AdminPartnersClient() {
                   disabled={inviteLoading || !inviteEmail.trim()}
                   style={{
                     padding: '10px 20px', borderRadius: 10, border: 'none',
-                    background: `linear-gradient(135deg, ${gold}, ${purple})`,
+                    background: `linear-gradient(135deg, #B45309, #7C3AED)`,
                     color: '#fff', fontSize: 13, fontWeight: 700,
                     cursor: inviteEmail ? 'pointer' : 'not-allowed',
                     opacity: inviteLoading ? 0.6 : 1, flexShrink: 0,
@@ -916,7 +910,7 @@ export default function AdminPartnersClient() {
           <div
             onClick={e => e.stopPropagation()}
             style={{
-              width: 440, height: '100vh', background: '#0f0f0f',
+              width: 'min(440px, 100vw)', height: '100dvh', background: '#0A1118',
               borderLeft: `1px solid ${border}`, overflowY: 'auto',
               padding: 28,
             }}
@@ -944,7 +938,7 @@ export default function AdminPartnersClient() {
                   { label: 'Referrals', value: selected.active_referral_count },
                   { label: 'Rate', value: `${(selected.commission_rate * 100).toFixed(0)}%` },
                 ].map(s => (
-                  <div key={s.label} style={{ background: '#0a0a0a', borderRadius: 8, padding: '10px 12px', border: `1px solid ${border}` }}>
+                  <div key={s.label} style={{ background: '#070C11', borderRadius: 8, padding: '10px 12px', border: `1px solid ${border}` }}>
                     <div style={{ fontSize: 14, fontWeight: 800, color: gold }}>{s.value}</div>
                     <div style={{ fontSize: 11, color: muted, marginTop: 2 }}>{s.label}</div>
                   </div>
@@ -967,7 +961,7 @@ export default function AdminPartnersClient() {
                   { label: 'Total Referrals', value: String(selected.total_conversions ?? 0), color: '#f1f1f1' },
                   { label: 'Active Paying',   value: String(selected.active_conversions ?? 0),  color: '#22c55e' },
                 ].map(s => (
-                  <div key={s.label} style={{ background: '#0a0a0a', borderRadius: 8, padding: '10px 12px', border: `1px solid ${border}` }}>
+                  <div key={s.label} style={{ background: '#070C11', borderRadius: 8, padding: '10px 12px', border: `1px solid ${border}` }}>
                     <div style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</div>
                     <div style={{ fontSize: 11, color: muted, marginTop: 2 }}>{s.label}</div>
                   </div>
@@ -1074,7 +1068,7 @@ export default function AdminPartnersClient() {
                 rows={2}
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: 8,
-                  background: '#0a0a0a', border: `1px solid ${border}`,
+                  background: '#070C11', border: `1px solid ${border}`,
                   color: '#f1f1f1', fontSize: 13, resize: 'vertical',
                   boxSizing: 'border-box', marginBottom: 10, fontFamily: 'inherit',
                   outline: 'none',
@@ -1142,18 +1136,18 @@ export default function AdminPartnersClient() {
                 <input
                   value={promoCode} onChange={e => setPromoCode(e.target.value.toUpperCase())}
                   placeholder="PROMO20"
-                  style={{ padding: '9px 12px', borderRadius: 8, background: '#0a0a0a', border: `1px solid ${border}`, color: '#f1f1f1', fontSize: 13, outline: 'none', fontFamily: 'monospace' }}
+                  style={{ padding: '9px 12px', borderRadius: 8, background: '#070C11', border: `1px solid ${border}`, color: '#f1f1f1', fontSize: 13, outline: 'none', fontFamily: 'monospace' }}
                 />
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input
                     type="number" value={promoDiscount} onChange={e => setPromoDiscount(e.target.value)}
                     placeholder="Discount %"
-                    style={{ flex: 1, padding: '9px 12px', borderRadius: 8, background: '#0a0a0a', border: `1px solid ${border}`, color: '#f1f1f1', fontSize: 13, outline: 'none', fontFamily: 'inherit' }}
+                    style={{ flex: 1, padding: '9px 12px', borderRadius: 8, background: '#070C11', border: `1px solid ${border}`, color: '#f1f1f1', fontSize: 13, outline: 'none', fontFamily: 'inherit' }}
                   />
                   <input
                     type="number" value={promoMonths} onChange={e => setPromoMonths(e.target.value)}
                     placeholder="Months"
-                    style={{ flex: 1, padding: '9px 12px', borderRadius: 8, background: '#0a0a0a', border: `1px solid ${border}`, color: '#f1f1f1', fontSize: 13, outline: 'none', fontFamily: 'inherit' }}
+                    style={{ flex: 1, padding: '9px 12px', borderRadius: 8, background: '#070C11', border: `1px solid ${border}`, color: '#f1f1f1', fontSize: 13, outline: 'none', fontFamily: 'inherit' }}
                   />
                 </div>
                 <button

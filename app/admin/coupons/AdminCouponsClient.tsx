@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import PageHeader from '@/components/admin/PageHeader'
 
 interface Coupon {
   id: string
@@ -114,25 +114,18 @@ export default function AdminCouponsClient() {
   const inputCls = 'w-full text-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:border-violet-400'
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-6">
-      <div className="max-w-5xl mx-auto">
+    <div>
+      <div>
 
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Partner Coupons</h1>
-            <p className="text-sm text-gray-500 mt-0.5">Create and manage affiliate-linked discount codes.</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/admin/affiliates" className="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">← Affiliates</Link>
+        <PageHeader sub="Create and manage affiliate-linked discount codes.">
             <button
               onClick={() => { setShowForm(v => !v); setError(null) }}
               className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold rounded-xl transition-colors"
             >
               {showForm ? 'Cancel' : '+ New Coupon'}
             </button>
-          </div>
-        </div>
+        </PageHeader>
 
         {/* Feedback */}
         {success && (

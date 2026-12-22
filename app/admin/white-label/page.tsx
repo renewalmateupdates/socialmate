@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Toast from '@/components/Toast'
 import { CheckCircle2, Lock } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 interface WLRequest {
   user_id: string
@@ -85,7 +86,7 @@ export default function AdminWhiteLabelPage() {
   }
 
   if (forbidden) return (
-    <div className="min-h-dvh bg-theme flex items-center justify-center">
+    <div className="cmd-center">
       <div className="text-center">
         <Lock className="w-10 h-10 mx-auto mb-3" strokeWidth={1.5} />
         <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Access denied</p>
@@ -99,22 +100,10 @@ export default function AdminWhiteLabelPage() {
   )
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-5xl mx-auto">
+    <div>
+      <div>
 
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">White Label Requests</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-              Review and approve White Label subscriptions before they activate.
-            </p>
-          </div>
-          <button onClick={() => router.push('/admin')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            Admin Hub
-          </button>
-        </div>
+        <PageHeader sub="Review and approve White Label subscriptions before they activate." />
 
         {/* Status filter */}
         <div className="flex gap-2 mb-5 flex-wrap">
@@ -184,7 +173,7 @@ export default function AdminWhiteLabelPage() {
                               <button
                                 onClick={() => handleAction(r.user_id, 'approve')}
                                 disabled={acting === r.user_id}
-                                className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-green-600 text-white hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[36px]">
+                                className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-green-700 text-white hover:bg-green-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[36px]">
                                 {acting === r.user_id ? '…' : 'Approve'}
                               </button>
                               <button
@@ -225,7 +214,7 @@ export default function AdminWhiteLabelPage() {
                       <button
                         onClick={() => handleAction(r.user_id, 'approve')}
                         disabled={acting === r.user_id}
-                        className="flex-1 text-sm font-semibold py-2.5 rounded-xl bg-green-600 text-white hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[44px]">
+                        className="flex-1 text-sm font-semibold py-2.5 rounded-xl bg-green-700 text-white hover:bg-green-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[44px]">
                         {acting === r.user_id ? '…' : 'Approve'}
                       </button>
                       <button

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, Lock, MessageCircle } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 interface FeedbackItem {
   id: string
@@ -117,7 +118,7 @@ export default function AdminFeedbackPage() {
   for (const f of feedback) { typeCounts[f.type] = (typeCounts[f.type] || 0) + 1 }
 
   if (forbidden) return (
-    <div className="min-h-dvh bg-theme flex items-center justify-center">
+    <div className="cmd-center">
       <div className="text-center">
         <Lock className="w-10 h-10 mx-auto mb-3" strokeWidth={1.5} />
         <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Access denied</p>
@@ -127,15 +128,9 @@ export default function AdminFeedbackPage() {
   )
 
   if (noTable) return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Feedback</h1>
-          <button onClick={() => router.push('/admin')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            ← Admin Hub
-          </button>
-        </div>
+    <div>
+      <div>
+        <PageHeader />
         <div className="bg-surface border border-theme rounded-2xl p-12 text-center">
           <MessageCircle className="w-10 h-10 mx-auto mb-4 text-gray-300 dark:text-gray-600" strokeWidth={1.5} />
           <p className="text-base font-bold text-gray-700 dark:text-gray-300 mb-2">No feedback yet</p>
@@ -158,27 +153,15 @@ export default function AdminFeedbackPage() {
   )
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-4xl mx-auto">
+    <div>
+      <div>
 
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Feedback</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-              {loading ? 'Loading…' : `${feedback.length} total · ${unreplied} unreplied`}
-            </p>
-          </div>
-          <button onClick={() => router.push('/admin')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            ← Admin Hub
-          </button>
-        </div>
+        <PageHeader sub={<>{loading ? 'Loading…' : `${feedback.length} total · ${unreplied} unreplied`}</>} />
 
         {/* Filters */}
         <div className="flex gap-3 mb-5 flex-wrap">
           {/* Type filter */}
-          <div className="flex gap-1">
+          <div className="flex gap-1 flex-wrap">
             {(['all', 'bug', 'feature', 'general'] as TypeFilter[]).map(t => (
               <button key={t} onClick={() => setTypeFilter(t)}
                 className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
@@ -194,7 +177,7 @@ export default function AdminFeedbackPage() {
             ))}
           </div>
           {/* Status filter */}
-          <div className="flex gap-1">
+          <div className="flex gap-1 flex-wrap">
             {(['all', 'new', 'resolved'] as StatusFilter[]).map(s => (
               <button key={s} onClick={() => setStatusFilter(s)}
                 className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
@@ -216,7 +199,7 @@ export default function AdminFeedbackPage() {
               <div key={item.id}
                 onClick={() => { setSelected(item); setReplyMessage(''); setReplySuccess(false); setConfirmDelete(false) }}
                 className={`bg-surface border border-theme rounded-2xl p-5 cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-all ${item.replied_at ? 'opacity-60' : ''}`}>
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col sm:flex-row items-start justify-between gap-2 sm:gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${TYPE_BADGE[item.type] || TYPE_BADGE.general}`}>
@@ -228,7 +211,7 @@ export default function AdminFeedbackPage() {
                     </div>
                     <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed line-clamp-2">{item.message}</p>
                   </div>
-                  <div className="text-xs text-gray-400 dark:text-gray-500 text-right shrink-0">
+                  <div className="text-xs text-gray-400 dark:text-gray-500 sm:text-right sm:shrink-0 break-all">
                     <div>{item.email || 'Anonymous'}</div>
                     <div>{new Date(item.created_at).toLocaleDateString()}</div>
                   </div>

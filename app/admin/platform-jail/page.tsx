@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { Globe, Lock, LockOpen } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
+import PageHeader from '@/components/admin/PageHeader'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
   if (!hasPlatformIcon(id)) return <Globe size={size} className={className} strokeWidth={1.75} />
@@ -98,7 +99,7 @@ export default function AdminPlatformJailPage() {
   }
 
   if (forbidden) return (
-    <div className="min-h-dvh bg-theme flex items-center justify-center">
+    <div className="cmd-center">
       <div className="text-center">
         <Lock className="w-10 h-10 mx-auto mb-3" strokeWidth={1.5} />
         <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Access denied</p>
@@ -112,22 +113,10 @@ export default function AdminPlatformJailPage() {
   )
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-5xl mx-auto">
+    <div>
+      <div>
 
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Platform Account Jail</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-              Accounts in 45-day reconnection cooldown. Release early only for verified legitimate cases.
-            </p>
-          </div>
-          <button onClick={() => router.push('/admin')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            ← Admin Hub
-          </button>
-        </div>
+        <PageHeader sub="Accounts in 45-day reconnection cooldown. Release early only for verified legitimate cases." />
 
         {/* Platform filter */}
         {!loading && !error && accounts.length > 0 && (

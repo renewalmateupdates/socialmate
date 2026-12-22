@@ -1,9 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import {
-  ArrowLeft, CheckCircle2, CircleDollarSign, Plug, TrendingDown, UserPlus, Users,
+  CheckCircle2, CircleDollarSign, Plug, TrendingDown, UserPlus, Users,
 } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 /**
  * The page that answers the questions nothing was counting.
@@ -117,21 +117,9 @@ export default function AdminFunnelPage() {
   const g = data?.groundTruth
 
   return (
-    <div className="min-h-dvh bg-void px-6 py-10">
-      <div className="mx-auto max-w-4xl">
-
-        <Link href="/admin" className="mb-8 inline-flex items-center gap-2 text-xs text-ink-muted transition-colors hover:text-ink-high">
-          <ArrowLeft className="h-3.5 w-3.5" /> Admin
-        </Link>
-
-        <div className="mb-8">
-          <Label>Activation</Label>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink-high">Funnel</h1>
-          <p className="mt-2 max-w-xl text-sm text-ink-muted">
-            Ground truth is computed from the tables and covers every account. Recorded steps come
-            from instrumentation and only exist from the day it shipped.
-          </p>
-        </div>
+    <div>
+      <div>
+        <PageHeader sub="Ground truth comes from the tables and covers every account. Recorded steps come from instrumentation and only exist from the day each one shipped." />
 
         {error && (
           <Panel className="mb-6 border-alert/40 bg-alert/[0.07] p-5">

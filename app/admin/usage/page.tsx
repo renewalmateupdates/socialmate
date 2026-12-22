@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Sparkles, Bot, AlertTriangle, MessageSquare, ChevronDown, LayoutGrid } from 'lucide-react'
+import { Sparkles, Bot, AlertTriangle, MessageSquare, ChevronDown, LayoutGrid } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 interface ToolRow { tool: string; runs: number; credits: number; users: number }
 interface FeatureRow { feature: string; days: number; users: number }
@@ -118,27 +119,9 @@ export default function AdminUsagePage() {
   const t = data?.totals
 
   return (
-    <div className="dark min-h-dvh bg-void">
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-amber to-transparent opacity-60" />
-      <div className="max-w-5xl mx-auto px-6 py-10 md:px-8 md:py-14">
-
-        <div className="mb-10 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber mb-2">
-              Last {data?.windowDays ?? 30} days · customers only
-            </p>
-            <h1 className="font-display text-4xl md:text-5xl font-semibold text-ink-high tracking-tight">
-              Usage &amp; Errors
-            </h1>
-          </div>
-          <button
-            onClick={() => router.push('/admin')}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-edge px-4 py-2 text-sm text-ink-muted hover:text-ink-high hover:border-edge-lit transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Admin Hub
-          </button>
-        </div>
+    <div>
+      <div>
+        <PageHeader sub={`Last ${data?.windowDays ?? 30} days, customers only`} />
 
         {loading && <p className="text-sm text-ink-muted">Loading…</p>}
         {err && <p className="text-sm text-red-400">{err}</p>}
