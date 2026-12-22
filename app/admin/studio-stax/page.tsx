@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AlertTriangle, Gift, Lock, ShieldAlert, Star, X as CloseIcon } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 interface Listing {
   id: string
@@ -313,7 +314,7 @@ export default function AdminStudioStaxPage() {
   const totalSmGiveCents = listings.reduce((sum, l) => sum + (l.smgive_donated_cents || 0), 0)
 
   if (forbidden) return (
-    <div className="min-h-dvh bg-theme flex items-center justify-center">
+    <div className="cmd-center">
       <div className="text-center">
         <Lock className="w-10 h-10 mx-auto mb-3" strokeWidth={1.5} />
         <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Access denied</p>
@@ -323,23 +324,13 @@ export default function AdminStudioStaxPage() {
   )
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-6xl mx-auto">
+    <div>
+      <div>
 
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Studio Stax</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">Manage all listings in the directory</p>
-          </div>
-          <button onClick={() => router.push('/admin')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            ← Admin Hub
-          </button>
-        </div>
+        <PageHeader sub="Manage all listings in the directory" />
 
         {/* Top stats */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
           <div className="bg-surface border border-theme rounded-2xl p-5">
             <div className="text-3xl font-black text-green-600 dark:text-green-400 mb-1">{activeCount}</div>
             <div className="text-sm font-semibold text-gray-700 dark:text-gray-300">Active listings</div>

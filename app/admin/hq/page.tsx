@@ -2,9 +2,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, CircleDollarSign, CreditCard, Heart, Inbox,
+  AlertTriangle, ArrowRight, CircleDollarSign, CreditCard, Heart, Inbox,
   MessageSquare, Plug, RefreshCw, ShoppingBag, Users, Webhook,
 } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 /**
  * HQ: money, problems and what's waiting on Joshua, across the ventures he runs
@@ -128,22 +129,9 @@ export default function AdminHQPage() {
   const newUsersTotal = mates.reduce((n, m) => n + (m.newUsers ?? 0), 0)
 
   return (
-    <div className="min-h-dvh bg-void px-4 py-10 sm:px-6">
-      <div className="mx-auto max-w-5xl">
-
-        <Link href="/admin" className="mb-8 inline-flex items-center gap-2 text-xs text-ink-muted transition-colors hover:text-ink-high">
-          <ArrowLeft className="h-3.5 w-3.5" /> Admin
-        </Link>
-
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Label>Command center</Label>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink-high">HQ</h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-muted">
-              Money, new users, problems and what&apos;s waiting on you, across SocialMate, the Gilgamesh shop and RenewalMate.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
+    <div>
+      <div>
+        <PageHeader sub="Money, new users, problems and what's waiting on you, across SocialMate, the Gilgamesh shop and RenewalMate.">
             {[7, 30, 90].map(d => (
               <button
                 key={d}
@@ -162,8 +150,7 @@ export default function AdminHQPage() {
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
-          </div>
-        </div>
+        </PageHeader>
 
         {error && (
           <Panel className="mb-6 border-alert/40 bg-alert/[0.07] p-5">

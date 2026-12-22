@@ -2,6 +2,7 @@
 import { useEffect, useState, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import PageHeader from '@/components/admin/PageHeader'
 
 type Timeline = { event: string; metadata: Record<string, unknown>; at: string }
 type Detail = {
@@ -61,7 +62,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex justify-between gap-4 py-1.5 border-b border-theme/50 last:border-0">
+    <div className="flex justify-between gap-4 py-1.5 border-b border-theme last:border-0">
       <span className="text-xs text-gray-400 flex-shrink-0">{label}</span>
       <span className="text-xs text-gray-700 dark:text-gray-200 text-right break-all">{value ?? '—'}</span>
     </div>
@@ -87,9 +88,9 @@ export default function AdminUserDetail({ params }: { params: Promise<{ id: stri
     })()
   }, [id])
 
-  if (loading) return <div className="min-h-dvh bg-theme p-8 text-sm text-gray-400">Loading user…</div>
+  if (loading) return <div className="cmd-center text-sm text-gray-400">Loading user…</div>
   if (error || !data) return (
-    <div className="min-h-dvh bg-theme p-8">
+    <div>
       <p className="text-sm font-bold text-gray-700 dark:text-gray-300">{error ?? 'Not found'}</p>
       <Link href="/admin/users" className="text-sm text-gray-400 hover:text-black dark:hover:text-white">← Users</Link>
     </div>
@@ -100,21 +101,12 @@ export default function AdminUserDetail({ params }: { params: Promise<{ id: stri
   const published = posts.published ?? (posts.byStatus.published ?? 0) + (posts.byStatus.partial ?? 0)
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-6xl mx-auto">
+    <div>
+      <div>
 
-        <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 break-all">{user.email}</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-              {user.display_name || user.username || 'No name set'} · joined {fmt(user.created_at)}
-            </p>
-          </div>
-          <button onClick={() => router.push('/admin/users')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            ← Users
-          </button>
-        </div>
+        <PageHeader title={user.email} sub={`${user.display_name || user.username || 'No name set'} · joined ${fmt(user.created_at)}`}>
+          <Link href="/admin/users" className="cmd-btn">All users</Link>
+        </PageHeader>
 
         {/* A failed query here must never render as a zero. */}
         {warnings.length > 0 && (
@@ -199,7 +191,7 @@ export default function AdminUserDetail({ params }: { params: Promise<{ id: stri
             {accounts.length === 0 ? (
               <p className="text-xs text-gray-400">Never connected anything.</p>
             ) : accounts.map(a => (
-              <div key={a.id} className="flex justify-between gap-3 py-1.5 border-b border-theme/50 last:border-0">
+              <div key={a.id} className="flex justify-between gap-3 py-1.5 border-b border-theme last:border-0">
                 <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">{a.platform}</span>
                 <span className="text-xs text-gray-400 text-right truncate">{a.account_name} · {fmt(a.created_at)}</span>
               </div>
@@ -235,7 +227,7 @@ export default function AdminUserDetail({ params }: { params: Promise<{ id: stri
           <div className="mb-4">
             <Card title={`Publish failures (${posts.failures.length})`}>
               {posts.failures.map(f => (
-                <div key={f.id} className="py-2 border-b border-theme/50 last:border-0">
+                <div key={f.id} className="py-2 border-b border-theme last:border-0">
                   <p className="text-xs text-gray-400">{fmt(f.at)} · {f.status}</p>
                   <pre className="text-[10px] text-red-500 whitespace-pre-wrap break-all mt-0.5">
                     {JSON.stringify(f.errors)}
@@ -259,7 +251,7 @@ export default function AdminUserDetail({ params }: { params: Promise<{ id: stri
                 {funnel.timeline.map((e, i) => {
                   const meta = Object.entries(e.metadata).filter(([, v]) => v !== null && v !== '')
                   return (
-                    <div key={i} className="flex gap-3 py-1 border-b border-theme/30 last:border-0">
+                    <div key={i} className="flex gap-3 py-1 border-b border-theme last:border-0">
                       <span className="text-[10px] text-gray-400 font-mono flex-shrink-0 w-32">
                         {new Date(e.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                       </span>
@@ -281,7 +273,7 @@ export default function AdminUserDetail({ params }: { params: Promise<{ id: stri
           <div className="mb-4">
             <Card title="Recent posts">
               {posts.recent.map(p => (
-                <div key={p.id} className="py-2 border-b border-theme/50 last:border-0">
+                <div key={p.id} className="py-2 border-b border-theme last:border-0">
                   <div className="flex justify-between gap-3">
                     <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">{p.status}</span>
                     <span className="text-xs text-gray-400">
@@ -298,7 +290,7 @@ export default function AdminUserDetail({ params }: { params: Promise<{ id: stri
         {survey.length > 0 && (
           <Card title="Survey responses">
             {survey.map((s, i) => (
-              <div key={i} className="py-2 border-b border-theme/50 last:border-0">
+              <div key={i} className="py-2 border-b border-theme last:border-0">
                 <p className="text-xs text-gray-400">{s.question_key} · {fmt(s.created_at)}</p>
                 <p className="text-xs text-gray-700 dark:text-gray-200">{s.answer}</p>
               </div>

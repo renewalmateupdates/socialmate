@@ -1,139 +1,188 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import {
-  Activity, AlertTriangle, ArrowLeft, BarChart3, Crown, Filter, Flag, Gauge, HandCoins, Lock, MessageSquare, Radar, Send, Share2, Store, Tag, Ticket, Users, type LucideIcon,
-} from 'lucide-react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import Link from 'next/link'
+import { ArrowRight, Check, RefreshCw } from 'lucide-react'
+import { useSignals } from '@/components/admin/AdminShell'
+import Reactor from '@/components/admin/Reactor'
+import DayBars from '@/components/admin/DayBars'
 
-// null means that count failed to load; it shows as "—", never as 0.
-interface HubStats {
-  total_users: number
-  customers: number
-  posts_24h: number | null
-  posts_24h_internal: number | null
-  active_affiliates: number | null
-  stax_listings: number | null
+/**
+ * The Bridge: the first screen of the command center. Three questions, in
+ * order: is anything wrong or waiting, is it growing, and where do people stop.
+ * Each panel loads and fails on its own, and a failure says so.
+ */
+
+type Pulse = {
+  generatedAt: string
+  totals: { customers: number; connected: number; published: number; paying: number }
+  days: { day: string; signups: number; posts: number }[]
+  leak: { days: number; stages: { name: string; people: number; lost: number; lostPct: number }[]; worst: string | null }
+  feed: { at: string; userId: string; email: string; did: string; bad: boolean; detail: string | null }[]
+}
+type Money = {
+  days: number; totalCents: number
+  sources: { name: string; status: 'ok' | 'not_connected' | 'error'; detail?: string }[]
+  stripe: { mrrCents: number; activeSubscriptions: number; failedPayments: { blocked: boolean }[]; webhookFailures: { total: number } } | null
+  socialmate: { newSignups: number; publishFailures: { failed: number; partial: number; topErrors: { platform: string; reason: string; posts: number }[] } } | null
 }
 
-// Emoji were the loudest "built by an AI in an afternoon" tell on this screen,
-// and this is the one page the founder looks at every day. Lucide marks match
-// the public site (PR #522 did the same swap there).
-const NAV_CARDS: { icon: LucideIcon; label: string; sub: string; href: string }[] = [
-  { icon: Gauge,         label: 'HQ',                sub: 'Revenue, problems & what’s waiting on you',  href: '/admin/hq'             },
-  { icon: Filter,        label: 'Funnel',            sub: 'Signup → connect → publish → paid',          href: '/admin/funnel'         },
-  { icon: Radar,         label: 'God Mode Overview', sub: 'Full metrics — users, revenue, churn',       href: '/admin/overview'       },
-  { icon: Users,         label: 'Users',             sub: 'Manage all accounts',                        href: '/admin/users'          },
-  { icon: HandCoins,     label: 'Partner Admin',     sub: 'Affiliates, payouts & invites',              href: '/admin/partners'       },
-  { icon: Share2,        label: 'Affiliates',        sub: 'Payout management',                          href: '/admin/affiliates'     },
-  { icon: Ticket,        label: 'Coupons',           sub: 'Create & manage discount codes',             href: '/admin/coupons'        },
-  { icon: Store,         label: 'Studio Stax',       sub: 'Listings & approvals',                       href: '/admin/studio-stax'    },
-  { icon: Crown,         label: 'Invites & VIP',     sub: 'Invite partners · VIP codes',                href: '/admin/invites'        },
-  { icon: MessageSquare, label: 'Feedback',          sub: 'Bug reports & suggestions',                  href: '/admin/feedback'       },
-  { icon: Flag,          label: 'Feature Flags',     sub: 'Enable / disable features',                  href: '/admin/feature-flags'  },
-  { icon: BarChart3,     label: 'Platform Stats',    sub: 'Posts by platform & trends',                 href: '/admin/platform-stats' },
-  { icon: Lock,          label: 'Account Jail',      sub: 'Cooling-period platform accounts',           href: '/admin/platform-jail'  },
-  { icon: Tag,           label: 'White Label',       sub: 'Review & approve white label requests',      href: '/admin/white-label'    },
-  { icon: Send,          label: 'IRIS Dispatch',     sub: 'Send weekly build-in-public newsletter',     href: '/admin/iris'           },
-  { icon: AlertTriangle, label: 'Failure Log',       sub: 'Post failures with per-platform errors',     href: '/admin/failure-log'    },
-  { icon: Activity,      label: 'Usage & Errors',    sub: 'AI tools, agents & grouped publish errors',  href: '/admin/usage'          },
-]
+const usd = (cents: number) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`
+const ago = (iso: string, now: number) => {
+  const m = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000))
+  return m < 1 ? 'now' : m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`
+}
+async function load<T>(url: string): Promise<T> {
+  const r = await fetch(url, { cache: 'no-store' })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok || j.error) throw new Error(j.error ?? `HTTP ${r.status}`)
+  return j as T
+}
+
+function Panel({ title, href, action, className = '', children }: { title: string; href?: string; action?: string; className?: string; children: ReactNode }) {
+  return (
+    <section className={`cmd-panel ${className}`}>
+      <div className="cmd-panel-head">
+        <h2>{title}</h2>
+        {href && <Link href={href} prefetch={false}>{action ?? 'Open'} <ArrowRight size={13} /></Link>}
+      </div>
+      {children}
+    </section>
+  )
+}
+const Wait = ({ error, what }: { error: string | null; what: string }) =>
+  <p className={error ? 'cmd-note is-bad' : 'cmd-note'}>{error ? `${what} did not load: ${error}` : `Reading ${what.toLowerCase()}…`}</p>
 
 export default function AdminHubClient() {
-  const router = useRouter()
-  const [stats, setStats] = useState<HubStats | null>(null)
-  const [statsLoading, setStatsLoading] = useState(true)
+  const { signals, error: signalError, refresh } = useSignals()
+  const [pulse, setPulse] = useState<Pulse | null>(null)
+  const [money, setMoney] = useState<Money | null>(null)
+  const [pulseError, setPulseError] = useState<string | null>(null)
+  const [moneyError, setMoneyError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(true)
+  const [now, setNow] = useState(0)
 
-  useEffect(() => {
-    fetch('/api/admin/stats')
-      .then(r => r.json())
-      .then(j => {
-        if (j.error) return
-        setStats(j)
-      })
-      .catch(() => {})
-      .finally(() => setStatsLoading(false))
+  const read = useCallback(async () => {
+    setBusy(true)
+    const [p, m] = await Promise.allSettled([load<Pulse>('/api/admin/pulse'), load<Money>('/api/admin/hq?days=7')])
+    if (p.status === 'fulfilled') { setPulse(p.value); setPulseError(null) } else setPulseError((p.reason as Error).message)
+    if (m.status === 'fulfilled') { setMoney(m.value); setMoneyError(null) } else setMoneyError((m.reason as Error).message)
+    setNow(Date.now())
+    setBusy(false)
   }, [])
+  useEffect(() => { void read() }, [read])
 
-  // Colour is a language here, same as the public site: amber is the brand and
-  // anything money-shaped, jade is live activity. Nothing gets a colour just to
-  // look varied.
-  const STAT_CARDS = [
-    { label: 'Total Users',       value: stats?.total_users       ?? '—', tone: 'text-amber',
-      sub: stats ? `${stats.customers} customers + ${stats.total_users - stats.customers} ours` : 'all accounts, ours included' },
-    // Our own output is shown beside this, never inside it. Every post
-    // published in the week to 3 September was ours; folded into one number it
-    // read as product usage.
-    { label: 'Posts · 24h',       value: stats?.posts_24h         ?? '—', tone: 'text-jade',
-      sub: stats && (stats.posts_24h_internal ?? 0) > 0
-        ? `by customers · ${stats.posts_24h_internal} ours`
-        : 'published by customers' },
-    { label: 'Active Partners',   value: stats?.active_affiliates ?? '—', tone: 'text-amber',        sub: 'customers in the program' },
-    { label: 'Stax Listings',     value: stats?.stax_listings     ?? '—', tone: 'text-ink-high',     sub: 'live in directory'   },
+  const t = pulse?.totals
+  const waiting = signals?.waiting.filter(w => w.count > 0) ?? []
+  const badPayments = money?.stripe?.failedPayments.filter(p => !p.blocked).length ?? 0
+  const webhooks = money?.stripe?.webhookFailures.total ?? 0
+  const deadSources = money?.sources.filter(s => s.status === 'error') ?? []
+  const alerts: { text: string; href: string | null; bad: boolean; count: number }[] = [
+    ...(signals && signals.failed24h > 0 ? [{ text: 'Posts that failed today', href: '/admin/failure-log', bad: true, count: signals.failed24h }] : []),
+    ...(badPayments ? [{ text: 'Failed payments this week', href: '/admin/hq', bad: true, count: badPayments }] : []),
+    ...(webhooks ? [{ text: 'Stripe webhooks missed', href: '/admin/hq', bad: true, count: webhooks }] : []),
+    ...deadSources.map(s => ({ text: `${s.name} did not answer`, href: '/admin/hq', bad: true, count: 1 })),
+    ...waiting.map(w => ({ text: w.label, href: w.href, bad: false, count: w.count })),
   ]
 
   return (
-    <div className="dark min-h-dvh bg-void">
-      {/* A single hairline of gold across the top — the cheapest way to make a
-          utility screen feel deliberate rather than scaffolded. */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-amber to-transparent opacity-60" />
+    <div className="cmd-bridge">
+      <div className="cmd-bridge-top">
+        <div>
+          <p className="cmd-kicker">Command center</p>
+          <h1 className="cmd-title">Bridge</h1>
+        </div>
+        <button className="cmd-btn" disabled={busy} onClick={() => { refresh(); void read() }}>
+          <RefreshCw size={14} className={busy ? 'cmd-turning' : ''} /> {busy ? 'Reading' : 'Refresh'}
+        </button>
+      </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-10 md:px-8 md:py-14">
-
-        {/* Header */}
-        <div className="mb-10 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber mb-2">
-              Command Center
-            </p>
-            <h1 className="font-display text-4xl md:text-5xl font-semibold text-ink-high tracking-tight">
-              Admin Hub
-            </h1>
-          </div>
-          <button
-            onClick={() => router.push('/dashboard')}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-edge px-4 py-2 text-sm text-ink-muted hover:text-ink-high hover:border-edge-lit transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Dashboard
-          </button>
+      <div className="cmd-deck">
+        <div className="cmd-stack">
+          <Panel title="Money" href="/admin/hq" action="HQ">
+            {money ? (
+              <dl className="cmd-stats">
+                <div><dt>Monthly recurring</dt><dd className="is-amber">{money.stripe ? usd(money.stripe.mrrCents) : '—'}</dd><p>{money.stripe ? `${money.stripe.activeSubscriptions} renewing` : 'Stripe did not load'}</p></div>
+                <div><dt>In, last 7 days</dt><dd>{usd(money.totalCents)}</dd><p>every venture, after refunds</p></div>
+              </dl>
+            ) : <Wait error={moneyError} what="Money" />}
+          </Panel>
+          <Panel title="Last 14 days" href="/admin/funnel" action="Funnel">
+            {pulse ? (
+              <>
+                <DayBars title="Signups" tone="cyan" rows={pulse.days.map(d => ({ day: d.day, value: d.signups }))} />
+                <DayBars title="Customer posts" tone="jade" dates rows={pulse.days.map(d => ({ day: d.day, value: d.posts }))} />
+              </>
+            ) : <Wait error={pulseError} what="Activity" />}
+          </Panel>
         </div>
 
-        {/* Live stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-          {STAT_CARDS.map((c) => (
-            <div
-              key={c.label}
-              className="rounded-2xl border border-edge bg-panel p-5 transition-colors hover:border-edge-lit"
-            >
-              <div className={`font-display text-4xl font-semibold tracking-tight mb-1 ${c.tone} ${statsLoading ? 'opacity-30' : ''}`}>
-                {statsLoading ? '—' : c.value}
-              </div>
-              <div className="text-sm font-medium text-ink-body">{c.label}</div>
-              <div className="text-xs text-ink-faint mt-0.5">{c.sub}</div>
-            </div>
-          ))}
-        </div>
+        <section className="cmd-panel cmd-core" aria-label="Customers">
+          <Reactor total={t?.customers ?? null} rings={[
+            { label: 'Connected an account', value: t?.connected ?? 0, tone: 'cyan' },
+            { label: 'Published a post', value: t?.published ?? 0, tone: 'jade' },
+            { label: 'Paying', value: t?.paying ?? 0, tone: 'amber' },
+          ]} />
+          {pulseError && <Wait error={pulseError} what="Customers" />}
+        </section>
 
-        {/* Sections */}
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint mb-4">
-          Sections
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {NAV_CARDS.map(({ icon: Icon, label, sub, href }) => (
-            <a
-              key={href}
-              href={href}
-              className="group relative overflow-hidden rounded-2xl border border-edge bg-panel p-5 transition-all hover:border-amber/45 hover:bg-raised"
-            >
-              <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-edge bg-raised text-amber transition-colors group-hover:border-amber/40">
-                <Icon className="h-5 w-5" strokeWidth={1.75} />
-              </span>
-              <div className="text-sm font-semibold text-ink-high">{label}</div>
-              <div className="mt-1 text-xs leading-relaxed text-ink-muted">{sub}</div>
-            </a>
-          ))}
-        </div>
+        <Panel title="Needs you" className="cmd-needs">
+          {!signals ? <Wait error={signalError} what="Signals" /> : alerts.length === 0 ? (
+            <p className="cmd-clear"><Check size={18} /> {money ? 'Nothing is waiting and nothing is broken.' : moneyError ? 'Nothing is waiting. Payments could not be checked.' : 'Nothing is waiting. Checking payments…'}</p>
+          ) : (
+            <ul className="cmd-alerts">
+              {alerts.map(a => {
+                const body = <><b>{a.count}</b><span>{a.text}</span>{a.href && <ArrowRight size={14} />}</>
+                return <li key={a.text} className={a.bad ? 'is-bad' : ''}>{a.href ? <Link href={a.href} prefetch={false}>{body}</Link> : <div>{body}</div>}</li>
+              })}
+            </ul>
+          )}
+        </Panel>
+      </div>
 
+      <Panel title={`Leak detector: who signed up in the last ${pulse?.leak.days ?? 30} days`} href="/admin/funnel" action="Full funnel">
+        {pulse ? (
+          <ol className="cmd-leak">
+            {pulse.leak.stages.map((s, i) => {
+              const first = pulse.leak.stages[0].people
+              const worst = s.name === pulse.leak.worst
+              return (
+                <li key={s.name} className={worst ? 'is-worst' : ''}>
+                  <span>{s.name}</span>
+                  <b>{s.people}</b>
+                  <div className="cmd-leak-bar"><i style={{ width: `${first ? (s.people / first) * 100 : 0}%` }} /></div>
+                  <p>{i === 0 ? 'everyone' : s.lost === 0 ? 'nobody lost here' : `${s.lost} stopped before this (${s.lostPct}%)`}{worst && <em>Biggest leak</em>}</p>
+                </li>
+              )
+            })}
+          </ol>
+        ) : <Wait error={pulseError} what="Signups" />}
+      </Panel>
+
+      <div className="cmd-two">
+        <Panel title="Live feed" href="/admin/users" action="Users">
+          {!pulse ? <Wait error={pulseError} what="Activity" /> : pulse.feed.length === 0 ? <p className="cmd-note">No activity in 30 days.</p> : (
+            <ul className="cmd-feed">
+              {pulse.feed.map((f, i) => (
+                <li key={`${f.at}-${i}`} className={f.bad ? 'is-bad' : ''}>
+                  <Link href={`/admin/users/${f.userId}`} prefetch={false}>
+                    <time dateTime={f.at}>{ago(f.at, now)}</time>
+                    <span><b>{f.email}</b> {f.did}{f.detail ? ` ${f.did === 'connected' || f.did === 'could not connect' ? '' : 'on '}${f.detail}` : ''}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <Panel title="What broke this week" href="/admin/failure-log" action="Failure log">
+          {!money ? <Wait error={moneyError} what="Failures" /> : !money.socialmate ? <p className="cmd-note is-bad">The database did not answer.</p>
+            : money.socialmate.publishFailures.topErrors.length === 0 ? <p className="cmd-clear"><Check size={18} /> No customer post failed in 7 days.</p> : (
+            <ul className="cmd-broke">
+              {money.socialmate.publishFailures.topErrors.map(e => (
+                <li key={`${e.platform}${e.reason}`}><b>{e.posts}</b><div><span>{e.platform}</span><p>{e.reason}</p></div></li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
     </div>
   )

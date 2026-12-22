@@ -351,6 +351,14 @@ Previously tracked issues, all resolved:
 
 ## Admin Tools (built Apr 20, 2026)
 
+**The admin is one command center (Dec 22, 2026).** `app/admin/layout.tsx` is the one
+gate (`requireAdmin()`) and wraps every screen in `components/admin/AdminShell.tsx`
+(rail, Ctrl+K palette, live status). A new screen is one line in
+`components/admin/nav.ts` plus a page that starts with `<PageHeader>`; it brings no
+frame, back link or colors of its own, because `app/admin/command.css` redefines the
+shared tokens under `.cmd`. `scripts/test-admin-command.mjs` holds all of it. The
+Bridge (`/admin`) reads `/api/admin/pulse`, `/api/admin/signals` and `/api/admin/hq`.
+
 - `GET /api/admin/rescue-scheduled` — shows count of posts stuck in 'scheduled' past their scheduled_at
 - `POST /api/admin/rescue-scheduled` — force-publishes all stuck posts via `fromInngest:true`, force-fails any that still error so they don't stay stuck forever
 - `GET /api/admin/post-diagnostics` — shows today's partial/failed posts with per-platform success/fail breakdown from `platform_post_ids`

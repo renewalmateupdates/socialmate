@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Globe, Lock } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
+import PageHeader from '@/components/admin/PageHeader'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
   if (!hasPlatformIcon(id)) return <Globe size={size} className={className} strokeWidth={1.75} />
@@ -61,7 +62,7 @@ export default function AdminPlatformStatsPage() {
   }, [])
 
   if (forbidden) return (
-    <div className="min-h-dvh bg-theme flex items-center justify-center">
+    <div className="cmd-center">
       <div className="text-center">
         <Lock className="w-10 h-10 mx-auto mb-3" strokeWidth={1.5} />
         <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Access denied</p>
@@ -74,22 +75,10 @@ export default function AdminPlatformStatsPage() {
   const maxTotal = platforms[0]?.[1]?.total || 1
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-5xl mx-auto">
+    <div>
+      <div>
 
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Platform Stats</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-              Customers&rsquo; posts per platform, our own accounts left out. A post counts once it reached at least one platform.
-            </p>
-          </div>
-          <button onClick={() => router.push('/admin')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            ← Admin Hub
-          </button>
-        </div>
+        <PageHeader sub="Customers&rsquo; posts per platform, our own accounts left out. A post counts once it reached at least one platform." />
 
         {loading ? (
           <div className="text-center py-20 text-gray-400 text-sm">Loading stats…</div>
@@ -162,7 +151,7 @@ export default function AdminPlatformStatsPage() {
             {data.top_users.length > 0 && (
               <div>
                 <h2 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-4">Top posting customers</h2>
-                <div className="bg-surface border border-theme rounded-2xl overflow-hidden">
+                <div className="bg-surface border border-theme rounded-2xl overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-theme bg-gray-50 dark:bg-gray-800/50">

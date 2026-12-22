@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, Flag, Lock, XCircle } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 interface FeatureFlag {
   flag: string
@@ -79,7 +80,7 @@ export default function FeatureFlagsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-dvh bg-theme flex items-center justify-center">
+      <div className="cmd-center">
         <div className="text-gray-400 text-sm">Loading feature flags...</div>
       </div>
     )
@@ -87,7 +88,7 @@ export default function FeatureFlagsPage() {
 
   if (error === 'forbidden') {
     return (
-      <div className="min-h-dvh bg-theme flex items-center justify-center">
+      <div className="cmd-center">
         <div className="text-center">
           <Lock className="w-10 h-10 mx-auto mb-3" strokeWidth={1.5} />
           <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Access denied</p>
@@ -103,7 +104,7 @@ export default function FeatureFlagsPage() {
 
   if (error) {
     return (
-      <div className="min-h-dvh bg-theme flex items-center justify-center">
+      <div className="cmd-center">
         <div className="text-center">
           <p className="text-sm text-red-500 font-semibold mb-3">{error}</p>
           <button onClick={loadFlags} className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
@@ -117,24 +118,10 @@ export default function FeatureFlagsPage() {
   const enabledCount = flags.filter(f => f.enabled).length
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-3xl mx-auto">
+    <div>
+      <div>
 
-        {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Feature Flags</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-              {flags.length} flag{flags.length !== 1 ? 's' : ''} · {enabledCount} enabled
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <button onClick={() => router.push('/admin')}
-              className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-              ← Admin Hub
-            </button>
-          </div>
-        </div>
+        <PageHeader sub={<>{flags.length} flag{flags.length !== 1 ? 's' : ''} · {enabledCount} enabled</>} />
 
         {/* Flags list */}
         {flags.length === 0 ? (

@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Ban, Clock, DollarSign, Lock, Store, Timer } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 // `published` counts every post that went out, partial included (it reached
 // some platforms). `partial` is broken out so it can still be flagged.
@@ -70,7 +71,7 @@ const PLAN_BADGE: Record<string, string> = {
 
 export default function AdminUsersPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-gray-950 flex items-center justify-center text-gray-400 text-sm">Loading…</div>}>
+    <Suspense fallback={<div className="cmd-center text-gray-400 text-sm">Loading…</div>}>
       <AdminUsersInner />
     </Suspense>
   )
@@ -150,7 +151,7 @@ function AdminUsersInner() {
     })
 
   if (forbidden) return (
-    <div className="min-h-dvh bg-theme flex items-center justify-center">
+    <div className="cmd-center">
       <div className="text-center">
         <Lock className="w-10 h-10 mx-auto mb-3" strokeWidth={1.5} />
         <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Access denied</p>
@@ -164,22 +165,10 @@ function AdminUsersInner() {
   )
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-6xl mx-auto">
+    <div>
+      <div>
 
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Users</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-              {loading ? 'Loading…' : `${visible.length} of ${pool.length} ${hidingOurs ? 'customers' : 'accounts'}`}
-            </p>
-          </div>
-          <button onClick={() => router.push('/admin')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            ← Admin Hub
-          </button>
-        </div>
+        <PageHeader sub={<>{loading ? 'Loading…' : `${visible.length} of ${pool.length} ${hidingOurs ? 'customers' : 'accounts'}`}</>} />
 
         {/* Filters */}
         <div className="flex gap-3 mb-5 flex-wrap">

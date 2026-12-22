@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { BarChart3, CheckCircle2, Eye, Hammer, Mailbox, PenLine, Rocket, Sparkles, X as CloseIcon } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 interface Dispatch {
   id: string
@@ -106,22 +107,11 @@ export default function IrisClient({ recipientCount, dispatches, nextEdition }: 
   const TA_CLASS      = 'w-full px-4 py-3 text-sm border border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 rounded-xl focus:outline-none focus:border-amber-400 transition-all resize-none'
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-3xl mx-auto">
+    <div>
+      <div>
 
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500 flex items-center justify-center text-white font-black text-lg">I</div>
-              <div>
-                <h1 className="text-2xl font-black tracking-tight">THE IRIS DISPATCH</h1>
-                <p className="text-xs text-gray-400 dark:text-gray-500 font-semibold tracking-widest uppercase">Build-in-public newsletter</p>
-              </div>
-            </div>
-          </div>
-          <a href="/admin" className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">← Admin</a>
-        </div>
+        <PageHeader sub="The weekly build-in-public newsletter, to everyone who opted in." />
 
         {/* Stats bar */}
         <div className="grid grid-cols-3 gap-4 mb-8">
@@ -263,7 +253,7 @@ export default function IrisClient({ recipientCount, dispatches, nextEdition }: 
             </button>
             <button
               onClick={() => { if (!subject.trim() || !intro.trim()) { setError('Subject and intro are required'); return } setConfirm(true) }}
-              className="flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-2xl transition-all disabled:opacity-50">
+              className="flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-black text-sm font-bold rounded-2xl transition-all disabled:opacity-50">
               <Mailbox className="inline w-4 h-4 align-text-bottom mr-1.5" strokeWidth={1.75} />Send to {recipientCount} subscribers
             </button>
           </div>

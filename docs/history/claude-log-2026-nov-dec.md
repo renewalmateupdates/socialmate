@@ -6,6 +6,29 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 22, 2026: the admin became one command center
+
+Every `/admin` page had its own frame, width, header and way back to a grid of 17
+cards. Now one server layout checks the admin once and wraps them all: a rail with
+live counts, a status light, Ctrl+K to any screen or account, and one dark theme. The
+first screen (the Bridge) shows customers, money, what is waiting, the last 14 days,
+where new signups stop, a live feed and the week's failures. A panel that can't load
+says so instead of showing 0.
+
+Fixed on the way: God Mode counted 7 live platforms (8), God Mode and IRIS had their
+own admin check, four tables were cut off on phones, three screens scrolled sideways,
+and the user page's divider lines used a class that doesn't exist (`border-theme/50`:
+a custom `@utility` takes no opacity, and Tailwind then falls back to the text color).
+
+Rules that follow:
+
+- **Check admin screens with invented data.** A session can't sign in as the admin, and
+  a switch that skips the sign-in to show real customers is the wrong tool even on
+  localhost. A git-ignored route that renders each page with a stubbed `fetch` shows the
+  layout, the phone sizes and the contrast without touching anyone's data.
+
+---
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Until Nov 4 every session added

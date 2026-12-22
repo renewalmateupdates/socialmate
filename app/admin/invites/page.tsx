@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { BookOpen, Check, CheckCircle2, Clipboard, Crown, DollarSign, Link2, Sparkles, Store, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import PageHeader from '@/components/admin/PageHeader'
 
 const APP_URL = 'https://socialmate.studio'
 
@@ -61,7 +62,7 @@ export default function AdminInvitesPage() {
 
   if (isAdmin === null) {
     return (
-      <div className="min-h-dvh bg-theme flex items-center justify-center">
+      <div className="cmd-center">
         <div className="text-gray-400 text-sm">Loading...</div>
       </div>
     )
@@ -74,20 +75,10 @@ export default function AdminInvitesPage() {
   ]
 
   return (
-    <div className="min-h-dvh bg-theme p-6 md:p-8">
-      <div className="max-w-3xl mx-auto">
+    <div>
+      <div>
 
-        {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Invites & VIP Codes</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">Invite partners, approve Stax listings, create VIP promo codes</p>
-          </div>
-          <button onClick={() => router.push('/admin')}
-            className="text-sm text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            ← Admin Hub
-          </button>
-        </div>
+        <PageHeader sub="Invite partners, approve Stax listings, create VIP promo codes" />
 
         {/* Tabs */}
         <div className="flex gap-1 bg-gray-100 dark:bg-gray-900 p-1 rounded-2xl mb-8">
