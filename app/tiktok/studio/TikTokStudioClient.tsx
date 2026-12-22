@@ -783,7 +783,8 @@ export default function TikTokStudioClient({ initialConnected }: {
   const viaConnect = useRef(searchParams.get('connected') === '1')
   // From the Dashboard's "post your first video" card (Nov 13, 2026).
   const viaDashboard = useRef(searchParams.get('from') === 'dashboard')
-  // From onboarding's last step, for someone who connected only TikTok (Nov 20, 2026).
+  // From onboarding, for someone who connected only TikTok (Nov 20, 2026). Since
+  // Dec 22 setup hands over here by itself and adds ?connected=1 for the note.
   const viaOnboarding = useRef(searchParams.get('from') === 'onboarding')
   const [connectedToast, setConnectedToast] = useState('')
   useEffect(() => {
@@ -810,7 +811,7 @@ export default function TikTokStudioClient({ initialConnected }: {
     openedTracked.current = true
     track('tiktok_studio_opened', {
       connected: !!creator?.connected,
-      ...(viaConnect.current ? { via: 'connect' } : viaDashboard.current ? { via: 'dashboard' } : viaOnboarding.current ? { via: 'onboarding' } : {}),
+      ...(viaOnboarding.current ? { via: 'onboarding' } : viaConnect.current ? { via: 'connect' } : viaDashboard.current ? { via: 'dashboard' } : {}),
     })
   }, [creatorLoading, creator?.connected])
 

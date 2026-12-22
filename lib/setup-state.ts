@@ -65,6 +65,35 @@ export function clearStoredSetup(): void {
   try { localStorage.removeItem(SETUP_STORAGE_KEY) } catch { /* storage refused */ }
 }
 
+const SETUP_DONE_KEY = 'sm_setup_done'
+
+/**
+ * Setup finished in this tab. Pressing Back from the Dashboard or Video Studio
+ * opens setup again for a moment before it sends the person on, which counted 8
+ * of 35 finishers as starting over (Dec 2026) and flashed "Welcome" at them.
+ */
+export function markSetupDone(): void {
+  try { sessionStorage.setItem(SETUP_DONE_KEY, '1') } catch { /* storage refused */ }
+}
+
+export function readSetupDone(): boolean {
+  try { return sessionStorage.getItem(SETUP_DONE_KEY) === '1' } catch { return false }
+}
+
+/**
+ * Where setup goes once a platform is connected: a step, or Video Studio.
+ *
+ * TikTok takes a video, so there is no first post to write here. Its people got
+ * two more screens and a button to the Studio, and in the 10 days to Dec 21,
+ * 2026 nine who had connected TikTok stopped on them. /accounts has sent
+ * TikTok straight to the Studio since October for the same reason. A post carried
+ * over from a free tool still goes through the last step, which opens it.
+ */
+export function nextAfterConnect(platform: string, quickMode: boolean, hasToolDraft: boolean): 'studio' | 4 | 5 {
+  if (platform === 'tiktok' && !hasToolDraft) return 'studio'
+  return quickMode ? 5 : 4
+}
+
 /** The saved place, when it belongs to this person and is under a day old. */
 export function parseSetupSnapshot(raw: string | null | undefined, userId: string, now: number): SetupSnapshot | null {
   if (!raw) return null

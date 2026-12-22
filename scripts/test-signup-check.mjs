@@ -269,6 +269,10 @@ test('wiring: the daily job reads both sources, fails loudly and is registered',
   assert.match(job, /sendMailOrThrow\(/)
   assert.match(job, /cron: '\d+ \d+ \* \* \*'/, 'once a day (no sub-daily crons on the Inngest budget)')
 
+  // A clean day sends nothing, so the last step leaves proof that it ran.
+  assert.ok(job.indexOf("step.run('heartbeat'") > job.indexOf("step.run('alert-admin'"))
+  assert.match(job, /recordJobRan\(db, data\[0\]\.id, 'daily-signup-check'/)
+
   const route = read('app/api/inngest/route.ts')
   assert.match(route, /import \{ dailySignupCheck \} from '@\/lib\/inngest-signup-check'/)
   assert.match(route, /functions: \[[\s\S]*\bdailySignupCheck,[\s\S]*\]/)

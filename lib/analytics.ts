@@ -61,6 +61,9 @@ export const FUNNEL_EVENTS = [
   'connect_clicked',      // { platform } — intent
   'connect_succeeded',    // { platform } — outcome
   'connect_failed',       // { platform, reason } — the gap between the two
+  // Server: the platform sent them back to our callback, whatever the page after
+  // it managed to report. A connect_clicked with none of these never came back.
+  'connect_returned',     // { platform, result: connected | repeat | denied | token_failed | ... } TikTok only so far
   'empty_connect_card_clicked',
   'first_post_nudge_clicked',
   'month_card_shared',

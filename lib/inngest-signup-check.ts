@@ -2,6 +2,7 @@ import { inngest } from '@/lib/inngest'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { sendMailOrThrow } from '@/lib/mail'
 import { isInternalEmail } from '@/lib/internal-accounts'
+import { recordJobRan } from '@/lib/job-heartbeat'
 import {
   classifySignups,
   eventHasSource,
@@ -26,7 +27,8 @@ const ID_BATCH = 100
  * why this exists). About 30 runs a month, one or two steps each.
  *
  * Throws when a read fails, so a broken run shows as failed in Inngest rather
- * than looking like a day where every signup was recorded.
+ * than looking like a day where every signup was recorded. Its last step writes
+ * a heartbeat, so a job that stopped running shows on /admin (lib/job-heartbeat.ts).
  */
 export const dailySignupCheck = inngest.createFunction(
   { id: 'daily-signup-check', name: 'Daily signup check', retries: 1 },
@@ -95,6 +97,15 @@ export const dailySignupCheck = inngest.createFunction(
         await sendMailOrThrow({ to: ADMIN_TO, subject: mail.subject, html: mail.html })
       })
     }
+
+    await step.run('heartbeat', async () => {
+      const db = getSupabaseAdmin()
+      const { data, error } = await db.from('profiles').select('id').eq('email', ADMIN_TO).limit(1)
+      if (error || !data?.length) throw new Error(`admin account lookup failed: ${error?.message ?? 'no such profile'}`)
+      await recordJobRan(db, data[0].id, 'daily-signup-check', {
+        checked: result.checked, recorded: result.recorded, not_recorded: result.notRecorded.length,
+      })
+    })
 
     return {
       window: result.window,

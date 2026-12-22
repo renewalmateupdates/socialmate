@@ -631,13 +631,13 @@ export default async function AdminOverviewPage() {
             <div className={`hud-n ${proCount === 0 ? 'dim' : ''}`}>{fmt(proCount)}</div>
             <div className="hud-l">Pro</div>
             <div className="hud-s">pro + annual</div>
-            <span className={`hud-chip ${(proCount ?? 0) > 0 ? 'pos' : 'idle'}`}>{proCount == null ? 'Unavailable' : proCount > 0 ? 'Paying' : 'None yet'}</span>
+            <span className={`hud-chip ${(proCount ?? 0) > 0 ? 'pos' : 'idle'}`}>{proCount == null ? 'Unavailable' : proCount > 0 ? 'In use' : 'None yet'}</span>
           </Link>
           <Link href="/admin/users?plan=agency" className="hud-card hud-tile">
             <div className={`hud-n ${agencyCount === 0 ? 'dim' : ''}`}>{fmt(agencyCount)}</div>
             <div className="hud-l">Agency</div>
             <div className="hud-s">agency + annual</div>
-            <span className={`hud-chip ${(agencyCount ?? 0) > 0 ? 'pos' : 'idle'}`}>{agencyCount == null ? 'Unavailable' : agencyCount > 0 ? 'Paying' : 'None yet'}</span>
+            <span className={`hud-chip ${(agencyCount ?? 0) > 0 ? 'pos' : 'idle'}`}>{agencyCount == null ? 'Unavailable' : agencyCount > 0 ? 'In use' : 'None yet'}</span>
           </Link>
           <div className="hud-card hud-tile">
             <div className={`hud-n ${!estimatedMRR ? 'dim' : ''}`}>{fmtMRR(estimatedMRR)}</div>

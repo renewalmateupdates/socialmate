@@ -62,6 +62,9 @@ export function connectErrorMessage(error: string, extras: ConnectErrorExtras = 
     case 'denied':
     case 'bot_denied':
       return label ? `${label} connection cancelled` : 'Connection cancelled'
+    case 'came_back':
+      // Pressed Back on the platform's page (lib/connect-left.ts).
+      return label ? `${label} didn't finish connecting.` : "That didn't finish connecting."
     case 'invalid_state':
     case 'state_missing':
     case 'state_mismatch':

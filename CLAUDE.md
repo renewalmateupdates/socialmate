@@ -1018,21 +1018,25 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 21, 2026).** Everything through PR 1000 is merged.
+**Pick up here (updated Dec 22, 2026).** Everything through PR 1003 is merged. Joshua's
+standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
 
 *Next to build, in order:*
-1. **The step after connecting an account.** In the 7 days to Dec 21, 14 of 26 outside
-   signups connected in their first hour; 11 of those scheduled or published nothing,
-   and 8 of the 11 never opened Compose or Video Studio. Three of 26 scheduled or
-   published within the hour, the same as the week before. Count scheduled posts as
-   well as published ones: "published within the hour" alone reads 1 of 26.
-2. **TikTok connects that end in silence.** In 30 days, 2 of 13 people who pressed
-   Connect for TikTok on a desktop, and 1 of 21 on a phone, have neither a success nor a
-   failure event. Find out what they saw.
-3. **The daily signup check needs its own heartbeat.** It emails only when something is
-   wrong, so a dead job and a clean day look the same.
+1. **People who press Connect and never finish.** 52 of 99 signups in the 30 days to
+   Dec 21 connected nothing. 19 left at setup's first screen, mostly by pressing Skip,
+   which PR 1000 sent to connecting instead (since Dec 19, 10 of 11 get past it; before,
+   60 of 88). 13 pressed Connect and stopped: 6 Telegram, 4 TikTok, 2 Discord, 1
+   Bluesky. 7 never confirmed their email. Read `connect_failed` reasons from Dec 22 on
+   (`came_back` is new) before building.
 
 *To read:*
+- About Dec 29, did the Dec 22 leak fixes work? Before: of 20 outside signups who
+  connected in 10 days, 13 scheduled or published nothing (9 TikTok, stopped on
+  setup's last screens; 4 Telegram, from before the Dec 17 and 18 connect form that
+  requires a channel). Read `tiktok_studio_opened` with `via: onboarding` against
+  `connect_succeeded`, and `connect_returned` results. Count scheduled posts too.
+- The status light on `/admin` turns red if the daily signup check misses a run
+  (`lib/job-heartbeat.ts`). Add a job to `WATCHED_JOBS` when it is silent on success.
 - About Dec 26: Discord `connect_succeeded` against `connect_clicked`, and
   `empty_connect_card_clicked` against first connections (#999).
 - `last_sign_in_at` and `last_active` don't move when someone returns on a saved
