@@ -1022,9 +1022,12 @@ costs money, later or Claude's judgment.
 standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
 
 *Next to build, in order:*
-1. **People who never connect anything** are the biggest loss on the Bridge's leak
-   detector: 51 of 98 signups in the 30 days to Dec 21. Trace what they did last
-   before building.
+1. **People who press Connect and never finish.** 52 of 99 signups in the 30 days to
+   Dec 21 connected nothing. 19 left at setup's first screen, mostly by pressing Skip,
+   which PR 1000 sent to connecting instead (since Dec 19, 10 of 11 get past it; before,
+   60 of 88). 13 pressed Connect and stopped: 6 Telegram, 4 TikTok, 2 Discord, 1
+   Bluesky. 7 never confirmed their email. Read `connect_failed` reasons from Dec 22 on
+   (`came_back` is new) before building.
 
 *To read:*
 - About Dec 29, did the Dec 22 leak fixes work? Before: of 20 outside signups who
