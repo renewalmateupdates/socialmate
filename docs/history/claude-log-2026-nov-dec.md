@@ -6,6 +6,43 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 22, 2026: the leak after connecting an account
+
+Of 20 outside signups who connected something in 10 days, 13 never scheduled or
+published. Nine had connected TikTok, passed setup's "Your first TikTok is a video" and
+"You're all set", and stopped; `/accounts` had sent TikTok people straight to Video
+Studio since October for this reason, and setup never got the change. Setup now saves
+and opens the Studio by itself. Four had connected Telegram without a channel, so their
+first post was a draft; the Dec 17 and 18 connect form already closed that.
+
+Found while tracing it:
+
+- **TikTok answers a refused code with HTTP 200** and `{ error: 'invalid_grant' }`. The
+  callback only checked `res.ok`, so when a phone opened the callback twice the second
+  hit had no account id, looked like a second TikTok, and told someone connected
+  seconds earlier that they were over their plan's limit.
+- Pressing Back on a platform's sign-in page left no word and no event. It says so now,
+  and is recorded as `connect_failed: came_back`.
+- Coming back to a browser with no session (TikTok's app opens the phone's default one)
+  gave a bare sign-in form. It explains now.
+- Setup writes its first post straight to the table, past the length check every other
+  post gets, and a 4,839-character Telegram post was scheduled to fail.
+- 8 of 35 people who finished setup were counted as starting it again: Back from the
+  next page reopens it for a moment.
+- The daily signup check emails only on a problem, so a dead job looked like a clean
+  day. Its last step writes a row now, and `/admin` turns red when that row is late.
+- The Bridge's "Paying 3" counted comped accounts. It says "On a paid plan" now.
+
+Rules that follow:
+
+- **A fix for one door goes on every door.** Ask where else people arrive at the same
+  point, and grep for it, before calling a flow fixed.
+- **`res.ok` is not "it worked".** Check for the field you need. Some APIs refuse with a 200.
+- **A direct insert skips every check in the route.** Setup writes to `posts` itself;
+  a new check in `/api/posts/create` has to be added there too.
+
+---
+
 ## December 22, 2026: the admin became one command center
 
 Every `/admin` page had its own frame, width, header and way back to a grid of 17

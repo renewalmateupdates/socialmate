@@ -19,6 +19,7 @@ import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon
 import { Building2, CheckCircle2, Plug, Rocket, Smartphone, Unlock, Zap } from 'lucide-react'
 import { YOUTUBE_DISCONNECT_NOTE } from '@/lib/youtube'
 import { connectErrorMessage } from '@/lib/connect-errors'
+import { noteConnectLeft, takeConnectLeft } from '@/lib/connect-left'
 import { clearSetupReturnCookie, readSetupReturnCookie } from '@/lib/setup-state'
 import { X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
@@ -332,6 +333,19 @@ function AccountsInner() {
     const searchParams = new URLSearchParams(window.location.search)
     const success = searchParams.get('success')
     const error = searchParams.get('error')
+    // Pressed Back on the platform's page: no callback ran, so nothing said so
+    // (lib/connect-left.ts). Read on every arrival, so a finished connect clears it.
+    const cameBack = (platform: string | null) => {
+      if (!platform) return
+      track('connect_failed', { platform, reason: 'came_back' })
+      showToast(`${connectErrorMessage(`${platform}_came_back`)} Press Connect to try again.`, 'error')
+    }
+    const left = takeConnectLeft()
+    if (!success && !error) cameBack(left)
+    // The same, when the browser puts this page back as it was.
+    const restored = (e: PageTransitionEvent) => { if (e.persisted) cameBack(takeConnectLeft()) }
+    window.addEventListener('pageshow', restored)
+    const cleanup = () => window.removeEventListener('pageshow', restored)
     // Every OAuth callback redirects back here as `<platform>_connected` or
     // `<platform>_<reason>`, so both outcomes can be recorded in one place
     // instead of editing eight server routes.
@@ -349,7 +363,7 @@ function AccountsInner() {
       // Recorded and activated first, which is why the callback still lands here.
       if (platform === 'tiktok') {
         void activated.finally(() => router.replace('/tiktok/studio?connected=1'))
-        return
+        return cleanup
       }
       void activated
       setJustConnected(platform)
@@ -386,6 +400,7 @@ function AccountsInner() {
         plan:  searchParams.get('plan'),
       }), 'error')
     }
+    return cleanup
   }, [router])
 
   // Record the view exactly once per mount.
@@ -580,7 +595,7 @@ function AccountsInner() {
     if (platform === 'instagram') { window.open('/api/accounts/instagram/connect', '_blank'); return }
     if (platform === 'facebook')  { window.open('/api/accounts/facebook/connect', '_blank');  return }
     if (platform === 'threads')   { window.open('/api/accounts/threads/connect', '_blank');   return }
-    if (platform === 'tiktok')   { window.location.href = '/api/tiktok/auth';                 return }
+    if (platform === 'tiktok')   { noteConnectLeft('tiktok'); window.location.href = '/api/tiktok/auth'; return }
     setConnectingPlatform(platform)
     showToast(`Connecting ${PLATFORM_META[platform]?.label || platform} isn't available.`, 'error')
     setTimeout(() => setConnectingPlatform(null), 2000)

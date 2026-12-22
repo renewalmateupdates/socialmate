@@ -22,6 +22,10 @@ const LINK_NOTES: Record<string, { title: string; body: string }> = {
     title: 'Your account is ready.',
     body: "That link opened in a different browser from the one you started in, so you aren't signed in here yet. Sign in below to continue.",
   },
+  'connect-elsewhere': {
+    title: "You aren't signed in on this browser.",
+    body: 'The app you were connecting sent you back to a different browser from the one you started in, so nothing was connected. Go back to that browser and press Connect again, or sign in here and connect from Accounts.',
+  },
   failed: {
     title: "That link didn't sign you in.",
     body: "It may have expired or been used already. Sign in below, and if your email still needs confirming, we'll offer to send a new link.",

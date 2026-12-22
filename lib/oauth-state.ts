@@ -85,3 +85,21 @@ export async function connectedJustNow(
   const row = (data ?? [])[0] as { updated_at?: string | null; created_at?: string | null } | undefined
   return isRepeatOfFreshConnect(row?.updated_at ?? row?.created_at, now, windowMs)
 }
+
+/**
+ * The same question for a repeat that runs alongside the first hit. The first
+ * one may still be saving the account, so this looks up to three times over
+ * three seconds. Only for a code the platform refused as spent.
+ */
+export async function connectedMoments(
+  db: SupabaseClient,
+  userId: string,
+  platform: string,
+  sleep: (ms: number) => Promise<void> = ms => new Promise(done => setTimeout(done, ms)),
+): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await sleep(1500)
+    if (await connectedJustNow(db, userId, platform)) return true
+  }
+  return false
+}

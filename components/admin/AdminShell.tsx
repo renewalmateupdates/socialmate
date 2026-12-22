@@ -12,6 +12,8 @@ export interface Signals {
   waiting: { label: string; count: number; href: string | null; note?: string }[]
   /** Customers' posts that failed in the last 24 hours. */
   failed24h: number
+  /** Daily jobs that missed their turn (lib/job-heartbeat.ts). */
+  lateJobs: { label: string; lastRan: string | null }[]
 }
 interface SignalState { signals: Signals | null; error: string | null; refresh: () => void }
 
@@ -62,9 +64,11 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   }
   const waiting = signals?.waiting.reduce((n, w) => n + w.count, 0) ?? 0
   const failed = signals?.failed24h ?? 0
+  const late = signals?.lateJobs?.length ?? 0
   const status = error ? { tone: 'bad', text: 'Signal lost' }
     : !signals ? { tone: 'idle', text: 'Linking' }
     : failed > 0 ? { tone: 'bad', text: `${failed} failed post${failed === 1 ? '' : 's'}` }
+    : late > 0 ? { tone: 'bad', text: `${late} job${late === 1 ? '' : 's'} not running` }
     : waiting > 0 ? { tone: 'warn', text: `${waiting} waiting on you` }
     : { tone: 'good', text: 'All clear' }
 

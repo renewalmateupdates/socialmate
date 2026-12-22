@@ -17,6 +17,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 22, 2026',
+    version: 'Straight from connecting to posting',
+    changes: [
+      { type: 'Improved', text: 'Connecting TikTok while you set up SocialMate now takes you straight to Video Studio to post your first video. It used to stop on two more screens first.' },
+      { type: 'Fixed',    text: 'Connecting TikTok no longer says you reached your plan\'s account limit when it had just worked. TikTok sometimes opens the last step twice, and the second time was read as a second account.' },
+      { type: 'Improved', text: 'If you come back from a platform\'s sign-in page without finishing, SocialMate now says so and lets you try again.' },
+      { type: 'Fixed',    text: 'Your first post during setup can no longer be scheduled past the length its platform takes, where it could only fail.' },
+    ],
+  },
+  {
     date: 'December 19, 2026',
     version: 'Pull request #1,000',
     changes: [

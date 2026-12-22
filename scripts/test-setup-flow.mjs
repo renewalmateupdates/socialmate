@@ -169,6 +169,35 @@ test('setup saves its place and restores it before anything overwrites it', () =
   assert.match(finish, /clearStoredSetup\(\)\s+clearSetupReturnCookie\(\)/)
 })
 
+test('a connected TikTok goes to Video Studio, everyone else to their first post', () => {
+  assert.equal(setup.nextAfterConnect('tiktok', false, false), 'studio')
+  assert.equal(setup.nextAfterConnect('tiktok', true, false), 'studio')
+  // A post written in a free tool is opened from the last step.
+  assert.equal(setup.nextAfterConnect('tiktok', false, true), 4)
+  assert.equal(setup.nextAfterConnect('linkedin', false, false), 4)
+  assert.equal(setup.nextAfterConnect('telegram', true, false), 5)
+})
+
+test('setup is saved before it hands over to Video Studio, however the connect was noticed', () => {
+  assert.match(client, /if \(toStudio && saveResult\) router\.replace\('\/tiktok\/studio\?from=onboarding&connected=1'\)/)
+  assert.match(client, /setStep\(next === 'studio' \? 5 : next\)/, 'step 5 is what saves')
+  assert.equal((client.match(/goOnFrom\(/g) ?? []).length, 3, 'the return, the poll and the forms')
+  assert.doesNotMatch(client.slice(client.indexOf('const initStarted'), client.indexOf('const progress =')), /uickMode \? 5 : 4/)
+  // A save that throws must still settle, or the hand-over never happens.
+  assert.match(client, /handleFinish\(\)\.catch\(/)
+})
+
+test('coming back to a finished setup is not counted as starting it', () => {
+  assert.match(client, /readStoredSetup\(\) \|\| readSetupDone\(\) \|\| \[/)
+  const finish = client.slice(client.indexOf('const handleFinish'), client.indexOf('// Run the save when they reach the last step'))
+  assert.match(finish, /markSetupDone\(\)/)
+})
+
+test('setup never schedules a first post the platform will refuse for its length', () => {
+  assert.match(client, /const hardLimit = PLATFORM_TEXT_LIMITS\[selectedPlatform\] \?\? Infinity/)
+  assert.match(client, /disabled=\{!starterPost\.trim\(\) \|\| \(canScheduleText && tooLong\)\}/)
+})
+
 test('a "no" to the newsletter is never turned into a yes by setup', () => {
   const finish = client.slice(client.indexOf('const handleFinish'), client.indexOf('// Run the save when they reach the last step'))
   const payload = finish.slice(finish.indexOf('const upsertPayload'), finish.indexOf('}', finish.indexOf('const upsertPayload')))

@@ -16,9 +16,11 @@ import { clearToolDraft, readToolDraft, TOOL_LABELS, type ToolId } from '@/lib/t
 import { markActivated } from '@/lib/activation'
 import { connectErrorMessage } from '@/lib/connect-errors'
 import {
-  SETUP_RETURN_PARAMS, clearSetupReturnCookie, clearStoredSetup, parseSetupSnapshot,
-  readStoredSetup, setSetupReturnCookie, writeStoredSetup,
+  SETUP_RETURN_PARAMS, clearSetupReturnCookie, clearStoredSetup, markSetupDone, nextAfterConnect,
+  parseSetupSnapshot, readSetupDone, readStoredSetup, setSetupReturnCookie, writeStoredSetup,
 } from '@/lib/setup-state'
+import { noteConnectLeft, takeConnectLeft } from '@/lib/connect-left'
+import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import {
   CalendarDays, Check, FileText, Globe, Lightbulb, Link2,
   Mailbox, PartyPopper, PenLine, Smartphone, TrendingUp, Users,
@@ -186,7 +188,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   const resumingRef = useRef(false)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    if (readStoredSetup() || ['connected', 'connect_error', 'upgraded'].some(key => params.has(key))) {
+    if (readStoredSetup() || readSetupDone() || ['connected', 'connect_error', 'upgraded'].some(key => params.has(key))) {
       resumingRef.current = true
       setRestoring(true)
     }
@@ -220,12 +222,29 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   const [connectError, setConnectError] = useState<string | null>(null)
   // The browser is on its way to a consent screen; one tap is enough.
   const [leaving, setLeaving] = useState(false)
+  // Back from a consent screen with nothing connected: say so, and record it.
+  const cameBack = (platform: string) => {
+    track('connect_failed', { platform, reason: 'came_back' })
+    setConnectError(connectErrorMessage(`${platform}_came_back`))
+  }
   useEffect(() => {
     // Coming back with the browser's back button can restore this page as it was.
-    const back = () => setLeaving(false)
+    const back = (e: PageTransitionEvent) => {
+      setLeaving(false)
+      const left = e.persisted ? takeConnectLeft() : null
+      if (left) cameBack(left)
+    }
     window.addEventListener('pageshow', back)
     return () => window.removeEventListener('pageshow', back)
   }, [])
+  // TikTok's next step is a video, so setup saves and hands over to Video Studio.
+  const [toStudio, setToStudio] = useState(false)
+  const goOnFrom = (platform: string, quick: boolean) => {
+    const next = nextAfterConnect(platform, quick, readToolDraft() !== null)
+    if (next === 'studio') setToStudio(true)
+    // Step 5 is what saves setup, whichever screen comes after it.
+    setStep(next === 'studio' ? 5 : next)
+  }
   const [displayName, setDisplayName] = useState('')
   const [irisOptIn, setIrisOptIn] = useState(true)
   // Whether the person pressed the newsletter box here. Without a press, a "no"
@@ -356,6 +375,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       const upgraded = params.get('upgraded') === 'true'
       const returnedWith = LIVE_PLATFORMS.find(p => p.id === params.get('connected'))?.id
       const returnedError = params.get('connect_error')
+      const leftFor = takeConnectLeft()
 
       const { data: { user: authUser } } = await supabase.auth.getUser()
       if (!authUser) { router.push('/login?redirect=/onboarding'); return }
@@ -431,7 +451,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
         void markActivated(authUser.id)
         setSelectedPlatform(returnedWith)
         setConnectionDetected(true)
-        setStep(saved?.quickMode ? 5 : 4)
+        goOnFrom(returnedWith, saved?.quickMode === true)
         resumed = true
       } else if (returnedError) {
         const [prefix, ...reason] = returnedError.split('_')
@@ -447,6 +467,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       } else if (saved) {
         setStep(saved.step === 3 && !saved.platform ? 2 : saved.step)
         resumed = saved.step > 1
+        if (leftFor && saved.step === 3 && saved.platform === leftFor && !saved.connected) cameBack(leftFor)
       }
 
       // Read once. Left in the address, a reload would replay them.
@@ -501,7 +522,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
           setConnectionDetected(true)
           setCheckingConnection(false)
           if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null }
-          setTimeout(() => setStep(quickMode ? 5 : 4), 1500)
+          setTimeout(() => goOnFrom(selectedPlatform, quickMode), 1500)
           return true
         }
       } catch {}
@@ -572,6 +593,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     setSaving(true)
     clearStoredSetup()
     clearSetupReturnCookie()
+    markSetupDone()
     track('onboarding_completed', {
       platform: selectedPlatform || 'none',
       connected: !!connectionDetected,
@@ -735,10 +757,21 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   // write, and the redirect is gone because the buttons now do the navigating.
   useEffect(() => {
     if (step !== 5 || !user || hasFinished) return
-    void handleFinish()
+    handleFinish().catch(err => {
+      // Every screen after this waits for the save to settle.
+      console.error('[onboarding] save failed:', err)
+      setSaving(false)
+      setSaveResult(prev => prev ?? { kind: 'none' })
+    })
     // handleFinish is stable enough for this guard; hasFinished is the latch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, user, hasFinished])
+
+  // Leaves only once the save has settled, and by replace, so Back from Video
+  // Studio doesn't land in setup again.
+  useEffect(() => {
+    if (toStudio && saveResult) router.replace('/tiktok/studio?from=onboarding&connected=1')
+  }, [toStudio, saveResult, router])
 
   const progress = ((step - 1) / (STEPS.length - 1)) * 100
   const platformData = LIVE_PLATFORMS.find(p => p.id === selectedPlatform)
@@ -760,6 +793,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       : OAUTH_ROUTES[platformData.id]
     if (!href) return
     setSetupReturnCookie(platformData.id)
+    noteConnectLeft(platformData.id)
     setLeaving(true)
     window.location.assign(href)
   }
@@ -771,9 +805,13 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     void markActivated(user?.id)
     setInlineModal(null)
     setConnectionDetected(true)
-    setTimeout(() => setStep(quickMode ? 5 : 4), 1200)
+    setTimeout(() => goOnFrom(platform, quickMode), 1200)
   }
   const charLimit = CHAR_LIMITS[selectedPlatform] ?? 300
+  // Past this the platform refuses the post. Setup saves its first post without
+  // going through /api/posts/create, which checks it for every other post.
+  const hardLimit = PLATFORM_TEXT_LIMITS[selectedPlatform] ?? Infinity
+  const tooLong = starterPost.trim().length > hardLimit
   const isUpgraded = upgradedPlan !== 'free' || searchParams.get('upgraded') === 'true'
   // Starter posts are only scheduled when a platform is actually connected —
   // otherwise they have no destination and would just fail. Drives honest copy below.
@@ -798,8 +836,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
           <span className="font-bold text-base tracking-tight">SocialMate</span>
         </div>
         <div className="flex items-center gap-4">
-          {!restoring && <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold">Step {step} of {STEPS.length}</span>}
-          <button
+          {!restoring && !toStudio && <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold">Step {step} of {STEPS.length}</span>}
+          {!toStudio && <button
             onClick={async () => {
               // On the welcome step, Skip goes to connecting, not to an empty
               // dashboard: 16 of the 41 signups in the 30 days to Dec 17 who
@@ -820,7 +858,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
             }}
             className="text-xs text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white transition-colors font-semibold">
             {step === 1 ? 'Skip to connecting →' : 'Skip setup →'}
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -829,7 +867,13 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
         <div className="bg-gradient-to-r from-amber-400 to-amber-500 h-1 transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
       </div>
 
-      {restoring ? (
+      {toStudio ? (
+        <div role="status" className="flex-1 flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+          <Tomo name="phone-recording" size={96} />
+          <p className="text-lg font-bold">TikTok is connected</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Opening Video Studio so you can post your first video…</p>
+        </div>
+      ) : restoring ? (
         <div className="flex-1 flex items-center justify-center py-16">
           <div role="status" aria-label="Loading your setup"
             className="w-8 h-8 border-2 border-black/20 border-t-black dark:border-white/20 dark:border-t-white rounded-full animate-spin" />
@@ -1248,6 +1292,12 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 />
               </div>
 
+              {canScheduleText && tooLong && (
+                <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400 mb-4">
+                  {platformData?.label} takes up to {hardLimit.toLocaleString('en-US')} characters. Shorten your post to schedule it.
+                </p>
+              )}
+
               {canScheduleText ? (
                 <div className="mb-5">
                   <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide block mb-2">
@@ -1301,7 +1351,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                   Another idea
                 </button>
                 <button onClick={() => setStep(5)}
-                  disabled={!starterPost.trim()}
+                  disabled={!starterPost.trim() || (canScheduleText && tooLong)}
                   className="flex-1 py-3 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150 disabled:opacity-40">
                   {canScheduleText ? 'Schedule it →' : draftOnly === undefined ? 'Next →' : 'Save as draft →'}
                 </button>
@@ -1504,7 +1554,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       {inlineModal === 'mastodon' && (
         <MastodonConnectModal
           onClose={() => setInlineModal(null)}
-          onLeaving={() => { setSetupReturnCookie('mastodon'); setLeaving(true) }}
+          onLeaving={() => { setSetupReturnCookie('mastodon'); noteConnectLeft('mastodon'); setLeaving(true) }}
         />
       )}
     </div>

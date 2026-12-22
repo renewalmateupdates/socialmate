@@ -78,6 +78,7 @@ export default function AdminHubClient() {
   const deadSources = money?.sources.filter(s => s.status === 'error') ?? []
   const alerts: { text: string; href: string | null; bad: boolean; count: number }[] = [
     ...(signals && signals.failed24h > 0 ? [{ text: 'Posts that failed today', href: '/admin/failure-log', bad: true, count: signals.failed24h }] : []),
+    ...(signals?.lateJobs ?? []).map(j => ({ text: `${j.label} has not run${j.lastRan ? ` since ${new Date(j.lastRan).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}`, href: null, bad: true, count: 1 })),
     ...(badPayments ? [{ text: 'Failed payments this week', href: '/admin/hq', bad: true, count: badPayments }] : []),
     ...(webhooks ? [{ text: 'Stripe webhooks missed', href: '/admin/hq', bad: true, count: webhooks }] : []),
     ...deadSources.map(s => ({ text: `${s.name} did not answer`, href: '/admin/hq', bad: true, count: 1 })),
@@ -120,7 +121,7 @@ export default function AdminHubClient() {
           <Reactor total={t?.customers ?? null} rings={[
             { label: 'Connected an account', value: t?.connected ?? 0, tone: 'cyan' },
             { label: 'Published a post', value: t?.published ?? 0, tone: 'jade' },
-            { label: 'Paying', value: t?.paying ?? 0, tone: 'amber' },
+            { label: 'On a paid plan', value: t?.paying ?? 0, tone: 'amber' },
           ]} />
           {pulseError && <Wait error={pulseError} what="Customers" />}
         </section>
