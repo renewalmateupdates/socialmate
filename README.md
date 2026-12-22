@@ -72,7 +72,7 @@ browser-extension/   the Chrome extension
 docs/                setup guides and notes
   sql/               hand-run SQL notes
   marketing/         launch and content drafts
-  history/           the dated session log (docs/history/claude-log-2026.md)
+  history/           the dated session logs (claude-log-2026.md, claude-log-2026-nov-dec.md)
 ```
 
 ## Working with Claude Code
