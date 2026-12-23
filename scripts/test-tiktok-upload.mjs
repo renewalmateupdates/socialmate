@@ -251,7 +251,8 @@ test('wiring: TikTok Studio uses these, and posting is findable on a phone', () 
   assert.match(s, /releaseScreen\(\)/)
   // Tab names at every width, and the post form outside the small scroll box.
   assert.doesNotMatch(s, /<span className="hidden sm:inline">\{labels\[tab\]\}<\/span>/)
-  assert.match(s, /toolTab === 'post' \? '' : 'max-h-72 overflow-y-auto'/)
+  // The post form, pictures and voice get the full page; only Look and Text scroll in a box.
+  assert.match(s, /toolTab === 'filters' \|\| toolTab === 'captions' \? 'max-h-80 overflow-y-auto' : ''/)
   // The next step pinned to the bottom on phones.
   assert.match(s, /Next: caption and post/)
   assert.match(s, /pb-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\]/)

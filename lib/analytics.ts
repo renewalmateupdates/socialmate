@@ -93,6 +93,12 @@ export const FUNNEL_EVENTS = [
   'tiktok_picker_cancelled', // { ms } it closed with no video chosen
   'tiktok_video_rejected',  // { reason: format | too_large | too_short | too_long | unreadable, pick_ms }
   'tiktok_video_added',     // { seconds, mb, pick_ms } a usable video is loaded; pick_ms = picker open to file, which includes an iPhone "preparing" a big video
+  // Dec 23, 2026: voice, pictures and the shared exporter (lib/video/render.ts).
+  'voice_added',          // { from: mic | file | line, seconds, where: studio | clip_maker }
+  'voice_failed',         // { reason: the browser's error name, where }
+  'image_overlay_added',  // { count, where }
+  'video_exported',       // { where, how: frames | recorder, seconds, took_s, mb }
+  'video_export_failed',  // { where, how, detail }
   'tiktok_post_attempted',  // { mode: now | schedule | drafts }
   'tiktok_post_blocked',    // { reason: privacy | disclosure | branded_private | schedule, mode } Post pressed with a choice missing
   'tiktok_post_done',       // { mode, resent?, confirm_resent? } handed to TikTok, or scheduled; server: { mode: scheduled_fire, result: sent | in_drafts }
