@@ -43,7 +43,9 @@ export default function NotificationBell() {
   // opens: it used to be fetched every minute, in both copies of the sidebar,
   // just to count it.
   const unread      = useUnreadNotifications()
-  const unreadCount = notifications.filter(n => !n.read).length
+  // Older unread ones can sit past the 50 the panel lists. They count too, or
+  // the badge stays up with no button to clear it.
+  const unreadCount = Math.max(notifications.filter(n => !n.read).length, unread)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -90,11 +92,14 @@ export default function NotificationBell() {
     if (marking) return
     setMarking(true)
     try {
-      await fetch('/api/notifications', {
+      const res = await fetch('/api/notifications', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ markAllRead: true }),
       })
+      // Say read only once it is: a refused update left the badge up over a
+      // list that looked cleared.
+      if (!res.ok) { console.warn('[bell] mark all read failed:', res.status); return }
       setNotifications(prev => prev.map(n => ({ ...n, read: true })))
       notificationsChanged()
     } catch { /* silent */ } finally {
