@@ -999,6 +999,18 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A field a form shows is a field the route keeps.** The feedback widget's
   email box was dropped for anyone signed out, so no reply could reach them.
 
+**From: December 22, 2026: what covered the first video (PRs 1006, 1007)**
+
+- **Look at a new person's first screen with empty browser storage.** The menu
+  guide opened over "Choose a video" for everyone sent from setup to Video Studio.
+  Nobody who builds the app sees it, because their browser dismissed it long ago.
+- **A floating button always covers something.** Lifted off "Next", the feedback
+  button landed on the trim strip and Post. Where a page has no free corner, put
+  the link in the page (`components/FeedbackLink.tsx`).
+- **A sample page needs the real address.** Rules keyed to a path don't run
+  anywhere else, so a sample at another address showed an overlap the live app
+  never had.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Edit this list in place: remove
@@ -1018,7 +1030,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 22, 2026).** Everything through PR 1007 is merged. Joshua's
+**Pick up here (updated Dec 22, 2026).** Everything through PR 1008 is merged. Joshua's
 standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
 
 *Next to build, in order:*
@@ -1033,14 +1045,15 @@ standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
    sentence; none was setup's stock starter. Of the 25 who scheduled nothing, 12 never
    connected, 4 added a video and left, and 9 connected with a draft at most, usually
    our untouched starter. Setup could ask what they want to say before showing words of ours.
+   Count those three groups apart: a fix that works on the 9 looks like a failure on 25.
 
 *To read:*
 - About Dec 29, did the Dec 22 leak fixes work? Before: of 20 outside signups who
   connected in 10 days, 13 scheduled or published nothing (9 TikTok, stopped on
   setup's last screens; 4 Telegram, from before the Dec 17 and 18 connect form that
   requires a channel). Read `tiktok_studio_opened` with `via: onboarding` against
-  `connect_succeeded`, `tiktok_video_added` without a post after it (PR 1006 cleared the
-  guide and the laptop layout there), and `connect_returned` results. Count scheduled posts too,
+  `connect_succeeded`, `tiktok_video_added` without a post after it (PRs 1006 and 1007 cleared
+  what covered the first video, the trim strip, Next, Schedule and Post), and `connect_returned` results. Count scheduled posts too,
   from the funnel events: a scheduled post that later failed or was deleted is missing
   from a count by status (that turned 10 of 35 into 7).
 - The status light on `/admin` turns red if the daily signup check misses a run
