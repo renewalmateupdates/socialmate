@@ -48,6 +48,10 @@ const FAQ = [
     a: 'Only if they are happy for you to. There is no downloader here: you open a recording you already have. Many streamers welcome clippers, some do not, and platforms take reposts down on copyright claims.',
   },
   {
+    q: 'Can it clip a stream while it is live?',
+    a: 'Yes, with a free account. Catch live reads the Twitch chats you choose and makes a clip on your own Twitch account when one goes off. It works while its tab is open.',
+  },
+  {
     q: 'What costs money?',
     a: `One optional step, for people with an account: AI picks. An AI listens to your moments, ranks them, and writes a title, a caption and hashtags for each. It uses one AI edit from the AI Video Editor add-on, ${VIDEO_EDIT_PRICE} a month for ${VIDEO_EDIT_PLAN.editsPerMonth} or ${VIDEO_EDIT_PACK_PRICE} once for ${VIDEO_EDIT_PACK.edits}. Everything else on this page is free.`,
   },

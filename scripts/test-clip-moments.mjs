@@ -57,6 +57,21 @@ test('finds the loud moments, and only those', () => {
   }
 })
 
+test('a clip does not open or close on silence', () => {
+  // Nobody speaks from 60 s to 100 s, then a story starts and ends in a shout.
+  const quarter = t => t < 60 ? -30 : t < 100 ? -60 : t < 112 ? -28 : t < 116 ? -8 : t < 150 ? -29 : t < 170 ? -60 : -30
+  const n = 300 * 4, level = Float32Array.from({ length: n }, (_, i) => quarter(i / 4) + (rnd() - 0.5) * 2)
+  const [m] = M.findMoments({ level, bursts: new Float32Array(n), seconds: 300 }, { length: 30 })
+  assert.ok(m.peak >= 111 && m.peak <= 116)
+  assert.ok(m.start >= 99.5 && m.start <= 100, `opens at ${m.start}`)
+  assert.ok(m.end > 122 && m.end - m.start > 25 && m.end - m.start < 45, `${m.start} to ${m.end}`)
+  // The same at the end: what follows the shout is silence.
+  const cut = Float32Array.from({ length: n }, (_, i) => (i / 4 < 112 ? -29 : i / 4 < 116 ? -8 : i / 4 < 200 ? -60 : -30) + (rnd() - 0.5) * 2)
+  const [e] = M.findMoments({ level: cut, bursts: new Float32Array(n), seconds: 300 }, { length: 30 })
+  assert.ok(e.end >= 116 && e.end <= 118.5, `closes at ${e.end}`)
+  assert.ok(e.start < 104, 'and still shows what led up to it')
+})
+
 test('a flat recording has no moments to invent', () => {
   assert.deepEqual(M.findMoments(recording(900, 0.1)), [])
   assert.deepEqual(M.findMoments(recording(300, 0)), [])

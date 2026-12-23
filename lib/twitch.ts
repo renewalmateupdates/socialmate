@@ -73,6 +73,18 @@ export async function lookupTwitchUser(login: string): Promise<TwitchUser | null
   return data.data?.[0] ?? null
 }
 
+export interface LiveChannel { id: string; login: string; name: string; avatar: string; live: boolean; viewers: number; title: string }
+
+/** Which of these channels exist, and which are live. Two calls for the whole list. */
+export async function liveNow(logins: string[]): Promise<LiveChannel[]> {
+  const q = (key: string) => logins.map(l => `${key}=${encodeURIComponent(l)}`).join('&')
+  const [users, streams] = await Promise.all([helix(`/users?${q('login')}`), helix(`/streams?${q('user_login')}`)])
+  if (!users.ok || !streams.ok) throw new Error(`Twitch channel lookup failed (${users.status}, ${streams.status})`)
+  const found = (await users.json() as { data?: (TwitchUser & { profile_image_url?: string })[] }).data ?? []
+  const on = new Map(((await streams.json() as { data?: { user_id: string; viewer_count?: number; title?: string }[] }).data ?? []).map(s => [s.user_id, s]))
+  return found.map(u => ({ id: u.id, login: u.login, name: u.display_name, avatar: u.profile_image_url ?? '', live: on.has(u.id), viewers: on.get(u.id)?.viewer_count ?? 0, title: on.get(u.id)?.title ?? '' }))
+}
+
 /** The channel's current title and category. Reliable the moment a stream starts, unlike /streams. */
 export async function channelInfo(broadcasterId: string): Promise<{ title: string; game: string } | null> {
   const res = await helix(`/channels?broadcaster_id=${encodeURIComponent(broadcasterId)}`)

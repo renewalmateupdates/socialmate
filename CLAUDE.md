@@ -191,6 +191,10 @@ claiming otherwise. Enterprise seats are the single exception.
   price, so every webhook branch returns early). Each analysis is a
   `usage_events` row `video_edit` with `metadata.source` month or pack.
   Gemini reads the video through its File API; both copies are deleted.
+- Clip maker's AI picks (Dec 23, 2026): ranks clips and writes titles, captions
+  and hashtags. No product of its own: one press takes one AI Video Editor edit
+  (`reserveVideoEdit`), given back on failure. Everything else in the clip maker
+  is free because it runs in the browser.
 - TikTok pack: 20 scheduled TikTok videos for $1.99, one-time, stacks, never
   expires (Nov 28, 2026). `lib/tiktok-pack.ts` holds the size and price; there
   is no Stripe Price, because `/api/tiktok/pack` builds it with `price_data`.
@@ -348,6 +352,23 @@ Previously tracked issues, all resolved:
 - ✅ Dark mode spinners — `dark:border-amber-500` added to all 20 pages (PR #472, June 8)
 - ✅ Streak counts scheduled posts — `api/streak` now includes `scheduled` status + uses `scheduled_at` (PR #471, June 8)
 - ✅ Toast safe-area — `admin/white-label` and `hermes/campaigns/[id]` now use shared `<Toast>` component (PR #471, June 8)
+
+## Clips and video, all in the browser (Dec 23, 2026)
+
+- **One engine:** `lib/video/` (scene, mix, render, finish) draws and exports for
+  Video Studio, the AI Video Editor and the clip maker. The preview and the file
+  call the same draw function; never add a second renderer.
+- **Clip maker** (`/clips`, and `/tools/clip-maker` without an account):
+  `lib/clips/moments.ts` finds moments from loudness, `public/workers/captions.js`
+  makes captions with a pinned Whisper model checked by hash, `look.ts` draws,
+  `handoff.ts` carries a finished clip through sign-up into Video Studio.
+- **Catch live** (`/clips`): `lib/clips/live.ts` reads up to 10 Twitch chats from an
+  open tab and `/api/clips/twitch/capture` asks Twitch for the clip as the person who
+  connected it, 100 a day. No server watches anything, which is why it is free.
+  Never add a downloader of other people's streams.
+- **To check a screen without an account:** `app/zz-video/` sample pages (excluded
+  from git) against `Videos/SocialMate demo/capture/sample-account/dev.mjs`. Delete
+  them before a build.
 
 ## Admin Tools (built Apr 20, 2026)
 
@@ -1032,6 +1053,13 @@ costs money, later or Claude's judgment.
 
 **Pick up here (updated Dec 22, 2026).** Everything through PR 1008 is merged. Joshua's
 standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
+
+*Clipping, shipped Dec 23 (PRs 1016, 1017 and Catch live):* AI picks answered for
+real on production that day (39 s for three clips). Still to prove: one Twitch clip made by
+Catch live. The Gemini key in this PC's `.env.local` is refused by Google, so AI can only
+be tested on production. Read `clip_saved`,
+`clip_to_post` and `live_catch_started` about Jan 2. After Dec 26, re-check Highlightz's
+prices and `/vs/highlightz`: its free plan was due to end that day.
 
 *Next to build, in order:*
 1. **People who press Connect and never finish.** Reworked Dec 23: two of the "stopped"

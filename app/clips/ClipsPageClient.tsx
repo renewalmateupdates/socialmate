@@ -4,9 +4,10 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import Image from 'next/image'
 import ClipMaker from '@/components/clips/ClipMaker'
-import { CalendarDays, CheckCircle2, Eye, Film, Gamepad2, Inbox, KeyRound, Loader2, PlayCircle, RefreshCw, Scissors, XCircle } from 'lucide-react'
+import CatchLive from '@/components/clips/CatchLive'
+import { CalendarDays, CheckCircle2, Eye, Film, Gamepad2, Inbox, KeyRound, Loader2, PlayCircle, Radio, RefreshCw, Scissors, XCircle } from 'lucide-react'
 
-type ActivePlatform = 'maker' | 'twitch' | 'youtube'
+type ActivePlatform = 'maker' | 'live' | 'twitch' | 'youtube'
 
 interface ClipConnection {
   channel_id: string
@@ -65,6 +66,9 @@ export default function ClipsPage() {
 
   const [activePlatform, setActivePlatform] = useState<ActivePlatform>(() => (searchParams.get('success') === 'twitch_connected' || searchParams.get('error') ? 'twitch' : 'maker'))
 
+  // Kept on the page once opened: it stops listening when it goes away.
+  const [liveOpened, setLiveOpened] = useState(false)
+
   // ── Twitch state ───────────────────────────────────────────────────────────
   const [connection, setConnection]   = useState<ClipConnection | null>(null)
   const [clips, setClips]             = useState<Clip[]>([])
@@ -117,14 +121,16 @@ export default function ClipsPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.replace('/login'); return }
 
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('clip_connections')
         .select('channel_id, channel_name, channel_avatar')
         .eq('user_id', user.id)
         .eq('platform', 'twitch')
-        .maybeSingle()
+        .order('created_at', { ascending: false })
+        .limit(1)
+      if (error) console.warn('[clips] could not read the Twitch connection:', error.message)
 
-      setConnection(data || null)
+      setConnection(data?.[0] ?? null)
       setLoadingConn(false)
     }
     loadConnection()
@@ -258,7 +264,7 @@ export default function ClipsPage() {
 
   // unified layout with platform tab switcher
   return (
-    <div className={`${activePlatform === 'maker' ? 'max-w-6xl' : 'max-w-5xl'} mx-auto py-8 px-4`}>
+    <div className={`${activePlatform === 'maker' || activePlatform === 'live' ? 'max-w-6xl' : 'max-w-5xl'} mx-auto py-8 px-4`}>
       {toast && <Toast message={toast.message} type={toast.type} />}
 
       {/* Page header */}
@@ -277,6 +283,11 @@ export default function ClipsPage() {
           <Scissors size={16} strokeWidth={2} /> Clip maker
         </button>
         <button
+          onClick={() => { setActivePlatform('live'); setLiveOpened(true) }}
+          className={'flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'live' ? 'bg-amber-500 text-gray-950 border-amber-500 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-amber-400')}>
+          <Radio size={16} strokeWidth={2} /> Catch live
+        </button>
+        <button
           onClick={() => setActivePlatform('twitch')}
           className={'flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'twitch' ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-purple-300 dark:hover:border-purple-700')}>
 <Gamepad2 size={16} strokeWidth={2} /> Twitch
@@ -288,7 +299,9 @@ export default function ClipsPage() {
         </button>
       </div>
 
-      {activePlatform === 'maker' && <ClipMaker where="clips" />}
+      {/* Hidden, not removed: a clip half made survives a look at another tab. */}
+      <div className={activePlatform === 'maker' ? '' : 'hidden'}><ClipMaker where="clips" /></div>
+      {liveOpened && <div className={activePlatform === 'live' ? '' : 'hidden'}><CatchLive connected={!!connection} /></div>}
 
       {/* TWITCH TAB */}
       {activePlatform === 'twitch' && (

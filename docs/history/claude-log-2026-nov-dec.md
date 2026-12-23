@@ -2483,3 +2483,23 @@ these") is in `docs/history/claude-log-2026.md`. Check it before rebuilding
 anything that sounds familiar.
 
 ---
+
+## December 23, 2026: the clipping feature, and Highlightz (PRs 1015 to 1018)
+
+- A Reddit thread showed highlightz.app: a server that watches Twitch and Kick and clips
+  them, $15 a month going to $25 on Dec 26. Ours runs in the visitor's browser, so finding
+  moments, captions, layouts and exports cost us nothing and are free.
+- 1015: marking notifications read clears the badge. 1016: own voice and pictures in Video
+  Studio, one export engine. 1017: clip maker. 1018: Catch live, `/vs/highlightz`.
+
+Rules that follow:
+- **A preview that depends on a callback restarts when the page redraws.** The clip preview
+  stopped itself a quarter of a second into playing, because its effect listed a function the
+  page rebuilt on every draw. Hold callbacks in a ref; a still screenshot would never show it.
+- **A new feature makes old pages wrong.** The OpusClip page said "Does SocialMate make
+  clips? No" and the streamers page "Not yet". Grep for the denial, not only the claim.
+- **Ask the AI what is wrong with the output.** The first real AI picks answer said two clips
+  opened on nine seconds of silence. They did: a cut placed at the quietest spot lands in dead
+  air. Clips now skip silence at both ends (`withoutDeadAir` in `lib/clips/moments.ts`).
+- **Don't promise for someone else.** "It isn't kept" was about Google as well as us. Say who
+  receives it and what we do with our copy.

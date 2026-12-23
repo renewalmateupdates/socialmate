@@ -44,7 +44,7 @@ export default function AiPicks({ file, moments, onPicks }: { file: File; moment
         const from = long ? Math.min(Math.max(m.start, m.peak - PICKS_CLIP_S * 0.6), m.end - PICKS_CLIP_S) : m.start
         form.append('clip', await packSound(file, from, long ? from + PICKS_CLIP_S : m.end), `${i}.aac`)
       }
-      setBusy('Listening to your clips')
+      setBusy('Listening, up to a minute')
       const res = await fetch('/api/clips/picks', { method: 'POST', body: form })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !Array.isArray(data.picks)) throw new Error(data.error || 'The AI could not judge these clips. Your edit was not used.')

@@ -16,6 +16,13 @@ replies expired long ago.)
    disabled Dec 13 and YouTube uploads have gone out since (Dec 16 on), so the one
    ending `-3zL` is live. Google Auth Platform > Clients > SocialMate Web.
 
+2. **The Gemini key in `.env.local` on your PC is dead.** Google answers "API key not
+   valid". Production has its own working key, so nothing is broken for users; it only
+   stops local AI tests. Paste a current key into that file when convenient (never in chat).
+3. **Recording your voice inside the Android app** needs the `RECORD_AUDIO` permission in
+   the app's manifest and a new build. Until then the app offers adding a sound file, and
+   the website records normally. Worth doing with the next Play upload.
+
 ## Waiting on a decision
 
 (The AI video editor was decided and built Dec 10: a $5/mo add-on, #925.)

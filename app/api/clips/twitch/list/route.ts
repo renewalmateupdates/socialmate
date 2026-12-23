@@ -3,27 +3,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSignedInUser } from '@/lib/mfa'
-
-async function refreshTwitchToken(refreshToken: string): Promise<{ access_token: string; refresh_token: string } | null> {
-  try {
-    const res = await fetch('https://id.twitch.tv/oauth2/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id:     process.env.TWITCH_CLIENT_ID!,
-        client_secret: process.env.TWITCH_CLIENT_SECRET!,
-        grant_type:    'refresh_token',
-        refresh_token: refreshToken,
-      }),
-    })
-    if (!res.ok) return null
-    const data = await res.json()
-    if (!data.access_token) return null
-    return { access_token: data.access_token, refresh_token: data.refresh_token || refreshToken }
-  } catch {
-    return null
-  }
-}
+import { twitchAccount } from '@/lib/clips/twitch-account'
 
 export async function GET() {
   const cookieStore = await cookies()
@@ -45,64 +25,16 @@ export async function GET() {
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  // Fetch Twitch connection (include refresh_token for recovery)
-  const { data: conn, error: connError } = await supabase
-    .from('clip_connections')
-    .select('channel_id, access_token, refresh_token')
-    .eq('user_id', user.id)
-    .eq('platform', 'twitch')
-    .maybeSingle()
-
-  if (connError || !conn) {
-    return NextResponse.json({ error: 'Twitch not connected' }, { status: 404 })
+  let clipsRes: Response
+  try {
+    const account = await twitchAccount(supabase, user.id)
+    if (!account) return NextResponse.json({ error: 'Twitch not connected' }, { status: 404 })
+    clipsRes = await account.call(`/clips?broadcaster_id=${account.channelId}&first=20`)
+  } catch (err) {
+    console.error('[Twitch Clips]', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'Twitch did not answer. Try again in a minute.' }, { status: 502 })
   }
-
-  // Helper: fetch clips with a given access token
-  async function fetchClips(accessToken: string) {
-    return fetch(
-      `https://api.twitch.tv/helix/clips?broadcaster_id=${conn!.channel_id}&first=20`,
-      {
-        headers: {
-          'Client-Id':   process.env.TWITCH_CLIENT_ID!,
-          Authorization: `Bearer ${accessToken}`,
-        },
-      }
-    )
-  }
-
-  let clipsRes = await fetchClips(conn.access_token)
-
-  // Handle 401 — attempt token refresh
-  if (clipsRes.status === 401) {
-    if (!conn.refresh_token) {
-      return NextResponse.json({ error: 'token_expired' }, { status: 401 })
-    }
-
-    const refreshed = await refreshTwitchToken(conn.refresh_token)
-    if (!refreshed) {
-      return NextResponse.json({ error: 'token_expired' }, { status: 401 })
-    }
-
-    // Persist the new tokens
-    await supabase
-      .from('clip_connections')
-      .update({
-        access_token:  refreshed.access_token,
-        refresh_token: refreshed.refresh_token,
-      })
-      .eq('user_id', user.id)
-      .eq('platform', 'twitch')
-      .eq('channel_id', conn.channel_id)
-
-    // Retry with new token
-    clipsRes = await fetchClips(refreshed.access_token)
-
-    // If still 401 after refresh, the token is truly expired
-    if (clipsRes.status === 401) {
-      return NextResponse.json({ error: 'token_expired' }, { status: 401 })
-    }
-  }
-
+  if (clipsRes.status === 401) return NextResponse.json({ error: 'token_expired' }, { status: 401 })
   if (!clipsRes.ok) {
     const err = await clipsRes.json().catch(() => ({}))
     console.error('[Twitch Clips] Fetch failed:', err)

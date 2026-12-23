@@ -168,7 +168,7 @@ const FAQ = [
   },
   {
     q: 'Do you have a clip editor?',
-    a: 'Not yet — clip trimming and editing is on the roadmap. Right now SocialMate is focused on distribution: getting your already-clipped content in front of the right audiences on every platform.',
+    a: 'Yes. The clip maker opens a stream recording in your browser, finds its best moments by sound, and makes vertical clips with word by word captions, your camera on top, a title and your logo. It is free with no watermark, nothing is uploaded, and Catch live can clip a Twitch channel the moment its chat goes off.',
   },
 ]
 
