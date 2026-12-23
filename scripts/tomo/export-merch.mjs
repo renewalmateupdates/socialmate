@@ -73,7 +73,8 @@ for (const [name, d] of Object.entries(DESIGNS)) {
   for (const dark of [true, false]) { await write(square(d, dark), `${name}-on-${dark ? 'dark' : 'light'}.png`, 4500); n++ }
 }
 await write(moods({ w: 1000, h: 1418 }), 'sticker-sheet.png', 3500); n++
-await write(moods({ w: 1000, h: 1500, top: 200, title: 'Meet Tomo' }), 'meet-tomo-poster.png', 3600); n++
+// 4:5, the shortest poster size sold (8x10), so no size crops it.
+await write(moods({ w: 1000, h: 1210, top: 170, title: 'Meet Tomo' }), 'meet-tomo-poster.png', 3600); n++
 for (const [name, e, g, line] of [['desk-mat', 'idle', 'headset', ''], ['desk-gg', 'celebrating', 'headset', 'GG, see you next stream'], ['desk-sleepy', 'sleepy', 'neck', 'Stream ended. The queue didn’t.']]) {
   for (const dark of [true, false]) { await write(desk(e, g, line, dark), `${name}-on-${dark ? 'dark' : 'light'}.png`, 6000); n++ }
 }
