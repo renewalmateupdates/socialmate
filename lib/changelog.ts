@@ -27,6 +27,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { type: 'Fixed',    text: 'Nothing covers the place to add your first video after you connect TikTok. A guide to the menu used to open on top of it.' },
       { type: 'Fixed',    text: 'On a laptop, Video Studio now shows your whole video with its trim bar right under it, instead of starting halfway down the page.' },
       { type: 'Fixed',    text: 'The menu keeps its place on small laptop screens. The stats and theme boxes used to push it off the screen.' },
+      { type: 'Fixed',    text: 'The round feedback button no longer covers the trim strip, Schedule or Post in Video Studio. Once a video is in, it becomes a "Tell us" link at the end of the page.' },
     ],
   },
   {

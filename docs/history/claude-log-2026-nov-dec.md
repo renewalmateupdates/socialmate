@@ -6,6 +6,26 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 22, 2026: the feedback button had no free corner in Video Studio (PR 1007)
+
+Measured at six phone and tablet sizes and on a laptop, for every control something else
+sat on:
+
+- **The "TikTok connected" note covered "Next: caption and post"** at every phone size, and
+  "Choose a video" on a 360 x 640 phone, and ran to the left edge of the screen. It shows
+  under the header now, goes away once a video is in, and says "Add a video" (a phone has
+  nothing to drop). `Toast` takes `place="top"` for this, and every toast keeps a margin on
+  both sides.
+- **The round feedback button** had been lifted above the Next bar on Nov 19. There it
+  covered the end of the trim strip, the "Choose who can see this video" row and the edge of
+  "Post to TikTok" on a phone, and "Schedule" on a laptop. Once a video is in, feedback is
+  a "Something not working? Tell us" link at the end of the page (`lib/feedback-link.ts`).
+  The button hides only while that link is on the page.
+
+A sample page has to use the real address. The first report, that the button covered "Next",
+came from a sample page at another address, where the button's rule for `/tiktok/studio`
+didn't apply. The live app never did that.
+
 ## December 22, 2026: what a new person sees right after connecting TikTok (PR 1006)
 
 Found while recording the new setup flow with a made-up account, on screens the way a

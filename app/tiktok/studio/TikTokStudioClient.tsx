@@ -24,6 +24,7 @@ import {
 } from '@/lib/tiktok-studio'
 import { TIKTOK_PACK, TIKTOK_PACK_PRICE } from '@/lib/tiktok-pack'
 import AndroidBetaNote from '@/components/AndroidBetaNote'
+import FeedbackLink from '@/components/FeedbackLink'
 import YouTubeAlsoCard, { type YouTubeAlsoProps } from '@/components/tiktok/YouTubeAlsoCard'
 import { youtubeCrossPostProblem, youtubeFileName, youtubePostBody, youtubeTextFrom, type YouTubeCrossPost } from '@/lib/tiktok-youtube'
 import { uploadMediaFile } from '@/lib/media-upload'
@@ -794,7 +795,7 @@ export default function TikTokStudioClient({ initialConnected }: {
       window.history.replaceState(null, '', cleaned.pathname + cleaned.search)
     }
     if (!viaConnect.current) return
-    setConnectedToast('TikTok connected. Drop a video below to post it.')
+    setConnectedToast('TikTok connected. Add a video to post it.')
     const cleaned = new URL(window.location.href)
     cleaned.searchParams.delete('connected')
     window.history.replaceState(null, '', cleaned.pathname + cleaned.search)
@@ -2181,7 +2182,9 @@ export default function TikTokStudioClient({ initialConnected }: {
     <div className="min-h-dvh bg-void flex">
       <Sidebar />
       {UploadProgressBanner}
-      <Toast message={connectedToast} type="success" />
+      {/* At the top, and gone once a video is in: at the bottom it covered the
+          button to choose one, then "Next: caption and post". */}
+      <Toast message={videoUrl ? '' : connectedToast} type="success" place="top" />
 
       <div className="md:ml-56 flex-1 min-w-0 flex flex-col">
 
@@ -2933,6 +2936,9 @@ export default function TikTokStudioClient({ initialConnected }: {
           </div>
 
         </div>
+
+        {/* The floating feedback button would sit on the trim strip and on Post. */}
+        {videoUrl && <FeedbackLink />}
 
         {/* Phones and tablets: the next step, always in reach. Between Oct 5
             and Nov 18, 2026 half the phone users who added a video never
