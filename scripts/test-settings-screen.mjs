@@ -51,7 +51,7 @@ const settingsSrc = read('app/settings/page.tsx')
 const TABS = Array.from(settingsSrc.match(/const ALL_TABS\s*=\s*\[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g), m => m[1].toLowerCase())
 
 function sourceFiles() {
-  const out = execFileSync('git', ['ls-files', 'app', 'components', 'contexts', 'hooks', 'lib', 'messages'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'app', 'components', 'contexts', 'hooks', 'lib', 'messages'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   return out.split(/\r?\n/).filter(f => /\.(tsx?|json)$/.test(f) && f !== 'lib/changelog.ts')
 }
 

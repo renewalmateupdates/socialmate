@@ -64,10 +64,10 @@ export default function ClipsPage() {
   const router       = useRouter()
   const searchParams = useSearchParams()
 
-  const [activePlatform, setActivePlatform] = useState<ActivePlatform>(() => (searchParams.get('success') === 'twitch_connected' || searchParams.get('error') ? 'twitch' : 'maker'))
+  const [activePlatform, setActivePlatform] = useState<ActivePlatform>(() => (searchParams.get('tab') === 'live' ? 'live' : searchParams.get('success') === 'twitch_connected' || searchParams.get('error') ? 'twitch' : 'maker'))
 
   // Kept on the page once opened: it stops listening when it goes away.
-  const [liveOpened, setLiveOpened] = useState(false)
+  const [liveOpened, setLiveOpened] = useState(() => searchParams.get('tab') === 'live')
 
   // ── Twitch state ───────────────────────────────────────────────────────────
   const [connection, setConnection]   = useState<ClipConnection | null>(null)
@@ -109,7 +109,7 @@ export default function ClipsPage() {
     if (success === 'twitch_connected') showToast('Twitch connected!', 'success')
     if (error) showToast(`Connection failed: ${error.replace(/_/g, ' ')}`, 'error')
     // Clean URL params
-    if (success || error) {
+    if (success || error || searchParams.get('tab')) {
       router.replace('/clips')
     }
   }, [searchParams, showToast, router])

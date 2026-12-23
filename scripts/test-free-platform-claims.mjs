@@ -54,7 +54,7 @@ const QUALIFIED = new RegExp([
 const SKIP = [/^app\/admin\//, /^app\/api\//, /^app\/changelog\//, /^lib\/changelog\.ts$/, /^app\/roadmap\//]
 
 function files() {
-  const out = execFileSync('git', ['ls-files', 'app', 'components', 'contexts', 'lib', 'public', 'messages'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'app', 'components', 'contexts', 'lib', 'public', 'messages'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   return out.split(/\r?\n/).filter(f => /\.(tsx?|txt|json|html)$/.test(f) && !/\.d\.ts$/.test(f) && !SKIP.some(re => re.test(f)))
 }
 

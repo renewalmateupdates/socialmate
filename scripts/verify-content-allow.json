@@ -54,7 +54,6 @@
     { "rule": "unavailable-platform", "file": "lib/tools/char-count.ts", "reason": "The character counter explicitly marks Threads and Instagram inSocialMate:false; that is the tool telling the user they are not supported, not a claim that they are." },
     { "rule": "unavailable-platform", "file": "lib/blog/static-posts.ts", "contains": "alongside Instagram or LinkedIn", "reason": "Says SocialMate is worth using for its own platforms alongside a reader's existing Instagram use, not that SocialMate posts to Instagram." },
     { "rule": "unavailable-platform", "file": "blog_posts/tiktok-scheduling-api-explained", "contains": "as reliable as scheduling Instagram posts", "dbOnly": true, "reason": "An analogy to posting generally, not a claim that SocialMate posts to Instagram." },
-    { "rule": "metadata", "file": "app/guides/page.tsx", "reason": "Deliberate: the hub has no canonical of its own so each guide page is never read as a duplicate of it (see the comment in app/guides/layout.tsx)." },
 
     { "rule": "affiliate-rate", "file": "app/faq/page.tsx", "contains": "SM-Give is SocialMate", "reason": "SM-Give's share of each subscription, not a partner commission rate." },
 
@@ -81,6 +80,9 @@
     { "rule": "plan-price", "file": "app/vs/eclincher/page.tsx", "contains": "Agency plan is $425", "reason": "eClincher's own plans." },
     { "rule": "plan-price", "file": "app/vs/onlypult/page.tsx", "contains": "The Agency plan is $97", "reason": "Onlypult's own plan." },
     { "rule": "plan-price", "file": "app/vs/opus-clip/page.tsx", "contains": "A social scheduler on Pro ($29/month)", "reason": "OpusClip's Pro plan." },
+    { "rule": "plan-price", "file": "app/vs/highlightz/page.tsx", "contains": "Pro at $15", "reason": "Highlightz's own plans." },
+    { "rule": "coming-soon", "file": "app/vs/highlightz/page.tsx", "contains": "TikTok and Instagram posting listed as coming soon", "reason": "What Highlightz's own site says about its scheduler (Dec 23, 2026)." },
+    { "rule": "coming-soon", "file": "app/vs/highlightz/page.tsx", "contains": "Coming soon", "reason": "What Highlightz's own site says about its scheduler (Dec 23, 2026)." },
     { "rule": "plan-price", "file": "app/vs/page.tsx", "contains": "Pro is $299 one-time", "reason": "Mixpost's self-hosted Pro license." },
     { "rule": "plan-price", "file": "app/vs/postcron/page.tsx", "contains": "The Agency plan is $79", "reason": "Postcron's own plan." },
     { "rule": "plan-price", "file": "app/vs/smarterqueue/page.tsx", "contains": "Agency plan is $82.99", "reason": "SmarterQueue's own plans." },

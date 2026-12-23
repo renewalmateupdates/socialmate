@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/guides/getting-found-by-ai' },
   title: 'Getting Found by AI: $0 Marketing in Real Numbers (Free Guide) — Gilgamesh\'s Guides',
   description:
-    'How a $0-budget SaaS got 38 of 67 signups from ChatGPT in six weeks while Google sent 10. Question pages, llms.txt, structured data, and checking what crawlers actually see, with real numbers and timelines.',
+    'How a $0-budget SaaS got 38 of 67 signups from ChatGPT in six weeks while Google sent 10. Question pages, llms.txt, structured data and what crawlers see, with real numbers.',
   keywords: [
     'how to get recommended by chatgpt',
     'ai search optimization',

@@ -14,8 +14,8 @@ export const metadata: Metadata = {
     url: './',
     images: OG_IMAGES,
   },
-  // No canonical here: a guide that does not set its own would inherit it and
-  // point search engines at the hub instead of itself.
+  // The same './' as above, so nothing below can inherit the hub's address.
+  alternates: { canonical: './' },
 }
 
 export default function GuidesLayout({ children }: { children: React.ReactNode }) {

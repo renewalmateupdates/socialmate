@@ -271,7 +271,7 @@ export default function CatchLive({ connected }: { connected: boolean }) {
           {!canClip ? (
             <div className="rounded-2xl border border-edge bg-panel p-4">
               <p className="text-sm text-ink-body">Connect Twitch so clips can be made on your account, or choose “Only mark it” to start without.</p>
-              <a href="/api/clips/twitch/connect" className="mt-3 inline-flex min-h-[48px] items-center rounded-xl bg-[#9146FF] px-5 text-sm font-bold text-white hover:opacity-90">Connect Twitch</a>
+              <a href="/api/clips/twitch/connect?from=live" className="mt-3 inline-flex min-h-[48px] items-center rounded-xl bg-[#9146FF] px-5 text-sm font-bold text-white hover:opacity-90">Connect Twitch</a>
             </div>
           ) : running ? (
             <div className="space-y-2">
@@ -301,7 +301,7 @@ export default function CatchLive({ connected }: { connected: boolean }) {
                   {c.thumb && <img src={c.thumb} alt="" className="aspect-video w-full shrink-0 self-start rounded-lg bg-raised object-cover sm:w-28" />}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-ink-high">{c.title || c.name}</p>
-                    <p className="text-xs text-ink-muted">{c.name}, {time(c.at)}. {c.reasons.map(r => LIVE_REASONS[r]).join(', ')}</p>
+                    <p className="text-xs text-ink-muted">{c.title ? `${c.name}, ` : ''}{time(c.at)}. {c.reasons.map(r => LIVE_REASONS[r]).join(', ')}</p>
                     {c.why && <p className="mt-0.5 text-xs text-ink-faint">{c.why}</p>}
                     {c.state === 'making' && <p className="mt-1 flex items-center gap-1.5 text-xs text-amber"><Loader2 size={12} className="animate-spin" /> Twitch is making the clip</p>}
                     {c.state === 'ready' && c.url && (
