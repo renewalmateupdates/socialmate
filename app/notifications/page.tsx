@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
-import { notificationsChanged } from '@/hooks/useUnreadNotifications'
+import { notificationsChanged, useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { Bell, CheckCircle2, Gift, Megaphone, Users, XCircle, Zap, X as CloseIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -42,6 +42,8 @@ export default function Notifications() {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
   const [toast, setToast] = useState<string | null>(null)
+  // Every unread notification, not only the ones listed here.
+  const badge = useUnreadNotifications()
   const router = useRouter()
 
   const showToast = (msg: string) => {
@@ -53,13 +55,20 @@ export default function Notifications() {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/login'); return }
-      const { data, error } = await supabase
-        .from('notifications')
-        .select('*')
-        .eq('user_id', user.id)
+      // The newest 50, plus anything older that is still unread. The badge
+      // counts every unread row, so one that never shows here is one nobody can
+      // clear: on Dec 23, 2026 the badge said 31 while this page said "All
+      // caught up".
+      const mine = () => supabase.from('notifications').select('*').eq('user_id', user.id)
         .order('created_at', { ascending: false })
-        .limit(50)
-      if (error) console.warn('[notifications] load failed:', error.message)
+      const [newest, unread] = await Promise.all([
+        mine().limit(50),
+        mine().eq('is_read', false).limit(200),
+      ])
+      if (newest.error) console.warn('[notifications] load failed:', newest.error.message)
+      if (unread.error) console.warn('[notifications] unread load failed:', unread.error.message)
+      const byId = new Map([...(newest.data || []), ...(unread.data || [])].map(n => [n.id, n]))
+      const data = Array.from(byId.values()).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
       // is_read is the flag the bell, the badges and /api/notifications use.
       // The table also has a `read` column that only this page read and wrote,
       // so a notification read in one place stayed unread in the other: on
@@ -67,7 +76,7 @@ export default function Notifications() {
       // read here still counted in the badge. The text is in `message`; this
       // page showed `body`, which the table does not have, so every
       // notification here showed its title over an empty line.
-      const real = (data || []).map(n => ({ ...n, read: n.is_read === true }))
+      const real = data.map(n => ({ ...n, read: n.is_read === true }))
       // Only show placeholders if user has no real notifications yet
       const combined = real.length > 0 ? real : [...real, ...PLACEHOLDER_NOTIFS]
       setNotifications(combined)
@@ -88,14 +97,17 @@ export default function Notifications() {
   }
 
   const markAllRead = async () => {
-    const ids = notifications.filter(n => !n.read && !n.id.startsWith('p')).map(n => n.id)
-    if (ids.length) {
-      const { error } = await supabase.from('notifications').update({ is_read: true }).in('id', ids)
-      if (error) {
-        console.warn('[notifications] mark all read failed:', error.message)
-        showToast('Could not mark them read. Please try again.')
-        return
-      }
+    // The route marks every unread row this person has, however many are
+    // listed here. Marking only the loaded ids left the older ones unread.
+    const res = await fetch('/api/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ markAllRead: true }),
+    }).catch(() => null)
+    if (!res?.ok) {
+      console.warn('[notifications] mark all read failed:', res?.status ?? 'no answer')
+      showToast('Could not mark them read. Please try again.')
+      return
     }
     setNotifications(prev => prev.map(n => ({ ...n, read: true })))
     showToast('All marked as read')
@@ -123,7 +135,7 @@ export default function Notifications() {
   }
 
   const filtered    = filter === 'unread' ? notifications.filter(n => !n.read) : notifications
-  const unreadCount = notifications.filter(n => !n.read).length
+  const unreadCount = Math.max(notifications.filter(n => !n.read).length, badge)
 
   return (
     <div className="min-h-dvh bg-theme flex">
@@ -203,7 +215,8 @@ export default function Notifications() {
                             {/* Always visible delete — not hover-only */}
                             <button
                               onClick={e => { e.stopPropagation(); deleteNotif(n.id) }}
-                              className="text-xs text-gray-300 dark:text-gray-600 hover:text-red-400 transition-all flex-shrink-0 px-1">
+                              aria-label="Delete this notification"
+                              className="text-xs text-gray-300 dark:text-gray-600 hover:text-red-400 transition-all flex-shrink-0 p-2 -m-2">
                               <CloseIcon className="w-3 h-3" strokeWidth={2} />
                             </button>
                           </div>
@@ -222,7 +235,7 @@ export default function Notifications() {
 
       {toast && (
         <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }} className="fixed right-6 z-50 px-5 py-3 rounded-2xl text-sm font-semibold shadow-lg bg-black text-white">
-          ✅ {toast}
+          {toast}
         </div>
       )}
     </div>
