@@ -16,13 +16,16 @@ interface FeedbackItem {
 }
 
 type TypeFilter   = 'all' | 'bug' | 'feature' | 'general'
-type StatusFilter = 'all' | 'new' | 'reviewed' | 'resolved'
+type StatusFilter = 'all' | 'new' | 'resolved' | 'cleared'
 
 const TYPE_BADGE: Record<string, string> = {
   bug:     'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',
   feature: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
   general: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
 }
+
+/** Off the list without an email: answered, with no reply on file. */
+const isCleared = (f: FeedbackItem) => !!f.replied_at && !f.reply_message
 
 export default function AdminFeedbackPage() {
   const router = useRouter()
@@ -31,7 +34,7 @@ export default function AdminFeedbackPage() {
   const [forbidden, setForbidden] = useState(false)
   const [noTable, setNoTable] = useState(false)
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('new')
   const [selected, setSelected] = useState<FeedbackItem | null>(null)
   const [replyMessage, setReplyMessage] = useState('')
   const [replyLoading, setReplyLoading] = useState(false)
@@ -82,6 +85,22 @@ export default function AdminFeedbackPage() {
     }
   }
 
+  async function setCleared(item: FeedbackItem, cleared: boolean) {
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id, cleared }),
+      })
+      if (!res.ok) { showToast(cleared ? 'Could not clear it' : 'Could not put it back', false); return }
+      showToast(cleared ? 'Cleared' : 'Back on the list')
+      setSelected(null)
+      await load()
+    } catch {
+      showToast('No answer from the server. Try again.', false)
+    }
+  }
+
   async function handleReply() {
     if (!selected || !replyMessage.trim()) return
     setReplyLoading(true)
@@ -107,9 +126,9 @@ export default function AdminFeedbackPage() {
   const filtered = feedback.filter(item => {
     const matchType   = typeFilter   === 'all' || item.type === typeFilter
     const matchStatus = statusFilter === 'all'
-      || (statusFilter === 'resolved' && !!item.replied_at)
+      || (statusFilter === 'resolved' && !!item.reply_message)
+      || (statusFilter === 'cleared'  && isCleared(item))
       || (statusFilter === 'new'      && !item.replied_at)
-      || (statusFilter === 'reviewed' && !item.replied_at) // placeholder — same as "new" until a reviewed flag exists
     return matchType && matchStatus
   })
 
@@ -156,7 +175,7 @@ export default function AdminFeedbackPage() {
     <div>
       <div>
 
-        <PageHeader sub={<>{loading ? 'Loading…' : `${feedback.length} total · ${unreplied} unreplied`}</>} />
+        <PageHeader sub={<>{loading ? 'Loading…' : `${feedback.length} total · ${unreplied} waiting`}</>} />
 
         {/* Filters */}
         <div className="flex gap-3 mb-5 flex-wrap">
@@ -178,12 +197,12 @@ export default function AdminFeedbackPage() {
           </div>
           {/* Status filter */}
           <div className="flex gap-1 flex-wrap">
-            {(['all', 'new', 'resolved'] as StatusFilter[]).map(s => (
+            {(['new', 'resolved', 'cleared', 'all'] as StatusFilter[]).map(s => (
               <button key={s} onClick={() => setStatusFilter(s)}
                 className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
                   statusFilter === s ? 'bg-black dark:bg-white text-white dark:text-black' : 'bg-surface text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:border-gray-400'
                 }`}>
-                {s === 'new' ? 'Unreplied' : s === 'resolved' ? 'Replied' : 'All status'}
+                {s === 'new' ? 'Waiting' : s === 'resolved' ? 'Replied' : s === 'cleared' ? 'Cleared' : 'All status'}
               </button>
             ))}
           </div>
@@ -192,7 +211,7 @@ export default function AdminFeedbackPage() {
         {loading ? (
           <div className="text-center py-20 text-gray-400 text-sm">Loading feedback…</div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 text-gray-400 text-sm">No feedback matches these filters.</div>
+          <div className="text-center py-20 text-gray-400 text-sm">{statusFilter === 'new' && typeFilter === 'all' ? 'Nothing is waiting on you.' : 'No feedback matches these filters.'}</div>
         ) : (
           <div className="space-y-3">
             {filtered.map(item => (
@@ -205,9 +224,11 @@ export default function AdminFeedbackPage() {
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${TYPE_BADGE[item.type] || TYPE_BADGE.general}`}>
                         {item.type}
                       </span>
-                      {item.replied_at
+                      {isCleared(item)
+                        ? <span className="text-xs text-gray-500 dark:text-gray-400 font-semibold">Cleared</span>
+                        : item.replied_at
                         ? <span className="text-xs text-green-600 dark:text-green-400 font-semibold inline-flex items-center gap-0.5"><CheckCircle2 size={12} strokeWidth={2} /> Replied</span>
-                        : <span className="text-xs text-orange-500 font-semibold">Unreplied</span>}
+                        : <span className="text-xs text-orange-500 font-semibold">Waiting</span>}
                     </div>
                     <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed line-clamp-2">{item.message}</p>
                   </div>
@@ -248,7 +269,7 @@ export default function AdminFeedbackPage() {
                 </div>
               </div>
 
-              {selected.replied_at && (
+              {selected.replied_at && selected.reply_message && (
                 <div className="mb-4 bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800 rounded-xl p-3">
                   <div className="text-xs font-semibold text-green-600 dark:text-green-400 mb-1">
                     Previous reply · {new Date(selected.replied_at).toLocaleDateString()}
@@ -280,8 +301,15 @@ export default function AdminFeedbackPage() {
                 </div>
               )}
 
-              {/* Delete section */}
-              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+              {/* Clear keeps the message; delete does not */}
+              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 space-y-1">
+                {(!selected.replied_at || isCleared(selected)) && (
+                  <button
+                    onClick={() => setCleared(selected, !selected.replied_at)}
+                    className="w-full min-h-[44px] text-sm font-semibold text-gray-700 dark:text-gray-200 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-gray-400 transition-all">
+                    {selected.replied_at ? 'Put it back on the list' : 'Clear it, no reply'}
+                  </button>
+                )}
                 {!confirmDelete ? (
                   <button
                     onClick={() => setConfirmDelete(true)}
