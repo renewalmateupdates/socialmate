@@ -1,5 +1,7 @@
 'use client'
+import { useEffect, useSyncExternalStore } from 'react'
 import Script from 'next/script'
+import { analyticsAllowedHere, onConsentChange, switchAnalytics } from '@/lib/cookie-consent'
 
 export default function GoogleAnalytics() {
   // Two names on purpose. This component has always read
@@ -8,7 +10,15 @@ export default function GoogleAnalytics() {
   // been returning null and sending nothing for three months. Accepting either
   // spelling removes the guess; both are inlined at build time.
   const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? process.env.NEXT_PUBLIC_GA4_ID
-  if (!GA_ID) return null
+  const allowed = useSyncExternalStore(onConsentChange, analyticsAllowedHere, () => false)
+
+  // Asked again here, because `allowed` is false for the first render of every
+  // page (the server's answer) and that must not delete anyone's cookies.
+  useEffect(() => {
+    if (GA_ID) switchAnalytics(GA_ID, analyticsAllowedHere())
+  }, [GA_ID, allowed])
+
+  if (!GA_ID || !allowed) return null
   return (
     <>
       <Script

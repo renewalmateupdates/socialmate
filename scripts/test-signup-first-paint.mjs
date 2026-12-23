@@ -73,7 +73,7 @@ test('the cookie bar comes with the page, hidden for anyone who answered', () =>
   assert.match(widgets, /import CookieBanner from '@\/components\/CookieBanner'/)
   assert.doesNotMatch(widgets, /dynamic\(\(\) => import\('@\/components\/CookieBanner'\)/)
   const banner = read('components/CookieBanner.tsx')
-  assert.match(banner, /useState\(false\)/, 'the server render shows it')
+  assert.match(banner, /useSyncExternalStore\(onConsentChange, .*, \(\) => false\)/, 'the server render shows it')
   assert.match(banner, /<div data-nosnippet className="cookie-banner /)
   assert.match(read('app/layout.tsx'), /localStorage\.getItem\('cookie_consent'\)\)\{h\.setAttribute\('data-cookie-consent'/)
   assert.match(read('app/globals.css'), /html\[data-cookie-consent\] \.cookie-banner,\s*html\[data-cookie-consent\] \.cookie-room \{ display: none; \}/)
