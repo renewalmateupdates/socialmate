@@ -12,14 +12,14 @@ const FONT = "'Arial Black', 'Segoe UI Black', Arial, sans-serif"
 const fox = (expression, x, y, size, id, opts = {}) =>
   `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 512 512">${inner(tomoSvg({ expression, idPrefix: id, ...opts }))}</svg>`
 const dots = Array.from({ length: 17 }, (_, r) => Array.from({ length: 29 }, (_, c) =>
-  `<circle cx="${c * 92 + (r % 2) * 46}" cy="${r * 90}" r="5" fill="#EAC020" opacity="0.13"/>`).join('')).join('')
+  `<circle cx="${c * 92 + (r % 2) * 46}" cy="${r * 90}" r="6" fill="#fff" opacity="0.7"/>`).join('')).join('')
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440">
-<rect width="2560" height="1440" fill="#0D0B0A"/>${dots}
-<rect y="500" width="2560" height="440" fill="#EAC020"/>
-<rect y="488" width="2560" height="12" fill="#FFF4E3"/><rect y="940" width="2560" height="12" fill="#FFF4E3"/>
+<rect width="2560" height="1440" fill="#FFC2DA"/>${dots}
+<rect y="500" width="2560" height="440" fill="#D9C8FA"/>
+<rect y="488" width="2560" height="12" fill="#fff"/><rect y="940" width="2560" height="12" fill="#fff"/>
 ${fox('excited', 535, 508, 424, 'a-')}
-<text x="985" y="712" font-family="${FONT}" font-size="104" font-weight="900" fill="#0D0B0A">Tomo the Fox</text>
-<text x="990" y="794" font-family="${FONT}" font-size="43" font-weight="900" fill="#0D0B0A">Real stories from building an app</text>
+<text x="985" y="712" font-family="${FONT}" font-size="104" font-weight="900" fill="#2B1A10">Tomo the Fox</text>
+<text x="990" y="794" font-family="${FONT}" font-size="43" font-weight="900" fill="#2B1A10">Real stories from building an app</text>
 <text x="990" y="856" font-family="'Segoe UI', Arial, sans-serif" font-size="38" font-weight="600" fill="#2B1A10">What broke, what worked, what it cost</text>
 ${fox('sleepy', 90, 512, 400, 'b-', { gear: 'none', prop: 'laptop' })}
 ${fox('love', 2070, 512, 400, 'c-', { gear: 'none' })}

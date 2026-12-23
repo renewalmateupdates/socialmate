@@ -21,6 +21,6 @@ for (const e of Object.keys(EXPRESSIONS)) {
 for (const gear of ['neck', 'bandana']) for (const e of ['idle', 'talk']) await png('4 Outfits', `tomo-${gear}-${e}`, { expression: e, gear })
 const face = await sharp(Buffer.from(tomoSvg({ expression: 'happy', size: 860 }))).png().toBuffer()
 mkdirSync(join(out, '6 Profile pictures'), { recursive: true })
-await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#EAC020' } })
-  .composite([{ input: face, left: 82, top: 90 }]).png().toFile(join(out, '6 Profile pictures', 'tomo-avatar-gold.png'))
+await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#D9C8FA' } })
+  .composite([{ input: face, left: 82, top: 90 }]).png().toFile(join(out, '6 Profile pictures', 'tomo-avatar-lavender.png'))
 console.log('mascot folder refreshed')

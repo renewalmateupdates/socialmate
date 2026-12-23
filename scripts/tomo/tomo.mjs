@@ -1,5 +1,6 @@
 // Tomo, the SocialMate mascot: a chibi kitsune (fox). She's a girl (Joshua, Dec 22, 2026):
-// a gold bow by one ear and full lashes in every expression.
+// a bow by one ear and full lashes in every expression. Everything she wears or holds is
+// pink and pastel (Joshua, Dec 23, 2026); gold stays in her eyes and around her.
 // tomoSvg({ expression, size, sticker, gear }) returns one standalone SVG string.
 // tomoParts() returns { defs, body } for nesting several in one sheet.
 // gear: 'headset' (streamer headset with mic), 'neck' (headphones round the neck), 'bandana', 'none'.
@@ -28,10 +29,14 @@ export const C = {
   tongue: '#FF8A9B',
   gold: '#EAC020',
   goldDeep: '#D4A017',
-  ink: '#0D0B0A',
-  dot1: '#3B3B3B',
-  dot2: '#6E6E6E',
-  dot3: '#CFCFCF',
+  pink: '#FFA3C7',
+  pinkDeep: '#F0719F',
+  pinkPale: '#FFE1EC',
+  lilac: '#CDB8F7',
+  lilacDeep: '#A98BE6',
+  mint: '#B4EAD6',
+  sky: '#B5DCFF',
+  butter: '#FFE7A0',
 }
 
 export const EXPRESSIONS = {
@@ -229,16 +234,16 @@ function paws() {
 <path d="M ${x - 8} 483 L ${x - 8} 494 M ${x + 8} 483 L ${x + 8} 494" stroke="${C.darkHi}" stroke-width="3" stroke-linecap="round"/>`).join('')
 }
 
-// The SocialMate three-dot mark, centered at (x, y).
-function dots(x, y, k = 1) {
-  return `<circle cx="${r1(x - 7 * k)}" cy="${r1(y + 1.5 * k)}" r="${r1(5.5 * k)}" fill="${C.dot1}"/><circle cx="${x}" cy="${r1(y - 0.5 * k)}" r="${r1(6.5 * k)}" fill="${C.dot2}"/><circle cx="${r1(x + 7 * k)}" cy="${r1(y + 1.5 * k)}" r="${r1(5.5 * k)}" fill="${C.dot3}"/>`
+// The heart on her ear cups and bandana.
+function heart(x, y, k) {
+  return `<path d="M ${x} ${r1(y + 18 * k)} C ${r1(x - 30 * k)} ${y} ${r1(x - 20 * k)} ${r1(y - 26 * k)} ${x} ${r1(y - 12 * k)} C ${r1(x + 20 * k)} ${r1(y - 26 * k)} ${r1(x + 30 * k)} ${y} ${x} ${r1(y + 18 * k)} Z" fill="${C.pinkDeep}"/>`
 }
 
 function cup(x, y, rx, ry) {
-  return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${C.ink}" stroke="${C.line}" stroke-width="5"/>
-<ellipse cx="${x}" cy="${y}" rx="${rx - 9}" ry="${ry - 10}" fill="none" stroke="${C.gold}" stroke-width="5"/>
-${dots(x, y)}
-<path d="M ${x - rx + 9} ${y - ry + 14} Q ${x - rx + 16} ${y - ry + 4} ${x} ${y - ry + 3}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.3"/>`
+  return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${C.pink}" stroke="${C.line}" stroke-width="5"/>
+<ellipse cx="${x}" cy="${y}" rx="${rx - 9}" ry="${ry - 10}" fill="${C.pinkPale}" stroke="#fff" stroke-width="5"/>
+${heart(x, y + 1, 0.62)}
+<path d="M ${x - rx + 9} ${y - ry + 14} Q ${x - rx + 16} ${y - ry + 4} ${x} ${y - ry + 3}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>`
 }
 
 function neckphones() {
@@ -247,22 +252,22 @@ function neckphones() {
 
 function headset() {
   return `<path d="${BAND}" fill="none" stroke="${C.line}" stroke-width="20" stroke-linecap="round"/>
-<path d="${BAND}" fill="none" stroke="${C.ink}" stroke-width="12" stroke-linecap="round"/>
-<path d="${BAND}" fill="none" stroke="${C.gold}" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+<path d="${BAND}" fill="none" stroke="${C.pink}" stroke-width="12" stroke-linecap="round"/>
+<path d="${BAND}" fill="none" stroke="${C.pinkPale}" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
 <path d="${BOOM}" fill="none" stroke="${C.line}" stroke-width="11" stroke-linecap="round"/>
-<path d="${BOOM}" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>
-<ellipse cx="203" cy="315" rx="13" ry="9.5" fill="${C.ink}" stroke="${C.line}" stroke-width="4"/>
-<ellipse cx="206" cy="314" rx="5" ry="4" fill="${C.gold}"/>
+<path d="${BOOM}" fill="none" stroke="${C.pink}" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="203" cy="315" rx="13" ry="9.5" fill="${C.pink}" stroke="${C.line}" stroke-width="4"/>
+<ellipse cx="206" cy="314" rx="5" ry="4" fill="${C.pinkPale}"/>
 ${cup(94, 222, 25, 37)}
 ${cup(418, 222, 25, 37)}`
 }
 
 function bandana() {
-  return `<path d="${BIB}" fill="${C.ink}" stroke="${C.line}" stroke-width="5" stroke-linejoin="round"/>
-<path d="${BIB}" fill="none" stroke="${C.gold}" stroke-width="3" transform="translate(256 392) scale(0.82) translate(-256 -392)"/>
-${dots(256, 398, 0.9)}
-<path d="${NECKBAND}" fill="${C.ink}" stroke="${C.line}" stroke-width="5" stroke-linejoin="round"/>
-<path d="M 186 360 C 216 376 296 376 326 360" fill="none" stroke="${C.gold}" stroke-width="3" stroke-linecap="round"/>`
+  return `<path d="${BIB}" fill="${C.lilac}" stroke="${C.line}" stroke-width="5" stroke-linejoin="round"/>
+<path d="${BIB}" fill="none" stroke="#fff" stroke-width="3" transform="translate(256 392) scale(0.82) translate(-256 -392)"/>
+${heart(256, 398, 0.8)}
+<path d="${NECKBAND}" fill="${C.lilac}" stroke="${C.line}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M 186 360 C 216 376 296 376 326 360" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`
 }
 
 // Her bow, at the base of the ear on the viewer's left. Drawn over the headset band.
@@ -271,11 +276,11 @@ const BOW_TAIL = 'M -4 8 C -14 26 -24 38 -36 50 L -18 48 L -10 62 C 0 44 6 26 6 
 const BOW_AT = 'translate(148 98) rotate(-24) scale(0.92)'
 function bow() {
   const ink = `stroke="${C.line}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"`
-  const half = `<path d="${BOW_TAIL}" fill="${C.goldDeep}" ${ink}/><path d="${BOW_LOOP}" fill="${C.gold}" ${ink}/>
-<path d="M -14 -4 C -26 -12 -38 -14 -48 -12 M -14 6 C -26 10 -36 14 -44 16" fill="none" stroke="${C.goldDeep}" stroke-width="5" stroke-linecap="round"/>
-<path d="M -50 -25 C -42 -30 -34 -28 -27 -23" fill="none" stroke="#FFF3B8" stroke-width="5" stroke-linecap="round"/>`
+  const half = `<path d="${BOW_TAIL}" fill="${C.pinkDeep}" ${ink}/><path d="${BOW_LOOP}" fill="${C.pink}" ${ink}/>
+<path d="M -14 -4 C -26 -12 -38 -14 -48 -12 M -14 6 C -26 10 -36 14 -44 16" fill="none" stroke="${C.pinkDeep}" stroke-width="5" stroke-linecap="round"/>
+<path d="M -50 -25 C -42 -30 -34 -28 -27 -23" fill="none" stroke="#FFF0F6" stroke-width="5" stroke-linecap="round"/>`
   return `<g transform="${BOW_AT}">${half}<g transform="scale(-1 1)">${half}</g>
-<rect x="-13" y="-15" width="26" height="30" rx="11" fill="${C.gold}" ${ink}/><path d="M -5 -7 L 4 -8" stroke="#FFF3B8" stroke-width="4.5" stroke-linecap="round"/></g>`
+<rect x="-13" y="-15" width="26" height="30" rx="11" fill="${C.pink}" ${ink}/><path d="M -5 -7 L 4 -8" stroke="#FFF0F6" stroke-width="4.5" stroke-linecap="round"/></g>`
 }
 
 function stickerBack(gear) {
@@ -308,10 +313,11 @@ ${blush()}
 
 
 // Around-the-head extras for the new expressions. Head space: x 40..472, y 0..360.
-function extra(kind) {
+function extra(kind, onDark) {
+  const loose = onDark ? C.cream : C.line // lines with no fill behind them
   const ink = `stroke="${C.line}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`
   if (kind === 'zzz') {
-    const z = (x, y, k) => `<path d="M ${x} ${y} h ${22 * k} l ${-22 * k} ${24 * k} h ${22 * k}" fill="none" stroke="${C.line}" stroke-width="${6 * k}" stroke-linecap="round" stroke-linejoin="round"/>`
+    const z = (x, y, k) => `<path d="M ${x} ${y} h ${22 * k} l ${-22 * k} ${24 * k} h ${22 * k}" fill="none" stroke="${loose}" stroke-width="${6 * k}" stroke-linecap="round" stroke-linejoin="round"/>`
     return z(436, 76, 0.9) + z(466, 40, 0.7) + z(488, 12, 0.5)
   }
   if (kind === 'question') {
@@ -339,24 +345,24 @@ function extra(kind) {
 }
 
 // Props drawn in front of the body. A prop covers the paws, so it sits last.
-function prop(kind) {
+function prop(kind, onDark) {
   const ink = `stroke="${C.line}" stroke-width="6" stroke-linejoin="round"`
   if (kind === 'laptop') {
-    return `<path d="M 128 360 L 384 360 L 368 456 L 144 456 Z" fill="#2E3137" ${ink}/>
-<path d="M 144 372 L 368 372 L 356 444 L 156 444 Z" fill="#3C4049"/>
-${dots(256, 410, 1.4)}
-<path d="M 96 456 L 416 456 L 430 486 Q 432 494 422 494 L 90 494 Q 80 494 82 486 Z" fill="#B9BEC7" ${ink}/>
-<path d="M 224 466 L 288 466" stroke="#8C929C" stroke-width="5" stroke-linecap="round"/>
+    return `<path d="M 128 360 L 384 360 L 368 456 L 144 456 Z" fill="${C.lilac}" ${ink}/>
+<path d="M 144 372 L 368 372 L 356 444 L 156 444 Z" fill="${C.lilacDeep}" opacity="0.35"/>
+${heart(256, 410, 1.1)}
+<path d="M 96 456 L 416 456 L 430 486 Q 432 494 422 494 L 90 494 Q 80 494 82 486 Z" fill="#F3ECFF" ${ink}/>
+<path d="M 224 466 L 288 466" stroke="${C.lilacDeep}" stroke-width="5" stroke-linecap="round"/>
 <path d="M 150 340 C 140 360 150 372 170 370" fill="${C.fur}" ${ink}/><path d="M 362 340 C 372 360 362 372 342 370" fill="${C.fur}" ${ink}/>`
   }
   if (kind === 'phone') {
     return `<g transform="rotate(-8 330 420)">
-<rect x="292" y="350" width="88" height="148" rx="16" fill="${C.ink}" ${ink}/>
-<rect x="302" y="364" width="68" height="112" rx="8" fill="#2A2F3A"/>
+<rect x="292" y="350" width="88" height="148" rx="16" fill="${C.pink}" ${ink}/>
+<rect x="302" y="364" width="68" height="112" rx="8" fill="#FFF7FB"/>
 <circle cx="336" cy="420" r="16" fill="#F0475E" stroke="#fff" stroke-width="4"/>
 <path d="M 282 430 C 270 450 280 470 300 466" fill="${C.fur}" ${ink}/>
 </g>
-<g><circle cx="430" cy="350" r="9" fill="#F0475E"/><text x="446" y="357" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="${C.line}">REC</text></g>`
+<g><circle cx="430" cy="350" r="9" fill="#F0475E"/><text x="446" y="357" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="${onDark ? C.cream : C.line}">REC</text></g>`
   }
   return ''
 }
@@ -364,21 +370,21 @@ ${dots(256, 410, 1.4)}
 // The gaming desk is a scene, not a prop: Tomo sits behind a desk with a
 // monitor, keyboard and RGB glow. Drawn on a wider 768x512 canvas.
 function deskBack() {
-  return `<rect x="476" y="170" width="270" height="176" rx="14" fill="#14161B" stroke="${C.line}" stroke-width="7"/>
+  return `<rect x="476" y="170" width="270" height="176" rx="14" fill="${C.pinkPale}" stroke="${C.line}" stroke-width="7"/>
 <rect x="490" y="184" width="242" height="148" rx="6" fill="url(#deskscreen)"/>
-${dots(611, 258, 2.2)}
-<path d="M 590 346 L 632 346 L 646 396 L 576 396 Z" fill="#2E3137" stroke="${C.line}" stroke-width="6" stroke-linejoin="round"/>`
+${heart(611, 258, 2.2)}
+<path d="M 590 346 L 632 346 L 646 396 L 576 396 Z" fill="${C.pink}" stroke="${C.line}" stroke-width="6" stroke-linejoin="round"/>`
 }
 function deskFront() {
-  return `<rect x="0" y="420" width="768" height="92" fill="#1E2128" stroke="${C.line}" stroke-width="7"/>
+  return `<rect x="0" y="420" width="768" height="92" fill="#FFF4F9" stroke="${C.line}" stroke-width="7"/>
 <rect x="0" y="420" width="768" height="10" fill="url(#rgb)"/>
-<rect x="420" y="392" width="230" height="34" rx="8" fill="#2A2E36" stroke="${C.line}" stroke-width="6"/>
-${Array.from({ length: 9 }, (_, i) => `<rect x="${432 + i * 24}" y="400" width="18" height="8" rx="2" fill="url(#rgb)" opacity="0.9"/>`).join('')}
+<rect x="420" y="392" width="230" height="34" rx="8" fill="${C.lilac}" stroke="${C.line}" stroke-width="6"/>
+${Array.from({ length: 9 }, (_, i) => `<rect x="${432 + i * 24}" y="400" width="18" height="8" rx="2" fill="#fff" opacity="0.9"/>`).join('')}
 <path d="M 200 402 C 186 420 196 436 218 432" fill="${C.fur}" stroke="${C.line}" stroke-width="6" stroke-linejoin="round"/>
 <path d="M 330 402 C 344 420 334 436 312 432" fill="${C.fur}" stroke="${C.line}" stroke-width="6" stroke-linejoin="round"/>`
 }
 
-export function tomoParts({ expression = 'idle', sticker = false, gear = 'headset', prop: propKind = 'none', idPrefix } = {}) {
+export function tomoParts({ expression = 'idle', sticker = false, gear = 'headset', prop: propKind = 'none', onDark = false, idPrefix } = {}) {
   const ex = EXPRESSIONS[expression]
   if (!ex) throw new Error(`Unknown expression: ${expression}`)
   const id = idPrefix ?? `tomo-${expression}-${gear}-${propKind}${sticker ? '-st' : ''}-`
@@ -413,21 +419,21 @@ ${eye(id, left, -1)}
 ${eye(id, right, 1)}
 ${NOSE}
 ${mouth(id, ex.mouth)}
-${ex.extra ? extra(ex.extra) : ''}
-${prop(propKind)}
+${ex.extra ? extra(ex.extra, onDark) : ''}
+${prop(propKind, onDark)}
 </g>`
   return { defs, body: art }
 }
 
-export function tomoSvg({ expression = 'idle', size = 512, sticker = false, gear = 'headset', prop = 'none', idPrefix } = {}) {
+export function tomoSvg({ expression = 'idle', size = 512, sticker = false, gear = 'headset', prop = 'none', onDark = false, idPrefix } = {}) {
   const label = `Tomo, the SocialMate mascot: ${EXPRESSIONS[expression].label}`
   if (prop === 'desk') {
     // Wider scene: Tomo at a gaming desk. The fox is drawn at 0.78 scale on the left.
-    const { defs, body: art } = tomoParts({ expression, sticker: false, gear, idPrefix })
+    const { defs, body: art } = tomoParts({ expression, sticker: false, gear, onDark, idPrefix })
     const w = Math.round(size * 1.5)
     const extraDefs = `<defs>
-<linearGradient id="rgb" x1="0" x2="1"><stop offset="0" stop-color="#FF4D8D"/><stop offset="0.33" stop-color="#9B5CFF"/><stop offset="0.66" stop-color="#3FA9FF"/><stop offset="1" stop-color="#3FE0B0"/></linearGradient>
-<linearGradient id="deskscreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B1F4A"/><stop offset="1" stop-color="#0F3A4F"/></linearGradient>
+<linearGradient id="rgb" x1="0" x2="1"><stop offset="0" stop-color="${C.pink}"/><stop offset="0.33" stop-color="${C.lilac}"/><stop offset="0.66" stop-color="${C.sky}"/><stop offset="1" stop-color="${C.mint}"/></linearGradient>
+<linearGradient id="deskscreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.lilac}"/><stop offset="1" stop-color="${C.sky}"/></linearGradient>
 </defs>`
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${size}" viewBox="0 0 768 512" role="img" aria-label="${label}, at a gaming desk">${extraDefs}${defs}
 ${deskBack()}
@@ -435,6 +441,6 @@ ${deskBack()}
 ${deskFront()}
 </svg>`
   }
-  const { defs, body: art } = tomoParts({ expression, sticker, gear, prop, idPrefix })
+  const { defs, body: art } = tomoParts({ expression, sticker, gear, prop, onDark, idPrefix })
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512" role="img" aria-label="${label}">${defs}${art}</svg>`
 }

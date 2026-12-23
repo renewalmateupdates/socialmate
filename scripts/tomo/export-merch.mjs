@@ -18,7 +18,7 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 // One square design: Tomo, optional line above and below.
 function square({ tomo, top, bottom }, dark) {
   const ink = dark ? '#FFF4E3' : '#2B1A10'
-  const art = tomoSvg({ ...tomo, size: 512, idPrefix: 'm-' })
+  const art = tomoSvg({ ...tomo, size: 512, onDark: dark, idPrefix: 'm-' })
   const wide = tomo.prop === 'desk'
   const vb = wide ? '0 0 768 512' : '0 0 512 512'
   const tw = wide ? 1000 : 720, th = wide ? 667 : 720
@@ -44,8 +44,8 @@ function sheet() {
 function desk(expression, gear, line, dark) {
   const ink = dark ? '#FFF4E3' : '#2B1A10'
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
-<svg x="150" y="40" width="1200" height="800" viewBox="0 0 768 512">${inner(tomoSvg({ expression, gear, prop: 'desk', idPrefix: 'dk-' }))}</svg>
-${line ? `<text x="750" y="950" text-anchor="middle" font-family="${FONT}" font-size="90" font-weight="900" fill="${ink}">${esc(line)}</text>` : ''}
+<svg x="150" y="40" width="1200" height="800" viewBox="0 0 768 512">${inner(tomoSvg({ expression, gear, prop: 'desk', onDark: dark, idPrefix: 'dk-' }))}</svg>
+${line ? `<text x="750" y="950" text-anchor="middle" font-family="${FONT}" font-size="${line.length > 24 ? 74 : 90}" font-weight="900" fill="${ink}">${esc(line)}</text>` : ''}
 </svg>`
 }
 
