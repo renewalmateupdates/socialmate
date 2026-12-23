@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
           <img src="/logo.png" alt="SocialMate" className="w-24 h-24 rounded-3xl" />
         </div>
         <h1 className="text-4xl font-extrabold tracking-tight mb-2 text-gray-900 dark:text-gray-100">Privacy Policy</h1>
-        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 4, 2026 · Gilgamesh Enterprise LLC</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 23, 2026 · Gilgamesh Enterprise LLC</p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mb-12">Your privacy matters to us. This policy explains what data we collect, why we collect it, and how we protect it.</p>
 
         <div className="space-y-10 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
@@ -115,6 +115,8 @@ export default function PrivacyPolicy() {
               <li>To process subscription payments and manage billing through Stripe</li>
               <li>To send transactional emails: account confirmations, team invitations, billing receipts, password resets</li>
               <li>To generate AI-powered content suggestions (your prompts and context are sent to Google Gemini API)</li>
+              <li>To run the paid AI video features, only when you press their button: AI Video Editor sends the video you chose to Google Gemini API, and AI picks sends the sound of the clips you chose, never the picture. We do not keep a copy afterwards.</li>
+              <li>Finding moments, captioning and making clips in the clip maker happen on your own device. Those videos are not sent to us unless you post them.</li>
               <li>To display post analytics and scheduling calendars</li>
               <li>To enforce our Terms of Service and prevent abuse</li>
               <li>To detect and prevent fraud, security incidents, and unauthorized access</li>
@@ -139,7 +141,8 @@ export default function PrivacyPolicy() {
             <ul className="list-disc pl-5 space-y-2">
               <li><span className="font-semibold">Supabase</span> — database hosting and authentication. Data stored on AWS infrastructure in the United States. <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">supabase.com/privacy</a></li>
               <li><span className="font-semibold">Stripe</span> — payment processing and subscription management. PCI DSS Level 1 certified. <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">stripe.com/privacy</a></li>
-              <li><span className="font-semibold">Google Gemini API</span> — AI content generation. Your prompts are transmitted to Google for processing. <a href="https://ai.google.dev/terms" target="_blank" rel="noopener noreferrer" className="underline">ai.google.dev/terms</a></li>
+              <li><span className="font-semibold">Google Gemini API</span> — AI content generation. Your prompts, and any video or sound you send to the AI video features, are transmitted to Google for processing under its own terms. <a href="https://ai.google.dev/terms" target="_blank" rel="noopener noreferrer" className="underline">ai.google.dev/terms</a></li>
+              <li><span className="font-semibold">Hugging Face and jsDelivr</span>: when you ask the clip maker for captions, your browser downloads the speech model and its code from them, so they see your IP address as any download does. Your video and its sound are not sent to them. <a href="https://huggingface.co/privacy" target="_blank" rel="noopener noreferrer" className="underline">huggingface.co/privacy</a>, <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener noreferrer" className="underline">jsdelivr.com privacy policy</a></li>
               <li><span className="font-semibold">Resend</span> — transactional email delivery (account, billing, team invites). <a href="https://resend.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">resend.com/privacy</a></li>
               <li><span className="font-semibold">Vercel</span> — application hosting, CDN, and privacy-friendly analytics. <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline">vercel.com/legal/privacy-policy</a></li>
               <li><span className="font-semibold">Google</span>: Google Analytics 4, to measure site traffic and which steps people reach. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">policies.google.com/privacy</a></li>

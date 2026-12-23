@@ -37,6 +37,7 @@ import { drawFraming, drawImages, drawTextBlock, isVertical, type ImageOverlay, 
 import { outputSize } from '@/lib/video/render'
 import { download, finishVideo } from '@/lib/video/finish'
 import type { VoiceClip } from '@/lib/video/voice'
+import { clearHandoff, waitingClip, type ClipHandoff } from '@/lib/clips/handoff'
 import { SlotList, SlotPlanner, formatSlotTime, slotLocalInputValue, slotTimeNextWeek, type TiktokSlot } from './TikTokSlots'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -778,9 +779,11 @@ export default function TikTokStudioClient({ initialConnected }: {
   // From onboarding, for someone who connected only TikTok (Nov 20, 2026). Since
   // Dec 22 setup hands over here by itself and adds ?connected=1 for the note.
   const viaOnboarding = useRef(searchParams.get('from') === 'onboarding')
+  // From the clip maker, with a finished clip waiting in this browser.
+  const viaClip = useRef(searchParams.get('from') === 'clip')
   const [connectedToast, setConnectedToast] = useState('')
   useEffect(() => {
-    if (viaDashboard.current || viaOnboarding.current) {
+    if (viaDashboard.current || viaOnboarding.current || viaClip.current) {
       const cleaned = new URL(window.location.href)
       cleaned.searchParams.delete('from')
       window.history.replaceState(null, '', cleaned.pathname + cleaned.search)
@@ -803,7 +806,7 @@ export default function TikTokStudioClient({ initialConnected }: {
     openedTracked.current = true
     track('tiktok_studio_opened', {
       connected: !!creator?.connected,
-      ...(viaOnboarding.current ? { via: 'onboarding' } : viaConnect.current ? { via: 'connect' } : viaDashboard.current ? { via: 'dashboard' } : {}),
+      ...(viaOnboarding.current ? { via: 'onboarding' } : viaConnect.current ? { via: 'connect' } : viaDashboard.current ? { via: 'dashboard' } : viaClip.current ? { via: 'clip' } : {}),
     })
   }, [creatorLoading, creator?.connected])
 
@@ -1451,6 +1454,28 @@ export default function TikTokStudioClient({ initialConnected }: {
       track('tiktok_video_added', { seconds: Math.round(tempVideo.duration), mb: Math.round(file.size / 1e6), ...pick })
     }
   }, [maxDurationSec])
+
+  // A clip made in the clip maker. Straight in when the person has just come
+  // from there (or from connecting TikTok to post it); offered otherwise, since
+  // a clip from days ago shouldn't open by itself.
+  const [clipWaiting, setClipWaiting] = useState<ClipHandoff | null>(null)
+  const takeClip = useCallback((c: ClipHandoff) => {
+    setClipWaiting(null)
+    handleFile(new File([c.blob], c.name, { type: 'video/mp4' }))
+    if (c.caption) setPostCaption(c.caption)
+    if (c.hashtags.length) setHashtags(c.hashtags)
+    void clearHandoff()
+  }, [handleFile])
+  const clipChecked = useRef(false)
+  useEffect(() => {
+    if (clipChecked.current) return
+    clipChecked.current = true
+    void waitingClip().then(c => {
+      if (!c) return
+      if (viaClip.current || viaConnect.current || viaOnboarding.current) takeClip(c)
+      else setClipWaiting(c)
+    })
+  }, [takeClip])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -2369,6 +2394,14 @@ export default function TikTokStudioClient({ initialConnected }: {
                       </p>
                     </div>
 
+                    {clipWaiting && (
+                      <div onClick={e => e.stopPropagation()} className="flex max-w-sm flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl border border-edge bg-panel px-4 py-3 text-sm text-ink-body">
+                        <span>The clip you made is here.</span>
+                        <button onClick={() => takeClip(clipWaiting)} className="min-h-[44px] font-bold text-[#fe2c55]">Use it</button>
+                        <button onClick={() => { setClipWaiting(null); void clearHandoff() }} className="min-h-[44px] text-ink-muted hover:text-ink-high">Discard</button>
+                      </div>
+                    )}
+
                     <div className="flex flex-col items-center gap-3">
                       <button className="min-h-[48px] bg-[#fe2c55] text-white font-bold px-6 py-3 rounded-2xl text-sm hover:brightness-110 transition-all shadow-[0_10px_30px_-8px_rgba(254,44,85,0.7)]">
                         <span className="[@media(pointer:coarse)]:hidden">Browse files</span>
@@ -2380,6 +2413,13 @@ export default function TikTokStudioClient({ initialConnected }: {
                       >
                         or build one from photos
                       </button>
+                      <Link
+                        href="/clips"
+                        onClick={e => e.stopPropagation()}
+                        className="inline-flex min-h-[44px] items-center px-3 text-xs font-semibold text-ink-muted hover:text-ink-high underline underline-offset-4 decoration-edge-lit transition-colors"
+                      >
+                        Long video or stream? Find its best clips
+                      </Link>
                       {/* No video on hand yet: save the caption and time now.
                           TikTok won't post without a video, so this waits for
                           one, with a reminder (lib/tiktok-slots.ts). */}

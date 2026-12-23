@@ -1,4 +1,4 @@
-import { AtSign, Bold, Clock, Crop, Hash, Link2, MessagesSquare, Quote, type LucideIcon } from 'lucide-react'
+import { AtSign, Bold, Clock, Crop, Hash, Link2, MessagesSquare, Quote, Scissors, type LucideIcon } from 'lucide-react'
 
 // Every free tool, once: the /tools index, the "More free tools" strip on each
 // tool page and the sitemap all read this list, so a new tool is added in one
@@ -12,6 +12,12 @@ export interface FreeTool {
 }
 
 export const FREE_TOOLS: FreeTool[] = [
+  {
+    href: '/tools/clip-maker',
+    icon: Scissors,
+    name: 'Clip maker',
+    blurb: 'Open a stream, podcast or long video and get its best moments as vertical clips with captions. No upload, no watermark.',
+  },
   {
     href: '/tools/character-counter',
     icon: Hash,

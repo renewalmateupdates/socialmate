@@ -99,6 +99,15 @@ export const FUNNEL_EVENTS = [
   'image_overlay_added',  // { count, where }
   'video_exported',       // { where, how: frames | recorder, seconds, took_s, mb }
   'video_export_failed',  // { where, how, detail }
+  // Dec 23, 2026: the clip maker (components/clips/ClipMaker.tsx). where: clips | tool
+  'clip_recording_opened', // { where, minutes, mb, type }
+  'clip_moments_found',    // { where, count, took_s, minutes }
+  'clip_recording_failed', // { where, stage: open | read | play, detail }
+  'clip_captions_made',    // { where, model: quick | careful, seconds, took_s, words }
+  'clip_captions_failed',  // { where, detail }
+  'clip_saved',            // { where, count, layout, captions, title, images }
+  'clip_to_post',          // { where, to: studio | compose } a finished clip was carried into the product
+  'clip_ai_picks',         // { ok, count?, reason? } the paid ranking, titles and captions
   'tiktok_post_attempted',  // { mode: now | schedule | drafts }
   'tiktok_post_blocked',    // { reason: privacy | disclosure | branded_private | schedule, mode } Post pressed with a choice missing
   'tiktok_post_done',       // { mode, resent?, confirm_resent? } handed to TikTok, or scheduled; server: { mode: scheduled_fire, result: sent | in_drafts }

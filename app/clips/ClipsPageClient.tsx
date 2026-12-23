@@ -3,9 +3,10 @@ import { useEffect, useState, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import Image from 'next/image'
-import { CalendarDays, CheckCircle2, Eye, Film, Gamepad2, Inbox, KeyRound, Loader2, PlayCircle, RefreshCw, XCircle } from 'lucide-react'
+import ClipMaker from '@/components/clips/ClipMaker'
+import { CalendarDays, CheckCircle2, Eye, Film, Gamepad2, Inbox, KeyRound, Loader2, PlayCircle, RefreshCw, Scissors, XCircle } from 'lucide-react'
 
-type ActivePlatform = 'twitch' | 'youtube'
+type ActivePlatform = 'maker' | 'twitch' | 'youtube'
 
 interface ClipConnection {
   channel_id: string
@@ -62,7 +63,7 @@ export default function ClipsPage() {
   const router       = useRouter()
   const searchParams = useSearchParams()
 
-  const [activePlatform, setActivePlatform] = useState<ActivePlatform>('twitch')
+  const [activePlatform, setActivePlatform] = useState<ActivePlatform>(() => (searchParams.get('success') === 'twitch_connected' || searchParams.get('error') ? 'twitch' : 'maker'))
 
   // ── Twitch state ───────────────────────────────────────────────────────────
   const [connection, setConnection]   = useState<ClipConnection | null>(null)
@@ -257,30 +258,37 @@ export default function ClipsPage() {
 
   // unified layout with platform tab switcher
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4">
+    <div className={`${activePlatform === 'maker' ? 'max-w-6xl' : 'max-w-5xl'} mx-auto py-8 px-4`}>
       {toast && <Toast message={toast.message} type={toast.type} />}
 
       {/* Page header */}
       <div className="mb-6">
         <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: 'var(--text)' }}>Clips Studio</h1>
         <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-          Import your best clips and videos directly into a scheduled post
+          Turn a stream or long video into vertical clips, or post a clip you already have
         </p>
       </div>
 
       {/* Platform tab switcher */}
-      <div className="flex gap-2 mb-8">
+      <div className="flex flex-wrap gap-2 mb-6">
+        <button
+          onClick={() => setActivePlatform('maker')}
+          className={'flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'maker' ? 'bg-amber-500 text-gray-950 border-amber-500 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-amber-400')}>
+          <Scissors size={16} strokeWidth={2} /> Clip maker
+        </button>
         <button
           onClick={() => setActivePlatform('twitch')}
-          className={'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'twitch' ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-purple-300 dark:hover:border-purple-700')}>
+          className={'flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'twitch' ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-purple-300 dark:hover:border-purple-700')}>
 <Gamepad2 size={16} strokeWidth={2} /> Twitch
         </button>
         <button
           onClick={() => setActivePlatform('youtube')}
-          className={'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'youtube' ? 'bg-red-600 text-white border-red-600 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-red-300 dark:hover:border-red-700')}>
+          className={'flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'youtube' ? 'bg-red-600 text-white border-red-600 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-red-300 dark:hover:border-red-700')}>
           <PlayCircle size={16} strokeWidth={2} /> YouTube
         </button>
       </div>
+
+      {activePlatform === 'maker' && <ClipMaker where="clips" />}
 
       {/* TWITCH TAB */}
       {activePlatform === 'twitch' && (

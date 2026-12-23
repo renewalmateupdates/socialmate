@@ -141,6 +141,8 @@ export interface TextBlock {
   size: number
   /** A dark box behind the words, or an outline around them. */
   box: boolean
+  /** Where 'top' starts, as a share of the height, when not the usual place. */
+  top?: number
 }
 
 /** The band TikTok leaves clear (components/tiktok/SafeAreaOverlay.tsx). */
@@ -158,7 +160,7 @@ export function drawTextBlock(ctx: Ctx, t: TextBlock, w: number, h: number, font
   ctx.textBaseline = 'middle'
   const lines = wrapText(s => ctx.measureText(s).width, t.text, w * 0.86)
   const total = lines.length * lineH
-  const top = t.position === 'top' ? h * TEXT_TOP
+  const top = t.position === 'top' ? h * (t.top ?? TEXT_TOP)
     : t.position === 'center' ? (h - total) / 2
     : h * TEXT_BOTTOM - total
   lines.forEach((line, i) => {
