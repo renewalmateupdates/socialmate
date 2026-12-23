@@ -27,6 +27,28 @@ export async function GET(_req: NextRequest) {
   return NextResponse.json({ feedback: items ?? [] })
 }
 
+// ── PATCH — admin clears an item, or puts it back ─────────────────────────
+// Cleared is answered with no reply: replied_at set and reply_message empty.
+// The message stays on file, and one that was really replied to is left alone.
+export async function PATCH(req: NextRequest) {
+  const admin = await requireAdmin()
+  if (!admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
+  const { id, cleared } = await req.json().catch(() => ({}))
+  if (typeof id !== 'string' || typeof cleared !== 'boolean') return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+
+  const { data, error } = await getSupabaseAdmin()
+    .from('feedback')
+    .update({ replied_at: cleared ? new Date().toISOString() : null, replied_by: cleared ? admin.email ?? null : null })
+    .eq('id', id)
+    .is('reply_message', null)
+    .select('id')
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (!data?.length) return NextResponse.json({ error: 'Not found, or already replied to' }, { status: 404 })
+  return NextResponse.json({ success: true })
+}
+
 // ── DELETE — admin delete a feedback item ─────────────────────────────────
 export async function DELETE(req: NextRequest) {
   const admin = await requireAdmin()

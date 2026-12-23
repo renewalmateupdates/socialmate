@@ -8,6 +8,8 @@ import { logIfRejected } from '@/lib/mail'
 import { getSignedInUser } from '@/lib/mfa'
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
+const escapeHtml = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
 export async function POST(req: NextRequest) {
   const cookieStore = await cookies()
   const supabase = createServerClient(
@@ -39,7 +41,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (item.email) {
-    await logIfRejected('api/feedback/reply:40', getResend().emails.send({
+    const sent = await logIfRejected('api/feedback/reply:40', getResend().emails.send({
       from: 'SocialMate <hello@socialmate.studio>',
       to: item.email,
       replyTo: 'socialmatehq@gmail.com',
@@ -53,11 +55,11 @@ export async function POST(req: NextRequest) {
           </p>
           <div style="background: #f9f9f9; border-radius: 12px; padding: 20px; margin: 20px 0;">
             <div style="font-size: 12px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">Your message</div>
-            <div style="font-size: 14px; color: #555; font-style: italic;">${item.message}</div>
+            <div style="font-size: 14px; color: #555; font-style: italic;">${escapeHtml(item.message)}</div>
           </div>
           <div style="background: #000; border-radius: 12px; padding: 20px; margin: 20px 0;">
             <div style="font-size: 12px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">Our reply</div>
-            <div style="font-size: 15px; color: #fff; line-height: 1.7;">${reply_message.trim()}</div>
+            <div style="font-size: 15px; color: #fff; line-height: 1.7;">${escapeHtml(reply_message.trim()).replace(/\n/g, '<br>')}</div>
           </div>
           <p style="color: #555; font-size: 14px; line-height: 1.6;">
             Feel free to reply to this email if you have any follow-up questions.
@@ -67,6 +69,8 @@ export async function POST(req: NextRequest) {
         </div>
       `,
     }))
+    // Not sent is not replied: it stays on the list, and the screen says so.
+    if (sent?.error) return NextResponse.json({ error: 'The email was refused, so nothing was sent.' }, { status: 502 })
   }
 
   const { error: updateError } = await admin
