@@ -1177,7 +1177,7 @@ body {
    app/layout.tsx marks <html> for anyone who has already answered, so it never
    shows for them. .cookie-room is space at the bottom of the sign-up, sign-in
    and setup screens, so the bar never covers their buttons. */
-.cookie-room { height: 11rem; flex-shrink: 0; }
+.cookie-room { height: 12rem; flex-shrink: 0; }
 @media (min-width: 640px) { .cookie-room { height: 8rem; } }
 html[data-cookie-consent] .cookie-banner,
 html[data-cookie-consent] .cookie-room { display: none; }

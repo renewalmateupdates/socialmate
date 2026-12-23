@@ -25,7 +25,7 @@ export default function CookieBanner() {
               base classes were what actually shipped. Token classes only. */}
           <p className="mb-1.5 hidden sm:block font-mono text-eyebrow uppercase text-ink-muted">Cookies</p>
           <p className="text-small leading-relaxed text-ink-body">
-            Cookies keep you signed in, and Google Analytics uses them to count visits. Decline means no Google Analytics. No advertising cookies.{' '}
+            Cookies keep you signed in. Google Analytics also uses them to count visits, and Decline turns it off.{' '}
             <Link href="/privacy" className="text-ink-high font-medium underline hover:no-underline">
               Privacy Policy →
             </Link>
