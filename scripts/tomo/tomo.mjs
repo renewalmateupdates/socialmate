@@ -1,4 +1,5 @@
-// Tomo, the SocialMate mascot: a chibi kitsune (fox).
+// Tomo, the SocialMate mascot: a chibi kitsune (fox). She's a girl (Joshua, Dec 22, 2026):
+// a gold bow by one ear and full lashes in every expression.
 // tomoSvg({ expression, size, sticker, gear }) returns one standalone SVG string.
 // tomoParts() returns { defs, body } for nesting several in one sheet.
 // gear: 'headset' (streamer headset with mic), 'neck' (headphones round the neck), 'bandana', 'none'.
@@ -97,7 +98,13 @@ function lidBand(P, rx, ry) {
   const a = rx + 3
   const b = rx + 7
   return `<path d="M ${P(-a, -12)} Q ${P(-a + 6, -ry - 8)} ${P(0, -ry - 9)} Q ${P(b - 8, -ry - 8)} ${P(b, -10)} Q ${P(b - 8, -ry + 2)} ${P(0, -ry)} Q ${P(-a + 8, -ry + 2)} ${P(-a, -12)} Z" fill="${C.line}"/>
-<path d="M ${P(b - 5, -20)} L ${P(b + 11, -30)} L ${P(b + 1, -11)} Z" fill="${C.line}" stroke="${C.line}" stroke-width="2" stroke-linejoin="round"/>`
+<path d="M ${P(b - 5, -20)} L ${P(b + 11, -30)} L ${P(b + 1, -11)} Z" fill="${C.line}" stroke="${C.line}" stroke-width="2" stroke-linejoin="round"/>
+${lashes(P, [[b - 13, -ry + 13, b - 5, -ry - 4], [b - 6, -ry + 21, b + 8, -ry + 7]])}`
+}
+
+// Tapered lashes, each [root x, root y, tip x, tip y] in eye-local points.
+function lashes(P, list) {
+  return list.map(([x, y, tx, ty]) => `<path d="M ${P(x - 5, y - 1)} Q ${P(x + 1, y - 9)} ${P(tx, ty)} Q ${P(x + 6, y - 3)} ${P(x + 4, y + 6)} Z" fill="${C.line}" stroke="${C.line}" stroke-width="2" stroke-linejoin="round"/>`).join('')
 }
 
 function iris(id, cx, cy, rx, ry, pupil, pupilDy = -3) {
@@ -121,18 +128,20 @@ function eye(id, kind, side) {
   const { cx, cy } = side < 0 ? EYE_L : EYE_R
   const P = pt(cx, cy, side)
   if (kind === 'happy') {
-    return `<path d="M ${P(-32, 12)} Q ${P(0, -32)} ${P(33, 12)}" fill="none" stroke="${C.line}" stroke-width="8.5" stroke-linecap="round"/>`
+    return `<path d="M ${P(-32, 12)} Q ${P(0, -32)} ${P(33, 12)}" fill="none" stroke="${C.line}" stroke-width="8.5" stroke-linecap="round"/>
+<path d="M ${P(24, -3)} L ${P(38, -13)} M ${P(31, 7)} L ${P(47, 1)}" fill="none" stroke="${C.line}" stroke-width="5.5" stroke-linecap="round"/>`
   }
   if (kind === 'blink') {
     return `<path d="M ${P(-34, 0)} Q ${P(0, 24)} ${P(36, -2)}" fill="none" stroke="${C.line}" stroke-width="7.5" stroke-linecap="round"/>
-<path d="M ${P(34, -2)} L ${P(47, -11)}" fill="none" stroke="${C.line}" stroke-width="5" stroke-linecap="round"/>`
+<path d="M ${P(34, -1)} L ${P(48, 2)} M ${P(25, 7)} L ${P(38, 16)} M ${P(12, 11)} L ${P(20, 23)}" fill="none" stroke="${C.line}" stroke-width="5" stroke-linecap="round"/>`
   }
   if (kind === 'smug') {
     const clip = `${id}lid${side < 0 ? 'L' : 'R'}`
     return `<g clip-path="url(#${clip})">${iris(id, cx, cy, 33, 42, [16, 20], 7)}
 <circle cx="${cx + 11}" cy="${cy + 4}" r="6.5" fill="#fff"/><circle cx="${cx - 11}" cy="${cy + 22}" r="3.8" fill="#fff"/>
 <ellipse cx="${cx}" cy="${cy}" rx="33" ry="42" fill="none" stroke="${C.line}" stroke-width="3"/></g>
-<path d="M ${P(-37, -2)} Q ${P(0, -17)} ${P(42, -6)}" fill="none" stroke="${C.line}" stroke-width="8.5" stroke-linecap="round"/>`
+<path d="M ${P(-37, -2)} Q ${P(0, -17)} ${P(42, -6)}" fill="none" stroke="${C.line}" stroke-width="8.5" stroke-linecap="round"/>
+<path d="M ${P(40, -7)} L ${P(53, -17)} M ${P(28, -11)} L ${P(38, -24)}" fill="none" stroke="${C.line}" stroke-width="5.5" stroke-linecap="round"/>`
   }
   if (kind === 'heart') {
     const h = `M ${cx} ${cy + 26} C ${cx - 44} ${cy - 2} ${cx - 30} ${cy - 40} ${cx} ${cy - 18} C ${cx + 30} ${cy - 40} ${cx + 44} ${cy - 2} ${cx} ${cy + 26} Z`
@@ -256,6 +265,19 @@ ${dots(256, 398, 0.9)}
 <path d="M 186 360 C 216 376 296 376 326 360" fill="none" stroke="${C.gold}" stroke-width="3" stroke-linecap="round"/>`
 }
 
+// Her bow, at the base of the ear on the viewer's left. Drawn over the headset band.
+const BOW_LOOP = 'M 0 0 C -14 -34 -52 -42 -62 -26 C -68 -10 -68 12 -60 26 C -48 40 -14 30 0 0 Z'
+const BOW_TAIL = 'M -4 8 C -14 26 -24 38 -36 50 L -18 48 L -10 62 C 0 44 6 26 6 10 Z'
+const BOW_AT = 'translate(148 98) rotate(-24) scale(0.92)'
+function bow() {
+  const ink = `stroke="${C.line}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"`
+  const half = `<path d="${BOW_TAIL}" fill="${C.goldDeep}" ${ink}/><path d="${BOW_LOOP}" fill="${C.gold}" ${ink}/>
+<path d="M -14 -4 C -26 -12 -38 -14 -48 -12 M -14 6 C -26 10 -36 14 -44 16" fill="none" stroke="${C.goldDeep}" stroke-width="5" stroke-linecap="round"/>
+<path d="M -50 -25 C -42 -30 -34 -28 -27 -23" fill="none" stroke="#FFF3B8" stroke-width="5" stroke-linecap="round"/>`
+  return `<g transform="${BOW_AT}">${half}<g transform="scale(-1 1)">${half}</g>
+<rect x="-13" y="-15" width="26" height="30" rx="11" fill="${C.gold}" ${ink}/><path d="M -5 -7 L 4 -8" stroke="#FFF3B8" stroke-width="4.5" stroke-linecap="round"/></g>`
+}
+
 function stickerBack(gear) {
   const s = 'fill="#fff" stroke="#fff" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"'
   let extra = ''
@@ -267,7 +289,8 @@ function stickerBack(gear) {
   return `<path d="${TAIL}" ${s}/><path d="${BODY}" ${s}/>
 <ellipse cx="218" cy="488" rx="27" ry="15" ${s}/><ellipse cx="294" cy="488" rx="27" ry="15" ${s}/>
 <path d="${EAR}" ${s}/><path d="${EAR}" ${s} transform="matrix(-1 0 0 1 512 0)"/>
-<path d="${TUFT}" ${s}/><path d="${HEAD}" ${s}/>${extra}`
+<path d="${TUFT}" ${s}/><path d="${HEAD}" ${s}/>${extra}
+<g transform="${BOW_AT}">${[1, -1].map((k) => `<g transform="scale(${k} 1)"><path d="${BOW_LOOP}" ${s}/><path d="${BOW_TAIL}" ${s}/></g>`).join('')}</g>`
 }
 
 function head(id) {
@@ -385,6 +408,7 @@ ${ear(id)}
 <path d="${TUFT}" fill="${C.fur}"/><path d="${TUFT}" fill="none" ${LINE}/>
 ${head(id)}
 ${gear === 'headset' ? headset() : ''}
+${bow()}
 ${eye(id, left, -1)}
 ${eye(id, right, 1)}
 ${NOSE}
