@@ -10,8 +10,8 @@ import FilmstripTimeline, { type TimelineFrame } from '@/components/tiktok/Films
 import SafeAreaOverlay from '@/components/tiktok/SafeAreaOverlay'
 import PhotoComposer from '@/components/tiktok/PhotoComposer'
 import {
-  AlertTriangle, ArrowRight, CalendarDays, Check, CheckCircle2, HelpCircle, Lightbulb, Loader2,
-  Mic, Music, Pause, Play, Rocket, Search, Smartphone, Sparkles, Volume2, VolumeX,
+  AlertTriangle, ArrowRight, CalendarDays, Check, CheckCircle2, HelpCircle, Image as ImageIcon, Loader2,
+  Mic, Music, Pause, Play, Rocket, Smartphone, Sparkles, Volume2, VolumeX,
   MessageCircle, Palette, XCircle, Zap,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -29,6 +29,14 @@ import YouTubeAlsoCard, { type YouTubeAlsoProps } from '@/components/tiktok/YouT
 import { youtubeCrossPostProblem, youtubeFileName, youtubePostBody, youtubeTextFrom, type YouTubeCrossPost } from '@/lib/tiktok-youtube'
 import { uploadMediaFile } from '@/lib/media-upload'
 import { supabase } from '@/lib/supabase'
+import VoicePanel from '@/components/video/VoicePanel'
+import ImagesPanel from '@/components/video/ImagesPanel'
+import OverlayHandles from '@/components/video/OverlayHandles'
+import { useVoicePreview } from '@/components/video/useVoicePreview'
+import { drawFraming, drawImages, drawTextBlock, isVertical, type ImageOverlay, type Source } from '@/lib/video/scene'
+import { outputSize } from '@/lib/video/render'
+import { download, finishVideo } from '@/lib/video/finish'
+import type { VoiceClip } from '@/lib/video/voice'
 import { SlotList, SlotPlanner, formatSlotTime, slotLocalInputValue, slotTimeNextWeek, type TiktokSlot } from './TikTokSlots'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -108,15 +116,6 @@ async function readJson(res: Response): Promise<Record<string, unknown>> {
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type Sound = {
-  id:         string
-  name:       string
-  artist:     string
-  duration:   number
-  cover_url?: string
-  is_original?: boolean
-}
-
 export interface CreatorLimits {
   privacyOptions: string[]
   commentDisabled: boolean
@@ -182,8 +181,6 @@ interface PostSettingsPanelProps {
   setHashtagInput: (v: string) => void
   aiHashtagLoading: boolean
   suggestHashtags: () => void
-  selectedSound:   Sound | null
-  setSelectedSound: (s: Sound | null) => void
   privacyLevel:    string
   setPrivacyLevel: (v: string) => void
   limits:          CreatorLimits
@@ -220,6 +217,8 @@ interface PostSettingsPanelProps {
   videoUrl:        string | null
   isWorking:       boolean
   uploading:       boolean
+  /** Share of the finished video made so far, 0 to 100; null when it isn't being made. */
+  making:          number | null
   posting:         boolean
   /** Share of a multi-piece upload TikTok has, 0 to 100; null when not measured. */
   uploadPercent:   number | null
@@ -240,7 +239,6 @@ function PostSettingsPanel({
   postCaption, setPostCaption, charCount,
   hashtags, setHashtags, hashtagInput, setHashtagInput,
   aiHashtagLoading, suggestHashtags,
-  selectedSound, setSelectedSound,
   privacyLevel, setPrivacyLevel,
   limits, commercial, setCommercial, yourBrand, setYourBrand, brandedContent, setBrandedContent,
   disableDuet, setDisableDuet,
@@ -248,7 +246,7 @@ function PostSettingsPanel({
   disableComment, setDisableComment,
   scheduleMode, setScheduleMode,
   scheduledAt, setScheduledAt,
-  postError, accountName, postRemedy, sendToDraftsInstead, videoUrl, isWorking, uploading, posting,
+  postError, accountName, postRemedy, sendToDraftsInstead, videoUrl, isWorking, uploading, making, posting,
   uploadPercent, handlePost, buyTiktokPack, packBusy, packNotice, scheduleRoom, youtube,
 }: PostSettingsPanelProps) {
   const roomLeft = scheduleRoom ? Math.max(0, scheduleRoom.monthly - scheduleRoom.used) : 0
@@ -362,15 +360,6 @@ function PostSettingsPanel({
             </div>
           )}
         </div>
-
-        {/* Selected sound badge */}
-        {selectedSound && (
-          <div className="flex items-center gap-2 px-3 py-2 bg-[#fe2c55]/10 border border-[#fe2c55]/30 rounded-xl text-xs text-[#fe2c55]">
-            <Music size={14} strokeWidth={2} />
-            <span className="flex-1 font-semibold truncate">{selectedSound.name}</span>
-            <button onClick={() => setSelectedSound(null)} className="opacity-60 hover:opacity-100 transition-opacity">×</button>
-          </div>
-        )}
 
         {/* Privacy - from TikTok, never pre-selected.
 
@@ -714,7 +703,9 @@ function PostSettingsPanel({
           disabled={!videoUrl || isWorking || (cannotPost && !blocker)}
           className="w-full min-h-[48px] bg-[#fe2c55] text-white font-extrabold py-3.5 rounded-2xl hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#fe2c55]/20"
         >
-          {uploading
+          {making !== null
+            ? <><Loader2 size={15} strokeWidth={2} className="animate-spin" /> Making your video… {making}%</>
+            : uploading
             ? <><Loader2 size={15} strokeWidth={2} className="animate-spin" /> {scheduleMode === 'schedule' ? 'Saving video…' : `Uploading to TikTok…${uploadPercent !== null ? ` ${uploadPercent}%` : ''}`}</>
             : posting
             ? <><Rocket size={15} strokeWidth={2} className="animate-pulse" /> {scheduleMode === 'schedule' ? 'Scheduling…' : 'Publishing…'}</>
@@ -868,8 +859,19 @@ export default function TikTokStudioClient({ initialConnected }: {
   const [captionBg, setCaptionBg]               = useState(true)
   const [captionFontSize, setCaptionFontSize]   = useState(32)
 
+  // How a video that isn't already tall sits in the tall frame. 'original' is
+  // the video as it is, with black bars, which is how TikTok shows it.
+  const [framing, setFraming]       = useState<'original' | 'blur' | 'fill'>('original')
+  const [focusX, setFocusX]         = useState(0.5)
+  const [wide, setWide]             = useState(false)
+  const [images, setImages]         = useState<ImageOverlay[]>([])
+  const [selectedImage, setSelectedImage] = useState<string | null>(null)
+  const [voices, setVoices]         = useState<VoiceClip[]>([])
+  // How loud the video stays while a recording talks.
+  const [duck, setDuck]             = useState(0.25)
+
   // Post settings state
-  const [toolTab, setToolTab] = useState<'filters' | 'captions' | 'audio' | 'post'>('filters')
+  const [toolTab, setToolTab] = useState<'filters' | 'captions' | 'images' | 'audio' | 'post'>('filters')
   // A field has focus, so the phone keyboard is likely up. The "Next" bar at
   // the bottom hides then, rather than riding the keyboard over the field.
   const [typing, setTyping] = useState(false)
@@ -938,18 +940,14 @@ export default function TikTokStudioClient({ initialConnected }: {
   const [plannerOpen, setPlannerOpen]   = useState(false)
   const [justSavedSlot, setJustSavedSlot] = useState<string | null>(null)
 
-  // Sound state
-  const [soundQuery, setSoundQuery]     = useState('')
-  const [sounds, setSounds]             = useState<Sound[]>([])
-  const [soundNote, setSoundNote]       = useState('')
-  const [selectedSound, setSelectedSound] = useState<Sound | null>(null)
-  const [soundLoading, setSoundLoading] = useState(false)
-
   // AI hashtags
   const [aiHashtagLoading, setAiHashtagLoading] = useState(false)
 
   // Export / upload / post state
-  const [, setExporting]            = useState(false)
+  // Making the finished video from the edits, before anything uploads. Null
+  // when it isn't; else how much of it is done, 0 to 100.
+  const [making, setMaking]         = useState<number | null>(null)
+  const [saveError, setSaveError]   = useState('')
   const [uploading, setUploading]   = useState(false)
   // How much of a multi-piece upload TikTok has: a long phone upload with no
   // number on it looks stuck, and a creator who leaves the page cuts it off.
@@ -981,18 +979,6 @@ export default function TikTokStudioClient({ initialConnected }: {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [videoFile, postSuccess])
-
-  // Hand the creator the actual file. Once it is on disk it survives anything,
-  // and Browse files takes it straight back.
-  const saveCopy = useCallback(() => {
-    if (!videoFile) return
-    const url = URL.createObjectURL(videoFile)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = videoFile.name || `socialmate-tiktok-${Date.now()}.mp4`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  }, [videoFile])
 
   // Refs
   const videoRef    = useRef<HTMLVideoElement>(null)
@@ -1058,24 +1044,10 @@ export default function TikTokStudioClient({ initialConnected }: {
     return () => { current = false }
   }, [accountWs])
 
-  // Load default sounds on mount
-  useEffect(() => {
-    fetch('/api/tiktok/sounds')
-      .then(r => r.json())
-      .then(data => {
-        setSounds(data.sounds ?? [])
-        setSoundNote(data.note ?? '')
-      })
-      .catch(() => {})
-  }, [])
-
   // ── Video player sync ───────────────────────────────────────────────────────
 
-  useEffect(() => {
-    const v = videoRef.current
-    if (!v) return
-    v.volume = volume / 100
-  }, [volume])
+  // Plays the recordings with the video and keeps its volume where the export will.
+  useVoicePreview(videoRef, voices, duck, volume / 100, videoUrl)
 
   const handleTimeUpdate = useCallback(() => {
     const v = videoRef.current
@@ -1091,6 +1063,7 @@ export default function TikTokStudioClient({ initialConnected }: {
     const v = videoRef.current
     if (!v) return
     setVideoDuration(v.duration)
+    setWide(!isVertical(v.videoWidth, v.videoHeight))
     setTrimEnd(v.duration)
   }, [])
 
@@ -1171,39 +1144,23 @@ export default function TikTokStudioClient({ initialConnected }: {
 
   // ── Canvas frame renderer ───────────────────────────────────────────────────
 
+  // The finished frame, for the preview and for the export alike.
+  const paint = useCallback((ctx: CanvasRenderingContext2D, src: Source, t: number, w: number, h: number) => {
+    ctx.filter = composedFilter || 'none'
+    drawFraming(ctx, src, w, h, { layout: framing, focusX })
+    ctx.filter = 'none'
+    drawImages(ctx, images, t, w, h)
+    drawTextBlock(ctx, {
+      text: captionOverlay, position: captionPosition, color: captionColor, size: captionFontSize, box: captionBg,
+    }, w, h, getComputedStyle(document.body).fontFamily || 'sans-serif')
+  }, [composedFilter, framing, focusX, images, captionOverlay, captionFontSize, captionPosition, captionColor, captionBg])
+
   const drawFrame = useCallback(() => {
     const v   = videoRef.current
     const ctx = canvasRef.current?.getContext('2d')
     if (!v || !ctx || v.readyState < 2) return
-
-    ctx.filter = composedFilter || 'none'
-    ctx.drawImage(v, 0, 0, CANVAS_W, CANVAS_H)
-    ctx.filter = 'none'
-
-    if (captionOverlay) {
-      ctx.font         = `bold ${captionFontSize}px Inter, sans-serif`
-      ctx.textAlign    = 'center'
-      const lineHeight = captionFontSize * 1.3
-      const lines      = captionOverlay.match(/.{1,40}/g) || []
-      const totalH     = lines.length * lineHeight
-      const yBase      = captionPosition === 'top'
-        ? 80
-        : captionPosition === 'center'
-          ? CANVAS_H / 2 - totalH / 2
-          : CANVAS_H - 120 - totalH
-
-      lines.forEach((line, i) => {
-        const y = yBase + i * lineHeight
-        if (captionBg) {
-          const w = ctx.measureText(line).width
-          ctx.fillStyle = 'rgba(0,0,0,0.55)'
-          ctx.fillRect(CANVAS_W / 2 - w / 2 - 12, y - captionFontSize, w + 24, captionFontSize + 10)
-        }
-        ctx.fillStyle = captionColor
-        ctx.fillText(line, CANVAS_W / 2, y)
-      })
-    }
-  }, [composedFilter, captionOverlay, captionFontSize, captionPosition, captionColor, captionBg])
+    paint(ctx, { image: v, w: v.videoWidth, h: v.videoHeight }, v.currentTime, CANVAS_W, CANVAS_H)
+  }, [paint])
 
   useEffect(() => {
     if (!isPlaying || !videoRef.current) return
@@ -1225,6 +1182,10 @@ export default function TikTokStudioClient({ initialConnected }: {
   // second post attempt in the same session still works.
   const audioGraphRef = useRef<{ ctx: AudioContext; gain: GainNode; dest: MediaStreamAudioDestinationNode } | null>(null)
 
+  // Safari's canvas ignores filters. The preview is the same canvas, so what
+  // shows there is what the file gets; the Look tab says so.
+  const [canvasFilters] = useState(() => typeof CanvasRenderingContext2D === 'undefined' || 'filter' in CanvasRenderingContext2D.prototype)
+
   /** Has the creator actually changed anything? */
   const hasEdits =
     trimStart > 0.05 ||
@@ -1232,7 +1193,10 @@ export default function TikTokStudioClient({ initialConnected }: {
     activeFilter !== 'None' ||
     !adjustDefault ||
     captionOverlay.trim().length > 0 ||
-    volume !== 100
+    volume !== 100 ||
+    framing !== 'original' ||
+    images.length > 0 ||
+    voices.length > 0
 
   // TikTok accepts MP4 and MOV. MediaRecorder's universal format is WebM, which
   // TikTok rejects, so re-encoding is only possible where the browser can record
@@ -1252,7 +1216,8 @@ export default function TikTokStudioClient({ initialConnected }: {
   }
 
   /**
-   * Render the edit to a real file.
+   * The recorder, for a browser without frame-by-frame export (lib/video/finish.ts
+   * tries that first).
    *
    * Everything in this studio used to be preview only: `const uploadBlob =
    * videoFile` sent the untouched original to TikTok, so the trim, the filter,
@@ -1282,7 +1247,10 @@ export default function TikTokStudioClient({ initialConnected }: {
         audioGraphRef.current = { ctx, gain, dest }
       }
       const g = audioGraphRef.current
-      g.gain.gain.value = volume / 100
+      // The element's own volume already carries the slider and the dip under a
+      // recording (useVoicePreview), and it reaches this graph. Setting it here
+      // as well made a 50% video come out at 25%.
+      g.gain.gain.value = 1
       if (g.ctx.state === 'suspended') await g.ctx.resume()
       g.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t))
     } catch (e) {
@@ -1315,6 +1283,19 @@ export default function TikTokStudioClient({ initialConnected }: {
 
     recorder.start(100)
     await v.play()
+    const graph = audioGraphRef.current
+    if (graph) {
+      for (const clip of voices) {
+        const wait = clip.at - v.currentTime
+        if (wait < -clip.buffer.duration || clip.at >= trimEnd) continue
+        const node = graph.ctx.createBufferSource()
+        const gain = graph.ctx.createGain()
+        gain.gain.value = clip.gain
+        node.buffer = clip.buffer
+        node.connect(gain).connect(graph.dest)
+        node.start(graph.ctx.currentTime + Math.max(0, wait), Math.max(0, -wait))
+      }
+    }
 
     const loop = () => {
       drawFrame()
@@ -1329,7 +1310,84 @@ export default function TikTokStudioClient({ initialConnected }: {
     const blob = await finished
     clearTimeout(guard)
     return blob
-  }, [trimStart, trimEnd, volume, drawFrame])
+  }, [trimStart, trimEnd, voices, drawFrame])
+
+  /** The finished file, edits and all, with the progress on screen. */
+  const makeFinished = useCallback(async (): Promise<Blob> => {
+    const v = videoRef.current
+    if (!v || !videoFile) throw new Error('Nothing to export')
+    v.pause()
+    setIsPlaying(false)
+    setMaking(0)
+    try {
+      const mp4 = pickMp4Mime()
+      const size = outputSize(v.videoWidth, v.videoHeight)
+      return await finishVideo({
+        file: videoFile,
+        segments: [{ start: trimStart, end: trimEnd }],
+        ...size,
+        draw: (ctx, src, t) => paint(ctx, src, t, size.width, size.height),
+        volume: volume / 100,
+        voices: voices.map(c => ({
+          at: c.at, gain: c.gain, sampleRate: c.buffer.sampleRate,
+          channels: Array.from({ length: c.buffer.numberOfChannels }, (_, i) => c.buffer.getChannelData(i)),
+        })),
+        duck,
+        // YouTube uploads are capped at 50 MB here, so a Short has to come out under it.
+        mustFit: ytConnected === true && ytOn && scheduleMode !== 'drafts' && trimEnd - trimStart <= 180,
+        onProgress: share => setMaking(Math.round(share * 100)),
+      }, 'studio', mp4 ? () => exportEditedVideo(mp4) : undefined)
+    } finally {
+      setMaking(null)
+    }
+  }, [videoFile, trimStart, trimEnd, volume, voices, duck, paint, exportEditedVideo, ytConnected, ytOn, scheduleMode])
+
+  // Hand the creator the finished video, edits included. Once it is on disk it
+  // survives anything, and Browse files takes it straight back.
+  const saveCopy = useCallback(async () => {
+    if (!videoFile) return
+    setSaveError('')
+    const name = (videoFile.name || 'video').replace(/\.[^.]+$/, '')
+    if (!hasEdits) { download(videoFile, videoFile.name || `${name}.mp4`); return }
+    const releaseScreen = await keepScreenOn()
+    try { download(await makeFinished(), `${name}-edited.mp4`) }
+    catch (e) { setSaveError(e instanceof Error ? e.message : 'The video would not save. Try again.') }
+    finally { releaseScreen() }
+  }, [videoFile, hasEdits, makeFinished])
+
+  // ── Recording a voice ───────────────────────────────────────────────────────
+
+  // The video runs silently under a take, so its own sound can't reach the
+  // microphone, from the playhead (or the start of the clip).
+  const rollForVoice = useCallback(async () => {
+    const v = videoRef.current
+    if (!v) throw new Error('No video')
+    v.pause()
+    const at = v.currentTime < trimStart || v.currentTime > trimEnd - 0.3 ? trimStart : v.currentTime
+    v.muted = true
+    if (Math.abs(v.currentTime - at) > 0.01) {
+      v.currentTime = at
+      await new Promise<void>(resolve => {
+        const done = () => { v.removeEventListener('seeked', done); resolve() }
+        v.addEventListener('seeked', done)
+        setTimeout(done, 2000)
+      })
+    }
+    await v.play()
+    setIsPlaying(true)
+    return { at, startedAt: performance.now() }
+  }, [trimStart, trimEnd])
+
+  const cutForVoice = useCallback(() => {
+    const v = videoRef.current
+    if (!v) return
+    v.pause()
+    v.muted = false
+    setIsPlaying(false)
+  }, [])
+
+  const playhead = useCallback(() => videoRef.current?.currentTime ?? 0, [])
+  const takeRoom = useCallback(() => Math.max(0.5, trimEnd - (videoRef.current?.currentTime ?? 0)), [trimEnd])
 
   // ── File handling ───────────────────────────────────────────────────────────
 
@@ -1401,22 +1459,6 @@ export default function TikTokStudioClient({ initialConnected }: {
     if (file) handleFile(file)
   }, [handleFile])
 
-  // ── Sound search ────────────────────────────────────────────────────────────
-
-  const searchSounds = useCallback(async (q: string) => {
-    setSoundLoading(true)
-    try {
-      const res  = await fetch(`/api/tiktok/sounds?q=${encodeURIComponent(q)}`)
-      const data = await res.json()
-      setSounds(data.sounds ?? [])
-      setSoundNote(data.note ?? '')
-    } catch {
-      // keep current list
-    } finally {
-      setSoundLoading(false)
-    }
-  }, [])
-
   // ── AI hashtag suggestions ──────────────────────────────────────────────────
 
   const suggestHashtags = useCallback(async () => {
@@ -1476,15 +1518,7 @@ export default function TikTokStudioClient({ initialConnected }: {
       let mimeType = videoFile.type === 'video/quicktime' ? 'video/mp4' : videoFile.type
 
       if (hasEdits) {
-        const mp4 = pickMp4Mime()
-        if (!mp4) {
-          throw new Error(
-            'This browser cannot re-encode video to MP4, which TikTok requires, so your trim and filter cannot be applied here. Chrome or Edge can do it. You can also clear the trim, filter and caption to post the original as it is.'
-          )
-        }
-        setExporting(true)
-        uploadBlob = await exportEditedVideo(mp4)
-        setExporting(false)
+        uploadBlob = await makeFinished()
         if (!uploadBlob || uploadBlob.size < 1024) {
           throw new Error('The edited video came out empty. Try again, or post the original without edits.')
         }
@@ -1588,8 +1622,6 @@ export default function TikTokStudioClient({ initialConnected }: {
             caption_position:       captionPosition,
             caption_color:          captionColor,
             active_filter:          activeFilter,
-            sound_id:               selectedSound?.id || null,
-            sound_name:             selectedSound?.name || null,
             privacy_level:          privacyLevel,
             disable_duet:           disableDuet,
             disable_comment:        disableComment,
@@ -1646,7 +1678,6 @@ export default function TikTokStudioClient({ initialConnected }: {
           disable_duet:    disableDuet,
           disable_comment: disableComment,
           disable_stitch:  disableStitch,
-          sound_id:        selectedSound?.id || null,
           // Relative to the trimmed clip, which is what gets uploaded — not to
           // the original file the creator dropped in.
           video_cover_timestamp_ms:
@@ -1709,8 +1740,6 @@ export default function TikTokStudioClient({ initialConnected }: {
           caption_position:       captionPosition,
           caption_color:          captionColor,
           active_filter:          activeFilter,
-          sound_id:               selectedSound?.id || null,
-          sound_name:             selectedSound?.name || null,
           privacy_level:          privacyLevel,
           disable_duet:           disableDuet,
           disable_comment:        disableComment,
@@ -1793,15 +1822,14 @@ export default function TikTokStudioClient({ initialConnected }: {
     } finally {
       releaseScreen()
       setUploadPercent(null)
-      setExporting(false)
       setUploading(false)
       setPosting(false)
     }
   }, [
-    videoFile, videoUrl, trimStart, trimEnd, drawFrame,
-    hasEdits, exportEditedVideo, coverTime, volume, videoDuration,
+    videoFile, videoUrl, trimStart,
+    hasEdits, makeFinished, coverTime, videoDuration,
     postCaption, hashtags, captionOverlay, captionPosition, captionColor,
-    activeFilter, selectedSound, privacyLevel, disableDuet, disableComment,
+    activeFilter, privacyLevel, disableDuet, disableComment,
     disableStitch, brandedContent, yourBrand, scheduleMode, scheduledAt,
     activeSlot, ytConnected, ytOn, ytDetails, activeWorkspace,
   ])
@@ -1929,7 +1957,7 @@ export default function TikTokStudioClient({ initialConnected }: {
   // What may still block a post (disclosure, audience, schedule time) is
   // decided in one place, postBlocker in lib/tiktok-studio.ts, which the
   // panel reads. This file used to keep a second copy that nothing used.
-  const isWorking  = uploading || posting
+  const isWorking  = uploading || posting || making !== null
   // The same string the routes send, so the counter can't disagree with TikTok.
   const charCount  = fullTikTokCaption(postCaption, hashtags).length
 
@@ -1938,15 +1966,14 @@ export default function TikTokStudioClient({ initialConnected }: {
     postCaption, setPostCaption, charCount,
     hashtags, setHashtags, hashtagInput, setHashtagInput,
     aiHashtagLoading, suggestHashtags,
-    selectedSound, setSelectedSound,
-    privacyLevel, setPrivacyLevel,
+      privacyLevel, setPrivacyLevel,
     limits, commercial, setCommercial, yourBrand, setYourBrand, brandedContent, setBrandedContent,
     disableDuet, setDisableDuet,
     disableStitch, setDisableStitch,
     disableComment, setDisableComment,
     scheduleMode, setScheduleMode,
     scheduledAt, setScheduledAt,
-    postError, postRemedy, sendToDraftsInstead, videoUrl, isWorking, uploading, posting, uploadPercent,
+    postError, postRemedy, sendToDraftsInstead, videoUrl, isWorking, uploading, making, posting, uploadPercent,
     buyTiktokPack: () => { void buyTiktokPack() }, packBusy, packNotice, scheduleRoom,
     accountName: creator?.account_name ?? null,
     // Wrapped: the panel passes this straight to onClick, and the click event
@@ -2099,7 +2126,12 @@ export default function TikTokStudioClient({ initialConnected }: {
                   setVideoUrl(null)
                   setPostCaption('')
                   setHashtags([])
-                  setSelectedSound(null)
+                  setCaptionOverlay('')
+                  setImages([])
+                  setVoices([])
+                  setFraming('original')
+                  setActiveFilter('None')
+                  setAdjust({ brightness: 100, contrast: 100, saturation: 100, warmth: 0 })
                   setFrames([])
                   setCoverTime(null)
                   setCoverAuto(false)
@@ -2168,7 +2200,9 @@ export default function TikTokStudioClient({ initialConnected }: {
   const UploadProgressBanner = isWorking ? (
     <div className="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-3 px-4 py-3 bg-[#fe2c55] text-white text-sm font-semibold shadow-lg">
       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
-      {uploading
+      {making !== null
+        ? `Making your video (${making}%). Keep this screen open.`
+        : uploading
         ? (scheduleMode === 'schedule'
             ? 'Saving your video. Keep this screen open.'
             : `Uploading your video to TikTok${uploadPercent !== null ? ` (${uploadPercent}%)` : ''}. Keep this screen open.`)
@@ -2201,11 +2235,12 @@ export default function TikTokStudioClient({ initialConnected }: {
             <span className="hidden sm:inline text-xs bg-green-500/15 text-green-400 font-bold px-2 py-0.5 rounded-full border border-green-500/20">LIVE</span>
             {videoFile && !postSuccess && (
               <button
-                onClick={saveCopy}
+                onClick={() => void saveCopy()}
+                disabled={isWorking}
                 title="This video only exists in this tab. Save it so navigating away cannot lose it."
-                className="ml-1 font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-lg border border-edge text-ink-muted hover:text-ink-high hover:border-edge-lit transition-colors"
+                className="ml-1 font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-lg border border-edge text-ink-muted hover:text-ink-high hover:border-edge-lit transition-colors disabled:opacity-50"
               >
-                Save a copy
+                {hasEdits ? 'Save video' : 'Save a copy'}
               </button>
             )}
           </div>
@@ -2239,6 +2274,8 @@ export default function TikTokStudioClient({ initialConnected }: {
 
           {/* ── LEFT: Video editor ── */}
           <div className="flex flex-col flex-1 min-w-0 border-r border-edge/80">
+
+            {saveError && <p role="alert" className="border-b border-edge/80 px-4 py-2 text-xs text-red-400">{saveError}</p>}
 
             {activeSlot && videoUrl && (
               <div className="flex items-center justify-between gap-3 border-b border-edge/80 bg-[#fe2c55]/10 px-4 py-2 text-xs text-ink-high">
@@ -2416,7 +2453,6 @@ export default function TikTokStudioClient({ initialConnected }: {
                       width={CANVAS_W}
                       height={CANVAS_H}
                       className="w-full h-full"
-                      style={{ filter: composedFilter || 'none' }}
                     />
                     {/* Play overlay */}
                     <button
@@ -2427,27 +2463,9 @@ export default function TikTokStudioClient({ initialConnected }: {
                         {isPlaying ? <Pause className="w-6 h-6 text-white" fill="currentColor" strokeWidth={0} /> : <Play className="w-6 h-6 text-white" fill="currentColor" strokeWidth={0} />}
                       </div>
                     </button>
-                    {/* Caption preview overlay */}
-                    {captionOverlay && (
-                      <div
-                        className={`absolute left-0 right-0 px-4 text-center pointer-events-none ${
-                          captionPosition === 'top'    ? 'top-6'
-                          : captionPosition === 'center' ? 'top-1/2 -translate-y-1/2'
-                          : 'bottom-16'
-                        }`}
-                      >
-                        <span
-                          className="inline-block px-3 py-1 rounded-lg text-sm font-bold leading-snug"
-                          style={{
-                            color:      captionColor,
-                            fontSize:   `${captionFontSize * 0.018}em`,
-                            background: captionBg ? 'rgba(0,0,0,0.55)' : 'transparent',
-                          }}
-                        >
-                          {captionOverlay}
-                        </span>
-                      </div>
-                    )}
+                    {/* The canvas draws the text and pictures themselves, so the
+                        preview is the finished frame. These are only handles. */}
+                    <OverlayHandles images={images} onChange={setImages} selected={selectedImage} onSelect={setSelectedImage} time={currentTime} />
                     <SafeAreaOverlay show={showSafeArea} />
 
                     {/* Active filter badge */}
@@ -2526,59 +2544,9 @@ export default function TikTokStudioClient({ initialConnected }: {
                   onFramesReady={handleFramesReady}
                 />
 
-                <p className="font-mono text-[10px] tracking-[0.1em] text-ink-faint text-center">
+                <p className="hidden font-mono text-[10px] tracking-[0.1em] text-ink-faint text-center md:block">
                   space play &middot; &larr; &rarr; step &middot; shift+&larr;&rarr; second &middot; I / O trim to playhead
                 </p>
-
-                {/* Cover frame. TikTok takes a timestamp for the thumbnail and
-                    we were always sending 0, so every video was represented in
-                    the feed by its literal first frame — usually black. */}
-                {frames.length > 0 && (
-                  <div className="pt-3 border-t border-edge">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
-                        Cover frame
-                      </span>
-                      {coverTime !== null && (
-                        <button
-                          onClick={() => { setCoverTime(null); setCoverAuto(false) }}
-                          className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted hover:text-ink-high transition-colors"
-                        >
-                          Reset
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex gap-1.5 overflow-x-auto pb-1">
-                      {(() => {
-                        const inClip = frames.filter(f => f.time >= trimStart && f.time <= trimEnd)
-                        const choices = inClip.length > 0 ? inClip : frames
-                        return choices.map(f => {
-                          const active = coverTime !== null && Math.abs(coverTime - f.time) < 0.01
-                          return (
-                            <button
-                              key={f.time}
-                              onClick={() => { setCoverTime(f.time); setCoverAuto(false); seekTo(f.time) }}
-                              title={`Use the frame at ${formatTime(f.time)}`}
-                              className={`shrink-0 rounded-md overflow-hidden border-2 transition-all ${
-                                active ? 'border-amber scale-105' : 'border-transparent hover:border-edge-lit opacity-70 hover:opacity-100'
-                              }`}
-                            >
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={f.url} alt="" className="h-14 w-8 object-cover" draggable={false} />
-                            </button>
-                          )
-                        })
-                      })()}
-                    </div>
-                    <p className="mt-1.5 font-mono text-[10px] tracking-[0.1em] text-ink-faint">
-                      {coverTime === null
-                        ? 'Using the first frame. Pick one that is not black.'
-                        : coverAuto
-                          ? `Your first frame is black, so the cover starts at ${formatTime(coverTime)}. Pick another any time.`
-                          : `Cover set to ${formatTime(coverTime)}`}
-                    </p>
-                  </div>
-                )}
               </div>
             )}
 
@@ -2588,18 +2556,20 @@ export default function TikTokStudioClient({ initialConnected }: {
 
                 {/* Tab bar — pill style */}
                 <div className="flex gap-1 p-2 bg-panel/60">
-                  {(['filters', 'captions', 'audio', 'post'] as const).map(tab => {
+                  {(['filters', 'captions', 'images', 'audio', 'post'] as const).map(tab => {
                     const icons: Record<string, LucideIcon> = {
                       filters:  Palette,
                       captions: MessageCircle,
-                      audio:    Volume2,
+                      images:   ImageIcon,
+                      audio:    Mic,
                       post:     Smartphone,
                     }
                     const TabIcon = icons[tab]
                     const labels: Record<string, string> = {
-                      filters:  'Filters',
+                      filters:  'Look',
                       captions: 'Text',
-                      audio:    'Audio',
+                      images:   'Images',
+                      audio:    'Voice',
                       post:     'Post',
                     }
                     const isActive = toolTab === tab
@@ -2607,7 +2577,7 @@ export default function TikTokStudioClient({ initialConnected }: {
                       <button
                         key={tab}
                         onClick={() => setToolTab(tab)}
-                        className={`flex-1 min-h-[44px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all ${
+                        className={`flex-1 min-w-0 min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1.5 px-1 sm:px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all ${
                           // On wide screens the panel on the right is the post
                           // form; a second copy here read as two captions.
                           tab === 'post' ? 'lg:hidden ' : ''
@@ -2632,11 +2602,43 @@ export default function TikTokStudioClient({ initialConnected }: {
                 {/* Tab content. The tools scroll in a short box; the post form
                     gets the full page, because inside the box its Post button
                     sat at the bottom of a scroller within a scrolling page. */}
-                <div className={`p-4 ${toolTab === 'post' ? '' : 'max-h-72 overflow-y-auto'}`}>
+                <div className={`p-4 ${toolTab === 'filters' || toolTab === 'captions' ? 'max-h-80 overflow-y-auto' : ''}`}>
 
                   {/* Filters tab */}
                   {toolTab === 'filters' && (
                     <div className="space-y-4">
+                    {wide && (
+                      <div className="rounded-xl border border-edge/60 bg-panel/50 p-3">
+                        <p className="text-xs font-bold text-ink-high">Your video isn&apos;t tall. How should it fill the phone?</p>
+                        <div className="mt-2.5 grid grid-cols-3 gap-2">
+                          {([
+                            ['original', 'As it is', 'Black bars'],
+                            ['blur', 'Blurred', 'Soft backdrop'],
+                            ['fill', 'Fill', 'Cuts the sides'],
+                          ] as const).map(([id, name, note]) => (
+                            <button
+                              key={id}
+                              onClick={() => setFraming(id)}
+                              aria-pressed={framing === id}
+                              className={`min-h-[48px] rounded-xl border px-1.5 py-2 text-xs font-semibold transition-colors ${
+                                framing === id ? 'border-[#fe2c55] bg-[#fe2c55] text-white' : 'border-edge/50 bg-panel text-ink-body hover:border-edge-lit'
+                              }`}
+                            >
+                              {name}<span className={`block text-[10px] font-normal ${framing === id ? 'text-white/80' : 'text-ink-faint'}`}>{note}</span>
+                            </button>
+                          ))}
+                        </div>
+                        {framing === 'fill' && (
+                          <label className="mt-3 flex items-center gap-3 text-[11px] text-ink-muted">Left
+                            <input type="range" min={0} max={100} value={Math.round(focusX * 100)} onChange={e => setFocusX(Number(e.target.value) / 100)} aria-label="Which part of the video stays" className="min-w-0 flex-1 accent-[#fe2c55]" />
+                            Right
+                          </label>
+                        )}
+                      </div>
+                    )}
+                    {!canvasFilters && (activeFilter !== 'None' || !adjustDefault) && (
+                      <p role="status" className="text-xs text-amber">This browser can&apos;t put a filter or color change into the finished video. Chrome, Edge and Firefox can.</p>
+                    )}
                     <div className="grid grid-cols-4 sm:grid-cols-4 gap-2">
                       {Object.keys(FILTERS).map(f => {
                         const isActive = activeFilter === f
@@ -2725,7 +2727,6 @@ export default function TikTokStudioClient({ initialConnected }: {
                       <div>
                         <label className="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-1.5">
                           Overlay Text
-                          <span className="ml-1.5 text-[10px] font-normal text-ink-faint normal-case">(burned into video visually)</span>
                         </label>
                         <textarea
                           value={captionOverlay}
@@ -2735,7 +2736,7 @@ export default function TikTokStudioClient({ initialConnected }: {
                           className="w-full bg-panel border border-edge/60 rounded-xl px-3 py-2 text-sm text-white placeholder:text-ink-faint resize-none focus:border-[#fe2c55] outline-none transition-colors"
                         />
                         <p className="text-[10px] text-ink-faint mt-1">
-                          This appears as a visual overlay on your video preview. The post description is set in the Post tab.
+                          Part of the finished video. The post&apos;s own caption is in the Post tab.
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2 items-center">
@@ -2786,99 +2787,36 @@ export default function TikTokStudioClient({ initialConnected }: {
                     </div>
                   )}
 
-                  {/* Audio tab */}
+                  {/* Pictures tab */}
+                  {toolTab === 'images' && (
+                    <ImagesPanel images={images} onChange={setImages} selected={selectedImage} onSelect={setSelectedImage}
+                      now={playhead} duration={videoDuration} where="studio" />
+                  )}
+
+                  {/* Voice tab */}
                   {toolTab === 'audio' && (
-                    <div className="space-y-4">
+                    <div className="space-y-5">
+                      <VoicePanel voices={voices} onChange={setVoices} duck={duck} onDuck={setDuck}
+                        now={playhead} roll={rollForVoice} cut={cutForVoice} maxSeconds={takeRoom} where="studio" />
 
-                      {/* Info banner */}
-                      <div className="flex gap-3 p-3 bg-amber-950/30 border border-amber-800/40 rounded-xl">
-                        <Music className="text-amber-400 shrink-0" size={16} strokeWidth={2} />
-                        <div className="space-y-1">
-                          <p className="text-xs font-bold text-amber-300">About TikTok Music</p>
-                          <p className="text-xs text-amber-400/80 leading-relaxed">
-                            TikTok&apos;s API currently doesn&apos;t support adding music library tracks to scheduled posts —
-                            audio comes directly from your video file. Record your video with music in the
-                            background, or use TikTok&apos;s in-app editor after posting to add sounds.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Volume control */}
-                      <div>
-                        <label className="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-2">
-                          Video Audio Volume
-                        </label>
-                        <div className="flex items-center gap-3">
-                          <VolumeX size={15} strokeWidth={2} />
+                      <label className="block border-t border-edge/60 pt-4">
+                        <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-muted">The video&apos;s own sound</span>
+                        <span className="flex items-center gap-3">
+                          <VolumeX size={15} strokeWidth={2} className="shrink-0" />
                           <input
                             type="range" min={0} max={100}
                             value={volume}
                             onChange={e => setVolume(parseInt(e.target.value))}
-                            className="flex-1 accent-[#fe2c55]"
+                            className="min-w-0 flex-1 accent-[#fe2c55]"
                           />
-                          <Volume2 size={15} strokeWidth={2} />
-                          <span className="text-xs text-ink-muted w-8 text-right font-mono">{volume}%</span>
-                        </div>
-                        <p className="text-[10px] text-ink-faint mt-1">
-                          Preview only — TikTok uses the audio embedded in your uploaded video file.
-                        </p>
-                      </div>
+                          <Volume2 size={15} strokeWidth={2} className="shrink-0" />
+                          <span className="w-9 text-right font-mono text-xs text-ink-muted">{volume}%</span>
+                        </span>
+                      </label>
 
-                      {/* Tip */}
-                      <div className="flex gap-2 p-2.5 bg-panel/60 border border-edge/40 rounded-xl">
-                        <Lightbulb size={13} strokeWidth={2} className="shrink-0" />
-                        <p className="text-xs text-ink-muted leading-relaxed">
-                          <span className="font-semibold text-ink-body">Pro tip:</span> Record your video to a song playing in the background for built-in audio sync, then use TikTok&apos;s &quot;Add Sound&quot; feature after publishing to officially credit the track.
-                        </p>
-                      </div>
-
-                      {/* Sound search (kept for future use / shows "Original audio" fallback) */}
-                      <div>
-                        <label className="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-2">Sound Library</label>
-                        <div className="flex gap-2">
-                          <input
-                            value={soundQuery}
-                            onChange={e => setSoundQuery(e.target.value)}
-                            onKeyDown={e => e.key === 'Enter' && searchSounds(soundQuery)}
-                            placeholder="Search sounds…"
-                            className="flex-1 bg-panel border border-edge/60 rounded-xl px-3 py-2 text-sm text-white placeholder:text-ink-faint focus:border-[#fe2c55] outline-none transition-colors"
-                          />
-                          <button
-                            onClick={() => searchSounds(soundQuery)}
-                            disabled={soundLoading}
-                            className="px-3 py-2 bg-raised border border-edge/60 rounded-xl text-xs text-ink-body hover:bg-raised disabled:opacity-50 transition-all"
-                          >
-                            {soundLoading ? <Loader2 size={14} strokeWidth={2} className="animate-spin" /> : <Search size={14} strokeWidth={2} />}
-                          </button>
-                        </div>
-                        {soundNote && (
-                          <p className="text-xs text-amber-500/80 mt-1.5">{soundNote}</p>
-                        )}
-                        {sounds.length > 0 && (
-                          <div className="mt-2 space-y-1 max-h-28 overflow-y-auto">
-                            {sounds.map(s => (
-                              <button
-                                key={s.id}
-                                onClick={() => setSelectedSound(s.id === selectedSound?.id ? null : s)}
-                                className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left text-xs transition-all ${
-                                  selectedSound?.id === s.id
-                                    ? 'bg-[#fe2c55]/20 border border-[#fe2c55]/40 text-white'
-                                    : 'bg-panel border border-edge/60 text-ink-body hover:border-edge-lit'
-                                }`}
-                              >
-                                {s.is_original ? <Mic size={16} strokeWidth={2} /> : <Music size={16} strokeWidth={2} />}
-                                <div className="flex-1 min-w-0">
-                                  <p className="font-semibold truncate">{s.name}</p>
-                                  {s.artist && <p className="text-ink-muted truncate">{s.artist}</p>}
-                                </div>
-                                {s.duration > 0 && (
-                                  <span className="text-ink-muted shrink-0 font-mono">{formatTime(s.duration)}</span>
-                                )}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                      <p className="text-xs leading-relaxed text-ink-muted">
+                        Want a song from TikTok&apos;s library? TikTok only lets you add those in its own app: use &quot;Send to TikTok drafts&quot; and pick the sound there.
+                      </p>
                     </div>
                   )}
 
@@ -2897,6 +2835,56 @@ export default function TikTokStudioClient({ initialConnected }: {
                   )}
 
                 </div>
+              </div>
+            )}
+
+            {/* Cover frame. TikTok takes a timestamp for the thumbnail and
+                we were always sending 0, so every video was represented in
+                the feed by its literal first frame — usually black. */}
+            {videoUrl && frames.length > 0 && (
+              <div className={`px-4 md:px-6 py-4 border-t border-edge ${toolTab === 'post' ? 'hidden lg:block' : ''}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
+                    Cover frame
+                  </span>
+                  {coverTime !== null && (
+                    <button
+                      onClick={() => { setCoverTime(null); setCoverAuto(false) }}
+                      className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted hover:text-ink-high transition-colors"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+                <div className="flex gap-1.5 overflow-x-auto pb-1">
+                  {(() => {
+                    const inClip = frames.filter(f => f.time >= trimStart && f.time <= trimEnd)
+                    const choices = inClip.length > 0 ? inClip : frames
+                    return choices.map(f => {
+                      const active = coverTime !== null && Math.abs(coverTime - f.time) < 0.01
+                      return (
+                        <button
+                          key={f.time}
+                          onClick={() => { setCoverTime(f.time); setCoverAuto(false); seekTo(f.time) }}
+                          title={`Use the frame at ${formatTime(f.time)}`}
+                          className={`shrink-0 rounded-md overflow-hidden border-2 transition-all ${
+                            active ? 'border-amber scale-105' : 'border-transparent hover:border-edge-lit opacity-70 hover:opacity-100'
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={f.url} alt="" className="h-14 w-8 object-cover" draggable={false} />
+                        </button>
+                      )
+                    })
+                  })()}
+                </div>
+                <p className="mt-1.5 font-mono text-[10px] tracking-[0.1em] text-ink-faint">
+                  {coverTime === null
+                    ? 'Using the first frame. Pick one that is not black.'
+                    : coverAuto
+                      ? `Your first frame is black, so the cover starts at ${formatTime(coverTime)}. Pick another any time.`
+                      : `Cover set to ${formatTime(coverTime)}`}
+                </p>
               </div>
             )}
           </div>

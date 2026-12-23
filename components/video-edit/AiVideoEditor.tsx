@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2, Scissors, Sparkles, Download, Send, RotateCcw, Play, Square } from 'lucide-react'
 import { uploadMediaFile } from '@/lib/media-upload'
 import { track } from '@/lib/analytics'
+import { finishVideo } from '@/lib/video/finish'
 import {
   VIDEO_EDIT_MAX_BYTES, VIDEO_EDIT_MAX_SECONDS, VIDEO_EDIT_TYPES,
   captionAt, keepFromCuts, keptDuration, type Caption, type EditPlan, type Segment,
@@ -20,6 +21,13 @@ type Status = {
   periodEnd: string | null
   offer: { monthly: { edits: number; price: string }; pack: { edits: number; price: string } }
   error?: string
+}
+
+/** The video's own shape, no bigger than 1080 by 1920 (or 1920 by 1080). Encoders need even numbers. */
+function finishedSize(v: HTMLVideoElement): { w: number; h: number } {
+  const vw = v.videoWidth || 1080, vh = v.videoHeight || 1920
+  const scale = Math.min(1, 1080 / Math.min(vw, vh), 1920 / Math.max(vw, vh))
+  return { w: Math.round(vw * scale / 2) * 2, h: Math.round(vh * scale / 2) * 2 }
 }
 
 type Stage = 'pick' | 'ready' | 'analyzing' | 'review' | 'exporting' | 'done'
@@ -169,10 +177,10 @@ export default function AiVideoEditor() {
     }
   }
 
-  const draw = useCallback((ctx: CanvasRenderingContext2D, v: HTMLVideoElement, w: number, h: number) => {
-    ctx.drawImage(v, 0, 0, w, h)
+  const draw = useCallback((ctx: CanvasRenderingContext2D, frame: CanvasImageSource, at: number, w: number, h: number) => {
+    ctx.drawImage(frame, 0, 0, w, h)
     if (!captionsOn) return
-    const line = captionAt(captions, v.currentTime)
+    const line = captionAt(captions, at)
     if (!line) return
     const size = Math.round(Math.min(w, h) * 0.06)
     ctx.font = `800 ${size}px system-ui, sans-serif`
@@ -202,9 +210,7 @@ export default function AiVideoEditor() {
   const run = useCallback(async (record: boolean): Promise<Blob | null> => {
     const v = videoRef.current, canvas = canvasRef.current
     if (!v || !canvas || keep.length === 0) return null
-    const scale = Math.min(1, 1080 / Math.max(v.videoWidth || 1080, v.videoHeight || 1920))
-    const w = Math.round((v.videoWidth || 1080) * scale / 2) * 2
-    const h = Math.round((v.videoHeight || 1920) * scale / 2) * 2
+    const { w, h } = finishedSize(v)
     canvas.width = w; canvas.height = h
     const ctx = canvas.getContext('2d')
     if (!ctx) return null
@@ -251,12 +257,12 @@ export default function AiVideoEditor() {
       const seg = keep[i]
       if (recorder?.state === 'recording') recorder.pause()
       await seek(seg.start)
-      draw(ctx, v, w, h)
+      draw(ctx, v, v.currentTime, w, h)
       if (recorder) recorder.state === 'inactive' ? recorder.start(100) : recorder.resume()
       await v.play()
       await new Promise<void>(resolve => {
         const tick = () => {
-          draw(ctx, v, w, h)
+          draw(ctx, v, v.currentTime, w, h)
           setProgress(Math.min(1, (doneBefore + Math.max(0, v.currentTime - seg.start)) / total))
           if (stopped || v.currentTime >= seg.end || v.ended) { v.pause(); resolve(); return }
           requestAnimationFrame(tick)
@@ -279,7 +285,25 @@ export default function AiVideoEditor() {
   async function exportVideo() {
     setError(''); setStage('exporting'); setProgress(0)
     try {
-      const blob = await run(true)
+      const v = videoRef.current
+      if (!v || !file) throw new Error('Choose a video first.')
+      const { w, h } = finishedSize(v)
+      // A still of the video stands in while the file is made.
+      const still = canvasRef.current
+      if (still) {
+        still.width = w; still.height = h
+        const sctx = still.getContext('2d')
+        if (sctx) draw(sctx, v, v.currentTime, w, h)
+      }
+      const blob = await finishVideo({
+        file, segments: keep, width: w, height: h, volume: 1, mustFit: true,
+        draw: (ctx, src, at) => draw(ctx, src.image, at, w, h),
+        onProgress: setProgress,
+      }, 'ai_editor', async () => {
+        const recorded = await run(true)
+        if (!recorded) throw new Error('The export came out empty. Try again.')
+        return recorded
+      })
       if (!blob || blob.size === 0) throw new Error('The export came out empty. Try again.')
       const mp4 = blob.type === 'video/mp4'
       setResult({ blob, url: URL.createObjectURL(blob), mp4 })
@@ -450,7 +474,7 @@ export default function AiVideoEditor() {
                       </button>
                     </div>
                   )}
-                  {stage === 'exporting' && <p className="text-sm text-gray-300 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin text-amber-400" /> Exporting in your browser. Keep this tab open; it takes as long as the video.</p>}
+                  {stage === 'exporting' && <p className="text-sm text-gray-300 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin text-amber-400" /> Making your video in this browser. Keep this page open until it finishes.</p>}
 
                   {stage === 'done' && result && (
                     <div className="flex flex-wrap gap-2">

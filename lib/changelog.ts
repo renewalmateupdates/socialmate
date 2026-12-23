@@ -18,8 +18,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: 'December 23, 2026',
-    version: 'Telegram finds your channel',
+    version: 'Your voice and your pictures on your videos',
     changes: [
+      { type: 'New',      text: 'Video Studio can now record your own voice over a video, on every plan, Free included. The video plays silently while you talk, its own sound dips under your voice, and you can save lines to use again. Recordings stay on your device.' },
+      { type: 'New',      text: 'Video Studio can now put pictures on a video: a logo, a sticker, a screenshot. Drag them into place, resize them, and choose when they show. Free on every plan.' },
+      { type: 'New',      text: 'Wide and square videos in Video Studio can now fill a phone screen, with a soft blurred backdrop or cropped to fit.' },
+      { type: 'Fixed',    text: 'Video Studio no longer squeezes wide videos. An edited landscape video used to come out stretched tall and thin.' },
+      { type: 'Improved', text: 'Edited videos now finish faster in Video Studio and the AI Video Editor, and keep going if you switch tabs. They used to play through in real time, and switching tabs could spoil them.' },
+      { type: 'Fixed',    text: 'Text on your video in Video Studio now wraps between words and stays clear of TikTok\'s own buttons and caption. Long lines used to run off the screen.' },
       { type: 'Improved', text: 'Connecting Telegram now finds your channel or group for you. Add your bot to it and SocialMate shows it by name, private channels included, so there is no address or ID to look up.' },
       { type: 'Fixed',    text: 'Connecting Telegram on a phone keeps its place if the page reloads while you are in the Telegram app.' },
       { type: 'Improved', text: 'Setting up SocialMate now asks what you want to say, and what you type is your first post, word for word. If you are stuck, one press still writes one for you.' },
