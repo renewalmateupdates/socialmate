@@ -38,3 +38,32 @@ export function botCanPost(type: string, member: TelegramMember | null): boolean
   if (member.status === 'restricted') return member.can_send_messages !== false
   return ['creator', 'administrator', 'member'].includes(member.status)
 }
+
+export interface TelegramChat { id: string; title: string; type: string }
+
+type ChatUpdate = {
+  my_chat_member?: { chat?: { id?: number; type?: string; title?: string }; new_chat_member?: { status?: string } }
+  message?: { chat?: { id?: number }; migrate_to_chat_id?: number }
+}
+
+/**
+ * The channels and groups a bot has been added to, newest first, read from
+ * Telegram's getUpdates. Telegram tells a bot about each one (`my_chat_member`),
+ * so nobody has to type a channel's name or find a private channel's -100 id.
+ * Only those are read; the messages in the same answer are ignored.
+ */
+export function addedChats(updates: unknown): TelegramChat[] {
+  const chats = new Map<string, TelegramChat>()
+  for (const update of Array.isArray(updates) ? updates as ChatUpdate[] : []) {
+    // A group that became a supergroup has a new id; the old one is dead.
+    if (update?.message?.migrate_to_chat_id && update.message.chat?.id) chats.delete(String(update.message.chat.id))
+    const chat = update?.my_chat_member?.chat
+    if (!chat?.id || !chat.type || chat.type === 'private') continue
+    const id = String(chat.id)
+    chats.delete(id)
+    const status = update.my_chat_member?.new_chat_member?.status
+    if (!status || status === 'left' || status === 'kicked') continue
+    chats.set(id, { id, title: chat.title || id, type: chat.type })
+  }
+  return Array.from(chats.values()).reverse()
+}

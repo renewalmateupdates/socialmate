@@ -5,7 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { normalizeTelegramChat } from '@/lib/telegram-chat'
-import { checkChat, TELEGRAM_TIMEOUT_MS } from '@/lib/telegram-chat-check'
+import { checkChat, findChats, TELEGRAM_TIMEOUT_MS } from '@/lib/telegram-chat-check'
 import { getSignedInUser } from '@/lib/mfa'
 
 export async function POST(request: NextRequest) {
@@ -68,6 +68,10 @@ export async function POST(request: NextRequest) {
   // off to add the bot to a channel. Nothing is saved.
   if (body.check === 'token') {
     return NextResponse.json({ ok: true, username: username ?? null, name: first_name ?? null })
+  }
+  // Step 2 to 3: which channels has the bot been added to? Nothing is saved.
+  if (body.check === 'chats') {
+    return NextResponse.json({ ok: true, chats: await findChats(botToken, id) })
   }
   const account_name = username || first_name || 'Telegram Bot'
   const platform_user_id = String(id)

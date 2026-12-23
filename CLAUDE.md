@@ -1034,12 +1034,13 @@ costs money, later or Claude's judgment.
 standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
 
 *Next to build, in order:*
-1. **People who press Connect and never finish.** 52 of 99 signups in the 30 days to
-   Dec 21 connected nothing. 19 left at setup's first screen, mostly by pressing Skip,
-   which PR 1000 sent to connecting instead (since Dec 19, 10 of 11 get past it; before,
-   60 of 88). 13 pressed Connect and stopped: 6 Telegram, 4 TikTok, 2 Discord, 1
-   Bluesky. 7 never confirmed their email. Read `connect_failed` reasons from Dec 22 on
-   (`came_back` is new) before building.
+1. **People who press Connect and never finish.** Reworked Dec 23: two of the "stopped"
+   were connected and wrongly told they were over their limit (fixed Dec 22). Since the
+   night of Dec 18, TikTok is 9 of 10, Discord 0 of 1, and nobody had tried Telegram.
+   Telegram now finds the channel itself and survives a reload. Next, read Telegram's
+   `connect_failed` by `step` (`closed` is new) and `connect_clicked` with `step: 1`
+   (opened BotFather). If people still stop at step 1, the answer is one shared
+   SocialMate bot, so nobody makes their own; that is a bigger change.
 2. **People who connect with nothing to post.** Of 35 ChatGPT signups in those 30 days,
    the seven whose first-hour post still stands brought their own video, text or
    sentence; none was setup's stock starter. Of the 25 who scheduled nothing, 12 never
@@ -1063,7 +1064,7 @@ standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
 - `last_sign_in_at` and `last_active` don't move when someone returns on a saved
   session. Read `usage_events` before saying a person hasn't been back.
 
-*Not proven with a real run yet:* one Gemini video answer in the AI Video Editor
+*Not proven with a real run yet:* Telegram finding a channel with a real bot (Dec 23), one Gemini video answer in the AI Video Editor
 (#925), browser push on a real browser (#877), a TikTok pack purchase (#854), one
 Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/google`
 (#979), and the 320 px Video Studio header on a real phone.

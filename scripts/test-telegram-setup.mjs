@@ -21,7 +21,7 @@ const { outputText } = ts.transpileModule(read('lib/telegram-setup.ts'), {
 })
 const mod = { exports: {} }
 new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
-const { looksLikeBotToken, extractBotToken, addToChannelLink, addToGroupLink, failCode } = mod.exports
+const { looksLikeBotToken, extractBotToken, addToChannelLink, addToGroupLink, failCode, saveTelegramDraft, readTelegramDraft, clearTelegramDraft, TELEGRAM_DRAFT_MAX_AGE_MS } = mod.exports
 
 const TOKEN = '123456789:AAFakeTokenForTestsOnly_abcdefghij12'
 
@@ -66,4 +66,42 @@ test('the modal records each refusal with its code and step', () => {
   assert.match(modal, /track\('connect_failed', \{ platform: 'telegram', reason: code, step: atStep \}\)/)
   assert.match(modal, /check: 'token'/)
   assert.match(modal, /addToChannelLink\(/)
+})
+
+const memory = () => {
+  const m = new Map()
+  return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) }
+}
+
+test('the form keeps its place across a reload, for that person and workspace only', () => {
+  const s = memory(), store = () => s, now = 1_000_000
+  saveTelegramDraft({ userId: 'a', workspaceId: null, step: 2, botToken: TOKEN, botName: 'my_bot' }, store, now)
+  assert.equal(readTelegramDraft('a', null, store, now + 60_000).step, 2)
+  assert.equal(readTelegramDraft('a', null, store, now + 60_000).botToken, TOKEN)
+  assert.equal(readTelegramDraft('b', null, store, now), null, 'someone else in the same tab')
+  assert.equal(readTelegramDraft('a', 'ws', store, now), null, 'another workspace')
+  assert.equal(readTelegramDraft(null, null, store, now), null)
+  assert.equal(readTelegramDraft('a', null, store, now + TELEGRAM_DRAFT_MAX_AGE_MS + 1), null, 'expired')
+  clearTelegramDraft(store)
+  assert.equal(readTelegramDraft('a', null, store, now), null)
+})
+
+test('a damaged or refused store never breaks the form', () => {
+  const s = memory(), store = () => s
+  s.setItem('sm_telegram_setup', '{oops')
+  assert.equal(readTelegramDraft('a', null, store), null)
+  saveTelegramDraft({ userId: 'a', workspaceId: null, step: 2, botToken: 'half', botName: null }, store)
+  assert.equal(readTelegramDraft('a', null, store).step, 1, 'step 2 needs a checked token')
+  const refused = () => { throw new Error('refused') }
+  saveTelegramDraft({ userId: 'a', workspaceId: null, step: 1, botToken: '', botName: null }, refused)
+  assert.equal(readTelegramDraft('a', null, refused), null)
+})
+
+test('the token stays in this tab, and both pages reopen the form', () => {
+  const lib = read('lib/telegram-setup.ts'), modal = read('components/TelegramConnectModal.tsx')
+  assert.doesNotMatch(lib + modal, /localStorage/)
+  assert.match(modal, /useEffect\(\(\) => \(\) => clearTelegramDraft\(\), \[\]\)/)
+  assert.match(read('app/onboarding/OnboardingClient.tsx'), /readTelegramDraft\(authUser\.id, null\)\) setInlineModal\('telegram'\)/)
+  assert.match(read('app/accounts/page.tsx'), /readTelegramDraft\(user\.id, scopeId\)\) setShowTelegramModal\(true\)/)
+  assert.match(modal, /reason: 'closed', step/)
 })

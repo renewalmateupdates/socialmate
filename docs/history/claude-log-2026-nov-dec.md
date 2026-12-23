@@ -6,6 +6,28 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 23, 2026: Telegram finds the channel itself
+
+Read every path of the people who pressed Connect and stopped since Nov 22. Two of the
+TikTok ones were connected: TikTok's double hit had told them they were over their
+plan's limit (fixed Dec 22). Telegram on a computer was the worst, 2 of 6, all before
+the guided form of Dec 18, which nobody had tried yet.
+
+- The form asks Telegram where the bot was added (`getUpdates`, `my_chat_member`) and
+  shows the channel by name. No offset and no `allowed_updates` are sent, so nothing in
+  the bot changes. A bot with a webhook gets the typed field, as before.
+- The form's place is kept in sessionStorage for 30 minutes, per person and workspace,
+  and removed when it closes. It holds the bot token, so never localStorage.
+- Setup no longer links to BotFather above the Connect button: that sent people away
+  before they had seen what to do there.
+- `connect_failed` with `reason: 'closed'` and the step; `connect_clicked` with
+  `step: 1` when BotFather is opened.
+
+Walked on a production build at 320, 375, 390 and 1280 px with a made-up account and
+Telegram's answers faked. Not yet run with a real bot. **`next dev` shows a stuck
+spinner behind setup's connect forms** (Strict Mode runs the effect twice); the
+production build does not, so check `next start` before chasing it.
+
 ## December 22, 2026: the feedback button had no free corner in Video Studio (PR 1007)
 
 Measured at six phone and tablet sizes and on a laptop, for every control something else
