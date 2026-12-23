@@ -7,8 +7,8 @@ import ClipsPageClient from './ClipsPageClient'
 import { getSignedInUser } from '@/lib/mfa'
 
 export const metadata: Metadata = {
-  title: 'Clips Studio — Schedule Twitch & YouTube Clips',
-  description: 'Browse your Twitch clips or YouTube videos and turn any of them into a scheduled post. No extra tabs, no copy-pasting. Free on all SocialMate plans (posting to X needs Pro).',
+  title: 'Clips Studio: Make Clips From a Stream, Schedule Twitch and YouTube Posts',
+  description: 'Open a stream or long video, get its best moments as vertical clips with captions, and post them. Or schedule a post about a Twitch clip or YouTube video. Free on every plan (posting to X needs Pro).',
   openGraph: {
     title: 'SocialMate Clips Studio — Schedule Twitch & YouTube Content',
     description: 'Browse your Twitch clips or YouTube videos and schedule a post about any of them to Bluesky, Discord, Telegram, Mastodon, LinkedIn or X.',

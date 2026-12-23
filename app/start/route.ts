@@ -15,13 +15,19 @@ export const dynamic = 'force-dynamic'
  * the same two paths, and Compose attaches the image the tool kept in this
  * browser. After a signup it waits there until the person opens Compose.
  *
+ * /start?from=clip is the clip maker's "Post" (lib/clips/handoff.ts): the clip
+ * waits in this browser and Video Studio takes it, after signing up and
+ * connecting TikTok if need be.
+ *
  * The public pages skip the auth round trip (see proxy.ts), so this one
  * small route does it, only when someone clicks.
  */
 export async function GET(request: NextRequest) {
   const param = request.nextUrl.searchParams.get('from')
   const from = param === 'tool' || param === 'tool-image' ? param : null
-  const compose = from ? `/compose?from=${from}` : '/compose'
+  const clip = param === 'clip'
+  const next = clip ? '/tiktok/studio?from=clip' : from ? `/compose?from=${from}` : '/compose'
+  const note = clip ? 'clip' : from
 
   let signedIn = false
   try {
@@ -39,8 +45,8 @@ export async function GET(request: NextRequest) {
   }
 
   const target = signedIn
-    ? compose
-    : `/signup?redirect=${encodeURIComponent(compose)}${from ? `&from=${from}` : ''}`
+    ? next
+    : `/signup?redirect=${encodeURIComponent(next)}${note ? `&from=${note}` : ''}`
   const res = NextResponse.redirect(new URL(target, request.url))
   res.headers.set('Cache-Control', 'no-store')
   res.headers.set('X-Robots-Tag', 'noindex')

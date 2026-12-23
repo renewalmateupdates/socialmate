@@ -7,6 +7,7 @@
 // mediabunny (MPL-2.0) reads and writes the files. It is loaded only when
 // someone makes a video, never with the page.
 import type { Source } from './scene'
+import { canReadSound, soundBetween } from './sound'
 import { addSamples, placeVoices, soften, talking, totalSeconds, type Segment, type VoiceTrack } from './mix'
 
 type Mb = typeof import('mediabunny')
@@ -69,7 +70,7 @@ export async function canRender(width = 1080, height = 1920): Promise<boolean> {
   }
 }
 
-/** The whole file's sound, for a browser that can play AAC but not decode it piece by piece. */
+/** The whole file's sound, for a kind neither way in lib/video/sound.ts reads. */
 async function decodeWhole(file: Blob): Promise<AudioBuffer | null> {
   if (file.size > 300 * 1024 * 1024) return null
   const ctx = new AudioContext()
@@ -117,7 +118,7 @@ export async function renderVideo(job: RenderJob): Promise<Blob> {
     // ── Sound ──
     const voices = job.voices ?? []
     const track = job.volume > 0 ? await input.getPrimaryAudioTrack() : null
-    const byPiece = track ? await track.canDecode() : false
+    const byPiece = track ? await canReadSound(track) : false
     const whole = track && !byPiece ? await decodeWhole(job.file) : null
     if (track && !byPiece && !whole) throw new Error('This browser can’t read that video’s sound. Try Chrome or Edge.')
     const withSound = !!track || voices.length > 0
@@ -171,7 +172,6 @@ export async function renderVideo(job: RenderJob): Promise<Blob> {
       const placed = placeVoices(job.segments, voices)
       const spans: Segment[] = placed.map(p => ({ start: p.at, end: p.at + (p.channels[0].length / p.sampleRate) }))
       const duck = job.duck ?? 1
-      const sink = track && byPiece ? new mb.AudioBufferSink(track) : null
       for (let from = 0; from < samples; from += piece) {
         stopped()
         const n = Math.min(piece, samples - from)
@@ -193,8 +193,8 @@ export async function renderVideo(job: RenderJob): Promise<Blob> {
             if (whole) {
               const i0 = Math.floor(a * whole.sampleRate), i1 = Math.ceil(b * whole.sampleRate)
               add(channelsOf(whole).map(c => c.subarray(i0, i1)), i0 / whole.sampleRate, whole.sampleRate)
-            } else if (sink) {
-              for await (const got of sink.buffers(a, b)) add(channelsOf(got.buffer), got.timestamp, got.buffer.sampleRate)
+            } else if (track) {
+              for await (const got of soundBetween(mb, track, a, b)) add(channelsOf(got.buffer), got.timestamp, got.buffer.sampleRate)
             }
           }
           before += len
