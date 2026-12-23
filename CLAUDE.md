@@ -1045,7 +1045,9 @@ standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
    the seven whose first-hour post still stands brought their own video, text or
    sentence; none was setup's stock starter. Of the 25 who scheduled nothing, 12 never
    connected, 4 added a video and left, and 9 connected with a draft at most, usually
-   our untouched starter. Setup could ask what they want to say before showing words of ours.
+   our untouched starter. Since Dec 23 setup asks what they want to say and their line is
+   the post, word for word; "Skip to connecting" reaches that question too. Read
+   `starter_saved` by `source` (own, starter, starter_edited) and whether own posts go up.
    Count those three groups apart: a fix that works on the 9 looks like a failure on 25.
 
 *To read:*
@@ -1057,8 +1059,9 @@ standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
   what covered the first video, the trim strip, Next, Schedule and Post), and `connect_returned` results. Count scheduled posts too,
   from the funnel events: a scheduled post that later failed or was deleted is missing
   from a count by status (that turned 10 of 35 into 7).
-- The status light on `/admin` turns red if the daily signup check misses a run
-  (`lib/job-heartbeat.ts`). Add a job to `WATCHED_JOBS` when it is silent on success.
+- A missed daily signup check turns the light on `/admin` red and, since Dec 23, emails
+  the admin from `/api/cron/job-watch` (Vercel's scheduler, 13:30 UTC, not Inngest). Add a
+  job to `WATCHED_JOBS` when it is silent on success, and keep the watch 3 hours after it.
 - About Dec 26: Discord `connect_succeeded` against `connect_clicked`, and
   `empty_connect_card_clicked` against first connections (#999).
 - `last_sign_in_at` and `last_active` don't move when someone returns on a saved

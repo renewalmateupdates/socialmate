@@ -6,21 +6,11 @@ import { STARTER_PATHS, buildDraft, isStarterLink, type StarterPath } from '@/li
 
 export type StarterBuild = { draft: string; path: StarterPath; text: string }
 
-// One component, three places. Onboarding puts the result in its editable draft
-// box; the Accounts post-connect card sends it to the composer; Compose shows it
+// One component, two places. The Accounts post-connect card sends it to the composer; Compose shows it
 // above an empty box for someone who has never made a post. Keeping the
 // frame logic and the form in one place is the point: two copies of "the first
 // post helper" is how this codebase has drifted before.
 const TONES = {
-  onboarding: {
-    wrap: 'mb-5 rounded-2xl border border-gray-200 dark:border-gray-700 p-4',
-    label: 'text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide',
-    hint: 'text-xs text-gray-400 dark:text-gray-500',
-    chipOn: 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white',
-    chipOff: 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-400',
-    input: 'border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-black',
-    button: 'bg-black text-white hover:opacity-80',
-  },
   card: {
     wrap: 'mt-3',
     label: 'text-xs font-bold text-emerald-800 dark:text-emerald-300',
@@ -48,7 +38,7 @@ export default function StarterDraftBuilder({
   heading = 'Want it to say something specific?',
   onBuild,
 }: {
-  where: 'onboarding' | 'accounts' | 'compose'
+  where: 'accounts' | 'compose'
   tone: keyof typeof TONES
   buttonLabel: string
   heading?: string

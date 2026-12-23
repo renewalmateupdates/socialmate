@@ -88,10 +88,13 @@ export function readSetupDone(): boolean {
  * 2026 nine who had connected TikTok stopped on them. /accounts has sent
  * TikTok straight to the Studio since October for the same reason. A post carried
  * over from a free tool still goes through the last step, which opens it.
+ *
+ * "Skip to connecting" skips to connecting, not past the first post: those people
+ * were never asked for one (until Dec 23, 2026).
  */
-export function nextAfterConnect(platform: string, quickMode: boolean, hasToolDraft: boolean): 'studio' | 4 | 5 {
+export function nextAfterConnect(platform: string, hasToolDraft: boolean): 'studio' | 4 {
   if (platform === 'tiktok' && !hasToolDraft) return 'studio'
-  return quickMode ? 5 : 4
+  return 4
 }
 
 /** The saved place, when it belongs to this person and is under a day old. */

@@ -20,7 +20,7 @@ const mod = { exports: {} }
 new Function('module', 'exports', 'require', ts.transpileModule(read('lib/job-heartbeat.ts'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText)(mod, mod.exports, require)
-const { WATCHED_JOBS, isLate, lateJobs, recordJobRan } = mod.exports
+const { WATCHED_JOBS, isLate, lateJobs, lateJobsEmail, recordJobRan } = mod.exports
 
 const job = { id: 'j', label: 'J', everyHours: 24, firstRun: '2026-12-23T10:15:00Z' }
 const at = iso => Date.parse(iso)
@@ -64,4 +64,28 @@ test('every watched job writes its heartbeat, and the admin shows a late one', (
   assert.match(read('app/api/admin/signals/route.ts'), /lateJobs: late/)
   assert.match(read('components/admin/AdminShell.tsx'), /late > 0 \? \{ tone: 'bad'/)
   assert.match(read('app/admin/AdminHubClient.tsx'), /signals\?\.lateJobs \?\? \[\]/)
+})
+
+test('a missed run is emailed, and a normal day is not', () => {
+  assert.equal(lateJobsEmail([], 'https://x.test'), null)
+  const one = lateJobsEmail([{ label: 'Daily signup check', lastRan: '2026-12-22T10:15:03Z' }], 'https://x.test')
+  assert.equal(one.subject, 'Daily signup check did not run')
+  assert.match(one.html, /last ran Tue, 22 Dec 2026 10:15:03 GMT/)
+  assert.match(lateJobsEmail([{ label: 'A', lastRan: null }, { label: 'B', lastRan: null }], '').subject, /^2 daily jobs/)
+})
+
+test('the watch runs outside Inngest, late enough to see the same day missed', () => {
+  const route = read('app/api/cron/job-watch/route.ts')
+  assert.doesNotMatch(route, /from '@\/lib\/inngest/)
+  assert.ok(route.indexOf('status: 401') < route.indexOf('await lateJobs('), 'refuses strangers first')
+  const cron = JSON.parse(read('vercel.json')).crons.find(c => c.path === '/api/cron/job-watch')
+  const [minute, hour] = cron.schedule.split(' ').map(Number)
+  // Yesterday's run was the last one: by the time the watch runs, today's is late.
+  const watch = new Date(Date.UTC(2026, 11, 26, hour, minute)).getTime()
+  for (const j of WATCHED_JOBS) {
+    const due = new Date(j.firstRun)
+    const yesterday = new Date(Date.UTC(2026, 11, 25, due.getUTCHours(), due.getUTCMinutes(), 40)).toISOString()
+    assert.equal(isLate(j, yesterday, watch), true, `${j.id} missed today`)
+    assert.equal(isLate(j, new Date(Date.parse(yesterday) + 86_400_000).toISOString(), watch), false, `${j.id} ran today`)
+  }
 })
