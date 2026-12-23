@@ -1018,7 +1018,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 22, 2026).** Everything through PR 1004 is merged. Joshua's
+**Pick up here (updated Dec 22, 2026).** Everything through PR 1005 is merged. Joshua's
 standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
 
 *Next to build, in order:*
@@ -1028,13 +1028,20 @@ standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
    60 of 88). 13 pressed Connect and stopped: 6 Telegram, 4 TikTok, 2 Discord, 1
    Bluesky. 7 never confirmed their email. Read `connect_failed` reasons from Dec 22 on
    (`came_back` is new) before building.
+2. **People who connect with nothing to post.** Of 35 ChatGPT signups in those 30 days,
+   the seven whose first-hour post still stands brought their own video, text or
+   sentence; none was setup's stock starter. Of the 25 who scheduled nothing, 12 never
+   connected, 4 added a video and left, and 9 connected with a draft at most, usually
+   our untouched starter. Setup could ask what they want to say before showing words of ours.
 
 *To read:*
 - About Dec 29, did the Dec 22 leak fixes work? Before: of 20 outside signups who
   connected in 10 days, 13 scheduled or published nothing (9 TikTok, stopped on
   setup's last screens; 4 Telegram, from before the Dec 17 and 18 connect form that
   requires a channel). Read `tiktok_studio_opened` with `via: onboarding` against
-  `connect_succeeded`, and `connect_returned` results. Count scheduled posts too.
+  `connect_succeeded`, and `connect_returned` results. Count scheduled posts too,
+  from the funnel events: a scheduled post that later failed or was deleted is missing
+  from a count by status (that turned 10 of 35 into 7).
 - The status light on `/admin` turns red if the daily signup check misses a run
   (`lib/job-heartbeat.ts`). Add a job to `WATCHED_JOBS` when it is silent on success.
 - About Dec 26: Discord `connect_succeeded` against `connect_clicked`, and
