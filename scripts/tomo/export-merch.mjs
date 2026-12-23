@@ -30,14 +30,19 @@ ${bottom ? `<text x="500" y="${top ? 975 : 955}" text-anchor="middle" font-famil
 </svg>`
 }
 
-// Sticker sheet: 8 expressions in a grid with white die-cut outlines.
-function sheet() {
+// The eight moods, two across and four down: a sheet (white die-cut outlines)
+// and the Meet Tomo poster, which has the title above them. Printify adds the
+// poster's pink background (#FFE1EC).
+function moods({ w, h, top = 0, title }) {
   const list = ['happy', 'wink', 'excited', 'love', 'sleepy', 'thinking', 'smug', 'celebrating']
+  const size = Math.min(w / 2, (h - top) / 4) * 0.98
+  const gapX = (w - 2 * size) / 3, gapY = (h - top - 4 * size) / 5
   const cells = list.map((e, i) => {
-    const x = (i % 4) * 250, y = Math.floor(i / 4) * 250
-    return `<svg x="${x}" y="${y + 250}" width="250" height="250" viewBox="0 0 512 512">${inner(tomoSvg({ expression: e, gear: 'none', sticker: true, idPrefix: `sh${i}-` }))}</svg>`
+    const x = gapX + (i % 2) * (size + gapX), y = top + gapY + Math.floor(i / 2) * (size + gapY)
+    return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 512 512">${inner(tomoSvg({ expression: e, gear: 'none', sticker: true, idPrefix: `sh${i}-` }))}</svg>`
   }).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">${cells}</svg>`
+  const text = title ? `<text x="${w / 2}" y="${top * 0.82}" text-anchor="middle" font-family="${FONT}" font-size="${top * 0.6}" font-weight="900" fill="#2B1A10">${esc(title)}</text>` : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${text}${cells}</svg>`
 }
 
 // Wide desk scene for desk mats and posters (3:2).
@@ -45,7 +50,7 @@ function desk(expression, gear, line, dark) {
   const ink = dark ? '#FFF4E3' : '#2B1A10'
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
 <svg x="150" y="40" width="1200" height="800" viewBox="0 0 768 512">${inner(tomoSvg({ expression, gear, prop: 'desk', onDark: dark, idPrefix: 'dk-' }))}</svg>
-${line ? `<text x="750" y="950" text-anchor="middle" font-family="${FONT}" font-size="${line.length > 24 ? 74 : 90}" font-weight="900" fill="${ink}">${esc(line)}</text>` : ''}
+${line ? `<text x="750" y="910" text-anchor="middle" font-family="${FONT}" font-size="${line.length > 24 ? 74 : 90}" font-weight="900" fill="${ink}">${esc(line)}</text>` : ''}
 </svg>`
 }
 
@@ -67,7 +72,8 @@ let n = 0
 for (const [name, d] of Object.entries(DESIGNS)) {
   for (const dark of [true, false]) { await write(square(d, dark), `${name}-on-${dark ? 'dark' : 'light'}.png`, 4500); n++ }
 }
-await write(sheet(), 'sticker-sheet.png', 4500); n++
+await write(moods({ w: 1000, h: 1418 }), 'sticker-sheet.png', 3500); n++
+await write(moods({ w: 1000, h: 1500, top: 200, title: 'Meet Tomo' }), 'meet-tomo-poster.png', 3600); n++
 for (const [name, e, g, line] of [['desk-mat', 'idle', 'headset', ''], ['desk-gg', 'celebrating', 'headset', 'GG, see you next stream'], ['desk-sleepy', 'sleepy', 'neck', 'Stream ended. The queue didn’t.']]) {
   for (const dark of [true, false]) { await write(desk(e, g, line, dark), `${name}-on-${dark ? 'dark' : 'light'}.png`, 6000); n++ }
 }
