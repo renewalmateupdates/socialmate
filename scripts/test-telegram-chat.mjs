@@ -26,7 +26,7 @@ const { outputText } = ts.transpileModule(read('lib/telegram-chat.ts'), {
 })
 const mod = { exports: {} }
 new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
-const { normalizeTelegramChat, botCanPost } = mod.exports
+const { normalizeTelegramChat, botCanPost, addedChats } = mod.exports
 
 test('what people type becomes a chat_id Telegram takes', () => {
   for (const typed of ['@mychannel', 'mychannel', ' https://t.me/mychannel ', 't.me/mychannel/', 'telegram.me/s/mychannel']) {
@@ -90,4 +90,29 @@ test('the connect form asks for the channel and links BotFather, on the computer
   assert.doesNotMatch(form, /\(optional\)/)
   assert.match(form, /href="https:\/\/t\.me\/BotFather"/)
   assert.match(form, /href="https:\/\/web\.telegram\.org\/k\/#@BotFather"/)
+})
+
+const added = (id, type, title, status = 'administrator') => ({ my_chat_member: { chat: { id, type, title }, new_chat_member: { status } } })
+
+test('the channels a bot was added to come from Telegram, newest first', () => {
+  assert.deepEqual(addedChats([
+    added(-1001, 'channel', 'First'),
+    { message: { chat: { id: 5, type: 'private' }, text: 'hi' } },
+    added(7, 'private', undefined, 'member'),
+    added(-1002, 'supergroup', 'Second', 'member'),
+  ]), [{ id: '-1002', title: 'Second', type: 'supergroup' }, { id: '-1001', title: 'First', type: 'channel' }])
+  assert.deepEqual(addedChats([added(-1001, 'channel', 'A'), added(-1001, 'channel', 'A', 'left')]), [], 'removed again')
+  assert.deepEqual(addedChats([added(-1001, 'channel', 'A', 'kicked'), added(-1001, 'channel', 'A')]).length, 1, 'added back')
+  assert.deepEqual(addedChats([added(-9, 'group', 'Old'), { message: { chat: { id: -9 }, migrate_to_chat_id: -1009 } }, added(-1009, 'supergroup', 'New')]).map(c => c.id), ['-1009'])
+  for (const junk of [undefined, null, {}, [null], [{}], [{ my_chat_member: {} }]]) assert.deepEqual(addedChats(junk), [])
+  assert.equal(normalizeTelegramChat(addedChats([added(-1001234567890, 'channel', 'P')])[0].id), '-1001234567890', 'the connect route takes the id as is')
+})
+
+test('looking for channels changes nothing in the bot, and nothing is saved', () => {
+  const lib = read('lib/telegram-chat-check.ts')
+  assert.match(lib, /\/getUpdates`/, 'no offset (marks as read) and no allowed_updates (changes the bot)')
+  assert.doesNotMatch(lib, /deleteWebhook/)
+  const route = read('app/api/accounts/telegram/connect/route.ts')
+  const look = route.indexOf("body.check === 'chats'")
+  assert.ok(look > 0 && look < route.indexOf('checkReconnect(') && look < route.indexOf('.insert('))
 })

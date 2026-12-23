@@ -20,6 +20,7 @@ import { Building2, CheckCircle2, Plug, Rocket, Smartphone, Unlock, Zap } from '
 import { YOUTUBE_DISCONNECT_NOTE } from '@/lib/youtube'
 import { connectErrorMessage } from '@/lib/connect-errors'
 import { noteConnectLeft, takeConnectLeft } from '@/lib/connect-left'
+import { readTelegramDraft } from '@/lib/telegram-setup'
 import { clearSetupReturnCookie, readSetupReturnCookie } from '@/lib/setup-state'
 import { X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
@@ -252,6 +253,7 @@ function AccountsInner() {
   const [showDiscordModal, setShowDiscordModal] = useState(false)
   const [showBlueskyModal, setShowBlueskyModal] = useState(false)
   const [showTelegramModal, setShowTelegramModal] = useState(false)
+  const [userId, setUserId] = useState<string | null>(null)
   const [showMastodonModal, setShowMastodonModal] = useState(false)
   const [twitterQuota, setTwitterQuota] = useState<{ used: number; limit: number; plan: string; boosterBalance?: number } | null>(null)
   // Only used to show platforms still waiting on their own review (Meta for
@@ -484,6 +486,9 @@ function AccountsInner() {
       const { data: { user } } = await supabase.auth.getUser()
       if (cancelled) return
       if (!user) { router.push('/login'); return }
+      setUserId(user.id)
+      // The phone reloaded this page while they were in Telegram.
+      if (readTelegramDraft(user.id, scopeId)) setShowTelegramModal(true)
       let q = supabase
         .from('connected_accounts')
         .select('*')
@@ -1211,6 +1216,7 @@ function AccountsInner() {
       {showTelegramModal && (
         <TelegramConnectModal
           onSuccess={handleTelegramSuccess}
+          userId={userId}
           onClose={() => setShowTelegramModal(false)}
           workspaceId={activeWorkspace && !activeWorkspace.is_personal ? activeWorkspace.id : null}
         />

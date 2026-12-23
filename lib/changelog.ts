@@ -17,6 +17,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 23, 2026',
+    version: 'Telegram finds your channel',
+    changes: [
+      { type: 'Improved', text: 'Connecting Telegram now finds your channel or group for you. Add your bot to it and SocialMate shows it by name, private channels included, so there is no address or ID to look up.' },
+      { type: 'Fixed',    text: 'Connecting Telegram on a phone keeps its place if the page reloads while you are in the Telegram app.' },
+    ],
+  },
+  {
     date: 'December 22, 2026',
     version: 'Straight from connecting to posting',
     changes: [

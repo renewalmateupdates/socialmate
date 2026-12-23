@@ -1,31 +1,51 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X as CloseIcon, Check } from 'lucide-react'
 import PlatformIcon from '@/components/landing/PlatformIcon'
 import { track } from '@/lib/analytics'
 import {
   looksLikeBotToken, extractBotToken, addToChannelLink, addToGroupLink, failCode,
+  saveTelegramDraft, readTelegramDraft, clearTelegramDraft,
   type TelegramFailCode,
 } from '@/lib/telegram-setup'
+import type { TelegramChat } from '@/lib/telegram-chat'
 
 interface TelegramConnectModalProps {
   onSuccess: (username: string, channelSaved: boolean) => void
   onClose: () => void
   workspaceId?: string | null
+  /** Whose form this is. Without it, the place isn't kept across a reload. */
+  userId?: string | null
 }
 
 type Step = 1 | 2 | 3
 
 // Three steps with a check after each, so a wrong token is caught before the
 // person goes off to add the bot to a channel (lib/telegram-setup.ts says why).
-export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }: TelegramConnectModalProps) {
-  const [step, setStep] = useState<Step>(1)
-  const [botToken, setBotToken] = useState('')
-  const [botName, setBotName] = useState<string | null>(null)
+export default function TelegramConnectModal({ onSuccess, onClose, workspaceId, userId }: TelegramConnectModalProps) {
+  const [draft] = useState(() => readTelegramDraft(userId, workspaceId ?? null))
+  const [step, setStep] = useState<Step>(draft?.step ?? 1)
+  const [botToken, setBotToken] = useState(draft?.botToken ?? '')
+  const [botName, setBotName] = useState<string | null>(draft?.botName ?? null)
+  // Channels Telegram says the bot was added to; empty means type it instead.
+  const [found, setFound] = useState<TelegramChat[]>([])
+  const [typing, setTyping] = useState(false)
   const [chat, setChat] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Kept while they are away in Telegram; gone once the form closes for any
+  // reason short of the browser dropping the page.
+  useEffect(() => {
+    if (userId) saveTelegramDraft({ userId, workspaceId: workspaceId ?? null, step: step === 1 ? 1 : 2, botToken, botName })
+  }, [userId, workspaceId, step, botToken, botName])
+  useEffect(() => () => clearTelegramDraft(), [])
+
+  function close() {
+    track('connect_failed', { platform: 'telegram', reason: 'closed', step })
+    onClose()
+  }
 
   function fail(code: TelegramFailCode, message: string, atStep: Step) {
     setError(message)
@@ -58,10 +78,34 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
     }
   }
 
+  // The bot was added: ask Telegram where, so nobody types a channel's address.
+  async function findChannel() {
+    setError(null)
+    setLoading(true)
+    let chats: TelegramChat[] = []
+    try {
+      const res = await fetch('/api/accounts/telegram/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ botToken: botToken.trim(), workspaceId: workspaceId ?? null, check: 'chats' }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && Array.isArray(data.chats)) chats = data.chats
+    } catch {
+      // Typing the channel still works, and connect() reports a real outage.
+    } finally {
+      setLoading(false)
+    }
+    setFound(chats)
+    setTyping(chats.length === 0)
+    setChat(chats.length === 1 ? chats[0].id : '')
+    setStep(3)
+  }
+
   async function connect() {
     setError(null)
     const target = chat.trim()
-    if (!target) return fail('empty_chat', 'Type the channel or group your bot posts to, like @yourchannel.', 3)
+    if (!target) return fail('empty_chat', typing ? 'Type the channel or group your bot posts to, like @yourchannel.' : 'Pick where your posts should go.', 3)
     setLoading(true)
     try {
       const res = await fetch('/api/accounts/telegram/connect', {
@@ -87,7 +131,7 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
   const input = 'w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-sky-500 transition-colors'
   const primary = 'flex-1 min-h-[44px] py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors'
   const secondary = 'flex-1 min-h-[44px] py-2.5 rounded-lg border border-gray-600 text-gray-400 text-sm hover:border-gray-500 hover:text-white transition-colors'
-  const linkButton = 'flex items-center justify-center min-h-[44px] px-3 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-sm font-medium hover:bg-sky-500/25 transition-colors'
+  const linkButton = 'flex items-center justify-center text-center min-h-[44px] px-3 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-sm font-medium hover:bg-sky-500/25 transition-colors'
   const handle = botName ? `@${botName.replace(/^@/, '')}` : 'your bot'
 
   return (
@@ -105,7 +149,7 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
               <p className="text-gray-400 text-xs">Step {step} of 3, about two minutes</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-3 -m-3 text-gray-500 hover:text-white transition-colors">
+          <button onClick={close} aria-label="Close" className="p-3 -m-3 text-gray-500 hover:text-white transition-colors">
             <CloseIcon size={20} strokeWidth={2} />
           </button>
         </div>
@@ -125,9 +169,9 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className={linkButton}>Open in Telegram</a>
+              <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className={linkButton} onClick={() => track('connect_clicked', { platform: 'telegram', step: 1, target: 'botfather' })}>Open in Telegram</a>
               {/* Desktop visitors gave up here most: Telegram is often not open on the computer. */}
-              <a href="https://web.telegram.org/k/#@BotFather" target="_blank" rel="noopener noreferrer" className={linkButton}>Telegram Web</a>
+              <a href="https://web.telegram.org/k/#@BotFather" target="_blank" rel="noopener noreferrer" className={linkButton} onClick={() => track('connect_clicked', { platform: 'telegram', step: 1, target: 'botfather' })}>Telegram Web</a>
             </div>
             <div>
               <label htmlFor="tg-token" className="block text-sm text-gray-300 mb-1.5">Bot token</label>
@@ -168,21 +212,44 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
 
         {step === 3 && (
           <div className="space-y-4">
-            <div>
-              <h3 className="text-white text-sm font-semibold">3. Which channel should posts go to?</h3>
-              <p className="text-gray-400 text-xs mt-1">We check that {handle} can post there before saving anything.</p>
-            </div>
-            <div>
-              <label htmlFor="tg-chat" className="block text-sm text-gray-300 mb-1.5">Channel or group</label>
-              <input
-                id="tg-chat" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                placeholder="@yourchannel"
-                value={chat} onChange={e => setChat(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && connect()}
-                className={input}
-              />
-              <p className="text-xs text-gray-500 mt-1.5">A public channel's @name, or a private one's ID (starts with -100).</p>
-            </div>
+            <h3 className="text-white text-sm font-semibold">3. {found.length === 1 && !typing ? 'Is this the right place?' : 'Where should posts go?'}</h3>
+            {found.length > 0 && !typing ? (
+              <>
+                <div role="radiogroup" aria-label="Channel or group" className="space-y-2">
+                  {found.map(c => (
+                    <button
+                      key={c.id} type="button" role="radio" aria-checked={chat === c.id} onClick={() => setChat(c.id)}
+                      className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-lg border text-left text-sm transition-colors ${chat === c.id ? 'border-sky-500 bg-sky-500/15 text-white' : 'border-gray-600 text-gray-300 hover:border-gray-500'}`}
+                    >
+                      <span className="flex-1 min-w-0 truncate font-medium">{c.title}</span>
+                      <span className="text-xs text-gray-400">{c.type === 'channel' ? 'Channel' : 'Group'}</span>
+                      {chat === c.id && <Check size={16} strokeWidth={2.5} className="text-sky-400" />}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={() => { setTyping(true); setChat(''); setError(null) }} className="min-h-[44px] text-xs text-sky-300 hover:underline">Not listed? Type it instead</button>
+              </>
+            ) : (
+              <>
+                {found.length === 0 && (
+                  <p className="text-gray-400 text-xs">
+                    We couldn&apos;t see {handle} in a channel or group yet. If you just added it, look again. Otherwise type where it posts.
+                  </p>
+                )}
+                <div>
+                  <label htmlFor="tg-chat" className="block text-sm text-gray-300 mb-1.5">Channel or group</label>
+                  <input
+                    id="tg-chat" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                    placeholder="@yourchannel"
+                    value={chat} onChange={e => setChat(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && connect()}
+                    className={input}
+                  />
+                  <p className="text-xs text-gray-500 mt-1.5">A public channel&apos;s @name, or a private one&apos;s ID (starts with -100).</p>
+                </div>
+                <button type="button" onClick={findChannel} disabled={loading} className={`${linkButton} w-full disabled:opacity-50`}>Look again</button>
+              </>
+            )}
           </div>
         )}
 
@@ -192,12 +259,12 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId }
 
         <div className="flex gap-3 pt-1">
           {step === 1 ? (
-            <button onClick={onClose} className={secondary}>Cancel</button>
+            <button onClick={close} className={secondary}>Cancel</button>
           ) : (
             <button onClick={() => { setError(null); setStep((step - 1) as Step) }} className={secondary}>Back</button>
           )}
           {step === 1 && <button onClick={checkToken} disabled={loading} className={primary}>{loading ? 'Checking...' : 'Check token'}</button>}
-          {step === 2 && <button onClick={() => { setError(null); setStep(3) }} className={primary}>I added it</button>}
+          {step === 2 && <button onClick={findChannel} disabled={loading} className={primary}>{loading ? 'Looking...' : 'I added it'}</button>}
           {step === 3 && <button onClick={connect} disabled={loading} className={primary}>{loading ? 'Checking...' : 'Connect'}</button>}
         </div>
       </div>

@@ -3,7 +3,7 @@
  * Shared by the connect form and the Destinations page, so a channel the bot
  * can't post to is refused where it is typed, not at the post's time.
  */
-import { botCanPost } from '@/lib/telegram-chat'
+import { addedChats, botCanPost, type TelegramChat } from '@/lib/telegram-chat'
 
 // Telegram answers in well under a second; a person is waiting on this.
 export const TELEGRAM_TIMEOUT_MS = 8000
@@ -31,3 +31,27 @@ export async function checkChat(botToken: string, chatId: string, botId: number)
   }
 }
 
+/**
+ * Where this bot can post right now, found by asking Telegram. No offset is
+ * sent, so nothing is marked as read, and no allowed_updates, so the bot's own
+ * settings stay as they are. A bot that uses a webhook answers with an error
+ * here; the person types the channel instead.
+ */
+export async function findChats(botToken: string, botId: number): Promise<TelegramChat[]> {
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates`, { signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS) })
+    const data = await res.json()
+    if (!data.ok) {
+      console.warn('[telegram connect] getUpdates refused:', data.error_code, data.description)
+      return []
+    }
+    const checked = await Promise.all(addedChats(data.result).slice(0, 5).map(async chat => {
+      const answer = await checkChat(botToken, chat.id, botId)
+      return 'error' in answer ? null : { ...chat, title: answer.title || chat.title }
+    }))
+    return checked.filter((chat): chat is TelegramChat => chat !== null)
+  } catch (err) {
+    console.warn('[telegram connect] getUpdates failed:', err instanceof Error ? err.message : err)
+    return []
+  }
+}

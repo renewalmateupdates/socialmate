@@ -20,6 +20,7 @@ import {
   parseSetupSnapshot, readSetupDone, readStoredSetup, setSetupReturnCookie, writeStoredSetup,
 } from '@/lib/setup-state'
 import { noteConnectLeft, takeConnectLeft } from '@/lib/connect-left'
+import { readTelegramDraft } from '@/lib/telegram-setup'
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import {
   CalendarDays, Check, FileText, Globe, Lightbulb, Link2,
@@ -85,7 +86,7 @@ const LIVE_PLATFORMS: {
   { id: 'mastodon', label: 'Mastodon',    desc: 'Federated network — engaged, ad-free community',
     connect: 'modal',  needs: 'your instance address',         badge: null },
   { id: 'telegram', label: 'Telegram',    desc: 'Broadcast to your Telegram channel or group',
-    connect: 'modal',  needs: 'a bot token from @BotFather',   badge: null },
+    connect: 'modal',  needs: 'a free Telegram bot. The next screen walks you through making one, about two minutes',   badge: null },
   { id: 'discord',  label: 'Discord',     desc: 'Post announcements to your server channels',
     connect: 'invite', needs: 'a server you administer',       badge: null },
 ]
@@ -117,7 +118,6 @@ function connectHint(p: { id: string; label: string; connect: ConnectKind }): st
 // live, and that page is four levels into Bluesky's settings.
 const NEEDS_LINKS: Record<string, { href: string; label: string }> = {
   bluesky:  { href: 'https://bsky.app/settings/app-passwords', label: 'Create one on Bluesky' },
-  telegram: { href: 'https://t.me/BotFather',                  label: 'Open @BotFather' },
 }
 
 const CHAR_LIMITS: Record<string, number> = {
@@ -468,6 +468,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
         setStep(saved.step === 3 && !saved.platform ? 2 : saved.step)
         resumed = saved.step > 1
         if (leftFor && saved.step === 3 && saved.platform === leftFor && !saved.connected) cameBack(leftFor)
+        // The phone reloaded setup while they were in Telegram.
+        if (saved.step === 3 && saved.platform === 'telegram' && !saved.connected && readTelegramDraft(authUser.id, null)) setInlineModal('telegram')
       }
 
       // Read once. Left in the address, a reload would replay them.
@@ -1548,6 +1550,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       {inlineModal === 'telegram' && (
         <TelegramConnectModal
           onSuccess={() => onInlineConnected('telegram')}
+          userId={user?.id ?? null}
           onClose={() => setInlineModal(null)}
         />
       )}
