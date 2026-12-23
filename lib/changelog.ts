@@ -24,6 +24,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       { type: 'Fixed',    text: 'Connecting TikTok no longer says you reached your plan\'s account limit when it had just worked. TikTok sometimes opens the last step twice, and the second time was read as a second account.' },
       { type: 'Improved', text: 'If you come back from a platform\'s sign-in page without finishing, SocialMate now says so and lets you try again.' },
       { type: 'Fixed',    text: 'Your first post during setup can no longer be scheduled past the length its platform takes, where it could only fail.' },
+      { type: 'Fixed',    text: 'Nothing covers the place to add your first video after you connect TikTok. A guide to the menu used to open on top of it.' },
+      { type: 'Fixed',    text: 'On a laptop, Video Studio now shows your whole video with its trim bar right under it, instead of starting halfway down the page.' },
+      { type: 'Fixed',    text: 'The menu keeps its place on small laptop screens. The stats and theme boxes used to push it off the screen.' },
     ],
   },
   {

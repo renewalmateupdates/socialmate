@@ -1,7 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { CalendarDays, LayoutGrid, PenLine, Plus, SlidersHorizontal, X as CloseIcon } from 'lucide-react'
 import { useI18n } from '@/contexts/I18nContext'
+import { guideWaitsOn } from '@/lib/sidebar-guide'
 
 export const GUIDE_SEEN_KEY   = 'sm_sidebar_guide_seen'
 export const GUIDE_OPEN_EVENT = 'sm-open-sidebar-guide'
@@ -11,15 +13,24 @@ export const CUSTOMIZE_EVENT  = 'sm-open-sidebar-customizer'
  * A short welcome to the sidebar, shown once per browser and reopenable from
  * "More tools". It exists because the sidebar now starts short, and someone
  * who knew the long one would otherwise wonder where their tools went.
+ *
+ * It never opens by itself where someone is connecting an account or making a
+ * post. A new person's first screen with a sidebar is one of those: setup sends
+ * them from TikTok's consent screen to Video Studio, where this covered the
+ * place to add their video (Dec 22, 2026).
  */
 export default function SidebarGuide() {
   const { t } = useI18n()
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem(GUIDE_SEEN_KEY)) setOpen(true)
+      if (!guideWaitsOn(pathname) && !localStorage.getItem(GUIDE_SEEN_KEY)) setOpen(true)
     } catch { /* private mode: skip the guide rather than show it every visit */ }
+  }, [pathname])
+
+  useEffect(() => {
     const show = () => setOpen(true)
     window.addEventListener(GUIDE_OPEN_EVENT, show)
     return () => window.removeEventListener(GUIDE_OPEN_EVENT, show)

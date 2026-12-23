@@ -2251,8 +2251,11 @@ export default function TikTokStudioClient({ initialConnected }: {
               </div>
             )}
 
-            {/* Canvas / upload zone */}
-            <div className="flex-1 flex items-center justify-center bg-black/50 p-4 md:p-6">
+            {/* Canvas / upload zone. With a video in, it is only as tall as the
+                video from md up: this column is as tall as the post form beside
+                it (about 1,700 px), and centering in that put a video 250 px
+                down on a laptop, with its trim bar off the screen (Dec 22, 2026). */}
+            <div className={`flex-1 flex items-center justify-center bg-black/50 p-4 md:p-6${videoUrl ? ' md:flex-none' : ''}`}>
               {!videoUrl ? (
                 plannerOpen ? (
                 <SlotPlanner

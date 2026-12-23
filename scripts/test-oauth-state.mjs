@@ -45,6 +45,9 @@ test("a repeat within the window is success; LinkedIn's 3 to 4 minute repeats ne
   assert.equal(isRepeatOfFreshConnect(ago(4 * 60_000), NOW, SLOW_REPEAT_WINDOW_MS), true)
   assert.equal(isRepeatOfFreshConnect(ago(11 * 60_000), NOW, SLOW_REPEAT_WINDOW_MS), false)
   assert.equal(isRepeatOfFreshConnect(new Date(NOW.getTime() + 5000).toISOString(), NOW), false, 'a write in the future')
+  // The other hit saving while this one looks: a hair ahead of `now` is still now.
+  assert.equal(isRepeatOfFreshConnect(new Date(NOW.getTime() + 1).toISOString(), NOW), true)
+  assert.equal(isRepeatOfFreshConnect(new Date(NOW.getTime() + 2000).toISOString(), NOW), true)
   assert.equal(isRepeatOfFreshConnect(null, NOW), false)
   assert.equal(isRepeatOfFreshConnect('not a date', NOW), false)
   assert.ok(SLOW_REPEAT_WINDOW_MS > REPEAT_WINDOW_MS)
