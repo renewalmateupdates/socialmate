@@ -329,6 +329,7 @@ const BASE_AUDIENCES: Audience[] = [
     answer: 'SocialMate opens a stream recording in your browser, finds its best moments by sound, and turns them into vertical clips with word by word captions, with no upload and no watermark. Post them to TikTok and YouTube Shorts, now or on a schedule. It also shows the most-viewed clips on any public Twitch channel and turns one into a scheduled post with the clip link, for X, Bluesky, Mastodon, Discord, Telegram and LinkedIn. Paid plans connect several accounts on each platform, so one queue can run several clip channels.',
     features: [
       { icon: 'sparkles', title: 'Finds the moments for you', body: 'Open a recording of any length. Each moment is listed with why it was picked, strongest first. Cam on top with the game below, blurred backdrop, full frame or a slow punch in, with captions, a title and your logo.' },
+      { icon: 'clock', title: 'Clips a live stream by itself', body: 'Catch live reads up to 10 Twitch chats while its tab is open, learns what is normal in each, and makes a clip on your Twitch account when one goes off.' },
       { icon: 'radio', title: 'Clips from any Twitch channel', body: 'Search a public Twitch channel and see its 20 most-viewed clips with thumbnails. The free plan includes 100 channel lookups a month, Pro 1,000.' },
       { icon: 'calendar', title: 'One click to a post', body: 'Pick a clip and Compose opens with its title and link filled in. Add your caption, choose platforms and a time.' },
       { icon: 'send', title: 'Clip videos to TikTok and Shorts', body: 'One upload goes to TikTok publicly and to YouTube as a Short, now or on a schedule. The free plan includes 20 scheduled TikTok videos a month. Record your own voice over a clip first if you like.' },
@@ -344,6 +345,7 @@ const BASE_AUDIENCES: Audience[] = [
       'SocialMate does not download other people\'s streams. The clip maker opens a recording you already have, and a Twitch clip post is a link.',
       'The clip maker finds moments by sound. A recording that is equally loud all the way through needs you to mark your own.',
       'Only post clips you have the right to share. Many streamers welcome clippers and some do not, and platforms take reposts down on copyright claims.',
+      'Catch live only works while its tab is open, and only for Twitch. Some channels don\'t allow clips.',
       'It does not post new clips on its own; you pick every one. Instagram Reels and Reddit are not available. A vertical clip of up to 3 minutes sent to YouTube becomes a Short. Posting to X needs the Pro plan.',
     ],
     faq: [
@@ -356,6 +358,7 @@ const BASE_AUDIENCES: Audience[] = [
       { href: '/for/streamers', label: 'SocialMate for streamers' },
       { href: '/for/tiktok-creators', label: 'TikTok scheduler' },
       { href: '/tools/clip-maker', label: 'Free clip maker' },
+      { href: '/vs/highlightz', label: 'SocialMate vs Highlightz' },
     ],
   },
   {

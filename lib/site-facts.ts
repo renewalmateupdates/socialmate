@@ -369,6 +369,7 @@ export const FEATURES: FeatureFacts[] = [
   { name: 'Smart Queue', what: 'Fills open slots with your drafts at suggested times', status: 'live', href: '/queue', minPlan: 'pro' },
   { name: 'Media library', what: 'Upload images and videos once and reuse them', status: 'live', href: '/media', minPlan: 'free' },
   { name: 'Clip maker', what: 'Open a stream, podcast or long video and get its best moments as vertical clips with word by word captions, made in the browser with no upload and no watermark; free without an account at /tools/clip-maker', status: 'live', href: '/clips', minPlan: 'free' },
+  { name: 'Catch live', what: 'Watch up to 10 Twitch chats from an open browser tab and make a Twitch clip, on your own account, the moment one goes off (up to 100 clips a day); or only mark the moments and add them to a recording afterwards', status: 'live', href: '/clips', minPlan: 'free' },
   { name: 'Clips', what: 'Browse your Twitch clips and YouTube videos and schedule a post about one', status: 'live', href: '/clips', minPlan: 'free' },
   // Team
   { name: 'Team seats and roles', what: 'Invite people as Admin, Editor, Viewer or Client', status: 'live', href: '/team', minPlan: 'free' },

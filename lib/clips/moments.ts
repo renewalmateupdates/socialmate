@@ -137,14 +137,14 @@ function averager(v: Float32Array) {
   }
 }
 
-interface Signals { raw: Float32Array; above: Float32Array; jump: Float32Array; hold: Float32Array; talk: Float32Array }
+interface Signals { base: Float32Array; raw: Float32Array; above: Float32Array; jump: Float32Array; hold: Float32Array; talk: Float32Array }
 
 function signals(sound: Sound): Signals {
   const { level, bursts } = sound, n = level.length
   const { base, spread } = normal(level)
   const lvl = averager(level), brs = averager(bursts)
   const usual = brs(0, n)
-  const s: Signals = { raw: new Float32Array(n), above: new Float32Array(n), jump: new Float32Array(n), hold: new Float32Array(n), talk: new Float32Array(n) }
+  const s: Signals = { base, raw: new Float32Array(n), above: new Float32Array(n), jump: new Float32Array(n), hold: new Float32Array(n), talk: new Float32Array(n) }
   const loud = new Float32Array(n)
   for (let i = 0; i < n; i++) {
     s.above[i] = clamp((lvl(i - 1, i + 2) - base[i]) / spread[i], 0, 6)
@@ -172,6 +172,24 @@ function quietest(level: Float32Array, from: number, to: number, near: number): 
     if (c < cost) { cost = c; best = i }
   }
   return best
+}
+
+/** Two seconds: what a clip keeps before its peak however silent it is. */
+const LEAD_HOPS = 8
+
+/**
+ * Silence at either end makes people swipe away, so a clip opens a quarter
+ * second before its first sound and closes half a second after its last. What
+ * it drops from the front it gains at the back, if there is sound there.
+ */
+function withoutDeadAir(level: Float32Array, base: Float32Array, a: number, b: number, p: number): [number, number] {
+  const dead = (i: number) => level[i] < -50 || level[i] < base[i] - 18
+  let from = a
+  while (from < p - LEAD_HOPS && dead(from)) from++
+  if (from > a) from = Math.max(a, from - 1)
+  let to = Math.min(level.length, b + (from - a))
+  while (to > p + LEAD_HOPS && dead(to - 1)) to--
+  return [from, Math.min(level.length, Math.max(to, Math.min(b, to + 2)))]
 }
 
 /**
@@ -203,6 +221,7 @@ export function findMoments(sound: Sound, { length = 30, count = 12 }: { length?
     if (b > n) { a = Math.max(0, a - (b - n)); b = n }
     a = a === 0 ? 0 : quietest(level, a - 6, a + 8, a)
     b = b >= n ? n : quietest(level, b - 4, b + 10, b)
+    ;[a, b] = withoutDeadAir(level, s.base, a, b, p)
     const start = a * HOP_S, end = Math.min(seconds, b * HOP_S)
     if (end - start < MIN_CLIP_S) continue
     const reasons: Reason[] = []

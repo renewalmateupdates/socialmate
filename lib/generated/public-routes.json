@@ -227,7 +227,7 @@
     },
     {
       "path": "/privacy",
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-23"
     },
     {
       "path": "/referral",
@@ -239,7 +239,7 @@
     },
     {
       "path": "/signup",
-      "lastModified": "2026-12-16"
+      "lastModified": "2026-12-23"
     },
     {
       "path": "/soma",
@@ -283,7 +283,7 @@
     },
     {
       "path": "/tools/clip-maker",
-      "lastModified": null
+      "lastModified": "2026-12-23"
     },
     {
       "path": "/tools/discord-timestamp",
@@ -404,6 +404,10 @@
     {
       "path": "/vs/gain-app",
       "lastModified": "2026-12-04"
+    },
+    {
+      "path": "/vs/highlightz",
+      "lastModified": null
     },
     {
       "path": "/vs/hootsuite",

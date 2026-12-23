@@ -35,6 +35,14 @@ export interface VsComparisonProps {
   closing: { title: string; body: string }
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** The badge's month comes from the day the facts were checked, never typed in. */
+function checkedMonth(checked: string): string {
+  const m = /([A-Z][a-z]{2})[a-z]* \d{1,2}, (\d{4})/.exec(checked)
+  const month = m && MONTHS.find(name => name.startsWith(m[1]))
+  return month ? `Checked ${month} ${m[2]}` : 'Comparison'
+}
+
 export default function VsComparison(p: VsComparisonProps) {
   const { t } = useI18n()
   const faqSchema = {
@@ -67,7 +75,7 @@ export default function VsComparison(p: VsComparisonProps) {
       <div className="max-w-5xl mx-auto px-6 py-12">
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-raised border border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated November 2026
+            {checkedMonth(p.checked)}
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">SocialMate vs {p.competitor}</h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">{p.intro}</p>

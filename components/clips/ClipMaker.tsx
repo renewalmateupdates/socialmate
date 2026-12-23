@@ -12,6 +12,7 @@ import { CAPTION_COLORS, CAPTION_STYLES, retext, toLines, type Line } from '@/li
 import { DEFAULT_LOOK, LAYOUTS, drawClip, readLook, type ClipLook, type ClipScene } from '@/lib/clips/look'
 import { Listener, SPEECH_MODELS, SPOKEN, type SpeechModel } from '@/lib/clips/listen'
 import { START_FROM_CLIP, saveHandoff } from '@/lib/clips/handoff'
+import { CAUGHT_KEY, LIVE_REASONS, marksInRecording, readCaught } from '@/lib/clips/live'
 import type { Pick } from '@/lib/clips/picks'
 import { RenderStopped } from '@/lib/video/render'
 import { download, finishVideo } from '@/lib/video/finish'
@@ -62,6 +63,8 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
 
   const [work, setWork] = useState<{ n: number; of: number; share: number; what: string } | null>(null)
   const [saved, setSaved] = useState('')
+  // Moments chat reacted to while this was being recorded (Catch live).
+  const [marks, setMarks] = useState<ReturnType<typeof marksInRecording>>([])
 
   const listener = useRef<Listener | null>(null)
   const stop = useRef<AbortController | null>(null)
@@ -85,7 +88,7 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
     try {
       const r = await openRecording(file)
       if (r.seconds < 3) throw new Error('That video is too short to clip.')
-      setRec(r); setSound(null); setOwn([]); setGone([]); setEdits({}); setThumbs({}); setActive(null); setSaved('')
+      setRec(r); setSound(null); setOwn([]); setGone([]); setEdits({}); setThumbs({}); setActive(null); setSaved(''); setMarks(chatMarks(file, r.seconds))
       track('clip_recording_opened', { where, minutes: Math.round(r.seconds / 60), mb: Math.round(file.size / 1e6), type: file.name.split('.').pop()?.slice(0, 5) ?? '' })
       if (isVertical(r.width, r.height)) setLook(l => (l.layout === 'split' ? { ...l, layout: 'fill' } : l))
       if (r.hasSound) void read(r)
@@ -153,6 +156,15 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
     const m = ownMoment(seekTo.current, length, rec.seconds)
     setOwn(o => (o.some(x => x.id === m.id) ? o : [m, ...o]))
     setActive(m.id)
+  }
+
+  function addMarks() {
+    if (!rec) return
+    const list = marks.map(m => ({ m, moment: ownMoment(m.at, length, rec.seconds) }))
+    setOwn(o => [...list.map(x => x.moment).filter((x, i, all) => all.findIndex(y => y.id === x.id) === i && !o.some(y => y.id === x.id)), ...o])
+    setEdits(all => ({ ...all, ...Object.fromEntries(list.map(x => [x.moment.id, { ...all[x.moment.id], why: x.m.caught.reasons.map(r => LIVE_REASONS[r]).join(', ') }])) }))
+    if (list[0]) setActive(list[0].moment.id)
+    setMarks([])
   }
 
   // ── Captions ──
@@ -311,6 +323,12 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
             <button type="button" onClick={() => readStop.current?.abort()} className="min-h-[44px] rounded-lg border border-edge px-3 text-xs font-semibold hover:border-edge-lit">Stop and use this much</button>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-raised"><div className="h-full rounded-full bg-amber transition-[width]" style={{ width: `${reading * 100}%` }} /></div>
+        </div>
+      )}
+      {marks.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-edge bg-panel px-3 py-1.5 text-sm">
+          <span>{marks[0].caught.name}&apos;s chat went off {marks.length} {marks.length === 1 ? 'time' : 'times'} while this was being recorded.</span>
+          <span className="flex gap-4"><button type="button" onClick={addMarks} className="min-h-[44px] font-bold text-amber">Add {marks.length === 1 ? 'it' : 'them'}</button><button type="button" onClick={() => setMarks([])} className="min-h-[44px] text-ink-muted hover:text-ink-high">No thanks</button></span>
         </div>
       )}
       {problem && <p role="alert" className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">{problem}</p>}
@@ -472,6 +490,16 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
       )}
     </div>
   )
+}
+
+/** Catch live's moments that fall inside this recording, from the channel with the most of them. */
+function chatMarks(file: File, seconds: number) {
+  try {
+    const all = marksInRecording(readCaught(localStorage.getItem(CAUGHT_KEY)), file.lastModified, seconds)
+    const count = (login: string) => all.filter(m => m.caught.login === login).length
+    const most = all.map(m => m.caught.login).sort((a, b) => count(b) - count(a))[0]
+    return all.filter(m => m.caught.login === most)
+  } catch { return [] }
 }
 
 /** One line of captions, saved when the person leaves the box. */

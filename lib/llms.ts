@@ -51,7 +51,7 @@ const COMPETITOR_NAMES: Record<string, string> = {
   'social-report': 'Social Report', feedhive: 'FeedHive', postpickr: 'PostPickr', 'tiktok-native': 'TikTok\'s own scheduler',
   notionhq: 'Notion', creatorstudio: 'Meta Creator Studio', 'discord-bots': 'Discord bots',
   'tiktok-scheduler': 'other TikTok schedulers', 'predis-ai': 'Predis.ai', 'repurpose-io': 'Repurpose.io',
-  'post-bridge': 'Post Bridge', authoredup: 'AuthoredUp', 'opus-clip': 'OpusClip', convertkit: 'Kit (ConvertKit)',
+  'post-bridge': 'Post Bridge', authoredup: 'AuthoredUp', 'opus-clip': 'OpusClip', highlightz: 'Highlightz', convertkit: 'Kit (ConvertKit)',
   beehiiv: 'beehiiv',
 }
 

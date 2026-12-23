@@ -22,6 +22,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       { type: 'New',      text: 'The new clip maker finds the best moments in a stream, podcast or long video and turns them into vertical clips. It is free, has no watermark, and works in your browser, so nothing is uploaded. Open Clips, or use it without an account at socialmate.studio/tools/clip-maker.' },
       { type: 'New',      text: 'Clips can have word by word captions, made on your own device for free. Fix any word, and choose the style, color, size and height.' },
+      { type: 'New',      text: 'Catch live clips a Twitch stream for you. Add up to 10 channels, keep the tab open, and when a chat goes off it makes a clip on your own Twitch account. You can also only mark the moments and add them to your recording afterwards.' },
       { type: 'New',      text: 'AI picks can rank your clips and write a title, a caption and hashtags for each. It uses one AI edit from the AI Video Editor add-on.' },
       { type: 'New',      text: 'Video Studio can now record your own voice over a video, on every plan, Free included. The video plays silently while you talk, its own sound dips under your voice, and you can save lines to use again. Recordings stay on your device.' },
       { type: 'New',      text: 'Video Studio can now put pictures on a video: a logo, a sticker, a screenshot. Drag them into place, resize them, and choose when they show. Free on every plan.' },

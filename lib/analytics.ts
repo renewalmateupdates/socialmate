@@ -107,7 +107,11 @@ export const FUNNEL_EVENTS = [
   'clip_captions_failed',  // { where, detail }
   'clip_saved',            // { where, count, layout, captions, title, images }
   'clip_to_post',          // { where, to: studio | compose } a finished clip was carried into the product
-  'clip_ai_picks',         // { ok, count?, reason? } the paid ranking, titles and captions
+  'clip_ai_picks',            // { ok, count?, reason? } the paid ranking, titles and captions
+  // Catch live: watching Twitch chats and clipping when one goes off.
+  'live_catch_started',
+  'live_clip_made',
+  'live_clip_failed',         // { reason }
   'tiktok_post_attempted',  // { mode: now | schedule | drafts }
   'tiktok_post_blocked',    // { reason: privacy | disclosure | branded_private | schedule, mode } Post pressed with a choice missing
   'tiktok_post_done',       // { mode, resent?, confirm_resent? } handed to TikTok, or scheduled; server: { mode: scheduled_fire, result: sent | in_drafts }
