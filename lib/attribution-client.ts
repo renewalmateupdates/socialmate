@@ -7,6 +7,7 @@ import {
   type Attribution,
   type AttributionKey,
 } from '@/lib/attribution'
+import { readConsent } from '@/lib/cookie-consent'
 
 // Browser half of lib/attribution.ts. Call only in the browser.
 
@@ -22,10 +23,7 @@ export function readBrowserAttribution(): Attribution {
 
 /** Record the source and landing page, once per browser, on whatever page loads first. */
 export function captureFirstTouch(): void {
-  try {
-    // The cookie banner's Decline is honoured here.
-    if (localStorage.getItem('cookie_consent') === 'declined') return
-  } catch { /* storage blocked: carry on, these are first-party cookies */ }
+  if (readConsent() === 'declined') return
   if (getCookie(ATTRIBUTION_DONE_COOKIE)) return
 
   const updates = firstTouchUpdates(readBrowserAttribution(), {

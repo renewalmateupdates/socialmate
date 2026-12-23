@@ -3,6 +3,7 @@ import Link from 'next/link'
 import PublicNav from '@/components/PublicNav'
 import PublicFooter from '@/components/PublicFooter'
 import { OG_IMAGES } from '@/lib/og-image'
+import CookieChoice from '@/components/CookieChoice'
 
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/privacy' },
@@ -310,9 +311,10 @@ export default function PrivacyPolicy() {
               <li><span className="font-semibold">Essential / Authentication Cookies:</span> Required for you to log in and use the Service. Cannot be disabled. These include session tokens managed by Supabase Auth.</li>
               <li><span className="font-semibold">Preference Cookies:</span> Remember your settings like dark/light mode.</li>
               <li><span className="font-semibold">Analytics Cookies (Vercel):</span> Privacy-friendly, cookieless analytics from Vercel. No personal identifiers, no cross-site tracking.</li>
-              <li><span className="font-semibold">Analytics Cookies (Google Analytics):</span> GA4 sets first-party cookies (such as <code>_ga</code>) to count visits and tell new visitors from returning ones. We don&apos;t use them for advertising. You can block them with your browser&apos;s settings or a tracker-blocking extension, and SocialMate keeps working.</li>
+              <li><span className="font-semibold">Analytics Cookies (Google Analytics):</span> GA4 sets first-party cookies (such as <code>_ga</code>) to count visits and tell new visitors from returning ones. We don&apos;t use them for advertising. Decline on the cookie banner stops it and removes them. In Europe it starts only if you press Accept. SocialMate works the same either way.</li>
             </ul>
             <p className="mt-3">We do <span className="font-semibold">not</span> use advertising cookies, Facebook Pixel or retargeting cookies, and we don&apos;t use analytics for advertising. Google Analytics is the only third-party analytics service we use.</p>
+            <CookieChoice />
           </section>
 
           {/* ── 15. Children's Privacy ── */}
