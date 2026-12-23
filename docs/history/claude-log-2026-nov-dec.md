@@ -2501,5 +2501,12 @@ Rules that follow:
 - **Ask the AI what is wrong with the output.** The first real AI picks answer said two clips
   opened on nine seconds of silence. They did: a cut placed at the quietest spot lands in dead
   air. Clips now skip silence at both ends (`withoutDeadAir` in `lib/clips/moments.ts`).
+- **A check that lists files with `git ls-files` can't see a page that isn't committed yet.**
+  `verify:content` passed on 1018 with the new `/vs/highlightz` page never read, and failed on
+  the next branch. The three checks that did this now read untracked files too.
+- **Before building on a connection, count its rows.** `clip_connections` had none, ever. The
+  table is unique on (user_id, platform) and the Twitch callback upserted on three columns, so
+  connecting a second Twitch account would have failed to save. The upsert audit passes when an
+  index matches the target; it can't see a tighter index on the same table.
 - **Don't promise for someone else.** "It isn't kept" was about Google as well as us. Say who
   receives it and what we do with our copy.

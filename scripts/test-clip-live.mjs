@@ -109,6 +109,41 @@ test('chat’s moments land in the right place of a recording', () => {
   assert.deepEqual(L.marksInRecording([c(600), c(4000), c(-50), c(3000)], end, 3600).map(m => m.at), [592, 2992])
 })
 
+/** Runs a route file with everything it imports replaced. */
+function route(rel, fakes) {
+  const m = { exports: {} }
+  new Function('module', 'exports', 'require', 'fetch', 'process', ts.transpileModule(read(rel), { compilerOptions: { module: 1, target: 9, esModuleInterop: true } }).outputText)(m, m.exports, n => fakes[n] ?? {}, fakes.fetch, { env: { NEXT_PUBLIC_APP_URL: 'https://x.test', TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 's' } })
+  return m.exports
+}
+
+test('connecting Twitch saves it, replaces an older account, and returns to Catch live', async () => {
+  const jar = new Map(), rows = [{ user_id: 'u1', platform: 'twitch', channel_id: '1' }]
+  const next = { NextResponse: { redirect: url => ({ url }) } }, cookie = { cookies: async () => ({ get: n => (jar.has(n) ? { value: jar.get(n) } : undefined), set: (n, v) => jar.set(n, v), delete: n => jar.delete(n), getAll: () => [] }) }
+  const go = async (from, answers) => {
+    const connect = route('app/api/clips/twitch/connect/route.ts', { 'next/server': next, 'next/headers': cookie, crypto: createRequire(import.meta.url)('node:crypto') })
+    const out = new URL((await connect.GET({ nextUrl: new URL(`https://x.test/c${from}`) })).url)
+    assert.match(out.searchParams.get('scope'), /clips:edit/, 'or Twitch refuses every clip')
+    const callback = route('app/api/clips/twitch/callback/route.ts', {
+      'next/server': next, 'next/headers': cookie, '@/lib/mfa': { getSignedInUser: async () => ({ data: { user: { id: 'u1' } } }) },
+      // The live table is unique on (user_id, platform); any other target there is a refused save.
+      '@supabase/ssr': { createServerClient: () => ({ from: () => ({ upsert: async (row, { onConflict }) => {
+        const keys = onConflict.split(','), i = rows.findIndex(r => keys.every(k => r[k] === row[k]))
+        if (i >= 0) { rows[i] = row; return { error: null } }
+        if (rows.some(r => r.user_id === row.user_id && r.platform === row.platform)) return { error: { code: '23505' } }
+        rows.push(row); return { error: null }
+      } }) }) },
+      fetch: async url => answers(String(url)),
+    })
+    return (await callback.GET({ url: `https://x.test/cb?code=c&state=${out.searchParams.get('state')}` })).url
+  }
+  const twitch = url => ({ ok: true, json: async () => (url.includes('token') ? { access_token: 'a', refresh_token: 'r', expires_in: 9 } : { data: [{ id: '2', login: 'new', display_name: 'New' }] }) })
+  assert.equal(await go('?from=live', twitch), 'https://x.test/clips?success=twitch_connected&tab=live')
+  assert.deepEqual(rows.map(r => [r.channel_id, r.channel_name]), [['2', 'New']])
+  assert.equal(await go('', twitch), 'https://x.test/clips?success=twitch_connected')
+  const quiet = console.error; console.error = () => {}
+  try { assert.equal(await go('', () => { throw new Error('no answer') }), 'https://x.test/clips?error=twitch_token_failed') } finally { console.error = quiet }
+})
+
 test('a clip is made through Twitch, as the person, within a daily limit', () => {
   const route = read('app/api/clips/twitch/capture/route.ts')
   assert.match(route, /getSignedInUser/)

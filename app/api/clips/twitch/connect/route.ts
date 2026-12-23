@@ -1,10 +1,11 @@
 export const dynamic = 'force-dynamic'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import crypto from 'crypto'
 
-export async function GET() {
-  const state = crypto.randomBytes(16).toString('hex')
+export async function GET(request: NextRequest) {
+  // Twitch hands the state back, so it can say which screen to return to.
+  const state = crypto.randomBytes(16).toString('hex') + (request.nextUrl.searchParams.get('from') === 'live' ? '.live' : '')
 
   const cookieStore = await cookies()
   cookieStore.set('twitch_oauth_state', state, {

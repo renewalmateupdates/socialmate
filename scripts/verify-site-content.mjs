@@ -105,7 +105,7 @@ function contentFiles() {
   // Only what ships: files git tracks. Private, git-excluded files never deploy.
   let tracked = null
   try {
-    const out = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
     tracked = new Set(out.split(/\r?\n/))
   } catch { /* not a checkout */ }
   return files.map(f => posix(relative(root, f))).filter(f => !tracked || tracked.has(f) || !existsSync(join(root, '.git')))

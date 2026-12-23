@@ -30,8 +30,7 @@ export type TwitchAccount = { channelId: string; call: (path: string, init?: Req
 
 /** Null when Twitch isn't connected. `call` answers 401 when the person has to connect again. */
 export async function twitchAccount(supabase: SupabaseClient, userId: string): Promise<TwitchAccount | null> {
-  // The newest one: the table allows a row per channel, so someone who connected
-  // two Twitch accounts has two.
+  // One Twitch account per person: connecting another replaces it.
   const { data, error } = await supabase
     .from('clip_connections')
     .select('channel_id, access_token, refresh_token')
