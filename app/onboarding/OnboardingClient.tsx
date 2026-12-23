@@ -10,8 +10,7 @@ import Link from 'next/link'
 import { setScheduledTime } from '@/lib/post-schedule'
 import dynamic from 'next/dynamic'
 import { track } from '@/lib/analytics'
-import { starterDraft, starterDraftCount, buildDraft, starterVariantCount, type StarterPath } from '@/lib/starter-post'
-import StarterDraftBuilder from '@/components/StarterDraftBuilder'
+import { starterDraft, starterDraftCount, starterSource, isStarterDraft, FIRST_POST_IDEAS } from '@/lib/starter-post'
 import { clearToolDraft, readToolDraft, TOOL_LABELS, type ToolId } from '@/lib/tool-draft'
 import { markActivated } from '@/lib/activation'
 import { connectErrorMessage } from '@/lib/connect-errors'
@@ -198,7 +197,6 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   useEffect(() => { if (!resumingRef.current) track('onboarding_step', { step }) }, [step])
   // Declared in FUNNEL_EVENTS since the funnel shipped but never fired anywhere,
   // so the top of onboarding had no denominator.
-  const [showBuilder, setShowBuilder] = useState(false)
   useEffect(() => { if (!resumingRef.current) track('onboarding_started') }, [])
 
   // PR 1000: the first screen lost 23 of 145 starters (Oct 20 to Dec 19, 2026)
@@ -239,8 +237,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   }, [])
   // TikTok's next step is a video, so setup saves and hands over to Video Studio.
   const [toStudio, setToStudio] = useState(false)
-  const goOnFrom = (platform: string, quick: boolean) => {
-    const next = nextAfterConnect(platform, quick, readToolDraft() !== null)
+  const goOnFrom = (platform: string) => {
+    const next = nextAfterConnect(platform, readToolDraft() !== null)
     if (next === 'studio') setToStudio(true)
     // Step 5 is what saves setup, whichever screen comes after it.
     setStep(next === 'studio' ? 5 : next)
@@ -253,9 +251,11 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   const [selectedPlatform, setSelectedPlatform] = useState('')
   const [starterPost, setStarterPost] = useState('')
   const [draftIndex, setDraftIndex] = useState(0)
-  // Set once the person has used the one-sentence helper, so "Another idea"
-  // re-frames their own sentence instead of swapping it for a generic starter.
-  const [builtFrom, setBuiltFrom] = useState<{ path: StarterPath; text: string } | null>(null)
+  // Which kind of post they are thinking of. It only changes the example shown
+  // in the empty box; nothing is written for them.
+  const [ideaIndex, setIdeaIndex] = useState(0)
+  // Pressed Schedule with nothing in the box.
+  const [needsWords, setNeedsWords] = useState(false)
   // The last draft the app wrote into the box, so the save can tell whether
   // the person edited it (starter_saved). Never sent anywhere itself.
   const lastGenerated = useRef('')
@@ -317,8 +317,10 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     return () => { stale = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, user, selectedPlatform, needsDraftCheck])
-  // Arriving at step 4 should show a finished draft, not a form. Runs on the
-  // step change only, so clearing the box by hand is not undone mid-edit.
+  // Step 4 asks what they want to say, and the box they answer in is the post,
+  // word for word. It used to open with a starter we wrote, and the sentence
+  // helper wrapped their line in our wording; in the 30 days to Dec 22, 2026 the
+  // people who posted had brought words or a video of their own.
   useEffect(() => {
     if (step === 4 && !starterPost.trim()) {
       // Someone who wrote a post in a free tool and pressed "Schedule this post"
@@ -329,11 +331,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
         setStarterPost(fromTool.text)
         setToolDraftFrom(fromTool.tool)
         track('tool_draft_used', { tool: fromTool.tool, where: 'onboarding' })
-        return
       }
-      const draft = starterDraft(onboardingGoal, draftIndex)
-      lastGenerated.current = draft
-      setStarterPost(draft)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
@@ -424,7 +422,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
         setConnectionDetected(saved.connected)
         setQuickMode(saved.quickMode)
         if (saved.post) {
-          lastGenerated.current = saved.post
+          // Only ours if it is one of our starters; their own words stay theirs.
+          lastGenerated.current = isStarterDraft(saved.post) ? saved.post : ''
           setStarterPost(saved.post)
           const fromTool = readToolDraft()
           if (fromTool && fromTool.text === saved.post) setToolDraftFrom(fromTool.tool)
@@ -451,7 +450,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
         void markActivated(authUser.id)
         setSelectedPlatform(returnedWith)
         setConnectionDetected(true)
-        goOnFrom(returnedWith, saved?.quickMode === true)
+        goOnFrom(returnedWith)
         resumed = true
       } else if (returnedError) {
         const [prefix, ...reason] = returnedError.split('_')
@@ -524,7 +523,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
           setConnectionDetected(true)
           setCheckingConnection(false)
           if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null }
-          setTimeout(() => goOnFrom(selectedPlatform, quickMode), 1500)
+          setTimeout(() => goOnFrom(selectedPlatform), 1500)
           return true
         }
       } catch {}
@@ -719,7 +718,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       } else {
         if (toolDraftFrom) clearToolDraft()
         track('starter_saved', {
-          built: Boolean(builtFrom),
+          source: starterSource(content, lastGenerated.current, Boolean(toolDraftFrom)),
           from_tool: Boolean(toolDraftFrom),
           edited: content !== lastGenerated.current.trim(),
           kind: schedule ? 'scheduled' : 'draft',
@@ -807,7 +806,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     void markActivated(user?.id)
     setInlineModal(null)
     setConnectionDetected(true)
-    setTimeout(() => goOnFrom(platform, quickMode), 1200)
+    setTimeout(() => goOnFrom(platform), 1200)
   }
   const charLimit = CHAR_LIMITS[selectedPlatform] ?? 300
   // Past this the platform refuses the post. Setup saves its first post without
@@ -1228,6 +1227,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
             const draftOnly = !needsDraftCheck ? null
               : draftCheck?.platform === selectedPlatform ? draftCheck.why : undefined
             const canScheduleText = connectionDetected && !tiktokOnly && draftOnly === null
+            // Theirs once they type: a starter button would write over it.
+            const ownWords = starterPost.trim() !== '' && !isStarterDraft(starterPost)
             // Someone who connected only TikTok used to be handed a text post
             // here that could only become a draft, then sent to Compose to open
             // it, where nothing they had connected could take it. Most people
@@ -1253,32 +1254,15 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
             <div className="bg-surface border border-theme rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black/[0.03] dark:shadow-black/30 animate-step-in">
               <div className="text-center mb-6">
                 <Tomo name="laptop-excited" size={96} className="mx-auto mb-3" />
-                <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">Your first post is ready</h2>
+                <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">{toolDraftFrom ? 'Your first post is ready' : 'What do you want to say?'}</h2>
                 <p className="text-gray-400 dark:text-gray-500 text-sm">
                   {toolDraftFrom
                     ? `This is the post you wrote in our free ${TOOL_LABELS[toolDraftFrom]}. Change anything you like${canScheduleText ? ', then pick when it goes out' : ''}.`
-                    : `We wrote a starter you can post as it is or change.${canScheduleText ? ' Pick when it goes out.' : ''}`}
+                    : `One line is enough. ${canScheduleText ? 'It goes out' : "It's saved"} exactly as you type it.`}
                 </p>
               </div>
 
-              {!showBuilder ? (
-                <button type="button" onClick={() => setShowBuilder(true)}
-                  className="w-full text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 mb-3 min-h-[44px]">
-                  Rather write it from one sentence of your own? →
-                </button>
-              ) : <StarterDraftBuilder
-                where="onboarding"
-                tone="onboarding"
-                buttonLabel="Write it"
-                onBuild={({ draft, path, text }) => {
-                  lastGenerated.current = draft
-                  setStarterPost(draft)
-                  setBuiltFrom({ path, text })
-                  setDraftIndex(0)
-                }}
-              />}
-
-              <div className="border border-gray-200 dark:border-gray-700 rounded-2xl p-4 mb-5">
+              <div className="border border-gray-200 dark:border-gray-700 rounded-2xl p-4 mb-3">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-gray-400 dark:text-gray-500">Your first post</span>
                   <span className={`text-xs font-semibold ${starterPost.length > charLimit ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'}`}>
@@ -1288,11 +1272,39 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 <textarea
                   ref={starterRef}
                   value={starterPost}
-                  onChange={e => setStarterPost(e.target.value)}
-                  rows={5}
-                  className="w-full text-sm text-gray-800 dark:text-gray-200 bg-transparent resize-none outline-none leading-relaxed"
+                  onChange={e => {
+                    if (!e.target.value.trim()) lastGenerated.current = ''
+                    setStarterPost(e.target.value)
+                    setNeedsWords(false)
+                  }}
+                  rows={3}
+                  aria-label="Your first post"
+                  aria-invalid={needsWords}
+                  placeholder={FIRST_POST_IDEAS[ideaIndex].example}
+                  className="w-full text-base sm:text-sm placeholder-gray-400 dark:placeholder-gray-500 text-gray-800 dark:text-gray-200 bg-transparent resize-none outline-none leading-relaxed"
                 />
               </div>
+
+              {/* Under the box, so it doesn't jump when typing hides these. */}
+              {!starterPost.trim() && (
+                <div className="grid grid-cols-3 gap-2 mb-5" role="group" aria-label="Ideas for your first post">
+                  {FIRST_POST_IDEAS.map((idea, i) => (
+                    <button key={idea.label} type="button" aria-pressed={i === ideaIndex}
+                      onClick={() => { setIdeaIndex(i); starterRef.current?.focus() }}
+                      className={`px-1 min-h-[44px] rounded-xl border text-xs font-semibold transition-colors ${i === ideaIndex
+                        ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
+                        : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-400'}`}>
+                      {idea.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {needsWords && (
+                <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400 mb-4">
+                  Type a line first, or press &quot;Write one for me&quot;.
+                </p>
+              )}
 
               {canScheduleText && tooLong && (
                 <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400 mb-4">
@@ -1334,27 +1346,27 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 </p>
               )}
 
-              <div className="flex gap-3 mb-3">
-                <button
-                  onClick={() => {
-                    if (builtFrom) {
-                      const next = (draftIndex + 1) % starterVariantCount()
+              <div className="flex flex-col-reverse min-[360px]:flex-row gap-3 mb-3">
+                {!ownWords && !toolDraftFrom && (
+                  <button
+                    onClick={() => {
+                      const next = starterPost.trim() ? (draftIndex + 1) % starterDraftCount(onboardingGoal) : draftIndex
                       setDraftIndex(next)
-                      lastGenerated.current = buildDraft(builtFrom.path, builtFrom.text, next)
+                      lastGenerated.current = starterDraft(onboardingGoal, next)
                       setStarterPost(lastGenerated.current)
-                      return
-                    }
-                    const next = (draftIndex + 1) % starterDraftCount(onboardingGoal)
-                    setDraftIndex(next)
-                    lastGenerated.current = starterDraft(onboardingGoal, next)
-                    setStarterPost(lastGenerated.current)
+                      setNeedsWords(false)
+                    }}
+                    className="px-4 sm:px-6 py-3 border border-gray-200 dark:border-gray-700 text-sm font-semibold rounded-2xl hover:border-gray-400 transition-all">
+                    {starterPost.trim() ? 'Another idea' : 'Write one for me'}
+                  </button>
+                )}
+                {/* Never greyed out for an empty box: a press says what is missing. */}
+                <button onClick={() => {
+                    if (!starterPost.trim()) { setNeedsWords(true); starterRef.current?.focus(); starterRef.current?.scrollIntoView({ block: 'center' }); return }
+                    setStep(5)
                   }}
-                  className="px-6 py-3 border border-gray-200 dark:border-gray-700 text-sm font-semibold rounded-2xl hover:border-gray-400 transition-all">
-                  Another idea
-                </button>
-                <button onClick={() => setStep(5)}
-                  disabled={!starterPost.trim() || (canScheduleText && tooLong)}
-                  className="flex-1 py-3 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150 disabled:opacity-40">
+                  disabled={canScheduleText && tooLong}
+                  className="min-[360px]:flex-1 py-3 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150 disabled:opacity-40">
                   {canScheduleText ? 'Schedule it →' : draftOnly === undefined ? 'Next →' : 'Save as draft →'}
                 </button>
               </div>

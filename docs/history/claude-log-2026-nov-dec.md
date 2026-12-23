@@ -6,6 +6,20 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 23, 2026: setup asks what they want to say, and a missed job emails
+
+Both came from Reddit comments that were right.
+
+- **Setup's first post is their own line.** Step 4 opened with a starter we wrote, and
+  the sentence helper behind a link wrapped their line in our wording. Now the question
+  and the post box are one thing, so nothing is added. The examples are placeholders,
+  "Write one for me" is the old starter, and it hides once they type so it can't write
+  over them. An empty press says what is missing. `nextAfterConnect` no longer sends
+  "Skip to connecting" people past the question. The helper stays on Accounts and Compose.
+- **`/api/cron/job-watch`** emails when a watched job is late, or when the heartbeats
+  can't be read. It runs on Vercel's scheduler so Inngest being down can't silence it. It
+  does not cover Vercel itself being down.
+
 ## December 23, 2026: Telegram finds the channel itself
 
 Read every path of the people who pressed Connect and stopped since Nov 22. Two of the

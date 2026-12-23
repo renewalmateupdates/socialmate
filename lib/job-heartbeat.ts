@@ -51,3 +51,17 @@ export async function lateJobs(db: SupabaseClient, now: number = Date.now()): Pr
   }))
   return rows.filter(r => r.late).map(({ label, lastRan }) => ({ label, lastRan }))
 }
+
+/**
+ * The email for a missed run, or null when every job is on time. Sent by
+ * /api/cron/job-watch, which Vercel starts: the jobs themselves run on Inngest,
+ * and a light on /admin only helps on a day someone opens it.
+ */
+export function lateJobsEmail(late: { label: string; lastRan: string | null }[], appUrl: string): { subject: string; html: string } | null {
+  if (late.length === 0) return null
+  const lines = late.map(j => `<li><strong>${j.label}</strong>: ${j.lastRan ? `last ran ${new Date(j.lastRan).toUTCString()}` : 'has never run'}</li>`).join('')
+  return {
+    subject: late.length === 1 ? `${late[0].label} did not run` : `${late.length} daily jobs did not run`,
+    html: `<p>A job that only emails when something is wrong has gone quiet, so no email from it does not mean all is well.</p><ul>${lines}</ul><p>Look at its runs in Inngest first, then at <a href="${appUrl}/admin">the admin page</a>. This repeats every day until it runs again.</p>`,
+  }
+}

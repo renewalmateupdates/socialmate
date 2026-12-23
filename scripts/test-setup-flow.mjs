@@ -170,12 +170,12 @@ test('setup saves its place and restores it before anything overwrites it', () =
 })
 
 test('a connected TikTok goes to Video Studio, everyone else to their first post', () => {
-  assert.equal(setup.nextAfterConnect('tiktok', false, false), 'studio')
-  assert.equal(setup.nextAfterConnect('tiktok', true, false), 'studio')
+  assert.equal(setup.nextAfterConnect('tiktok', false), 'studio')
   // A post written in a free tool is opened from the last step.
-  assert.equal(setup.nextAfterConnect('tiktok', false, true), 4)
-  assert.equal(setup.nextAfterConnect('linkedin', false, false), 4)
-  assert.equal(setup.nextAfterConnect('telegram', true, false), 5)
+  assert.equal(setup.nextAfterConnect('tiktok', true), 4)
+  // "Skip to connecting" still gets asked for a first post.
+  assert.equal(setup.nextAfterConnect('linkedin', false), 4)
+  assert.equal(setup.nextAfterConnect('telegram', false), 4)
 })
 
 test('setup is saved before it hands over to Video Studio, however the connect was noticed', () => {
@@ -195,7 +195,7 @@ test('coming back to a finished setup is not counted as starting it', () => {
 
 test('setup never schedules a first post the platform will refuse for its length', () => {
   assert.match(client, /const hardLimit = PLATFORM_TEXT_LIMITS\[selectedPlatform\] \?\? Infinity/)
-  assert.match(client, /disabled=\{!starterPost\.trim\(\) \|\| \(canScheduleText && tooLong\)\}/)
+  assert.match(client, /disabled=\{canScheduleText && tooLong\}/)
 })
 
 test('a "no" to the newsletter is never turned into a yes by setup', () => {
@@ -232,4 +232,30 @@ test('Skip on the welcome step goes to connecting, not to an empty dashboard', (
   assert.ok(stepOne > -1, 'the skip button checks for step 1')
   assert.ok(skip.indexOf('setStep(2)', stepOne) < skip.indexOf("router.push('/dashboard')"), 'step 1 goes to the platform step before any dashboard push')
   assert.match(skip, /Skip to connecting/)
+})
+
+test("setup's first post is the person's own words, with nothing added", () => {
+  assert.match(client, /What do you want to say\?/)
+  assert.doesNotMatch(client, /StarterDraftBuilder|buildDraft/, 'no form before the box, and no frame around their line')
+  const arrive = client.slice(client.indexOf('Step 4 asks what they want to say'), client.indexOf('The starter post is shown whole'))
+  assert.doesNotMatch(arrive, /starterDraft\(/, 'the box opens empty, not with our words')
+  assert.match(client, /const content = starterPost\.trim\(\)/)
+  // An empty box answers a press instead of a dead button, and typing hides the starter button.
+  assert.match(client, /setNeedsWords\(true\); starterRef\.current\?\.focus\(\)/)
+  assert.match(client, /!ownWords && !toolDraftFrom && \(/)
+})
+
+test('a saved first post says whose words it holds, never the words', () => {
+  const m = { exports: {} }
+  new Function('module', 'exports', 'require', ts.transpileModule(read('lib/starter-post.ts'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText)(m, m.exports, require)
+  const { starterSource, starterDraft, isStarterDraft } = m.exports
+  assert.equal(isStarterDraft(starterDraft('grow', 1)), true)
+  assert.equal(isStarterDraft('Eight new bowls on Friday'), false, 'their words survive a reload as theirs')
+  assert.match(client, /isStarterDraft\(saved\.post\) \? saved\.post : ''/)
+  assert.equal(starterSource('my line', '', false), 'own')
+  assert.equal(starterSource('ours ', 'ours', false), 'starter')
+  assert.equal(starterSource('ours, changed', 'ours', false), 'starter_edited')
+  assert.equal(starterSource('from a tool', 'from a tool', true), 'tool')
 })

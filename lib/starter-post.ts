@@ -132,3 +132,25 @@ export function isStarterLink(input: string): boolean {
 export function starterVariantCount(): number {
   return SENTENCE_FRAMES.update.length
 }
+
+/**
+ * Setup's first post. The examples only show in the empty box, so nobody faces
+ * a blank page; what the person types is the post, with nothing added.
+ */
+export const FIRST_POST_IDEAS: { label: string; example: string }[] = [
+  { label: 'An update', example: 'e.g. Finished my first stream overlay today. Took three tries.' },
+  { label: 'A promo',   example: 'e.g. My shop opens Friday with eight new bowls.' },
+  { label: 'A tip',     example: 'e.g. Lowering your mic gain fixes most of the crackle.' },
+]
+
+/** Is this exactly one of the starters above? Setup asks after a reload. */
+export function isStarterDraft(text: string): boolean {
+  return Object.values(DRAFTS).some(list => list.includes(text.trim()))
+}
+
+/** Whose words a saved first post holds. Compares text only; none is recorded. */
+export function starterSource(content: string, generated: string, fromTool: boolean): 'own' | 'starter' | 'starter_edited' | 'tool' {
+  if (fromTool) return 'tool'
+  if (!generated.trim()) return 'own'
+  return content.trim() === generated.trim() ? 'starter' : 'starter_edited'
+}

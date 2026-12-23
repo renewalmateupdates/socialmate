@@ -22,6 +22,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       { type: 'Improved', text: 'Connecting Telegram now finds your channel or group for you. Add your bot to it and SocialMate shows it by name, private channels included, so there is no address or ID to look up.' },
       { type: 'Fixed',    text: 'Connecting Telegram on a phone keeps its place if the page reloads while you are in the Telegram app.' },
+      { type: 'Improved', text: 'Setting up SocialMate now asks what you want to say, and what you type is your first post, word for word. If you are stuck, one press still writes one for you.' },
     ],
   },
   {
