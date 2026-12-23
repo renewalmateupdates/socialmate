@@ -1018,7 +1018,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 22, 2026).** Everything through PR 1005 is merged. Joshua's
+**Pick up here (updated Dec 22, 2026).** Everything through PR 1006 is merged. Joshua's
 standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
 
 *Next to build, in order:*
@@ -1039,7 +1039,8 @@ standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
   connected in 10 days, 13 scheduled or published nothing (9 TikTok, stopped on
   setup's last screens; 4 Telegram, from before the Dec 17 and 18 connect form that
   requires a channel). Read `tiktok_studio_opened` with `via: onboarding` against
-  `connect_succeeded`, and `connect_returned` results. Count scheduled posts too,
+  `connect_succeeded`, `tiktok_video_added` without a post after it (PR 1006 cleared the
+  guide and the laptop layout there), and `connect_returned` results. Count scheduled posts too,
   from the funnel events: a scheduled post that later failed or was deleted is missing
   from a count by status (that turned 10 of 35 into 7).
 - The status light on `/admin` turns red if the daily signup check misses a run

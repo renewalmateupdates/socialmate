@@ -759,9 +759,11 @@ function SidebarContent({
             <div className="w-7 h-7 flex-shrink-0 rounded-lg flex items-center justify-center text-sm font-bold"
               style={{ background: 'var(--sidebar-fg)', color: 'var(--sidebar-bg)' }}>S</div>
             {!isIconOnly && (
-              <span className="font-bold text-sm tracking-tight truncate" style={{ color: 'var(--sidebar-fg)' }}>
-                SocialMate
-                <span className="text-[10px] font-semibold bg-pink-500 text-white px-1.5 py-0.5 rounded-full align-super ml-1">Beta</span>
+              // Beta sits under the name: beside it, the bell and the arrow left
+              // no room and the badge was cut in half.
+              <span className="flex flex-col items-start gap-0.5 min-w-0">
+                <span className="font-bold text-sm leading-none tracking-tight whitespace-nowrap" style={{ color: 'var(--sidebar-fg)' }}>SocialMate</span>
+                <span className="text-[9px] leading-none font-semibold bg-pink-500 text-white px-1.5 py-0.5 rounded-full">Beta</span>
               </span>
             )}
           </div>
@@ -994,7 +996,10 @@ function SidebarContent({
       </div>
 
       {/* NAV */}
-      <nav className={`flex-1 ${isIconOnly ? 'p-1' : 'p-3'} space-y-0.5 overflow-y-auto`}>
+      {/* min-h: the stats and theme boxes below don't shrink, so on a short
+          laptop screen they left the menu no height at all. The whole sidebar
+          scrolls instead. */}
+      <nav className={`flex-1 ${isIconOnly ? 'p-1' : 'p-3 min-h-[20rem]'} space-y-0.5 overflow-y-auto`}>
         {isIconOnly ? (
           /* Icon-only mode: flat list of all nav icons with native title tooltips */
           <div className="space-y-0.5">

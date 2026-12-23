@@ -41,6 +41,14 @@ export const REPEAT_WINDOW_MS = 2 * 60 * 1000
 export const SLOW_REPEAT_WINDOW_MS = 10 * 60 * 1000
 
 /**
+ * How far ahead of us a write may be dated and still be this moment's. The other
+ * hit can save the row after `now` was read, on a server whose clock runs a
+ * little ahead; that read as "not recent" and showed an error to someone who had
+ * just connected (Dec 22, 2026).
+ */
+const CLOCK_SLACK_MS = 3_000
+
+/**
  * True when the person's connection on this platform was written so recently that a
  * failed state check is the repeat of that connect, not a new attempt. Nothing is
  * linked on this path: it only decides whether to show success or an error.
@@ -54,7 +62,7 @@ export function isRepeatOfFreshConnect(
   const written = new Date(lastWrite).getTime()
   if (!Number.isFinite(written)) return false
   const age = now.getTime() - written
-  return age >= 0 && age <= windowMs
+  return age >= -CLOCK_SLACK_MS && age <= windowMs
 }
 
 /**

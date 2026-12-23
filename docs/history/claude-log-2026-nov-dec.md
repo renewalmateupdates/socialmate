@@ -6,6 +6,33 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 22, 2026: what a new person sees right after connecting TikTok (PR 1006)
+
+Found while recording the new setup flow with a made-up account, on screens the way a
+first-time browser gets them. PR 1003 sent new TikTok connections straight to Video
+Studio, and three things were still in the way there:
+
+- **The sidebar's quick guide opened over "Choose a video".** It opens once per browser
+  on the first screen with a sidebar, which for a new person is the Studio. It was written
+  on Nov 13 for people who knew the old, longer sidebar. It now waits on the screens where
+  someone connects an account or makes a post (`lib/sidebar-guide.ts`) and opens on the
+  next other one.
+- **On a laptop the video started about 250 px down**, half off the screen, with its trim
+  bar below the fold. The preview was centered in a column as tall as the post form beside
+  it (about 1,700 px).
+- **On a short laptop screen (1366 x 650) the sidebar's menu had no height at all.** The
+  stats and theme boxes below it don't shrink. The menu keeps 20rem now and the whole
+  sidebar scrolls. The Beta badge, cut in half beside the bell, sits under the name.
+
+One more came out of the test suite, run while the computer was busy: a TikTok callback
+hit that ran alongside the one that worked could still show an error. It read the time,
+then looked up the account, and an account saved in between was dated ahead of that time
+and counted as not recent. Up to 3 seconds ahead counts now (`lib/oauth-state.ts`). A test
+that fails only under load is worth reading before it is rerun.
+
+Nobody who builds the app sees the first three: a browser that has been here before has the
+guide dismissed. Check a first screen with empty browser storage, at phone and laptop size.
+
 ## December 22, 2026: the April launch email is gone (PR 1004)
 
 Partner Admin still had "Send Launch Email to All Users", from the Product Hunt launch.
