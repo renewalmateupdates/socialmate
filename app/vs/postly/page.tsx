@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate have bulk scheduling like Postly?',
-    a: 'Yes. SocialMate supports bulk scheduling via CSV upload and the Smart Queue feature (Pro+) which automatically fills a 14–30 day schedule at platform-optimal posting times. Evergreen content recycling automatically re-queues top-performing posts. Both features are available free or at low cost.',
+    a: 'Yes. The bulk scheduler takes posts typed in or imported from a CSV file, on every plan. Smart Queue (Pro and up) gives your drafts open times over the next 14 to 30 days, and evergreen recycling requeues the posts you mark as evergreen.',
   },
 ]
 

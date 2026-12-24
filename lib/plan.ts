@@ -145,6 +145,9 @@ export const PLAN_VIDEO_EDITS: Record<PlanTier, number> = {
   agency: 10,
 }
 
+// How many days ahead Smart Queue gives drafts a time (lib/smart-queue.ts).
+export const PLAN_SMART_QUEUE_DAYS = { pro: 14, agency: 30 } as const
+
 // How far back Analytics looks, in days. /pricing sold 90 days on Pro and 6
 // months on Agency from March to Dec 24, 2026 while every plan got 30.
 export const PLAN_ANALYTICS_DAYS: Record<PlanTier, number> = {

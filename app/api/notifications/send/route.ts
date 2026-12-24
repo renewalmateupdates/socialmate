@@ -14,6 +14,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { isFeatureEnabled, featurePausedMessage } from '@/lib/feature-flag-check'
 import { deliverPush, deliveryAnswer } from '@/lib/web-push-send'
 import { vapidSender } from '@/lib/web-push-server'
+import { isQuietFor } from '@/lib/quiet-hours'
 
 export async function POST(request: NextRequest) {
   if (!(await isFeatureEnabled('push_notifications'))) {
@@ -39,6 +40,10 @@ export async function POST(request: NextRequest) {
   if (!send) {
     return NextResponse.json({ error: 'Push is not configured' }, { status: 500 })
   }
+
+  // Do Not Disturb (Settings, Scheduling). The notification still shows under
+  // the bell; only the push is held back. A failed read sends it.
+  if (await isQuietFor(getSupabaseAdmin(), user_id, new Date())) return NextResponse.json({ sent: 0, skipped: 'quiet_hours' })
 
   // Every device the person turned push on for, not just one; expired ones are removed.
   const payload = JSON.stringify({ title, body: msgBody || '', url: url || '/dashboard', tag: tag || 'socialmate' })

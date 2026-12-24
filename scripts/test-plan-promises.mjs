@@ -118,5 +118,5 @@ test('no page says we know when your audience is online', () => {
 test('"Use best time" is the person’s own clock, with no fixed offset', () => {
   const compose = read('app/compose/page.tsx')
   assert.doesNotMatch(compose, /etOffset|UTC-4/)
-  assert.match(compose, /tomorrow\.setHours\(USUAL_HOUR\[primaryPlatform\] \?\? 9, 0, 0, 0\)/)
+  assert.match(compose, /tomorrow\.setHours\(usualHour\(primaryPlatform\), 0, 0, 0\)/)
 })

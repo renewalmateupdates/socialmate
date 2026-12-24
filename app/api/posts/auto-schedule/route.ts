@@ -1,244 +1,201 @@
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 import { NextRequest, NextResponse } from 'next/server'
-import { normalizePlan } from '@/lib/plan'
-import { cookies } from 'next/headers'
-import { createServerClient } from '@supabase/ssr'
+import { supabaseForRequest } from '@/lib/request-supabase'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { inngest } from '@/lib/inngest'
 import { getSignedInUser } from '@/lib/mfa'
-
-// Best send times per platform (ET hours, 24h). Weekdays only.
-const BEST_HOURS: Record<string, number[]> = {
-  bluesky:  [8, 9, 10],
-  discord:  [16, 17, 18, 19, 20, 21],
-  telegram: [8, 9, 18, 19, 20],
-  mastodon: [9, 10, 11],
-  twitter:  [8, 9, 12, 13],
-}
-const DEFAULT_HOURS = [9]
-
-// ET offset from UTC. Rough — we pick a consistent daily slot, not real TZ math.
-// ET = UTC-4 (EDT) / UTC-5 (EST). We use -4 as a reasonable default.
-const ET_OFFSET_HOURS = 4
-
-function isWeekday(date: Date): boolean {
-  const day = date.getUTCDay()
-  return day !== 0 && day !== 6
-}
+import { isValidTimeZone } from '@/lib/campaigns'
+import { PLAN_SMART_QUEUE_DAYS, resolveWorkspacePlan } from '@/lib/plan'
+import { postLimitFor, postsUsedThisMonth } from '@/lib/post-limits'
+import { canCreatePosts, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
+import { connectedPlatformsFor } from '@/lib/connected-platforms'
+import { accountPicksOf, accountRowsFor, chooseAccounts, matchPicks, withAccountPicks } from '@/lib/post-accounts'
+import { youtubePlanProblem } from '@/lib/youtube-limits'
+import { recordFunnel } from '@/lib/usage'
+import { draftsIn, fillSlots, groupReasons, whyNotYet, type SmartDraft } from '@/lib/smart-queue'
 
 /**
- * Given a target calendar day and an ET hour, return a UTC Date.
- * date is already a Date set to midnight UTC of the target day.
+ * POST { workspaceId?, timeZone? }: Smart Queue. Gives the caller's drafts in
+ * this workspace an open time each (lib/smart-queue.ts has the rules) and
+ * queues them. A draft that can't go out, or doesn't fit, stays a draft and
+ * the answer says why:
+ *   { scheduled, days, posts: [{ id, scheduled_at }], left: [{ why, count }] }
  */
-function etHourToUtc(dayUtcMidnight: Date, etHour: number): Date {
-  return new Date(dayUtcMidnight.getTime() + (etHour + ET_OFFSET_HOURS) * 3600 * 1000)
-}
 
-/**
- * Pick an optimal UTC datetime for a post, given:
- * - platforms array (to choose best hour)
- * - target day (Date at UTC midnight)
- * - set of already-taken ISO timestamps (to avoid collisions, 30-min window)
- * - optional scheduling window [windowStart, windowEnd] in local (ET) hours
- */
-function pickSlot(
-  platforms: string[],
-  dayUtcMidnight: Date,
-  takenSlots: Set<string>,
-  windowStart = 0,
-  windowEnd   = 23,
-): Date | null {
-  // Collect candidate hours from all selected platforms
-  const candidateHoursSet = new Set<number>()
-  for (const p of platforms) {
-    const hours = BEST_HOURS[p] ?? DEFAULT_HOURS
-    hours.forEach(h => candidateHoursSet.add(h))
-  }
-  // Fall back to defaults if nothing matched
-  if (candidateHoursSet.size === 0) DEFAULT_HOURS.forEach(h => candidateHoursSet.add(h))
-
-  // Filter to user's scheduling window
-  for (const h of Array.from(candidateHoursSet)) {
-    if (h < windowStart || h > windowEnd) candidateHoursSet.delete(h)
-  }
-  // If all hours were filtered out, fall back to window start
-  if (candidateHoursSet.size === 0) candidateHoursSet.add(windowStart)
-
-  // Sort candidates ascending
-  const candidates = Array.from(candidateHoursSet).sort((a, b) => a - b)
-
-  for (const hour of candidates) {
-    const slot = etHourToUtc(dayUtcMidnight, hour)
-    const slotKey = `${slot.toISOString().slice(0, 13)}` // YYYY-MM-DDTHH — 1-hr bucket
-    if (!takenSlots.has(slotKey)) {
-      takenSlots.add(slotKey)
-      return slot
-    }
-  }
-  // All best hours taken — use first candidate anyway (append to day)
-  return etHourToUtc(dayUtcMidnight, candidates[0])
-}
+/** More drafts than two weeks or a month has room for. */
+const MAX_DRAFTS = 500
+const DAY_MS = 86_400_000
 
 export async function POST(request: NextRequest) {
-  const cookieStore = await cookies()
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          )
-        },
-      },
-    }
-  )
-
-  const { data: { user } } = await getSignedInUser(supabase)
+  const { supabase, bearer } = await supabaseForRequest(request)
+  const { data: { user } } = await getSignedInUser(supabase, bearer)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  // Plan check — free users cannot use auto-schedule
-  const adminDb = getSupabaseAdmin()
-  const { data: workspace } = await adminDb
-    .from('workspaces')
-    .select('plan')
-    .eq('owner_id', user.id)
-    .eq('is_personal', true)
-    .single()
+  const admin = getSupabaseAdmin()
+  const body = (await request.json().catch(() => null)) as { workspaceId?: unknown; timeZone?: unknown } | null
 
-  const plan = (workspace?.plan as string | null) ?? 'free'
-  if (plan === 'free') {
-    return NextResponse.json({ error: 'upgrade_required', plan: 'free' }, { status: 403 })
+  let workspaceId = realWorkspaceId(typeof body?.workspaceId === 'string' ? body.workspaceId : null)
+  if (!workspaceId) {
+    const { data: own, error } = await admin
+      .from('workspaces').select('id').eq('owner_id', user.id).eq('is_personal', true).limit(1).maybeSingle()
+    if (error) console.warn('[smart-queue] personal workspace lookup failed:', error.message)
+    workspaceId = (own?.id as string | undefined) ?? null
+  }
+  if (!workspaceId) return NextResponse.json({ error: 'No workspace found. Reload the page and try again.' }, { status: 400 })
+
+  const access = await resolveWorkspaceAccess(admin, user, workspaceId)
+  if (!access) return NextResponse.json({ error: "You don't have access to this workspace." }, { status: 403 })
+  if (!canCreatePosts(access.role)) {
+    return NextResponse.json({ error: 'You have view-only access to this workspace.' }, { status: 403 })
   }
 
-  // Load user's scheduling window
-  const { data: schedSettings } = await adminDb
+  // The plan of the workspace the posts go into, through the one helper that
+  // reads it right. This read workspaces.plan by itself before.
+  const plan = await resolveWorkspacePlan(admin, user.id, workspaceId)
+  if (plan === 'free') return NextResponse.json({ error: 'upgrade_required', plan }, { status: 403 })
+  if (requiresApproval(access.role, plan)) {
+    return NextResponse.json({
+      error: 'Your posts here go to the workspace owner for approval first. Open a draft and submit it.',
+      requiresApproval: true,
+    }, { status: 403 })
+  }
+
+  const { data: settings, error: settingsError } = await admin
     .from('user_settings')
-    .select('scheduling_window_start, scheduling_window_end')
+    .select('scheduling_window_start, scheduling_window_end, timezone')
     .eq('user_id', user.id)
-    .single()
+    .maybeSingle()
+  if (settingsError) console.warn('[smart-queue] settings lookup failed:', settingsError.message)
 
-  const parseHour = (t: string | null | undefined, fallback: number) => {
-    if (!t) return fallback
-    const h = parseInt(t.split(':')[0], 10)
-    return isNaN(h) ? fallback : h
-  }
-  const windowStart = parseHour(schedSettings?.scheduling_window_start, 0)
-  const windowEnd   = parseHour(schedSettings?.scheduling_window_end, 23)
-
-  // Parse optional filters from body
-  const body = await request.json().catch(() => ({}))
-  const { draftIds, platforms: filterPlatforms } = body as {
-    draftIds?: string[]
-    platforms?: string[]
+  // The browser knows the person's zone; the saved one is for a caller that
+  // doesn't send it.
+  const timeZone = isValidTimeZone(body?.timeZone) ? body.timeZone
+    : isValidTimeZone(settings?.timezone) ? settings.timezone : 'UTC'
+  if (settings && timeZone !== settings.timezone) {
+    const { error } = await admin.from('user_settings').update({ timezone: timeZone }).eq('user_id', user.id)
+    if (error) console.warn('[smart-queue] time zone not saved:', error.message)
   }
 
-  // Fetch drafts
-  let draftsQuery = adminDb
+  const { data, error: draftsError } = await admin
     .from('posts')
-    .select('id, content, platforms, created_at')
+    .select('id, content, platforms, media_urls, metadata')
     .eq('user_id', user.id)
     .eq('status', 'draft')
+    .or(draftsIn(access))
     .order('created_at', { ascending: true })
-
-  if (draftIds && draftIds.length > 0) {
-    draftsQuery = draftsQuery.in('id', draftIds)
-  }
-
-  const { data: drafts, error: draftsError } = await draftsQuery
+    .limit(MAX_DRAFTS)
   if (draftsError) {
-    return NextResponse.json({ error: 'Failed to fetch drafts' }, { status: 500 })
+    console.error('[smart-queue] drafts query failed:', draftsError.message)
+    return NextResponse.json({ error: 'Your drafts could not be read. Try again in a moment.' }, { status: 500 })
   }
-  if (!drafts || drafts.length === 0) {
-    return NextResponse.json({ scheduled: 0, posts: [], slots: [] })
-  }
+  const drafts = (data ?? []) as SmartDraft[]
+  if (drafts.length === 0) return NextResponse.json({ scheduled: 0, days: 0, posts: [], left: [] })
 
-  // Fetch existing scheduled posts to know which slots are taken
-  const horizonDays = normalizePlan(plan) === 'agency' ? 30 : 14
-  const horizonDate = new Date()
-  horizonDate.setDate(horizonDate.getDate() + horizonDays)
-
-  const { data: existing } = await adminDb
-    .from('posts')
-    .select('scheduled_at')
-    .eq('user_id', user.id)
-    .eq('status', 'scheduled')
-    .gte('scheduled_at', new Date().toISOString())
-    .lte('scheduled_at', horizonDate.toISOString())
-
-  // Build taken-slot set (1-hr buckets per day, per platform-friendly slot)
-  const takenSlots = new Set<string>()
-  ;(existing ?? []).forEach((p: { scheduled_at: string }) => {
-    if (p.scheduled_at) {
-      const d = new Date(p.scheduled_at)
-      takenSlots.add(`${d.toISOString().slice(0, 13)}`)
-    }
-  })
-
-  // Build a list of upcoming weekday dates within the horizon
-  const weekdays: Date[] = []
-  const cursor = new Date()
-  cursor.setUTCHours(0, 0, 0, 0)
-  cursor.setUTCDate(cursor.getUTCDate() + 1) // start tomorrow
-  while (weekdays.length < horizonDays && cursor <= horizonDate) {
-    if (isWeekday(cursor)) {
-      weekdays.push(new Date(cursor))
-    }
-    cursor.setUTCDate(cursor.getUTCDate() + 1)
-  }
-
-  // Assign each draft a slot
-  const slots: Array<{ id: string; title: string; scheduled_at: string }> = []
-  let dayIndex = 0
-
-  for (const draft of drafts) {
-    // Determine effective platforms
-    let platforms: string[] = draft.platforms ?? []
-    if (filterPlatforms && filterPlatforms.length > 0) {
-      platforms = filterPlatforms
-    }
-    if (platforms.length === 0) platforms = ['bluesky']
-
-    // Find next available weekday (cycle through)
-    let attempts = 0
-    let slot: Date | null = null
-    while (!slot && attempts < weekdays.length) {
-      const day = weekdays[dayIndex % weekdays.length]
-      slot = pickSlot(platforms, day, takenSlots, windowStart, windowEnd)
-      dayIndex++
-      attempts++
-    }
-
-    if (!slot) continue // shouldn't happen, but guard
-
-    // Update draft → scheduled
-    const { error: updateError } = await adminDb
+  const days    = PLAN_SMART_QUEUE_DAYS[plan]
+  const now     = new Date()
+  const horizon = new Date(now.getTime() + (days + 2) * DAY_MS)
+  const platforms = Array.from(new Set(drafts.flatMap(d => d.platforms ?? [])))
+  const [found, accounts, used, taken] = await Promise.all([
+    connectedPlatformsFor(admin, access),
+    accountRowsFor(admin, access, platforms),
+    postsUsedThisMonth(admin, user.id),
+    // Everything already due in this workspace, whoever wrote it.
+    admin
       .from('posts')
-      .update({ status: 'scheduled', scheduled_at: slot.toISOString() })
-      .eq('id', draft.id)
-      .eq('user_id', user.id)
-
-    if (!updateError) {
-      // Every other path that sets status='scheduled' sends this event to
-      // actually trigger publishing at that time -- this one never did, so a
-      // Smart Queue post only ever went out because the GitHub Actions
-      // backstop cron independently polls for anything due. That cron is
-      // being narrowed to a true backstop (only picks up posts significantly
-      // overdue), so Smart Queue posts need their own real trigger now.
-      inngest.send({ name: 'post/scheduled', data: { postId: draft.id, scheduledAt: slot.toISOString() } })
-        .catch(err => console.error('[auto-schedule] INNGEST FAILED for', draft.id, ':', err))
-
-      slots.push({
-        id: draft.id,
-        title: (draft.content as string ?? '').slice(0, 60) || '(no content)',
-        scheduled_at: slot.toISOString(),
-      })
-    }
+      .select('platforms, scheduled_at')
+      .or(access.isPersonal
+        ? `user_id.eq.${access.ownerId},workspace_id.eq.${access.workspaceId}`
+        : `workspace_id.eq.${access.workspaceId}`)
+      .eq('status', 'scheduled')
+      .gte('scheduled_at', now.toISOString())
+      .lte('scheduled_at', horizon.toISOString())
+      .order('scheduled_at', { ascending: true })
+      .limit(1000),
+  ])
+  if (taken.error) {
+    // Without this the drafts could land on top of posts already due.
+    console.error('[smart-queue] scheduled posts query failed:', taken.error.message)
+    return NextResponse.json({ error: 'Your schedule could not be read. Try again in a moment.' }, { status: 500 })
   }
 
-  // Return both `slots` (detailed) and `posts` (id + scheduled_at) for queue page
-  const posts = slots.map(s => ({ id: s.id, scheduled_at: s.scheduled_at }))
-  return NextResponse.json({ scheduled: slots.length, posts, slots })
+  const reasons: string[] = []
+  const checks = {
+    connected: found?.connected ?? null, rows: found?.rows ?? [], accountWorkspaceId: access.accountWorkspaceId, accounts,
+  }
+  const limit = postLimitFor(plan)
+  let room = Math.max(0, limit - used)
+  const ready: SmartDraft[] = []
+  for (const draft of drafts) {
+    const why = whyNotYet(draft, checks)
+    if (why) reasons.push(why)
+    else if (room <= 0) reasons.push(`past your ${limit.toLocaleString('en-US')} posts this month`)
+    else { ready.push(draft); room-- }
+  }
+
+  const { slots, noRoom } = fillSlots(
+    ready.map(d => ({ id: d.id, platforms: d.platforms ?? [] })),
+    taken.data ?? [],
+    { now, timeZone, days, start: settings?.scheduling_window_start, end: settings?.scheduling_window_end },
+  )
+  for (const _ of noRoom) reasons.push(`no open time in the next ${days} days`)
+
+  const byId = new Map(ready.map(d => [d.id, d]))
+  const saved: { id: string; scheduled_at: string }[] = []
+
+  /** Draft to scheduled, only if it is still a draft. Says why when it isn't saved. */
+  const save = async (slot: { id: string; at: Date }): Promise<string | null> => {
+    const draft = byId.get(slot.id)!
+    const mine  = draft.platforms ?? []
+    // YouTube's daily share counts what is already scheduled, this run's posts
+    // included, so these are saved one at a time.
+    if (mine.includes('youtube') && await youtubePlanProblem(admin, access.ownerId, slot.at)) {
+      return "past YouTube's daily or monthly share"
+    }
+    // The account each platform goes out from is settled now and kept with the
+    // post, as it is for any scheduled post (lib/post-accounts.ts).
+    const metadata = accounts
+      ? withAccountPicks(draft.metadata, chooseAccounts(mine, matchPicks(accountPicksOf(draft.metadata), accounts).ids, accounts).picks)
+      : draft.metadata ?? null
+    const { data: rows, error } = await admin
+      .from('posts')
+      .update({ status: 'scheduled', scheduled_at: slot.at.toISOString(), workspace_id: access.workspaceId, metadata })
+      .eq('id', slot.id)
+      .eq('user_id', user.id)
+      .eq('status', 'draft')
+      .select('id')
+    if (error) {
+      console.error('[smart-queue] could not schedule a draft:', error.message)
+      return 'not saved, try again'
+    }
+    if (!rows?.length) return 'changed while this ran'
+    saved.push({ id: slot.id, scheduled_at: slot.at.toISOString() })
+    return null
+  }
+
+  const isYouTube = (slot: { id: string }) => (byId.get(slot.id)?.platforms ?? []).includes('youtube')
+  const rest = slots.filter(s => !isYouTube(s))
+  for (let i = 0; i < rest.length; i += 10) {
+    for (const why of await Promise.all(rest.slice(i, i + 10).map(save))) if (why) reasons.push(why)
+  }
+  for (const slot of slots.filter(isYouTube)) {
+    const why = await save(slot)
+    if (why) reasons.push(why)
+  }
+
+  if (saved.length > 0) {
+    // Without this event a scheduled post waits for the backstop sweep, which
+    // runs every few hours. Awaited: a promise left behind can be dropped once
+    // the answer is sent.
+    try {
+      await inngest.send(saved.map(p => ({ name: 'post/scheduled', data: { postId: p.id, scheduledAt: p.scheduled_at } })))
+    } catch (err) {
+      console.error('[smart-queue] posts saved, but their wake-ups were not queued:', err instanceof Error ? err.message : err)
+    }
+    recordFunnel(admin, user.id, 'post_scheduled', { via: 'smart_queue', posts: saved.length })
+  }
+
+  saved.sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
+  const dayCount = new Set(saved.map(p => new Date(p.scheduled_at).toLocaleDateString('en-CA', { timeZone }))).size
+  return NextResponse.json({ scheduled: saved.length, days: dayCount, posts: saved, left: groupReasons(reasons) })
 }

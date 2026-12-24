@@ -100,8 +100,8 @@ const FEATURES = [
     badge: 'Pro',
   },
   {
-    title: 'Smart Queue & Auto-Schedule',
-    desc:  'Have drafts piling up? Smart Queue automatically fills your schedule at optimal times on each platform. 1 click and your queue is full.',
+    title: 'Smart Queue',
+    desc:  'Have drafts piling up? One press gives each draft an open time at the usual good hours for its platform, in your time zone.',
     icon:  Rocket,
     badge: 'Pro',
   },

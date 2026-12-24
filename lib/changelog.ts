@@ -20,6 +20,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: 'December 24, 2026',
     version: 'Link in Bio works, and Compose is easier on a phone',
     changes: [
+      { type: 'Improved', text: 'Smart Queue now works in your own time zone and never puts two posts at the same time. It used Eastern time for everyone. A draft that can\'t go out yet stays a draft, and it tells you why.' },
+      { type: 'Fixed',    text: 'Do Not Disturb in Settings now holds back push notifications during the hours you set. They still show under the bell.' },
       { type: 'New',      text: 'Video Studio can now post to any TikTok account you have connected. With more than one, pick it at the top of the post form.' },
       { type: 'Fixed',    text: 'A scheduled post now goes out from the account you picked for it. With two accounts on one platform, it used to go out from the one you connected last.' },
       { type: 'Fixed',    text: 'A draft now reopens with the account and channel you picked for it, and an evergreen post keeps its picture when it goes out again.' },

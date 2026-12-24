@@ -33,6 +33,7 @@ import { listPlatformNames, missingConnections, platformDisplayName } from '@/li
 import YouTubeVisibility from '@/components/YouTubeVisibility'
 import { DEFAULT_YOUTUBE_PRIVACY, youtubeDetailsOf, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
 import { postMediaUrls, withoutMediaFile } from '@/lib/publish/post-inputs'
+import { usualHour } from '@/lib/usual-hours'
 import { isVideoUrl } from '@/lib/publish/video'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
@@ -1467,16 +1468,13 @@ function ComposeInner() {
 
   // "Use best time": tomorrow, at the usual good hour for the platform, in the
   // person's own time zone. The same hours for everyone; not read from their posts.
-  const USUAL_HOUR: Record<string, number> = {
-    bluesky: 9, discord: 17, telegram: 8, mastodon: 10, twitter: 9,
-  }
   const handleUseBestTime = () => {
     const platforms = selectedPlatforms.filter(p => p !== 'discord' && p !== 'telegram')
     const primaryPlatform = platforms[0] || selectedPlatforms[0] || 'bluesky'
 
     const tomorrow = new Date()
     tomorrow.setDate(tomorrow.getDate() + 1)
-    tomorrow.setHours(USUAL_HOUR[primaryPlatform] ?? 9, 0, 0, 0)
+    tomorrow.setHours(usualHour(primaryPlatform), 0, 0, 0)
     const yyyy = tomorrow.getFullYear()
     const mm   = String(tomorrow.getMonth() + 1).padStart(2, '0')
     const dd   = String(tomorrow.getDate()).padStart(2, '0')

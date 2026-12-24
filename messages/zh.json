@@ -748,7 +748,7 @@
     "tip_media_library": "媒体库会保存你上传的图片和视频，方便在其他帖子里复用。",
     "tip_multi_platform": "你可以一次把帖子排程到多个平台 — 在撰写页选中所有已连接的账号即可。",
     "tip_short_links": "短链工具可以生成带品牌的短链接，并统计点击。",
-    "tip_smart_queue": "智能队列会依据各平台的最佳实践，自动为草稿安排发布时间。",
+    "tip_smart_queue": "智能队列会按您的时区，在各平台通常较好的时段为草稿安排空闲时间。",
     "tip_soma_generate": "SOMA 可以为你生成整整一周的内容 — 只需在项目里描述你的品牌。",
     "tip_streak": "连击页面记录你的发帖持续性 — 别让它断掉，看它一路增长。",
     "tip_team_invite": "你可以邀请团队成员加入工作区 — Pro 方案最多 5 个席位。",
@@ -1561,12 +1561,13 @@
     "start_time": "开始时间",
     "end_time": "结束时间",
     "dnd_title": "🔕 免打扰",
-    "dnd_desc": "在此时间段内静音所有应用通知",
+    "dnd_desc": "在此时间段内不发送推送通知，铃铛中仍会显示。",
     "dnd_start": "免打扰开始",
     "dnd_end": "免打扰结束",
     "save": "保存",
     "saving": "保存中...",
-    "saved": "已保存 ✓"
+    "saved": "已保存 ✓",
+    "not_saved": "未保存，请重试。"
   },
   "app_soma_upgrade": {
     "title": "SOMA是Pro功能",
@@ -1574,7 +1575,7 @@
     "feature_voice": "声音身份档案 — SOMA学习您的语气",
     "feature_ingest": "每周内容摄入 — 主题、钩子、创意",
     "feature_generate": "AI内容生成 — 随时可审批的帖子",
-    "feature_schedule": "智能排程 — 在您最佳时间发帖",
+    "feature_schedule": "排程：帖子分散在一天之中，不会同时发布",
     "feature_autopilot": "自动驾驶模式 — Pro+完全自动化（附加功能）",
     "cta": "升级到Pro — 每月$8 →",
     "already_pro": "已是Pro会员？",

@@ -748,7 +748,7 @@
     "tip_media_library": "A biblioteca de mídia guarda suas imagens e vídeos para reutilizar.",
     "tip_multi_platform": "Você pode agendar publicações em várias plataformas ao mesmo tempo — selecione todas as contas conectadas no editor.",
     "tip_short_links": "O Encurtador cria links curtos com sua marca e rastreio de cliques.",
-    "tip_smart_queue": "A Fila Inteligente agenda seus rascunhos nos melhores horários de cada plataforma.",
+    "tip_smart_queue": "A Fila Inteligente dá aos seus rascunhos horários livres nas horas habituais de cada plataforma, no seu fuso horário.",
     "tip_soma_generate": "O SOMA gera uma semana inteira de conteúdo — basta descrever sua marca em um projeto.",
     "tip_streak": "A página de sequência acompanha sua consistência — mantenha viva e veja crescer.",
     "tip_team_invite": "Você pode convidar sua equipe — até 5 assentos no Pro.",
@@ -1561,12 +1561,13 @@
     "start_time": "Hora de início",
     "end_time": "Hora de término",
     "dnd_title": "🔕 Não perturbar",
-    "dnd_desc": "Silenciar todas as notificações do app durante essas horas",
+    "dnd_desc": "Sem notificações push durante essas horas. Elas continuam aparecendo no sino.",
     "dnd_start": "Início do DND",
     "dnd_end": "Fim do DND",
     "save": "Salvar",
     "saving": "Salvando...",
-    "saved": "Salvo ✓"
+    "saved": "Salvo ✓",
+    "not_saved": "Não foi salvo. Tente de novo."
   },
   "app_soma_upgrade": {
     "title": "SOMA é um recurso Pro",
@@ -1574,7 +1575,7 @@
     "feature_voice": "Perfil de identidade de voz — SOMA aprende seu tom",
     "feature_ingest": "Ingestão de conteúdo semanal — temas, ganchos, ideias",
     "feature_generate": "Geração de conteúdo com IA — posts prontos para aprovar",
-    "feature_schedule": "Agendamento inteligente — posts nos seus melhores horários",
+    "feature_schedule": "Agendamento: posts espalhados ao longo do dia, nunca todos de uma vez",
     "feature_autopilot": "Modo Autopiloto — totalmente automatizado no Pro+ (complemento)",
     "cta": "Upgrade para Pro — $8/mês →",
     "already_pro": "Já no Pro?",
