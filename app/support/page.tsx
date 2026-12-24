@@ -66,6 +66,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
     >
       <button
         onClick={() => setOpen(!open)}
+        aria-expanded={open}
         className="w-full flex items-center justify-between px-6 py-4 text-left gap-4 cursor-pointer"
       >
         <span className="font-semibold text-white text-sm leading-snug">{q}</span>
@@ -76,14 +77,14 @@ function FAQItem({ q, a }: { q: string; a: string }) {
           <ChevronDown className="w-4 h-4" strokeWidth={2} />
         </span>
       </button>
-      {open && (
-        <div
-          className="px-6 pb-5 pt-1 text-sm leading-relaxed border-t"
-          style={{ color: '#9ca3af', borderColor: '#222222' }}
-        >
-          {a}
-        </div>
-      )}
+      {/* Always in the page, only hidden, so a search engine or an assistant can read it. */}
+      <div
+        hidden={!open}
+        className="px-6 pb-5 pt-1 text-sm leading-relaxed border-t"
+        style={{ color: '#9ca3af', borderColor: '#222222' }}
+      >
+        {a}
+      </div>
     </div>
   )
 }

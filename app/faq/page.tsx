@@ -196,10 +196,21 @@ const sections = [
   },
 ]
 
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: sections.flatMap(s => s.faqs).map(f => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
+
 export default function FaqPage() {
   const { t } = useI18n()
   return (
     <div className="min-h-screen bg-void text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <PublicNav />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
