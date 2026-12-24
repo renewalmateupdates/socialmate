@@ -17,6 +17,7 @@ import { getSignedInUser } from '@/lib/mfa'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { canPostToX, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 import { postMediaUrls } from '@/lib/publish/post-inputs'
+import { pickAccounts, staleAccountMessage, withAccountPicks } from '@/lib/post-accounts'
 
 // Real sequential thread publishing -- Post Now only. Thread Builder used to
 // submit each part as an independent scheduled post 30 seconds apart via
@@ -144,6 +145,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: notConnectedMessage(missing, noChannel), notConnected: missing }, { status: 400 })
     }
 
+    // One account per platform for the whole thread, kept on each part so Retry
+    // sends a failed one from the same place (lib/post-accounts.ts).
+    const accounts = await pickAccounts(getSupabaseAdmin(), access, threadPlatforms, selectedAccountIds)
+    if (accounts?.stale.length) {
+      return NextResponse.json({ error: staleAccountMessage(accounts.stale) }, { status: 400 })
+    }
+    const accountFor = (platform: string) => accounts?.picks[platform]?.id ?? selectedAccountIds?.[platform]
+    const accountMetadata = withAccountPicks(null, accounts?.picks ?? {})
+
     const plan = await resolveWorkspacePlan(getSupabaseAdmin(), user.id, resolvedWorkspaceId)
 
     // Each part of a thread on X is its own tweet, so on Free it needs one
@@ -198,7 +208,7 @@ export async function POST(request: NextRequest) {
         try {
           if (platform === 'bluesky') {
             const ref = await publishToBluesky(
-              accountOwnerId, content, accountWorkspaceId, selectedAccountIds?.['bluesky'],
+              accountOwnerId, content, accountWorkspaceId, accountFor('bluesky'),
               i === 0 ? firstPartMedia : undefined,
               chain.blueskyParent ? { root: chain.blueskyRoot!, parent: chain.blueskyParent } : undefined,
             )
@@ -207,7 +217,7 @@ export async function POST(request: NextRequest) {
             platformPostIds.bluesky = ref.uri
           } else if (platform === 'mastodon') {
             const id = await publishToMastodon(
-              accountOwnerId, content, accountWorkspaceId, selectedAccountIds?.['mastodon'],
+              accountOwnerId, content, accountWorkspaceId, accountFor('mastodon'),
               i === 0 ? firstPartMedia : undefined,
               chain.parentId,
             )
@@ -215,7 +225,7 @@ export async function POST(request: NextRequest) {
             platformPostIds.mastodon = id
           } else if (platform === 'twitter') {
             const id = await publishToTwitter(
-              accountOwnerId, content, accountWorkspaceId, selectedAccountIds?.['twitter'],
+              accountOwnerId, content, accountWorkspaceId, accountFor('twitter'),
               i === 0 ? firstPartMedia : undefined,
               chain.parentId,
             )
@@ -247,6 +257,7 @@ export async function POST(request: NextRequest) {
           thread_length:      cleanParts.length,
           // Retry sends the saved media, as for any post.
           ...(i === 0 && files.length > 0 && { media_urls: mediaUrls }),
+          ...(accountMetadata && { metadata: accountMetadata }),
         })
         .select('id, status')
         .single()

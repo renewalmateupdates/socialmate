@@ -200,7 +200,7 @@ export async function publishToTwitter(
   }
 
   const { data: account, error: accountError } = await query
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: true }) // the default account (lib/post-accounts.ts)
     .limit(1)
     .maybeSingle()
 

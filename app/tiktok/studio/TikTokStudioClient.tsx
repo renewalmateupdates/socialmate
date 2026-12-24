@@ -131,6 +131,15 @@ export interface CreatorLimits {
   infoLoading: boolean
 }
 
+type TikTokAccountChoice = { id: string; name: string | null; avatar_url: string | null; open_id: string; connected_at: string }
+
+/** Two accounts can share a nickname, so those also say when they were connected. */
+function accountLabel(a: TikTokAccountChoice, all: TikTokAccountChoice[]): string {
+  const name = a.name || 'TikTok account'
+  if (all.filter(o => (o.name || 'TikTok account') === name).length < 2) return name
+  return `${name} (connected ${new Date(a.connected_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })})`
+}
+
 type CreatorInfo = {
   /** The connection itself, for disconnecting exactly this one. */
   account_id?:  string
@@ -139,6 +148,8 @@ type CreatorInfo = {
   avatar_url?:  string
   open_id?:     string
   username?:    string | null
+  /** Every TikTok this workspace can post from, first connected first. */
+  accounts?:    TikTokAccountChoice[]
   creator_info?: Record<string, unknown>
   info_ok?:     boolean
   info_error_code?: string | null
@@ -207,6 +218,10 @@ interface PostSettingsPanelProps {
   postError:       string | null
   /** The creator's TikTok nickname, shown so they know which account gets the post. */
   accountName:     string | null
+  /** The workspace's TikToks, the one in use, and a change of it. Shown when there are several. */
+  accounts:        TikTokAccountChoice[]
+  accountId:       string | null
+  chooseAccount:   (id: string) => void
   /** drafts_or_private: TikTok refused a direct post that could still go to drafts.
    *  tiktok_pack: the month's TikTok videos are used and a pack would schedule it. */
   postRemedy:      PostRemedy | null
@@ -250,7 +265,7 @@ function PostSettingsPanel({
   disableComment, setDisableComment,
   scheduleMode, setScheduleMode,
   scheduledAt, setScheduledAt,
-  postError, accountName, postRemedy, sendToDraftsInstead, videoUrl, isWorking, uploading, making, posting,
+  postError, accountName, accounts, accountId, chooseAccount, postRemedy, sendToDraftsInstead, videoUrl, isWorking, uploading, making, posting,
   uploadPercent, handlePost, buyTiktokPack, packBusy, packNotice, scheduleRoom, youtube,
 }: PostSettingsPanelProps) {
   const roomLeft = scheduleRoom ? Math.max(0, scheduleRoom.monthly - scheduleRoom.used) : 0
@@ -288,6 +303,22 @@ function PostSettingsPanel({
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 space-y-5 overflow-y-auto">
+
+        {/* Which TikTok this goes to, when the workspace has more than one.
+            First, because the audiences below are that account's own. */}
+        {accounts.length > 1 && (
+          <label className="block text-xs font-bold text-ink-muted uppercase tracking-wider">
+            TikTok account
+            <select
+              value={accountId ?? ''}
+              onChange={e => chooseAccount(e.target.value)}
+              disabled={isWorking}
+              className="mt-2 w-full min-h-[44px] rounded-xl border border-edge bg-panel px-3 text-sm font-normal normal-case tracking-normal text-ink-high focus:border-[#fe2c55] focus:outline-none disabled:opacity-50"
+            >
+              {accounts.map(a => <option key={a.id} value={a.id}>{accountLabel(a, accounts)}</option>)}
+            </select>
+          </label>
+        )}
 
         {/* Caption */}
         <div>
@@ -776,6 +807,10 @@ export default function TikTokStudioClient({ initialConnected }: {
   // Which workspace's Video Studio posts from: a client workspace's own
   // account, or the personal one (workspace_id null on connected_accounts).
   const accountWs = !activeWorkspace || activeWorkspace.is_personal ? null : activeWorkspace.id
+  // The TikTok picked in the post form, when this workspace has several. It
+  // belongs to the workspace it was picked in, so switching goes back to the first.
+  const [picked, setPicked] = useState<{ ws: string | null; id: string } | null>(null)
+  const pickedId = picked && picked.ws === accountWs ? picked.id : ''
   const viaConnect = useRef(searchParams.get('connected') === '1')
   // From the Dashboard's "post your first video" card (Nov 13, 2026).
   const viaDashboard = useRef(searchParams.get('from') === 'dashboard')
@@ -1042,13 +1077,29 @@ export default function TikTokStudioClient({ initialConnected }: {
     // just left is dropped so it can't overwrite the new one.
     let current = true
     setCreatorLoading(true)
-    fetch(`/api/tiktok/creator-info?workspace_id=${accountWs ?? ''}`)
+    fetch(`/api/tiktok/creator-info?workspace_id=${accountWs ?? ''}&account_id=${pickedId}`)
       .then(r => r.json())
       .then(d => { if (current) setCreator(d) })
       .catch(() => { if (current) setCreator({ connected: false }) })
       .finally(() => { if (current) setCreatorLoading(false) })
     return () => { current = false }
-  }, [accountWs])
+  }, [accountWs, pickedId])
+
+  // Another of the workspace's TikToks. Its audiences and what it allows can
+  // differ, so those choices start over and wait for TikTok's answer about it.
+  const showAccount = (next: TikTokAccountChoice, accounts: TikTokAccountChoice[]) => {
+    setCreator({ connected: true, accounts, account_id: next.id, account_name: next.name ?? undefined, avatar_url: next.avatar_url ?? undefined, open_id: next.open_id })
+    setPrivacyLevel('')
+    setDisableDuet(true)
+    setDisableComment(true)
+    setDisableStitch(true)
+    setPicked({ ws: accountWs, id: next.id })
+  }
+  const chooseAccount = (id: string) => {
+    const accounts = creator?.accounts ?? []
+    const next = accounts.find(a => a.id === id)
+    if (next && id !== creator?.account_id) showAccount(next, accounts)
+  }
 
   // ── Video player sync ───────────────────────────────────────────────────────
 
@@ -1640,6 +1691,8 @@ export default function TikTokStudioClient({ initialConnected }: {
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({
             workspace_id:           accountWs,
+            // The account on the screen, so a scheduled video can't go to another.
+            open_id:                creator?.open_id ?? null,
             video_url:              publicUrl,
             video_storage_path:     path,
             video_size_bytes:       uploadBlob.size,
@@ -1695,6 +1748,7 @@ export default function TikTokStudioClient({ initialConnected }: {
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({
           workspace_id:    accountWs,
+          open_id:         creator?.open_id ?? null,
           video_size:      uploadBlob.size,
           post_caption:    postCaption,
           hashtags,
@@ -1859,7 +1913,7 @@ export default function TikTokStudioClient({ initialConnected }: {
     postCaption, hashtags, captionOverlay, captionPosition, captionColor,
     activeFilter, privacyLevel, disableDuet, disableComment,
     disableStitch, brandedContent, yourBrand, scheduleMode, scheduledAt,
-    activeSlot, ytConnected, ytOn, ytDetails, activeWorkspace,
+    activeSlot, ytConnected, ytOn, ytDetails, activeWorkspace, accountWs, creator?.open_id,
   ])
 
   // ── TikTok slots ────────────────────────────────────────────────────────────
@@ -2004,6 +2058,7 @@ export default function TikTokStudioClient({ initialConnected }: {
     postError, postRemedy, sendToDraftsInstead, videoUrl, isWorking, uploading, making, posting, uploadPercent,
     buyTiktokPack: () => { void buyTiktokPack() }, packBusy, packNotice, scheduleRoom,
     accountName: creator?.account_name ?? null,
+    accounts: creator?.accounts ?? [], accountId: creator?.account_id ?? null, chooseAccount,
     // Wrapped: the panel passes this straight to onClick, and the click event
     // must not arrive as handlePost's mode override.
     handlePost: () => { void handlePost() },
@@ -2251,7 +2306,7 @@ export default function TikTokStudioClient({ initialConnected }: {
       <div className="md:ml-56 flex-1 min-w-0 flex flex-col">
 
         {/* ── Header ── pl-16 on phones clears the fixed menu button, which covered the logo. */}
-        <div className="sticky top-0 z-20 flex items-center justify-between pl-16 pr-4 md:px-6 py-3 bg-void/95 backdrop-blur border-b border-edge/80">
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-2 pl-16 pr-4 md:px-6 py-3 bg-void/95 backdrop-blur border-b border-edge/80">
           <div className="flex items-center gap-2.5">
             <div
               className="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-black text-white shrink-0"
@@ -2289,7 +2344,12 @@ export default function TikTokStudioClient({ initialConnected }: {
                 // TikTok the person had, client workspaces included.
                 if (!window.confirm(`Disconnect ${creator.account_name ?? 'this TikTok account'} from SocialMate? You can reconnect it any time. A different SocialMate account can't use it for ${COOLING_DAYS} days.`)) return
                 fetch('/api/accounts/disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountId: creator.account_id }) })
-                  .then(r => { if (!r.ok) throw new Error(String(r.status)); setCreator({ connected: false }) })
+                  .then(r => {
+                    if (!r.ok) throw new Error(String(r.status))
+                    const left = (creator.accounts ?? []).filter(a => a.id !== creator.account_id)
+                    if (left.length > 0) showAccount(left[0], left)
+                    else setCreator({ connected: false })
+                  })
                   .catch(() => window.alert('Could not disconnect. Please try again.'))
               }}
               className="hidden sm:inline text-xs text-ink-faint hover:text-ink-muted transition-colors"

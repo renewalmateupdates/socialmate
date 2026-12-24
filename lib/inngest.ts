@@ -1,5 +1,6 @@
 import { day1Nudge } from '@/lib/day1-nudge'
 import { retryFailedPlatforms } from '@/lib/publish/retry-failed'
+import { accountPicksOf, withAccountPicks } from '@/lib/post-accounts'
 import { landedOnTiktok } from '@/lib/attribution'
 import { Inngest } from 'inngest'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
@@ -779,7 +780,7 @@ export const evergreenRecycler = inngest.createFunction(
         // Find best candidate: least-recently-queued evergreen post for this combo
         let evQuery = db
           .from('posts')
-          .select('id, content, platforms, destinations, evergreen_queue_count, workspace_id')
+          .select('id, content, platforms, destinations, media_urls, metadata, evergreen_queue_count, workspace_id')
           .eq('user_id', user_id)
           .eq('evergreen', true)
           .eq('status', 'published')
@@ -795,9 +796,9 @@ export const evergreenRecycler = inngest.createFunction(
           .order('evergreen_last_queued_at', { ascending: true, nullsFirst: true })
           .limit(10)
 
-        // A copy never goes to YouTube: it carries no video, and sending the same
-        // video again is spam to YouTube. A YouTube-only post is passed over, so
-        // it can't hold the front of the line every day.
+        // A copy never goes to YouTube: sending the same video again is spam to
+        // YouTube. A YouTube-only post is passed over, so it can't hold the front
+        // of the line every day.
         const post = evPosts?.find(p => (p.platforms as string[] | null)?.some(name => name !== 'youtube'))
         if (!post) continue
         const platforms = (post.platforms as string[]).filter(name => name !== 'youtube')
@@ -816,6 +817,10 @@ export const evergreenRecycler = inngest.createFunction(
             content: post.content,
             platforms,
             destinations: post.destinations,
+            // Its picture, and the account it went out from. A copy used to go
+            // out as bare text (found Dec 24, 2026).
+            media_urls: post.media_urls ?? null,
+            metadata: withAccountPicks(null, accountPicksOf(post.metadata)),
             status: 'scheduled',
             scheduled_at: scheduledAt.toISOString(),
             evergreen: false,
@@ -2539,7 +2544,7 @@ export const publishScheduledTiktokPosts = inngest.createFunction(
     const due = await step.run('fetch-due-tiktok-posts', async () => {
       const { data, error } = await getSupabaseAdmin()
         .from('tiktok_posts')
-        .select('id, user_id, workspace_id, video_url, post_caption, sound_id, privacy_level, disable_duet, disable_comment, disable_stitch, brand_content_toggle, brand_organic_toggle')
+        .select('id, user_id, workspace_id, tiktok_account_open_id, video_url, post_caption, sound_id, privacy_level, disable_duet, disable_comment, disable_stitch, brand_content_toggle, brand_organic_toggle')
         .eq('status', 'scheduled')
         .lte('scheduled_at', new Date().toISOString())
         .limit(20)
@@ -2569,7 +2574,7 @@ export const publishScheduledTiktokPosts = inngest.createFunction(
 
       const sendResult = await step.run(`send-tiktok-${post.id}`, async (): Promise<TiktokSendOutcome & { openId: string | null }> => {
         try {
-          const auth = await getValidAccessToken(post.user_id, post.workspace_id ?? null)
+          const auth = await getValidAccessToken(post.user_id, post.workspace_id ?? null, post.tiktok_account_open_id)
           if (!auth.ok) return { kind: 'failed', code: auth.reason, message: auth.message, openId: null }
           const result = await sendScheduledTiktok(post, auth.token)
           return { ...result, openId: auth.openId }
@@ -2714,12 +2719,14 @@ export const publishScheduledTiktokPosts = inngest.createFunction(
 type TiktokPublishingRow = PublishingRow & {
   status: string
   tiktok_post_id: string
+  /** The account that sent it: only that one can ask TikTok about it. */
+  tiktok_account_open_id: string | null
   scheduled_at: string | null
   created_at: string
 }
 type TiktokSettleResult = { settled: boolean; status: string; changed?: boolean; note?: string }
 
-const TIKTOK_PUBLISHING_COLUMNS = 'id, user_id, workspace_id, post_caption, status, tiktok_post_id, scheduled_at, created_at'
+const TIKTOK_PUBLISHING_COLUMNS = 'id, user_id, workspace_id, post_caption, status, tiktok_post_id, tiktok_account_open_id, scheduled_at, created_at'
 
 async function notifyTiktokSettled(
   db: ReturnType<typeof getSupabaseAdmin>,
@@ -2789,7 +2796,8 @@ async function settleTiktokUpload(publishId: string, userId: string): Promise<Ti
   if (error) throw new Error(`[tiktok-settle] could not read upload ${publishId}: ${error.message}`)
   if (!row) return { settled: true, status: 'missing' }
   if (row.status !== 'publishing') return { settled: true, status: row.status }
-  return settleTiktokRow(db, row as TiktokPublishingRow, await getValidAccessToken(userId, (row as TiktokPublishingRow).workspace_id ?? null), Date.now())
+  const sent = row as TiktokPublishingRow
+  return settleTiktokRow(db, sent, await getValidAccessToken(userId, sent.workspace_id ?? null, sent.tiktok_account_open_id), Date.now())
 }
 
 /** Every row still on 'publishing' that the follow-up should have settled by now. */
@@ -2812,13 +2820,13 @@ async function sweepStaleTiktokPublishes() {
   for (const row of (rows ?? []) as TiktokPublishingRow[]) {
     // A scheduled post made days ago may have gone to TikTok a minute ago.
     if (!dueForSweep(sentAt(row), now)) continue
-    // One token per account, not per person: an owner's client workspace has
-    // its own TikTok (#948), so a cache keyed by person alone would check one
-    // workspace's video with the other's token.
-    const tokenKey = `${row.user_id}|${row.workspace_id ?? ''}`
+    // One token per account, not per person: a client workspace has its own
+    // TikTok (#948) and a workspace can have several, so a cache keyed by person
+    // alone would check one account's video with the other's token.
+    const tokenKey = `${row.user_id}|${row.workspace_id ?? ''}|${row.tiktok_account_open_id ?? ''}`
     let auth = tokens.get(tokenKey)
     if (!auth) {
-      auth = await getValidAccessToken(row.user_id, row.workspace_id ?? null)
+      auth = await getValidAccessToken(row.user_id, row.workspace_id ?? null, row.tiktok_account_open_id)
       tokens.set(tokenKey, auth)
     }
     const result = await settleTiktokRow(db, row, auth, now)

@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { getValidAccessToken } from '@/lib/tiktok-auth'
+import { getValidAccessToken, keepTiktokAccount, TIKTOK_ACCOUNT_GONE } from '@/lib/tiktok-auth'
 import { resolveWorkspacePlan, PLAN_TIKTOK_VIDEOS } from '@/lib/plan'
 import { buildTikTokCaption } from '@/lib/tiktok-studio'
 import { inngest } from '@/lib/inngest'
@@ -61,6 +61,8 @@ export async function POST(request: NextRequest) {
     // A TikTok slot (lib/tiktok-slots.ts) this video belongs to: its row is
     // filled in instead of a new one being made.
     slot_id,
+    // The TikTok account on Video Studio's screen.
+    open_id,
   } = body
 
   if (!video_url || !video_storage_path) {
@@ -107,6 +109,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       error: 'Branded content cannot be visible to only you. Choose a different audience.',
     }, { status: 400 })
+  }
+
+  // The account this video is for, kept on its row so a scheduled one goes out
+  // from it whatever is connected later. Checked before anything is counted.
+  const openId = typeof open_id === 'string' && open_id ? open_id : null
+  const kept = await keepTiktokAccount(user.id, workspace_id || null, openId)
+  if (kept.gone) {
+    return NextResponse.json({ error: TIKTOK_ACCOUNT_GONE, code: 'account_gone' }, { status: 409 })
   }
 
   // Check quota — resolved through resolveWorkspacePlan, not a bare user_settings
@@ -173,6 +183,7 @@ export async function POST(request: NextRequest) {
   const postRow = {
     user_id:               user.id,
     workspace_id:          workspace_id || null,
+    tiktok_account_open_id: kept.openId,
     video_storage_path,
     video_url,
     video_size_bytes:      video_size_bytes || null,
@@ -247,7 +258,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Publish now — call TikTok API via PULL_FROM_URL
-  const auth = await getValidAccessToken(user.id, workspace_id || null)
+  const auth = await getValidAccessToken(user.id, workspace_id || null, openId)
   if (!auth.ok) {
     await getSupabaseAdmin()
       .from('tiktok_posts')

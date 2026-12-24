@@ -27,6 +27,7 @@ import { youtubePlanProblem } from '@/lib/youtube-limits'
 import { firstVideo } from '@/lib/publish/video'
 import { postMediaUrls } from '@/lib/publish/post-inputs'
 import { getSignedInUser } from '@/lib/mfa'
+import { pickAccounts, staleAccountMessage, withAccountPicks } from '@/lib/post-accounts'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 
@@ -152,6 +153,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: notConnectedMessage(missing, noChannel), notConnected: missing }, { status: 400 })
     }
 
+    // The account for each platform is settled here and kept with the post. A
+    // scheduled post used to forget it and go out from the newest account
+    // (lib/post-accounts.ts). null: the lookup failed, and the publisher decides.
+    const accounts = await pickAccounts(getSupabaseAdmin(), access, platforms, selectedAccountIds)
+    if (accounts?.stale.length) {
+      return NextResponse.json({ error: staleAccountMessage(accounts.stale) }, { status: 400 })
+    }
+    const accountPicks = accounts?.picks ?? {}
+    const postMetadata = withAccountPicks(youtubeMetadata, accountPicks)
+
     // Get plan — resolved through the workspace this post is going into, not
     // the calling user's own user_settings. A team member posting into a
     // client workspace must be capped by that workspace's plan, not their own
@@ -251,7 +262,7 @@ export async function POST(request: NextRequest) {
           // In the insert, not a later update nothing waited for: the draft this
           // replaces is deleted next, and its copy of the media with it.
           ...(mediaUrls?.length > 0 && { media_urls: mediaUrls }),
-          ...(youtubeMetadata && { metadata: youtubeMetadata }),
+          ...(postMetadata && { metadata: postMetadata }),
         })
         .select()
         .single()
@@ -385,8 +396,11 @@ export async function POST(request: NextRequest) {
     // ── POST NOW PATH ───────────────────────────────────────────
     // Publish to platforms first, then insert with the correct final status.
     // This eliminates the "insert as draft → update to published" race condition.
+    const accountIds = accounts
+      ? Object.fromEntries(Object.entries(accountPicks).map(([platform, pick]) => [platform, pick.id]))
+      : (selectedAccountIds || {})
     const results    = await publishToAll(
-      access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, selectedAccountIds || {}, postMediaUrls(mediaUrls),
+      access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, accountIds, postMediaUrls(mediaUrls),
       youtubeMetadata ? { youtubePrivacy: youtubePrivacyOf(youtubeMetadata), youtubeDetails: youtubeDetailsOf(youtubeMetadata) } : {},
     )
     const allFailed  = results.every(r => !r.success)
@@ -419,7 +433,7 @@ export async function POST(request: NextRequest) {
         // Retry sends the saved media. Without it a failed Post now could never
         // go out again: YouTube needs its video, and others lost their picture.
         ...(mediaUrls?.length > 0 && { media_urls: mediaUrls }),
-        ...(youtubeMetadata && { metadata: youtubeMetadata }),
+        ...(postMetadata && { metadata: postMetadata }),
       })
       .select('id')
       .single()

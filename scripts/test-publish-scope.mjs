@@ -13,7 +13,7 @@ const read = rel => readFileSync(join(root, rel), 'utf8')
 test('publishToAll hands the workspace to Discord and Telegram', () => {
   const src = read('lib/publish/index.ts')
   assert.match(src, /publishToDiscord\(userId, content, destId, media, workspaceId\)/)
-  assert.match(src, /publishToTelegram\([^)]*workspaceId\)/)
+  assert.match(src, /publishToTelegram\([^\n]*, workspaceId\)/)
 })
 
 for (const f of ['lib/publish/discord.ts', 'lib/publish/telegram.ts']) {

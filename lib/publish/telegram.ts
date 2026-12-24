@@ -38,7 +38,7 @@ export async function publishToTelegram(
   else acctQuery = workspaceId ? acctQuery.eq('workspace_id', workspaceId) : acctQuery.is('workspace_id', null)
 
   const { data: account, error: accountError } = await acctQuery
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: true }) // the default account (lib/post-accounts.ts)
     .limit(1)
     .maybeSingle()
 

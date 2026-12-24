@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
     // Media URLs without attribution strings (Unsplash credit lines), and the
     // post's own choices such as YouTube's visibility (lib/publish/post-inputs.ts).
     const imageMediaUrls = postMediaUrls(post.media_urls)
-    const publishOptions = await publishOptionsFor(getSupabaseAdmin(), post)
+    const publishOptions = await publishOptionsFor(getSupabaseAdmin(), post, { ownerId: accountOwnerId, accountWorkspaceId })
 
     // Actually publish to platforms
     const destinations = post.destinations || {}
@@ -409,7 +409,7 @@ export async function POST(request: NextRequest) {
       await accountScopeFor(getSupabaseAdmin(), post.workspace_id, userId)
 
     const imageMediaUrls2 = postMediaUrls(post.media_urls)
-    const publishOptions2 = await publishOptionsFor(getSupabaseAdmin(), post)
+    const publishOptions2 = await publishOptionsFor(getSupabaseAdmin(), post, { ownerId: accountOwnerId, accountWorkspaceId })
 
     const destinations = post.destinations || {}
     const results = await publishToAll(accountOwnerId, post.platforms, post.content, destinations, accountWorkspaceId, {}, imageMediaUrls2, publishOptions2)

@@ -99,7 +99,7 @@ export async function publishToInstagram(
   else query = query.is('workspace_id', null)
 
   const { data: account, error: accountError } = await query
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: true }) // the default account (lib/post-accounts.ts)
     .limit(1)
     .maybeSingle()
   if (accountError) console.warn('[Instagram] account lookup failed:', accountError.message)

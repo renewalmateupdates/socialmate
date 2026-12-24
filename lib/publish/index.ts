@@ -11,6 +11,7 @@ import { publishToFacebook }  from './facebook'
 import { publishToThreads }   from './threads'
 import { isRetryablePublishError } from './retry'
 import { firstVideo } from './video'
+import { accountGoneMessage } from '@/lib/post-accounts'
 import type { YouTubeDetails, YouTubePrivacy } from '@/lib/youtube'
 
 /**
@@ -23,6 +24,10 @@ export type PublishOptions = {
   youtubePrivacy?: YouTubePrivacy
   /** Their YouTube title and made-for-kids answer, when they gave one. */
   youtubeDetails?: YouTubeDetails
+  /** The account picked for each platform when the post was saved (lib/post-accounts.ts). */
+  accountIds?: Record<string, string>
+  /** Platforms whose picked account was disconnected. They fail; another account is never used instead. */
+  accountsGone?: string[]
 }
 
 export type PublishResult = {
@@ -56,8 +61,13 @@ export async function publishToAll(
   options:            PublishOptions = {}
 ): Promise<PublishResult[]> {
   const media = mediaUrls.length > 0 ? mediaUrls : undefined
+  const accountFor = (platform: string): string | undefined => selectedAccountIds[platform] || options.accountIds?.[platform]
 
   const publishOne = async (platform: string): Promise<PublishResult> => {
+    if (options.accountsGone?.includes(platform)) {
+      const message = accountGoneMessage(platform)
+      return { platform, success: false, error: message, userError: message }
+    }
     try {
       let postId: string | undefined
       const destId = destinations[platform]
@@ -70,34 +80,34 @@ export async function publishToAll(
           // publishToBluesky now returns { uri, cid } -- cid is needed to
           // reply to a post (see the thread-builder path), which the
           // general pipeline here has no use for.
-          postId = (await publishToBluesky(userId, content, workspaceId, selectedAccountIds['bluesky'], media)).uri
+          postId = (await publishToBluesky(userId, content, workspaceId, accountFor('bluesky'), media)).uri
           break
         case 'telegram':
-          postId = await publishToTelegram(userId, content, destId, media, selectedAccountIds['telegram'], workspaceId)
+          postId = await publishToTelegram(userId, content, destId, media, accountFor('telegram'), workspaceId)
           break
         case 'mastodon':
-          postId = await publishToMastodon(userId, content, workspaceId, selectedAccountIds['mastodon'], media)
+          postId = await publishToMastodon(userId, content, workspaceId, accountFor('mastodon'), media)
           break
         case 'youtube':
-          postId = await publishToYouTube(userId, content, workspaceId, selectedAccountIds['youtube'], media, options.youtubePrivacy, options.youtubeDetails)
+          postId = await publishToYouTube(userId, content, workspaceId, accountFor('youtube'), media, options.youtubePrivacy, options.youtubeDetails)
           break
         case 'linkedin':
-          postId = await publishToLinkedIn(userId, content, workspaceId, selectedAccountIds['linkedin'], media)
+          postId = await publishToLinkedIn(userId, content, workspaceId, accountFor('linkedin'), media)
           break
         case 'pinterest':
           postId = await publishToPinterest(userId, content, destId)
           break
         case 'twitter':
-          postId = await publishToTwitter(userId, content, workspaceId, selectedAccountIds['twitter'], media)
+          postId = await publishToTwitter(userId, content, workspaceId, accountFor('twitter'), media)
           break
         case 'instagram':
-          postId = await publishToInstagram(userId, content, workspaceId, selectedAccountIds['instagram'], media)
+          postId = await publishToInstagram(userId, content, workspaceId, accountFor('instagram'), media)
           break
         case 'facebook':
-          postId = await publishToFacebook(userId, content, workspaceId, selectedAccountIds['facebook'], media)
+          postId = await publishToFacebook(userId, content, workspaceId, accountFor('facebook'), media)
           break
         case 'threads':
-          postId = await publishToThreads(userId, content, workspaceId, selectedAccountIds['threads'], media)
+          postId = await publishToThreads(userId, content, workspaceId, accountFor('threads'), media)
           break
         case 'tiktok':
           throw new Error(
