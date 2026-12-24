@@ -17,6 +17,13 @@ export async function POST(request: NextRequest) {
     const referrer = bioClickSource(request.headers.get('user-agent'), typeof from === 'string' ? from : null)
 
     const db = getSupabaseAdmin()
+
+    // Anyone can call this, so only a link that is on that person's page counts.
+    const { data: page, error: pageError } = await db.from('bio_pages').select('links').eq('user_id', user_id).order('created_at').limit(1)
+    if (pageError) console.warn('[bio/click] page read failed', pageError.message)
+    const links = (page?.[0]?.links ?? []) as { id?: string }[]
+    if (!links.some(l => l.id === link_id)) return NextResponse.json({ ok: true })
+
     const { error } = await db.from('bio_link_clicks').insert({
       link_id,
       user_id,

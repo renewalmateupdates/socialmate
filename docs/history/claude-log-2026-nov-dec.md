@@ -2510,3 +2510,29 @@ Rules that follow:
   index matches the target; it can't see a tighter index on the same table.
 - **Don't promise for someone else.** "It isn't kept" was about Google as well as us. Say who
   receives it and what we do with our copy.
+
+---
+
+## December 24, 2026: Link in Bio had never saved a page
+
+- The page saved straight from the browser with a `name` column that `bio_pages` doesn't have,
+  and left out `username`, which it requires. Every save was refused, for everyone, from the
+  day it shipped. The Sept 11 entry (PR #656) said the save path "was already correct" and that
+  nobody had used it. Both were wrong: it had never been tried.
+- `audit-schema-drift.py` said "no phantom columns" the whole time. It only read objects written
+  inside `.insert({ ... })`, so a payload built in a variable, an array, a `.map()` or a spread
+  was skipped without a word. It follows all of them now, reports a required column an insert
+  never sets, and lists what it still can't follow.
+- The same run found three more: partner commissions (their own PR), drafts from the browser
+  extension, and an admin invite with no description.
+- Saving now goes through `/api/bio/page` (rules in `lib/bio-page.ts`). A custom domain is a
+  request the admin gets by email: add the domain to the Vercel project, and `proxy.ts` serves
+  the page on it. Before this, the screen gave DNS steps for something no code did.
+
+Rules that follow:
+- **A check that skips what it can't read has to say so.** "Clean" from this one meant "clean
+  among the saves I looked at". A guard's report names what it did not check.
+- **An empty table is a bug report until one real save has gone through.** Send the exact row
+  with a second one that must fail (`id: null`), so the database judges it and keeps nothing.
+- **Grep a paid feature's settings for a reader.** A value that only the settings screen reads
+  back is a promise with nothing behind it.

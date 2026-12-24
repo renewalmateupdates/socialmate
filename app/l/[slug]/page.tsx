@@ -1,10 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import React from 'react'
+import React, { cache } from 'react'
 import { resolveWorkspacePlan } from '@/lib/plan'
 import BioLinkButton from './BioLinkButton'
 import { Link2, User } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
+import { openableUrl, type BioLink } from '@/lib/bio-page'
+import { OG_IMAGES } from '@/lib/og-image'
 
 function getSupabase() {
   return createClient(
@@ -36,30 +39,44 @@ const BTN_RADIUS: Record<string, string> = {
   square: '0px',
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
-  const { data } = await getSupabase()
-    .from('bio_pages')
-    .select('display_name, bio')
-    .eq('slug', slug)
-    .single()
-  if (!data) return { title: 'Not Found' }
-  return {
-    title: data.display_name,
-    description: data.bio || `${data.display_name}'s link in bio`,
-  }
-}
+// `slug` is the page URL, or a person's own domain when proxy.ts sent the visit
+// here from one (a slug never has a dot in it). Their plan is checked again on a
+// domain visit, so a domain stops working when the plan that includes it ends.
+const loadPage = cache(async (slug: string): Promise<PageData | null> => {
+  const db = getSupabase()
+  const byDomain = slug.includes('.')
+  const { data, error } = await db
+    .from('bio_pages').select('*').eq(byDomain ? 'custom_domain' : 'slug', slug.toLowerCase()).limit(1)
+  if (error) throw new Error(`bio page read failed: ${error.message}`)
+  const page = (data?.[0] ?? null) as PageData | null
+  if (!page || !byDomain || (await resolveWorkspacePlan(db, page.user_id, null)) !== 'free') return page
+  const { data: settings } = await db.from('user_settings').select('custom_domain_unlocked').eq('user_id', page.user_id).maybeSingle()
+  return settings?.custom_domain_unlocked ? page : null
+})
 
-interface BioLink {
-  id: string
-  title: string
-  url: string
-  active: boolean
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const page = await loadPage(slug)
+  if (!page) return { title: 'Not Found' }
+  const title = page.display_name || page.slug
+  const description = page.bio || `${title}'s links`
+  const url = slug.includes('.') ? `https://${slug}` : `https://socialmate.studio/l/${page.slug}`
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    // A share shows the person's own name and picture. With nothing here it
+    // showed SocialMate's home page.
+    openGraph: { title, description, url, type: 'profile', images: page.avatar_url ? [page.avatar_url] : OG_IMAGES },
+    // Anyone can make a page and fill it with links, so search engines don't
+    // list these and the links pass on no ranking (rel in BioLinkButton).
+    robots: { index: false },
+  }
 }
 
 interface PageData {
   user_id: string
-  name: string
+  display_name: string
   bio: string
   slug: string
   avatar_url: string
@@ -71,20 +88,14 @@ interface PageData {
 
 export default async function BioPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const { data: page } = await getSupabase()
-    .from('bio_pages')
-    .select('*')
-    .eq('slug', slug)
-    .single()
+  const p = await loadPage(slug)
+  if (!p) notFound()
 
-  if (!page) notFound()
-
-  const p = page as PageData
   const theme = THEMES[p.theme] || THEMES.white
   const btnTextColor = theme.btnText ?? theme.bg
   const btnRadius = BTN_RADIUS[p.btn_style] || BTN_RADIUS.rounded
-  const activeLinks = (p.links || []).filter((l) => l.active && l.title && l.url)
-  const activeSocials = Object.entries(p.socials || {}).filter(([, v]) => v)
+  const activeLinks = (p.links || []).filter((l) => l.active && l.title && openableUrl(l.url))
+  const activeSocials = Object.entries(p.socials || {}).filter(([, v]) => openableUrl(v))
 
   // resolveWorkspacePlan(), not a raw user_settings.plan read — SIGIL is a
   // personal (not workspace-scoped) feature, so workspaceId is null, but a
@@ -121,15 +132,15 @@ export default async function BioPage({ params }: { params: Promise<{ slug: stri
       p.avatar_url
         ? React.createElement('img', {
             src: p.avatar_url,
-            alt: p.name,
+            alt: p.display_name,
             style: { width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover' as const, marginBottom: '16px' }
           })
         : React.createElement(
             'div',
             { style: { width: '80px', height: '80px', borderRadius: '50%', backgroundColor: `${theme.text}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', fontSize: '32px', color: theme.text } },
-            p.name?.[0]?.toUpperCase() || React.createElement(User, { size: 32, strokeWidth: 1.75 })
+            p.display_name?.[0]?.toUpperCase() || React.createElement(User, { size: 32, strokeWidth: 1.75 })
           ),
-      React.createElement('h1', { style: { color: theme.text, fontSize: '22px', fontWeight: '800', margin: '0 0 8px', textAlign: 'center' as const } }, p.name),
+      React.createElement('h1', { style: { color: theme.text, fontSize: '22px', fontWeight: '800', margin: '0 0 8px', textAlign: 'center' as const } }, p.display_name),
       p.bio
         ? React.createElement('p', { style: { color: theme.subtext, fontSize: '14px', textAlign: 'center' as const, lineHeight: '1.6', margin: '0 0 20px', maxWidth: '320px' } }, p.bio)
         : null,
@@ -138,7 +149,7 @@ export default async function BioPage({ params }: { params: Promise<{ slug: stri
             'div',
             { style: { display: 'flex', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' as const, justifyContent: 'center' } },
             ...activeSocials.map(([platform, url]) =>
-              React.createElement('a', { key: platform, href: url, target: '_blank', rel: 'noopener noreferrer', style: { textDecoration: 'none', color: theme.text, display: 'inline-flex' } },
+              React.createElement('a', { key: platform, href: url, target: '_blank', rel: 'noopener noreferrer nofollow ugc', 'aria-label': platform, style: { textDecoration: 'none', color: theme.text, display: 'inline-flex' } },
                 hasPlatformIcon(platform)
                   ? React.createElement(PlatformIcon, { name: platform, size: 22 })
                   : React.createElement(Link2, { size: 22, strokeWidth: 1.75 })
@@ -154,7 +165,7 @@ export default async function BioPage({ params }: { params: Promise<{ slug: stri
             key: link.id,
             linkId: link.id,
             userId: p.user_id,
-            href: link.url,
+            href: openableUrl(link.url)!,
             title: link.title,
             style: {
               display: 'block',
