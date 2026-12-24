@@ -51,7 +51,7 @@ export function formBody(form: FormData): Blob {
  * request that refuses redirects and has no window, and none of these services
  * answers an upload with a redirect.
  */
-const WITHOUT_A_COPY = { redirect: 'error', window: null } as const
+export const WITHOUT_A_COPY = { redirect: 'error', window: null } as const
 
 /** The whole answer, read inside the limit: a body that stops halfway is no answer either. */
 async function answerFrom(url: string, init: RequestInit, ms: number): Promise<Response> {

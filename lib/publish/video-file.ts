@@ -29,6 +29,14 @@ const toMb = (n: number) => Math.round(n / 1024 / 1024)
 
 class TooLarge extends Error {}
 
+const paths = new WeakMap<Blob, string>()
+
+/** Deletes a video from the disk now, for whoever knows nobody else is reading it. */
+export async function dropVideo(file: Blob): Promise<void> {
+  const path = paths.get(file)
+  if (path) await rm(path, { force: true }).catch(() => {})
+}
+
 /**
  * The video, once for all the platforms getting it. Its `type` is the video's.
  * Send it or a slice of it; reading it whole puts it all back in memory.
@@ -52,6 +60,7 @@ async function readVideo(url: string, maxBytes: number): Promise<Blob> {
     await save(res, path, maxBytes)
     const file = await openAsBlob(path, { type: videoType(url, res.headers.get('content-type')) })
     if (file.size === 0) throw new Error('the file is empty')
+    paths.set(file, path)
     const timer: unknown = setTimeout(() => void rm(path, { force: true }), DELETE_AFTER_MS)
     ;(timer as { unref?: () => void }).unref?.()
     return file

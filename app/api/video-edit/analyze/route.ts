@@ -11,19 +11,25 @@ import {
   VIDEO_EDIT_MAX_BYTES, VIDEO_EDIT_MAX_SECONDS, VIDEO_EDIT_TYPES, editPrompt, parseEditPlan,
 } from '@/lib/video-edit'
 import { EditLimitError, reserveVideoEdit } from '@/lib/video-edit-server'
+import { giveToGemini } from '@/lib/gemini-upload'
+import { dropVideo, fetchVideo } from '@/lib/publish/video-file'
 
 // One AI edit (lib/video-edit.ts): the browser has put the video in the media
 // bucket under the creator's folder; this takes one paid edit, hands the file
 // to Gemini, and returns the cuts and captions. The edit is given back if no
-// plan comes out. Both copies of the video are deleted either way: the
-// creator's browser keeps the original for the export.
+// plan comes out. Every copy of the video is deleted either way: the creator's
+// browser keeps the original for the export.
 
-// Gemini has to process a video before it can be asked about it.
-const PROCESS_WAIT_MS = 60_000
+// Gemini has to process a video before it can be asked about it. Everything up
+// to there fits in this, so with the question after it an edit is always given
+// back before the function runs out of time.
+const READY_BY_MS = 80_000
+const FILE_CALL_MS = 10_000
 const ASK_TOTAL_MS = 80_000
 const ASK_ATTEMPT_MS = 60_000
 
 export async function POST(request: NextRequest) {
+  const started = Date.now()
   const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -75,20 +81,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Could not check your AI edits. Try again in a minute.' }, { status: 500 })
   }
 
-  const files = new GoogleAIFileManager(apiKey)
+  const files = new GoogleAIFileManager(apiKey, { timeout: FILE_CALL_MS })
+  let video: Blob | null = null
   let geminiName: string | null = null
   try {
-    const { data: blob, error: downloadError } = await db.storage.from('media').download(path)
-    if (downloadError || !blob) throw new Error(`Could not read the upload: ${downloadError?.message ?? 'empty'}`)
-    if (blob.size > VIDEO_EDIT_MAX_BYTES) throw new Error('The upload is larger than 50 MB.')
-    const buffer = Buffer.from(await blob.arrayBuffer())
-
-    const uploaded = await files.uploadFile(buffer, { mimeType, displayName: 'socialmate-edit' })
-    geminiName = uploaded.file.name
-    let file = uploaded.file
-    const started = Date.now()
+    // On disk, never whole in memory: a few at once would take the server down.
+    video = await fetchVideo(db.storage.from('media').getPublicUrl(path).data.publicUrl, VIDEO_EDIT_MAX_BYTES)
+    let file = await giveToGemini(apiKey, video, mimeType)
+    geminiName = file.name
     while (file.state === FileState.PROCESSING) {
-      if (Date.now() - started > PROCESS_WAIT_MS) throw new Error('Gemini took too long to read the video.')
+      if (Date.now() - started > READY_BY_MS) throw new Error('Gemini took too long to read the video.')
       await new Promise(r => setTimeout(r, 2000))
       file = await files.getFile(file.name)
     }
@@ -108,6 +110,7 @@ export async function POST(request: NextRequest) {
     const why = isGeminiTimeout(err) ? 'The AI took too long with this video.' : 'The AI could not edit this video.'
     return NextResponse.json({ error: `${why} Your edit was not used, so try again in a minute.` }, { status: 502 })
   } finally {
+    if (video) await dropVideo(video)
     await dropUpload()
     if (geminiName) await files.deleteFile(geminiName).catch(e => console.warn('[video-edit] could not delete the Gemini copy:', describeGeminiError(e)))
   }

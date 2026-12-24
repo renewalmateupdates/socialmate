@@ -8,7 +8,7 @@ import { RetryablePublishError } from './retry'
  * without its picture and nobody was told.
  */
 
-const READ_MS = 30_000
+export const READ_MS = 30_000
 /** How long a file is kept for the other platforms getting the same post. */
 const KEEP_MS = 20_000
 

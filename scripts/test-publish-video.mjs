@@ -10,7 +10,7 @@
  *   node scripts/test-publish-video.mjs
  */
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -19,6 +19,11 @@ import { dirname, join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+
+// A temporary folder of its own: another test keeps videos in the usual one.
+const ownTemp = mkdtempSync(join(tmpdir(), 'publish-video-'))
+process.env.TMPDIR = process.env.TEMP = process.env.TMP = ownTemp
+process.on('exit', () => rmSync(ownTemp, { recursive: true, force: true }))
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(root, 'package.json'))
