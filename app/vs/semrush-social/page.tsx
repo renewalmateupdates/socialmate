@@ -124,7 +124,7 @@ export default function VsSEMrushSocialPage() {
               <li>✅ TikTok free — SEMrush has none</li>
               <li>✅ X + LinkedIn + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Pro $8/month — 96% cheaper than SEMrush entry</li>
+              <li>✅ Pro $8/month — 94% less than SEMrush&apos;s entry price</li>
               <li>✅ No credit card required to start</li>
             </ul>
           </div>

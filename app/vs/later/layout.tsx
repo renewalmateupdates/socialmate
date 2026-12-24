@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Later (2026) — Full Comparison',
-  description: "Later's free plan is Instagram-only with 1 profile and 30 posts/month. SocialMate supports Discord, Bluesky, Telegram, and Mastodon for free — no Instagram lock-in.",
+  description: "Later's paid plans start at $25 a month and its free plan has limited scheduling. SocialMate schedules to Discord, Bluesky, Telegram, Mastodon and more for free.",
   openGraph: {
     title:       'SocialMate vs Later (2026)',
-    description: "Later free plan: Instagram-only, 1 profile, 30 posts/month. SocialMate: 7 platforms including Discord and Bluesky, 250 posts/month, free.",
+    description: "Later: limited free scheduling, paid from $25/month. SocialMate: 7 platforms including Discord and Bluesky, 250 posts/month, free.",
     url:         'https://socialmate.studio/vs/later',
     images:      OG_IMAGES,
   },

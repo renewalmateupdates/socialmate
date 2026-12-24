@@ -123,7 +123,7 @@ export default function VsPostlyPage() {
               <li>✅ TikTok direct publish (Production API — approved May 2026)</li>
               <li>✅ X + LinkedIn + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Pro plan for $8/month — 72% less than Postly</li>
+              <li>✅ Pro plan for $8/month — 56% less than Postly</li>
               <li>✅ SOMA AI content system</li>
               <li>✅ No credit card required to start</li>
             </ul>

@@ -27,7 +27,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: "What is Social Champ?",
-    a: "Social Champ is a social media scheduling tool often marketed as a cheaper alternative to Buffer and Hootsuite. It supports several mainstream platforms and has basic AI features. However, its Champion plan starts at $29/month — nearly 6x more expensive than SocialMate Pro at $8/month.",
+    a: "Social Champ is a social media scheduling tool often marketed as a cheaper alternative to Buffer and Hootsuite. It supports several mainstream platforms and has basic AI features. However, its Champion plan starts at $29/month — more than 3 times the price of SocialMate Pro at $8/month.",
   },
   {
     q: "Does Social Champ support Discord or Telegram?",
@@ -111,7 +111,7 @@ export default function VsSocialChampPage() {
           </div>
           <div className="bg-amber/10 text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">5x cheaper. More platforms. More AI.</p>
+            <p className="font-extrabold text-lg mb-2">Less than a third of the price. More platforms. More AI.</p>
             <ul className="space-y-1 text-xs text-ink-high">
               <li>✅ 8 live platforms including Discord, Telegram + LinkedIn</li>
               <li>✅ 15 AI content and writing tools</li>
@@ -149,7 +149,7 @@ export default function VsSocialChampPage() {
             {[
               {
                 n: '1',
-                title: "Social Champ is 6x more expensive than SocialMate Pro",
+                title: "Social Champ costs over 3 times as much as SocialMate Pro",
                 desc: "Social Champ's Champion plan is $29/month. SocialMate Pro is $8/month. Both include bulk scheduling and analytics. SocialMate adds Discord, Telegram, Bluesky, 15 AI tools and SOMA — none of which Social Champ has.",
               },
               {
@@ -194,7 +194,7 @@ export default function VsSocialChampPage() {
 
         {/* CTA */}
         <div className="bg-amber/10 text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Pay 6x less. Get more platforms. More AI.</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Pay less than a third. Get more platforms. More AI.</h2>
           <p className="text-ink-high text-sm mb-6 max-w-lg mx-auto">
             SocialMate Pro is $8/month. Discord, Telegram, Bluesky, TikTok, YouTube, Mastodon, X — plus 15 AI tools and SOMA autonomous content.
           </p>

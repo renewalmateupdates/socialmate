@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: "How much cheaper is SocialMate Agency than Gain?",
-    a: "SocialMate's Agency plan is $29/month. Gain starts at $99/month — that is 5x more expensive. SocialMate Agency includes 5 client workspaces, 15 seats, 2,000 AI credits/month, approval workflows, Discord/Telegram/Bluesky scheduling, and SOMA autonomous content. Gain has none of the platform breadth or AI tools.",
+    a: "SocialMate's Agency plan is $29/month. Gain starts at $99/month — more than 3 times as much. SocialMate Agency includes 5 client workspaces, 15 seats, 2,000 AI credits/month, approval workflows, Discord/Telegram/Bluesky scheduling, and SOMA autonomous content. Gain has none of the platform breadth or AI tools.",
   },
   {
     q: "Does Gain support Discord, Telegram, or Bluesky?",
@@ -111,7 +111,7 @@ export default function VsGainAppPage() {
           </div>
           <div className="bg-amber/10 text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Full agency platform. 5x cheaper than Gain.</p>
+            <p className="font-extrabold text-lg mb-2">Full agency platform. Less than a third of Gain&apos;s price.</p>
             <ul className="space-y-1 text-xs text-ink-high">
               <li>✅ Client approval workflows (free)</li>
               <li>✅ 8 platforms including Discord + Telegram</li>
@@ -150,7 +150,7 @@ export default function VsGainAppPage() {
             {[
               {
                 n: '1',
-                title: "Gain is 5x more expensive than SocialMate Agency",
+                title: "Gain costs over 3 times as much as SocialMate Agency",
                 desc: "Gain starts at $99/month. SocialMate's Agency plan is $29/month and includes 5 client workspaces, 15 seats, 2,000 AI credits/month, client approval workflows, Discord/Telegram scheduling, and SOMA. You get more features at a fraction of the price.",
               },
               {

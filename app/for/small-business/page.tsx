@@ -124,9 +124,9 @@ const PRICING = [
 ]
 
 const COMPARISON = [
-  { tool: 'Hootsuite Pro',   price: '$99/mo',  platforms: 10,  ai: 'Add-on', free: '✗' },
-  { tool: 'Buffer Essentials', price: '$18/mo', platforms: 3,   ai: 'Limited', free: '✗' },
-  { tool: 'Later Starter',   price: '$18/mo',  platforms: 1,   ai: 'Limited', free: '✗' },
+  { tool: 'Hootsuite Essentials', price: '$99/mo',  platforms: 10,  ai: 'Add-on', free: '✗' },
+  { tool: 'Buffer Essentials', price: '$18/mo', platforms: 3,   ai: 'Limited', free: '3 channels' },
+  { tool: 'Later Starter',   price: '$25/mo',  platforms: 1,   ai: 'Limited', free: '✗' },
   { tool: 'SocialMate Pro',  price: '$8/mo',   platforms: 8,   ai: '500 cr',  free: '50cr', highlight: true },
 ]
 

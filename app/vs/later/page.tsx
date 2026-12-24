@@ -7,10 +7,9 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',          later: '$18/month (Starter)',        socialmate: '$0 — free forever'       },
-  { feature: 'Free plan platforms',     later: 'Instagram only',             socialmate: '7 (X needs Pro)'            },
-  { feature: 'Free plan profiles',      later: '1 profile',                  socialmate: 'Multiple'                },
-  { feature: 'Free plan post limit',    later: '30 posts/month',             socialmate: '250 posts / month'               },
+  { feature: 'Starting price',          later: '$25/month ($18.75 yearly)',  socialmate: '$0 — free forever'       },
+  { feature: 'Free plan platforms',     later: 'Not listed',               socialmate: '7 (X needs Pro)'            },
+  { feature: 'Free plan post limit',    later: 'Limited, no number given', socialmate: '250 posts / month'               },
   { feature: 'Discord support',         later: '❌',                          socialmate: '✅'                      },
   { feature: 'Telegram support',        later: '❌',                          socialmate: '✅'                      },
   { feature: 'Mastodon support',        later: '❌',                          socialmate: '✅'                      },
@@ -19,19 +18,19 @@ const COMPARISON = [
   { feature: 'AI writing tools',        later: 'Basic AI captions',          socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',    later: 'None on free plan',          socialmate: '50/month free'            },
   { feature: 'Bulk scheduling',         later: 'Paid plans',                 socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',             later: '✅ (Linkin.bio — paid)',      socialmate: '✅ Free'                  },
+  { feature: 'Link in bio',             later: '✅',                          socialmate: '✅ Free'                  },
   { feature: 'Hashtag manager',         later: '✅ (paid plans)',             socialmate: '✅ Free'                  },
   { feature: 'Competitor tracking',     later: '❌',                          socialmate: '✅ Free (3 accounts)'    },
   { feature: 'RSS import',              later: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',     later: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Team seats (free)',        later: '1',                          socialmate: '2'                       },
-  { feature: 'Client workspaces',       later: 'Agency plan only',           socialmate: 'Pro+: from $8/mo'        },
+  { feature: 'Client workspaces',       later: 'Extra social sets, paid',    socialmate: 'Pro+: from $8/mo'        },
 ]
 
 const FAQ = [
   {
-    q: "Is Later's free plan really Instagram-only?",
-    a: "Yes. Later's free plan supports only Instagram with 1 profile and 30 posts per month. To add other platforms like TikTok, Pinterest, or Facebook, you must upgrade to a paid plan starting at $18/month. SocialMate's free plan supports 7 of its 8 platforms from day one (X needs Pro).",
+    q: 'Does Later still have a free plan?',
+    a: "Later's help center lists one, with limited post scheduling, a calendar that reaches 2 weeks back and forward, a link in bio page and introductory analytics. It gives no number of posts, and the pricing page shows only paid plans, from $25/month, or $18.75 billed yearly (checked December 2026). SocialMate's free plan is 250 posts a month on 7 of its 8 platforms (X needs Pro).",
   },
   {
     q: 'Does Later support Discord, Bluesky, or Mastodon?',
@@ -39,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate have a visual content calendar like Later?',
-    a: 'Yes. SocialMate has a full drag-and-drop content calendar for scheduling and visualizing your posting schedule across all platforms. Unlike Later, you are not limited to Instagram or a 30-post monthly cap.',
+    a: 'Yes. SocialMate has a full drag-and-drop content calendar for scheduling and visualizing your posting schedule across all platforms, on the free plan too.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -88,7 +87,7 @@ export default function VsLaterPage() {
             SocialMate vs Later
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Later&apos;s free plan is Instagram-only with 30 posts per month. SocialMate supports 8 platforms including Discord and Bluesky, all free except X.
+            Later&apos;s free plan has limited scheduling, and its paid plans start at $25 a month. SocialMate supports 8 platforms including Discord and Bluesky, all free except X.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -104,13 +103,13 @@ export default function VsLaterPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
           <div className="bg-panel border-2 border-edge rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">Later</p>
-            <p className="font-extrabold text-lg mb-2 text-ink-high">Great for Instagram, useless beyond it</p>
+            <p className="font-extrabold text-lg mb-2 text-ink-high">Built for Instagram and TikTok</p>
             <ul className="space-y-1 text-xs text-ink-muted">
               <li>✅ Strong Instagram visual planner</li>
               <li>✅ Good TikTok support on paid plans</li>
-              <li>❌ Free plan: Instagram only, 30 posts/mo</li>
+              <li>❌ Free plan: limited scheduling, no number given</li>
               <li>❌ No Discord, Telegram, Mastodon, or Bluesky</li>
-              <li>❌ Paid plans start at $18/mo</li>
+              <li>❌ Paid plans start at $25/mo ($18.75 billed yearly)</li>
               <li>❌ Bulk scheduling locked to paid plans</li>
             </ul>
           </div>
@@ -156,12 +155,12 @@ export default function VsLaterPage() {
             {[
               {
                 n: '1',
-                title: "Later's free plan is barely a free plan",
-                desc: "One Instagram profile and 30 posts per month is not a usable free tier for anyone who posts regularly. SocialMate's free plan allows 250 posts a month across 7 platforms (X needs Pro), not just one.",
+                title: "Later's free plan doesn't say how much you can post",
+                desc: "Its help center calls it limited post scheduling and gives no number. SocialMate's free plan allows 250 posts a month across 7 platforms (X needs Pro).",
               },
               {
                 n: '2',
-                title: "Later is useless if you're building on alternative platforms",
+                title: "Later doesn't reach Discord, Bluesky, Telegram or Mastodon",
                 desc: 'Discord, Bluesky, Telegram, and Mastodon are where engaged communities are growing outside the algorithm. Later supports none of them. If even one part of your audience is on these platforms, Later cannot help you reach them.',
               },
               {

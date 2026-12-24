@@ -164,7 +164,7 @@ export default function VsCanvaPage() {
               },
               {
                 n: '4',
-                title: 'SocialMate Pro is 3x cheaper than Canva Pro',
+                title: 'SocialMate Pro costs about half as much as Canva Pro',
                 desc: "Canva Pro costs $15/month. SocialMate Pro costs $8/month — and includes features Canva does not have at any price: SOMA autonomous content, social inbox, posting streaks, and 90 days of posting history.",
               },
             ].map((r) => (
