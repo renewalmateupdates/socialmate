@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
+import { inngest } from '@/lib/inngest'
 import { failPost } from '@/lib/publish/outcome'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getSignedInUser } from '@/lib/mfa'
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
       const res = await fetch(`${APP_URL}/api/posts/publish`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ postId: post.id, fromInngest: true }),
+        body: JSON.stringify({ postId: post.id, fromInngest: true, backup: true }),
       })
       const data = await res.json().catch(() => ({}))
       if (data.status === 'partial' || data.status === 'retrying') {
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
         results.push({ postId: post.id, status: 'left', error: data.error, detail: data.detail })
       } else {
         // Refused everywhere, or no usable answer: never left as 'scheduled'.
-        await failPost(getSupabaseAdmin(), post.id)
+        await failPost(getSupabaseAdmin(), post.id, event => inngest.send(event))
         results.push({ postId: post.id, status: 'force-failed', error: data.error, detail: data.detail })
       }
     } catch (err) {
