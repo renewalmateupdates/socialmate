@@ -37,8 +37,19 @@ const POST = {
   platform_errors: null, publish_claimed_at: null, is_recurring: false,
 }
 
-/** One account's world: its rows, what the platforms answer, and what came of it. */
-function world({ post = {}, prefs = {}, platforms = {}, fail, refuseKey = false } = {}) {
+/** Runs `work` up to its first wait with this key on the server, as another deployment would have. */
+function withKey(key, work) {
+  const { CRON_SECRET } = process.env
+  if (key === undefined) delete process.env.CRON_SECRET
+  else process.env.CRON_SECRET = key
+  try { return work() } finally { if (CRON_SECRET === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = CRON_SECRET }
+}
+
+/**
+ * One account's world: its rows, what the platforms answer, and what came of it.
+ * `server` is the key the two routes hold, when it isn't the one their callers have.
+ */
+function world({ post = {}, prefs = {}, platforms = {}, fail, refuseKey = false, ...more } = {}) {
   const db = fakeDb({
     posts: [{ ...POST, ...post }],
     notifications: [],
@@ -77,14 +88,15 @@ function world({ post = {}, prefs = {}, platforms = {}, fail, refuseKey = false 
     '@/lib/mfa': { getSignedInUser: async () => ({ data: { user: { email: 'socialmatehq@gmail.com' } } }) },
   }
   const load = file => loadWith(file, stubs, quiet)
+  const atRoute = work => ('server' in more ? withKey(more.server, work) : work())
   const route = load('app/api/posts/publish/route.ts')
   const failRoute = load('app/api/posts/fail/route.ts')
 
   globalThis.fetch = async (url, init = {}) => {
     url = String(url)
     const request = { json: async () => JSON.parse(init.body), headers: { get: k => init.headers?.[k] ?? null } }
-    if (url === 'https://app.test/api/posts/publish') return refuseKey ? reply({ error: 'Unauthorized' }, 401) : route.POST(request)
-    if (url === 'https://app.test/api/posts/fail') return failRoute.POST(request)
+    if (url === 'https://app.test/api/posts/publish') return refuseKey ? reply({ error: 'Unauthorized' }, 401) : atRoute(() => route.POST(request))
+    if (url === 'https://app.test/api/posts/fail') return atRoute(() => failRoute.POST(request))
     calls.push({ url, body: init.body, method: init.method ?? 'GET' })
     for (const [part, answer] of Object.entries(platforms)) if (url.includes(part)) return answer(init, url)
     throw new Error(`nothing answers ${url}`)
@@ -551,6 +563,29 @@ test('a refused key never marks a post as failed: it stays scheduled, and the ru
     await run(w)
     assert.equal(w.post().status, 'published', name)
     assert.equal(w.calls.filter(c => c.url.includes('api.telegram.org')).length, 1, name)
+  }
+})
+
+test('a key that is missing, empty or different on either side claims nothing, fails nothing and sends nothing', async t => {
+  const { CRON_SECRET } = process.env
+  process.env.INTERNAL_CRON_TOKEN = 'deploy' // the backup's own second way in, so it gets as far as the publisher
+  t.after(() => { process.env.CRON_SECRET = CRON_SECRET; delete process.env.INTERNAL_CRON_TOKEN })
+  const runs = {
+    job: w => w.runJob(),
+    backup: w => w.backup('Bearer deploy'),
+    rescue: w => w.load('app/api/admin/rescue-scheduled/route.ts').POST({}),
+  }
+  const pairs = [[undefined, 'secret'], ['', 'secret'], ['old', 'secret'], ['secret', undefined], ['secret', ''], [undefined, undefined], ['', '']]
+  for (const [ours, server] of pairs) for (const [name, run] of Object.entries(runs)) {
+    if (ours === undefined) delete process.env.CRON_SECRET
+    else process.env.CRON_SECRET = ours
+    const w = world({ server, platforms: { 'api.telegram.org': telegramOk } }), why = `${name}, ours ${ours}, theirs ${server}`
+    w.db.tables.posts.push({ ...POST, id: 'p2' })
+    const before = JSON.stringify(w.db.tables.posts)
+    if (name === 'job') await assert.rejects(run(w), /refused our key/, why)
+    else assert.equal((await run(w)).status, 500, why)
+    assert.equal(JSON.stringify(w.db.tables.posts), before, why)
+    assert.deepEqual([w.notices(), w.mails, w.hooks, w.calls], [[], [], [], []], why)
   }
 })
 
