@@ -30,7 +30,7 @@ export default function GuideEmailCapture() {
         <>
           <Mailbox className="w-9 h-9 mx-auto mb-3 text-amber-400" strokeWidth={1.5} />
           <p className="text-lg font-extrabold text-white mb-2">You're in!</p>
-          <p className="text-sm text-gray-400">Check your inbox — I sent you the full guide. New volumes land there first.</p>
+          <p className="text-sm text-gray-400">New guides land in your inbox first. If this is your first time here, an email with a link to every guide is on its way.</p>
         </>
       ) : (
         <>

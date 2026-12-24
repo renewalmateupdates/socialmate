@@ -7,10 +7,9 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { getSignedInUser } from '@/lib/mfa'
+import { escapeHtml } from '@/lib/iris-email'
+import { FORM_FULL, formRoom, typed, typedEmail, typedLine } from '@/lib/open-forms'
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
-// What a visitor typed goes into the admin's email as text, never as markup.
-const escapeHtml = (s: string) =>
-  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 // ── GET — admin fetch all feedback ─────────────────────────────────────────
 export async function GET(_req: NextRequest) {
@@ -88,21 +87,25 @@ export async function POST(req: NextRequest) {
 
   const { data: { user } } = await getSignedInUser(supabase)
 
-  const { type, message, email } = await req.json()
+  const body = await req.json().catch(() => ({}))
+  const type = typedLine(body.type, 40)
+  const message = typed(body.message, 10_000)
 
-  if (!type || !message?.trim()) {
+  if (!type || !message) {
     return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
   }
 
   // The address they typed, so a reply can reach a visitor who isn't signed in
   // (or who wants it somewhere else); otherwise the account's.
-  const typed = typeof email === 'string' ? email.trim().slice(0, 320) : ''
-  const from = typed.includes('@') ? typed : user?.email ?? null
+  const from = typedEmail(body.email) ?? user?.email ?? null
+
+  const room = await formRoom(getSupabaseAdmin(), 'feedback')
+  if (!room.save) return NextResponse.json({ error: FORM_FULL }, { status: 429 })
 
   const { error } = await supabase.from('feedback').insert({
     user_id: user?.id ?? null,
     type,
-    message: message.trim(),
+    message,
     email: from,
   })
 
@@ -111,8 +114,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Failed to save feedback' }, { status: 500 })
   }
 
-  // Email + push notification — non-fatal, never block the user response
-  try {
+  // Email + push notification — non-fatal, never block the user response.
+  // What a visitor typed goes in as text, never as markup.
+  if (room.email) try {
     await logIfRejected('api/feedback:notify', getResend().emails.send({
       from: 'SocialMate <hello@socialmate.studio>',
       replyTo: REPLY_TO,
@@ -122,7 +126,7 @@ export async function POST(req: NextRequest) {
         <p><strong>Type:</strong> ${escapeHtml(type)}</p>
         <p><strong>From:</strong> ${escapeHtml(from ?? 'no address')}${user ? '' : ' (not signed in)'}</p>
         <p><strong>Message:</strong></p>
-        <blockquote style="border-left:3px solid #f59e0b;padding-left:12px;margin:12px 0;color:#374151">${escapeHtml(message.trim())}</blockquote>
+        <blockquote style="border-left:3px solid #f59e0b;padding-left:12px;margin:12px 0;color:#374151">${escapeHtml(message)}</blockquote>
         <p><a href="https://socialmate.studio/admin/feedback">View in Admin</a></p>
       `,
     }))
@@ -162,7 +166,7 @@ export async function POST(req: NextRequest) {
               { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } },
               JSON.stringify({
                 title: `New ${type} feedback`,
-                body: message.trim().slice(0, 100),
+                body: message.slice(0, 100),
                 url: '/admin/feedback',
               })
             )

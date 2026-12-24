@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { getSignedInUser } from '@/lib/mfa'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { ownsWorkspace } from '@/lib/team-workspaces'
 
 async function makeClient() {
   const cookieStore = await cookies()
@@ -19,6 +21,7 @@ export async function GET(req: NextRequest) {
 
   const workspaceId = req.nextUrl.searchParams.get('workspace_id')
   if (!workspaceId) return NextResponse.json({ error: 'workspace_id required' }, { status: 400 })
+  if (!(await ownsWorkspace(getSupabaseAdmin(), user, workspaceId))) return NextResponse.json({ error: 'Only the owner of this workspace can do this.' }, { status: 403 })
 
   const [{ data: tips }, { data: subs }] = await Promise.all([
     supabase

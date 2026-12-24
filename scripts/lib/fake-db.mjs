@@ -1,0 +1,79 @@
+/**
+ * A small in-memory stand-in for the Supabase client, for tests that run a route
+ * or a helper. Holds real filters, so a query that forgets one finds the row it
+ * should not have. `fail` names calls that answer with an error, as 'update posts'.
+ * Every call lands in `log` in order; `files` is what each storage bucket holds.
+ */
+export function fakeDb(tables = {}, { fail = {}, files = {} } = {}) {
+  const log = []
+  const from = table => {
+    const where = []
+    let op = 'select', row = null, opts = {}, range = null, wantsRows = false, limit = null
+    const hit = r => where.every(f => f(r))
+    const run = () => {
+      log.push({ op, table, row })
+      if (fail[`${op} ${table}`]) return { data: null, count: null, error: { message: `${op} ${table} failed` } }
+      const rows = (tables[table] ??= [])
+      if (op === 'delete') { const gone = rows.filter(hit); tables[table] = rows.filter(r => !hit(r)); return { data: wantsRows ? gone : null, error: null } }
+      if (op === 'update') { const hits = rows.filter(hit); hits.forEach(r => Object.assign(r, row)); return { data: wantsRows ? hits.map(r => ({ ...r })) : null, error: null } }
+      if (op === 'insert') { const made = [row].flat().map((r, i) => ({ id: `${table}-${rows.length + i + 1}`, created_at: new Date().toISOString(), ...r })); rows.push(...made); return { data: made, error: null } }
+      if (op === 'upsert') {
+        const keys = (opts.onConflict ?? 'id').split(','), old = rows.find(r => keys.every(k => r[k] === row[k]))
+        if (old && opts.ignoreDuplicates) return { data: [], error: null }
+        if (old) { Object.assign(old, row); return { data: [old], error: null } }
+        const made = { id: `${table}-${rows.length + 1}`, created_at: new Date().toISOString(), ...row }
+        rows.push(made)
+        return { data: [made], error: null }
+      }
+      let found = rows.filter(hit).map(r => ({ ...r }))
+      const count = found.length
+      if (range) found = found.slice(range[0], range[1] + 1)
+      if (limit != null) found = found.slice(0, limit)
+      return { data: opts.head ? null : found, count, error: null }
+    }
+    const one = strict => async () => {
+      const r = run()
+      if (r.error) return r
+      const list = [r.data ?? []].flat()
+      if (list.length > 1 || (strict && list.length !== 1)) return { data: null, error: { code: 'PGRST116', message: `${list.length} rows` } }
+      return { data: list[0] ?? null, error: null }
+    }
+    const q = {
+      select: (_columns, o) => { if (op === 'select') opts = o ?? {}; else wantsRows = true; return q },
+      insert: r => { op = 'insert'; row = r; return q },
+      update: r => { op = 'update'; row = r; return q },
+      upsert: (r, o) => { op = 'upsert'; row = r; opts = o ?? {}; return q },
+      delete: () => { op = 'delete'; return q },
+      eq: (k, v) => { where.push(r => r[k] === v); return q },
+      neq: (k, v) => { where.push(r => r[k] !== v); return q },
+      is: (k, v) => { where.push(r => (r[k] ?? null) === v); return q },
+      in: (k, list) => { where.push(r => list.includes(r[k])); return q },
+      gte: (k, v) => { where.push(r => r[k] >= v); return q },
+      lte: (k, v) => { where.push(r => r[k] <= v); return q },
+      not: (k, _is, v) => { where.push(r => (r[k] ?? null) !== v); return q },
+      order: () => q,
+      range: (a, b) => { range = [a, b]; return q },
+      limit: n => { limit = n; return q },
+      maybeSingle: one(false),
+      single: one(true),
+      then: (a, b) => Promise.resolve().then(run).then(a, b),
+    }
+    return q
+  }
+  const storage = {
+    from: bucket => ({
+      list: async (folder, { limit: size = 100, offset = 0 } = {}) => {
+        log.push({ op: 'list', table: `storage:${bucket}`, folder })
+        if (fail[`list ${bucket}`]) return { data: null, error: { message: 'list failed' } }
+        const names = (files[bucket] ?? []).filter(p => p.startsWith(`${folder}/`)).map(p => p.slice(folder.length + 1))
+        return { data: names.map(name => ({ name, id: name.includes('/') ? null : `f-${name}` })).slice(offset, offset + size), error: null }
+      },
+      remove: async paths => {
+        log.push({ op: 'remove', table: `storage:${bucket}`, paths })
+        files[bucket] = (files[bucket] ?? []).filter(p => !paths.includes(p))
+        return { data: [], error: null }
+      },
+    }),
+  }
+  return { from, storage, tables, files, log }
+}

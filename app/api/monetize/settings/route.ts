@@ -4,6 +4,8 @@ import { cookies } from 'next/headers'
 import { resolveWorkspacePlan } from '@/lib/plan'
 import { MIN_CHARGE_CENTS, MIN_CHARGE_DOLLARS } from '@/lib/creator-pricing'
 import { getSignedInUser } from '@/lib/mfa'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { ownsWorkspace } from '@/lib/team-workspaces'
 
 async function makeClient() {
   const cookieStore = await cookies()
@@ -21,12 +23,15 @@ export async function GET(req: NextRequest) {
 
   const workspaceId = req.nextUrl.searchParams.get('workspace_id')
   if (!workspaceId) return NextResponse.json({ error: 'workspace_id required' }, { status: 400 })
+  if (!(await ownsWorkspace(getSupabaseAdmin(), user, workspaceId))) return NextResponse.json({ error: 'Only the owner of this workspace can do this.' }, { status: 403 })
 
-  const { data } = await supabase
+  // No row until the hub is first saved, so maybeSingle.
+  const { data, error } = await supabase
     .from('creator_monetization')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .single()
+    .maybeSingle()
+  if (error) console.warn('[monetize/settings] read failed:', error.message)
 
   return NextResponse.json({ settings: data })
 }
@@ -49,6 +54,7 @@ export async function POST(req: NextRequest) {
   } = body
 
   if (!workspace_id) return NextResponse.json({ error: 'workspace_id required' }, { status: 400 })
+  if (!(await ownsWorkspace(getSupabaseAdmin(), user, workspace_id))) return NextResponse.json({ error: 'Only the owner of this workspace can do this.' }, { status: 403 })
 
   // One shared minimum (lib/creator-pricing.ts). Below it the fixed 30 cent Stripe
   // fee eats a third or more of the payment.

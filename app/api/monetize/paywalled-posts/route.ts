@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { MIN_CHARGE_CENTS, MIN_CHARGE_DOLLARS } from '@/lib/creator-pricing'
 import { getSignedInUser } from '@/lib/mfa'
+import { ownsWorkspace } from '@/lib/team-workspaces'
 
 async function makeClient() {
   const cookieStore = await cookies()
@@ -26,6 +27,7 @@ export async function GET(req: NextRequest) {
     if (!workspaceId) return NextResponse.json({ error: 'workspace_id required' }, { status: 400 })
 
     const admin = getSupabaseAdmin()
+    if (!(await ownsWorkspace(admin, user, workspaceId))) return NextResponse.json({ error: 'Only the owner of this workspace can do this.' }, { status: 403 })
     const { data: posts, error } = await admin
       .from('creator_paywalled_posts')
       .select('*')
@@ -58,6 +60,7 @@ export async function POST(req: NextRequest) {
     }
 
     const admin = getSupabaseAdmin()
+    if (!(await ownsWorkspace(admin, user, workspace_id))) return NextResponse.json({ error: 'Only the owner of this workspace can do this.' }, { status: 403 })
 
     // Get creator_monetization_id
     const { data: cm } = await admin
@@ -102,6 +105,15 @@ export async function DELETE(req: NextRequest) {
     if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 })
 
     const admin = getSupabaseAdmin()
+    const { data: post, error: postError } = await admin
+      .from('creator_paywalled_posts')
+      .select('workspace_id')
+      .eq('id', id)
+      .maybeSingle()
+    if (postError) throw postError
+    if (!post) return NextResponse.json({ ok: true })
+    if (!(await ownsWorkspace(admin, user, post.workspace_id))) return NextResponse.json({ error: 'Only the owner of this workspace can do this.' }, { status: 403 })
+
     const { error } = await admin
       .from('creator_paywalled_posts')
       .delete()

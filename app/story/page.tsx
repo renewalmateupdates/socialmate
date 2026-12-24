@@ -71,7 +71,7 @@ export default function Story() {
           },
           {
             title: 'How your data is protected',
-            body: 'SocialMate runs on Supabase with row-level security, so your data is isolated to your account and inaccessible to anyone else, including me. OAuth tokens for connected platforms are encrypted at rest. Your data is never sold, never used for advertising, and never shared with third parties for profit.',
+            body: 'SocialMate runs on Supabase with row-level security, so no other account can reach your data, and everything is encrypted on disk. I run the service, so I can reach the database when something needs fixing. Your data is never sold, never used for advertising, and never shared with third parties for profit.',
           },
         ].map((section, i) => (
           <div key={i}>

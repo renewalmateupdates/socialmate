@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { loadTs } from './lib/load-ts.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(root, 'package.json'))
@@ -32,13 +33,9 @@ const {
   sentAt, dueForSweep,
 } = mod.exports
 
-// lib/tiktok-scheduled.ts has no imports, so the scheduled sender runs here
-// against fake TikTok answers.
-const sched = { exports: {} }
-new Function('module', 'exports', 'require', ts.transpileModule(read('lib/tiktok-scheduled.ts'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 },
-}).outputText)(sched, sched.exports, require)
-const { sendScheduledTiktok } = sched.exports
+// Nothing it needs reaches the network or the database, so the scheduled sender
+// runs here against fake TikTok answers.
+const { sendScheduledTiktok } = loadTs(join(root, 'lib/tiktok-scheduled.ts'))
 
 /** A fake TikTok that answers each init URL with the given body and status. */
 function fakeTiktok(answers) {

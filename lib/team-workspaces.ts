@@ -129,6 +129,21 @@ export async function resolveWorkspaceAccess(
   return { ...base, role: toRole(membership.role) }
 }
 
+/**
+ * True when the caller owns this workspace. For what a teammate may not touch:
+ * payouts, paid posts and who subscribed. Every /api/monetize route asks before
+ * it reads or writes by a workspace id it was sent (Dec 24, 2026).
+ */
+export async function ownsWorkspace(
+  admin: SupabaseClient,
+  user: { id: string; email?: string | null },
+  workspaceId: string | null | undefined,
+): Promise<boolean> {
+  const wsId = realWorkspaceId(workspaceId)
+  if (!wsId) return false
+  return (await resolveWorkspaceAccess(admin, user, wsId))?.role === 'owner'
+}
+
 // Viewers are "can view posts and analytics" on /team. Now that a team
 // member's post really does reach the owner's accounts, that has to be
 // enforced, not just described.

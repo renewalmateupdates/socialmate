@@ -20,6 +20,22 @@ const nextConfig: NextConfig = {
   experimental: {
     cpus: 4,
   },
+  // Sent with every page and API answer. Nobody else's site may put ours in a
+  // frame, a file is only ever read as the type it was sent as, and the only
+  // device a page can ask for is the microphone (voice-overs, lib/video/voice.ts).
+  // HTTPS-only is already sent by Vercel.
+  async headers() {
+    return [{
+      source: '/:path*',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), usb=(), microphone=(self)' },
+      ],
+    }]
+  },
   async redirects() {
     return [
       // One host. www.socialmate.studio served the whole app instead of

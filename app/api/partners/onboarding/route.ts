@@ -3,14 +3,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
-import { Resend } from 'resend'
-import { affiliateWelcomeEmail } from '@/lib/emails/affiliateEmails'
 import Stripe from 'stripe'
-import { REPLY_TO, logIfRejected } from '@/lib/mail'
-import { ensureAffiliateRecord, ensureReferralCode, partnerReferralLink } from '@/lib/partners'
+import { finishPartnerOnboarding } from '@/lib/partners'
+import { sendPartnerWelcome } from '@/lib/emails/partner-welcome'
 import { getSignedInUser } from '@/lib/mfa'
-
-function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
 function getAdminSupabase() {
   return createClient(
@@ -96,6 +92,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (!profile) return NextResponse.json({ error: 'Failed to create profile' }, { status: 500 })
+  if (profile.status === 'suspended' || profile.status === 'rejected') {
+    return NextResponse.json({ error: 'This partner account is not active. Email us if that looks wrong.' }, { status: 403 })
+  }
 
   // ── STEP: tos ──────────────────────────────────────────────────────────
   if (step === 'tos') {
@@ -159,33 +158,11 @@ export async function POST(req: NextRequest) {
 
   // ── STEP: complete — mark onboarding done ─────────────────────────────
   if (step === 'complete') {
-    await db
-      .from('affiliate_profiles')
-      .update({ onboarding_completed: true, status: 'active' })
-      .eq('id', profile.id)
-
-    // An invited partner has no `affiliates` row, which is where the webhook
-    // pays commission and where the payout balance is read. Create it, or they
-    // finish onboarding and never earn anything.
-    await ensureAffiliateRecord(db, { userId: user.id, fullName: profile.full_name })
-    const referralCode = await ensureReferralCode(db, user.id)
-
     // No auto-generated promo codes. The five this used to insert were never
     // created in Stripe, so no checkout ever accepted them. A partner's code
     // is made in /admin/coupons against their affiliates row instead.
-
-    // Send welcome email
-    if (user.email) {
-      const referralLink = partnerReferralLink(referralCode) ?? `${appUrl}/partners/dashboard`
-      await logIfRejected('api/partners/onboarding:179', getResend().emails.send({
-        from: 'SocialMate Partners <hello@socialmate.studio>',
-        replyTo: REPLY_TO,
-        to: user.email,
-        subject: "Welcome to the SocialMate Partner Program — you're active!",
-        html: affiliateWelcomeEmail({ email: user.email, referralLink }),
-      }))
-    }
-
+    const done = await finishPartnerOnboarding(db, profile)
+    if (done.ok && done.first) await sendPartnerWelcome(user.email, done.referralCode)
     return NextResponse.json({ success: true })
   }
 

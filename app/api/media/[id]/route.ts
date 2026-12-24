@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getSignedInUser } from '@/lib/mfa'
+import { ownsMediaPath } from '@/lib/media-paths'
 
 export async function DELETE(
   req: NextRequest,
@@ -37,8 +38,9 @@ export async function DELETE(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  // Remove from storage
-  if (item.storage_path) {
+  // Remove from storage. The browser writes this row, path included, so the file
+  // is only touched when it is in the person's own folder.
+  if (ownsMediaPath(user.id, item.storage_path)) {
     const { error: storageError } = await admin.storage
       .from('media')
       .remove([item.storage_path])

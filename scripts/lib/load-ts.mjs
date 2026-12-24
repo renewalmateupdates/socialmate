@@ -54,3 +54,34 @@ export function loadTs(file) {
 }
 
 export const repoRoot = root
+
+/**
+ * The same, with some imports replaced: `stubs` maps an import, written the way
+ * the file writes it ('@/lib/mail', 'next/server'), to what it should get. The
+ * stubs reach every file loaded on the way, and nothing is shared between calls,
+ * so a test can run a route against a made-up database.
+ */
+export function loadWith(file, stubs = {}, globals = {}) {
+  const own = new Map()
+  const names = Object.keys(globals)
+  const load = full => {
+    if (own.has(full)) return own.get(full).exports
+    const mod = { exports: {} }
+    own.set(full, mod)
+    if (full.endsWith('.json')) return (mod.exports = JSON.parse(readFileSync(full, 'utf8')))
+    const { outputText } = ts.transpileModule(readFileSync(full, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, resolveJsonModule: true },
+      fileName: full,
+    })
+    const localRequire = spec => {
+      if (spec in stubs) return stubs[spec]
+      if (!spec.startsWith('.') && !spec.startsWith('@/')) return nodeRequire(spec)
+      const target = resolveFile(spec, dirname(full))
+      if (!target) throw new Error(`load-ts: cannot resolve ${spec} from ${full}`)
+      return load(target)
+    }
+    new Function('module', 'exports', 'require', ...names, outputText)(mod, mod.exports, localRequire, ...names.map(n => globals[n]))
+    return mod.exports
+  }
+  return load(resolve(root, file))
+}

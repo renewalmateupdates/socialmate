@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { givePackVideoBack } from '@/lib/tiktok-pack'
 import { getSignedInUser } from '@/lib/mfa'
+import { ownsMediaPath } from '@/lib/media-paths'
 
 // Cancels a TikTok post that is still waiting on the scheduled-post cron.
 // Scoped to `scheduled` only -- a post already publishing/published/failed
@@ -73,7 +74,7 @@ export async function DELETE(
   }
 
   // Best-effort storage cleanup -- non-fatal, the row is already gone either way.
-  if (row.video_storage_path) {
+  if (ownsMediaPath(user.id, row.video_storage_path)) {
     const { error: storageErr } = await db.storage.from('media').remove([row.video_storage_path])
     if (storageErr) console.warn('[tiktok/scheduled] storage cleanup failed:', storageErr.message)
   }

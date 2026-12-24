@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { parseYouTubePrivacy, youtubeDetailsOf, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
 import type { PublishOptions } from '@/lib/publish'
 import { accountIdsFor, accountPicksOf, type AccountsOf } from '@/lib/post-accounts'
+import { isPublicUrl } from '@/lib/public-host'
 
 /**
  * What a saved post hands publishToAll besides its text. The scheduled
@@ -13,11 +14,13 @@ import { accountIdsFor, accountPicksOf, type AccountsOf } from '@/lib/post-accou
  * YouTube post, which needs a video, could never succeed on a retry.
  */
 
-/** The post's attached media that can be published: links, not "Photo by" credit lines. */
+/**
+ * The post's attached media that can be published: public links, not "Photo by"
+ * credit lines. Our server fetches these to hand them to a platform, so a link
+ * to a private address is dropped here, the one place every publish path reads.
+ */
 export function postMediaUrls(mediaUrls: unknown): string[] {
-  return Array.isArray(mediaUrls)
-    ? mediaUrls.filter((u): u is string => typeof u === 'string' && u.startsWith('http') && !u.startsWith('Photo by'))
-    : []
+  return Array.isArray(mediaUrls) ? mediaUrls.filter(isPublicUrl) : []
 }
 
 /** A saved media list without one file, and without the "Photo by" line that credits it. */

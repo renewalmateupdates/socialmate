@@ -21,18 +21,31 @@ async function getUser() {
   return { user, supabase }
 }
 
+/** The memory is keyed by project alone, so the project has to be theirs first. */
+async function ownsProject(projectId: string, userId: string): Promise<boolean> {
+  const { data, error } = await getSupabaseAdmin()
+    .from('soma_projects')
+    .select('id')
+    .eq('id', projectId)
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) console.warn('[soma/memory] project lookup failed:', error.message)
+  return !!data
+}
+
 // GET /api/soma/projects/[id]/memory
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { user } = await getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const { id: projectId } = await params
+  if (!(await ownsProject(projectId, user.id))) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
-  const admin = getSupabaseAdmin()
-  const { data: memory } = await admin
+  const { data: memory, error } = await getSupabaseAdmin()
     .from('soma_project_memory')
     .select('*')
     .eq('project_id', projectId)
     .maybeSingle()
+  if (error) console.warn('[soma/memory] read failed:', error.message)
 
   return NextResponse.json({ memory: memory ?? null })
 }
@@ -42,9 +55,13 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const { user } = await getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const { id: projectId } = await params
+  if (!(await ownsProject(projectId, user.id))) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
-  const admin = getSupabaseAdmin()
-  await admin.from('soma_project_memory').delete().eq('project_id', projectId)
+  const { error } = await getSupabaseAdmin().from('soma_project_memory').delete().eq('project_id', projectId)
+  if (error) {
+    console.error('[soma/memory] clear failed:', error.message)
+    return NextResponse.json({ error: 'Could not clear the memory. Try again.' }, { status: 500 })
+  }
 
   return NextResponse.json({ success: true })
 }

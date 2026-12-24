@@ -316,7 +316,8 @@ test('Disconnect goes through the route, which revokes, and says YouTube is unto
   assert.match(yt.YOUTUBE_DISCONNECT_NOTE, /Nothing changes on YouTube/)
 
   // The revoking itself is exercised in scripts/test-one-social-account.mjs.
-  assert.match(read('lib/disconnect-account.ts'), /revokeGoogleToken\(account\.refresh_token \|\| account\.access_token\)/)
+  assert.match(read('lib/disconnect-account.ts'), /endPlatformAccess\(getSupabaseAdmin\(\), account\)/)
+  assert.match(read('lib/platform-access.ts'), /revokeGoogleToken\(account\.refresh_token \|\| account\.access_token\)/)
 })
 
 test('the privacy policy says what the app now does', () => {
