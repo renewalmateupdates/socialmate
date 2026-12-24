@@ -9,6 +9,7 @@ import { postMediaUrls, publishOptionsFor } from '@/lib/publish/post-inputs'
 import { MAX_PUBLISH_ATTEMPTS, retryDelayMs } from '@/lib/publish/retry'
 import { emailLive, noteNotEverywhere, outcomeOf, tellFailed } from '@/lib/publish/outcome'
 import { reasonLines } from '@/lib/publish/reasons'
+import { scheduleNextTurn } from '@/lib/publish/series'
 import { sentIdSaver } from '@/lib/publish/sent-ids'
 import { inngest } from '@/lib/inngest'
 import { logActivity } from '@/lib/workspace-activity'
@@ -27,9 +28,13 @@ import { accountScopeFor } from '@/lib/team-workspaces'
  */
 const settled = (body: Record<string, unknown>) => NextResponse.json(body, { status: 409 })
 
-/** Sends one scheduled post that is due. "Post now" is /api/posts/create. */
+/**
+ * Sends one scheduled post that is due. "Post now" is /api/posts/create.
+ * `backup` marks a call that isn't the scheduled job's: the job adds a repeating
+ * post's next turn itself, and nothing else would (lib/publish/series.ts).
+ */
 export async function POST(request: NextRequest) {
-  const { postId, fromInngest } = await request.json()
+  const { postId, fromInngest, backup } = await request.json()
   if (!postId) return NextResponse.json({ error: 'postId is required' }, { status: 400 })
   if (!fromInngest) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
@@ -50,7 +55,7 @@ export async function POST(request: NextRequest) {
     .eq('id', postId)
     .eq('status', 'scheduled')
     .or(`publish_claimed_at.is.null,publish_claimed_at.lt.${staleBefore}`)
-    .select('id, user_id, content, platforms, destinations, status, published_at, workspace_id, media_urls, scheduled_at, metadata, platform_post_ids, recurrence_parent_id, is_recurring')
+    .select('id, user_id, content, platforms, destinations, status, published_at, workspace_id, media_urls, scheduled_at, metadata, platform_post_ids, recurrence_parent_id, is_recurring, recurrence_rule, recurrence_end_date')
 
   if (claimError) {
     console.error('[PUBLISH-CLAIM] claim query failed:', claimError.message)
@@ -86,6 +91,7 @@ export async function POST(request: NextRequest) {
   }
 
   const userId: string = post.user_id
+  const nextTurn = () => scheduleNextTurn(getSupabaseAdmin(), post, event => inngest.send(event))
 
   // Already sent on an earlier attempt whose status write failed. Repair
   // the status and stop: publishing again would post a duplicate. The
@@ -101,6 +107,7 @@ export async function POST(request: NextRequest) {
         detail: repair.error,
       }, { status: 500 })
     }
+    if (backup) await nextTurn()
     return NextResponse.json({ status: repair.status, repaired: true })
   }
 
@@ -232,7 +239,7 @@ export async function POST(request: NextRequest) {
   }).catch(() => {}))
 
   if (allFailed) {
-    await tellFailed(getSupabaseAdmin(), post, outcome.errors)
+    await tellFailed(getSupabaseAdmin(), post, outcome.errors, { next: await nextTurn() })
     return settled({ error: reasonLines(outcome.errors).join(' ') || 'Not sent', status: 'failed', results })
   }
 
@@ -267,6 +274,8 @@ export async function POST(request: NextRequest) {
       metadata:     { platforms: post.platforms, status: outcome.status },
     })
   }
+
+  if (backup) await nextTurn()
 
   const answer = { success: true, results, status: outcome.status }
   // A repeating post still needs the job, which schedules its next turn.

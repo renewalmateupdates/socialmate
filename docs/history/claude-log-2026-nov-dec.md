@@ -2749,3 +2749,22 @@ Rules that follow:
 - **"It failed" and "we don't know" are different answers.** Only the first may be retried.
 - **Follow a message to the screen it is read on.** The words were right in the database and cut in
   half on a phone.
+
+## December 24, 2026: one refused turn ended a repeating post for good
+
+Found while reading the scheduled job for the audit. It adds a repeating post's next turn only
+after a turn goes out, so a turn every platform refused, or one the backup sent, was the last one.
+Production held one repeating post from a customer: daily until December 31, refused on its first
+day (December 14), and never tried again. Its author was told it had been published (PR 1034).
+
+- **`lib/publish/series.ts`** schedules the next turn. The publish route calls it for a refused turn
+  and for one the backup sent (`backup: true`); `failPost` calls it for a turn that never answered.
+  The job (`lib/inngest.ts`) is unchanged and still adds its own after a turn that went out.
+- Missed turns are not made up for: the next one is always still to come, and never past the end date.
+- After three turns in a row that went nowhere, the series stops and the notice says so. A login that
+  expired would otherwise mean a failure email every day for good.
+- `scripts/test-publish-outcome.mjs` runs the job and the route together, and holds the two steppers
+  (`computeNextOccurrence` in the job, `nextOccurrence` here) to the same dates.
+
+**Rule:** a chain that is only continued on success ends on its first failure. Continue it where the
+turn is settled, whatever came of it.

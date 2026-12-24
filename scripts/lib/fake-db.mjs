@@ -9,7 +9,7 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {} } = {}) 
   const log = []
   const from = table => {
     const where = []
-    let op = 'select', row = null, opts = {}, range = null, wantsRows = false, limit = null
+    let op = 'select', row = null, opts = {}, range = null, wantsRows = false, limit = null, sort = null
     const hit = r => where.every(f => f(r))
     const run = () => {
       log.push({ op, table, row })
@@ -27,6 +27,7 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {} } = {}) 
         return { data: [made], error: null }
       }
       let found = rows.filter(hit).map(r => ({ ...r }))
+      if (sort) found.sort((a, b) => ((a[sort.key] ?? '') < (b[sort.key] ?? '') ? -1 : (a[sort.key] ?? '') > (b[sort.key] ?? '') ? 1 : 0) * (sort.ascending ? 1 : -1))
       const count = found.length
       if (range) found = found.slice(range[0], range[1] + 1)
       if (limit != null) found = found.slice(0, limit)
@@ -66,7 +67,7 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {} } = {}) 
         return q
       },
       not: (k, _is, v) => { where.push(r => (r[k] ?? null) !== v); return q },
-      order: () => q,
+      order: (key, { ascending = true } = {}) => { sort ??= { key, ascending }; return q },
       range: (a, b) => { range = [a, b]; return q },
       limit: n => { limit = n; return q },
       maybeSingle: one(false),

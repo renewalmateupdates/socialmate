@@ -21,6 +21,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: 'Link in Bio works, and Compose is easier on a phone',
     changes: [
       { type: 'Fixed',    text: 'A scheduled post that a platform refused is no longer announced as published. The notice, the email and the Queue now name each platform that said no, and why. We are sorry for the ones that got it wrong.' },
+      { type: 'Fixed',    text: 'A repeating post now carries on after a turn that did not go out. One refused post used to end the whole series without telling you. After three in a row it stops, and says so.' },
       { type: 'Fixed',    text: 'The bell on a phone now opens your notifications. Its list used to open past the edge of the menu, where you could not read it.' },
       { type: 'Fixed',    text: 'A long Telegram post with a photo or video now goes out whole. Telegram fits 1,024 characters under a file, so longer text follows it as its own message. It used to be cut off.' },
       { type: 'Improved', text: 'One slow platform no longer holds up the rest of your post. It goes to all of them at the same time, and each has 50 seconds to answer.' },
