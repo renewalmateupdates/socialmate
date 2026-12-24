@@ -285,11 +285,18 @@ test('the daily run: a second copy, a note that it ran, and a word on how it wen
   // The key beside the copy would open it for whoever has the cloud folder.
   const beside = await daily(home)
   assert.equal(beside.code, 1); assert.match(beside.said, /Done: [\s\S]*second copy was not: The key is in/)
+  assert.equal(db.inserts.length, 1, 'no note that it ran when only half of it did')
   const open = await daily(join(project, 'x'))
   assert.equal(open.code, 1); assert.match(open.said, /second copy was not: .*The project is public/)
   const inProject = await daily(away, { BACKUP_FOLDER: join(project, 'x') })
   assert.equal(inProject.code, 1); assert.match(inProject.said, /The project is public/)
   assert.equal(existsSync(join(project, 'x')), false)
+
+  // A table nobody may read is said out loud, and counts as a backup that didn't work.
+  const closed = await database({ posts: { key: ['id'], rows: [{ id: 'a' }] } }, { definitions: { before: [], after: [], tables: ['posts', 'diary'], left_out: ['type shape'] } })
+  t.after(closed.close)
+  const partly = await run(closed, ['--project', project, '--copy-to', away], env, copy)
+  assert.equal(partly.code, 1); assert.match(partly.said, /Done: [\s\S]*by hand: type shape\.[\s\S]*may not read these tables.*: diary\./)
 
   const offline = await daily(away, { NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:9', BACKUP_TRIES: '1' })
   assert.equal(offline.code, 1); assert.match(readFileSync(join(folder, 'last-run.txt'), 'utf8'), /No backup was made: nothing answers at localhost:9/)

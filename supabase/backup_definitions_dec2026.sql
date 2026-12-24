@@ -149,6 +149,7 @@ BEGIN
     -- Columns the database works out itself, and tables that are really views: nothing is put in either.
     'worked_out', (SELECT coalesce(json_agg(json_build_array(c.relname, a.attname) ORDER BY c.relname, a.attnum), '[]') FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND a.attgenerated <> '' AND NOT a.attisdropped),
     'views', (SELECT coalesce(json_agg(c.relname ORDER BY c.relname), '[]') FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('v', 'm')),
+    'tables', (SELECT coalesce(json_agg(c.relname ORDER BY c.relname), '[]') FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r'),
     -- Anything here that this function doesn't write out. The backup says it by name instead of leaving it out in silence.
     'left_out', (SELECT coalesce(json_agg(w.what ORDER BY w.what), '[]') FROM (
       SELECT 'type ' || t.typname AS what FROM pg_type t LEFT JOIN pg_class c ON c.oid = t.typrelid WHERE t.typnamespace = 'public'::regnamespace AND (t.typtype IN ('d', 'r') OR (t.typtype = 'c' AND c.relkind = 'c')) AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = t.oid AND d.deptype = 'e')

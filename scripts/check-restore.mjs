@@ -94,7 +94,8 @@ const person = async (db, body) => { const r = await api(db, '/auth/v1/admin/use
 const definitions = db => JSON.parse(sql(db, 'SELECT public.backup_definitions();'))
 /** The API reads the tables again a moment after they change. */
 async function seen(db, table) {
-  for (let i = 0; i < 60; i++) { if ((await api(db, `/rest/v1/${table}?limit=1`)).status === 200) return; await new Promise(r => setTimeout(r, 500)) }
+  // The first call after a restart can still go down the old connection.
+  for (let i = 0; i < 60; i++) { if ((await api(db, `/rest/v1/${table}?limit=1`).catch(() => ({}))).status === 200) return; await new Promise(r => setTimeout(r, 500)) }
   throw new Error(`The API never saw ${table}.`)
 }
 const step = text => console.log(`\n── ${text}`)
@@ -114,7 +115,8 @@ const backup = (...args) => {
   console.log(`${stdout}${stderr}`.trim())
   return { status, said: stdout + stderr }
 }
-assert.equal(backup().status, 0)
+const made = backup()
+assert.equal(made.status, 0); assert.match(made.said, /5 tables, 3 accounts, 5888 rows/); assert.doesNotMatch(made.said, /not in it/i)
 const file = join(folder, readdirSync(folder).find(f => f.endsWith('.backup')))
 const everyPost = () => sql(db, `SELECT md5(string_agg(p::text, '|' ORDER BY id)) FROM public.posts p`)
 const before = definitions(db), posts = everyPost()

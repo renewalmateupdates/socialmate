@@ -176,7 +176,7 @@ export async function readEverything(db, out, say = () => {}) {
   }))
   await write(JSON.stringify({ counts }) + '\n')
   out.end()
-  return { counts, wrong, tables: Object.keys(layout).length, rules: Boolean(definitions), leftOut: definitions?.left_out ?? [], admin }
+  return { counts, wrong, tables: Object.keys(layout).length, rules: Boolean(definitions), leftOut: definitions?.left_out ?? [], unread: (definitions?.tables ?? []).filter(t => !layout[t]), admin }
 }
 
 export async function seal(source, path, key) {
@@ -374,15 +374,19 @@ export function secondCopy(path, folder, keyPath) {
 
 // ── Running it ───────────────────────────────────────────────────────────────
 
-function settings() {
+/** From the environment, or else from the project's .env.local. BACKUP_ENV names another file. */
+function setting(name) {
   const file = process.env.BACKUP_ENV || join(project, '.env.local')
-  const read = name => process.env[name] ?? new RegExp(`^\\s*${name}\\s*=\\s*["']?([^"'\\r\\n]+)`, 'm').exec(existsSync(file) ? readFileSync(file, 'utf8') : '')?.[1]
-  const url = read('NEXT_PUBLIC_SUPABASE_URL'), key = read('SUPABASE_SERVICE_ROLE_KEY')
-  if (!url || !key) throw new Error('NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY have to be in .env.local.')
+  return process.env[name] ?? new RegExp(`^\\s*${name}\\s*=\\s*["']?([^"'\\r\\n]+)`, 'm').exec(existsSync(file) ? readFileSync(file, 'utf8') : '')?.[1]
+}
+
+function settings() {
+  const url = setting('NEXT_PUBLIC_SUPABASE_URL'), key = setting('SUPABASE_SERVICE_ROLE_KEY')
+  if (!url || !key) throw new Error(`NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY have to be in ${process.env.BACKUP_ENV || '.env.local'}.`)
   return { url: url.replace(/\/$/, ''), key }
 }
 
-const keyFile = () => process.env.BACKUP_KEY || join(homedir(), '.socialmate-backup.key')
+const keyFile = () => setting('BACKUP_KEY') || join(homedir(), '.socialmate-backup.key')
 
 function backupKey({ folder = null } = {}) {
   const path = keyFile()
@@ -417,6 +421,7 @@ async function main(args) {
   if (command === '--sql') {
     const [file, folder] = rest
     if (!file || !folder) throw new Error('Say which backup and where to: --sql FILE FOLDER')
+    if (insideProject(folder)) throw new Error('Write it outside this project. The project is public.')
     const key = backupKey(), users = []
     for await (const line of unseal(file, key)) if (line[0] === 'auth.users') users.push(line[1])
     const { before, after, exact } = buildSql(await firstLine(file, key), users)
@@ -467,7 +472,7 @@ async function main(args) {
     return
   }
 
-  const folder = process.env.BACKUP_FOLDER || join(homedir(), 'SocialMate-backups')
+  const folder = setting('BACKUP_FOLDER') || join(homedir(), 'SocialMate-backups')
   if (insideProject(folder)) throw new Error('Keep backups outside this project. The project is public.')
   const key = backupKey({ folder })
   mkdirSync(folder, { recursive: true })
@@ -476,8 +481,9 @@ async function main(args) {
   // Nobody watches the daily run, so how it went is kept beside the backups.
   const said = [made.toLocaleString('en-US')]
   const say = line => { said.push(line); console.log(line); writeFileSync(join(folder, 'last-run.txt'), said.join('\n') + '\n') }
+  let whole = true, who = null, size = 0
   try {
-    const [{ wrong, tables, rules, leftOut, admin }] = await Promise.all([readEverything(db, out), seal(out, partial, key)])
+    const [{ wrong, tables, rules, leftOut, unread, admin }] = await Promise.all([readEverything(db, out), seal(out, partial, key)])
     const counts = await verify(partial, key)
     if (wrong.length) throw new Error('These tables did not add up:\n  ' + wrong.join('\n  '))
     renameSync(partial, path)
@@ -485,8 +491,9 @@ async function main(args) {
     say(`Done: ${tables} tables, ${counts['auth.users']} accounts, ${rows} rows, ${mb(statSync(path).size)} MB. Opened again and counted: all there.\n${path}`)
     if (!rules) say("The database's own rules are not in it. Run supabase/backup_definitions_dec2026.sql once in Supabase, and they will be.")
     if (leftOut.length) say(`Not in it, so they'd have to be made again by hand: ${leftOut.join(', ')}.`)
-    // The admin page and an email say so when this note is late (BACKUP_JOB in lib/job-heartbeat.ts).
-    if (admin) await ask(db, '/rest/v1/usage_events', { method: 'POST', headers: { 'content-type': 'application/json', prefer: 'return=minimal' }, body: JSON.stringify({ user_id: admin, event_type: 'job_ran', metadata: { job: 'database-backup', rows } }) }).catch(err => say(`The backup is fine, but the note that it ran was not saved: ${err.message}`))
+    if (unread.length) { say(`The service key may not read these tables, so their rows are not in it: ${unread.join(', ')}.`); whole = false }
+    who = admin
+    size = rows
   } catch (err) {
     rmSync(partial, { force: true })
     say(`No backup was made: ${err.message}`)
@@ -497,13 +504,15 @@ async function main(args) {
   if (command === '--copy-to') {
     try {
       secondCopy(path, rest[0], keyFile())
+      say(`A second copy, the same byte for byte, is in ${rest[0]}.`)
     } catch (err) {
       say(`The backup was made, and the second copy was not: ${err.message}`)
-      process.exitCode = 1
-      return
+      whole = false
     }
-    say(`A second copy, the same byte for byte, is in ${rest[0]}.`)
   }
+  if (!whole) { process.exitCode = 1; return }
+  // Only when all of it worked. The admin page and an email say so when this note is late (BACKUP_JOB in lib/job-heartbeat.ts).
+  if (who) await ask(db, '/rest/v1/usage_events', { method: 'POST', headers: { 'content-type': 'application/json', prefer: 'return=minimal' }, body: JSON.stringify({ user_id: who, event_type: 'job_ran', metadata: { job: 'database-backup', rows: size } }) }).catch(err => say(`The backup is fine, but the note that it ran was not saved: ${err.message}`))
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
