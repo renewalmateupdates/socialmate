@@ -2,7 +2,8 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { postFacets } from '@/lib/bluesky-facets'
 import { checkImageSize, fetchImage } from './files'
 import { call, send } from './http'
-import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, mp4Info, sleep, type FetchedVideo } from './video'
+import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, sleep, videoExt } from './video'
+import { fetchVideo, videoInfo } from './video-file'
 
 
 const MAX_BLUESKY_LENGTH = 300
@@ -76,7 +77,7 @@ export function blueskyParts(size: number, partSize: number): { partNumber: numb
 
 type JobStatus = { state?: string; blob?: unknown; error?: string; failureCode?: string }
 
-export async function uploadBlueskyVideo(accessJwt: string, pdsUrl: string, video: FetchedVideo, deadline: number): Promise<unknown> {
+export async function uploadBlueskyVideo(accessJwt: string, pdsUrl: string, video: Blob, deadline: number): Promise<unknown> {
   const pds = pdsUrl.replace(/\/+$/, '')
   const exp = Math.floor(Date.now() / 1000) + 30 * 60 // whole seconds: a fraction is rejected
   const auth = await bskyJson(await call(
@@ -88,21 +89,20 @@ export async function uploadBlueskyVideo(accessJwt: string, pdsUrl: string, vide
   if (!token) throw new Error('Bluesky video sign-in returned no token')
   const headers = { Authorization: `Bearer ${token}` }
 
-  const ext = video.contentType === 'video/quicktime' ? 'mov' : video.contentType === 'video/webm' ? 'webm' : 'mp4'
   const start = await bskyJson(await call('Bluesky', `${VIDEO_SERVICE}/xrpc/app.bsky.video.startUpload`, {
     method:  'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ sizeBytes: video.bytes.byteLength, mimeType: video.contentType, name: `socialmate-${Date.now()}.${ext}` }),
+    body:    JSON.stringify({ sizeBytes: video.size, mimeType: video.type, name: `socialmate-${Date.now()}.${videoExt(video.type)}` }),
   }), 'start')
   const jobId = String(start.jobId ?? '')
-  const parts = blueskyParts(video.bytes.byteLength, Number(start.partSizeBytes))
+  const parts = blueskyParts(video.size, Number(start.partSizeBytes))
   if (!jobId || parts.length !== Number(start.partCount)) throw new Error('Bluesky returned an upload plan SocialMate could not follow')
 
   for (const part of parts) {
     await bskyJson(await call(
       'Bluesky',
       `${VIDEO_SERVICE}/xrpc/app.bsky.video.uploadPart?jobId=${encodeURIComponent(jobId)}&partNumber=${part.partNumber}`,
-      { method: 'POST', headers: { ...headers, 'Content-Type': 'application/octet-stream' }, body: video.bytes.subarray(part.start, part.end) },
+      { method: 'POST', headers: { ...headers, 'Content-Type': 'application/octet-stream' }, body: video.slice(part.start, part.end) },
     ), `part ${part.partNumber}`)
   }
 
@@ -227,7 +227,7 @@ export async function publishToBluesky(
     const pds = pdsUrl ?? await resolvePds(did)
     if (!pds) throw new Error('Could not find your Bluesky server to upload the video to. Reconnect Bluesky and try again.')
     const blob = await uploadBlueskyVideo(accessJwt, pds, video, Date.now() + VIDEO_WAIT_MS)
-    const { width, height } = mp4Info(video.bytes)
+    const { width, height } = await videoInfo(video)
     embed = {
       $type: 'app.bsky.embed.video',
       video: blob,

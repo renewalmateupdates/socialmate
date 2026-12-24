@@ -26,11 +26,39 @@ const turns = new AsyncLocalStorage<Turn>()
 
 const tooSlow = (platform: string) => new RetryablePublishError(`${platform} took too long to answer, so this was not sent.`)
 
+/**
+ * A form, as one body that is read only as fast as it is sent. Fetch reads the
+ * files in a FormData as fast as the disk gives them, however slowly the other
+ * side takes them, so a 50 MB video sat in memory whole. The layout is the
+ * standard's (RFC 7578), line endings and quotes included.
+ */
+export function formBody(form: FormData): Blob {
+  const boundary = `socialmate${crypto.randomUUID().replace(/-/g, '')}`
+  const lines = (s: string) => s.replace(/\r\n|\r|\n/g, '\r\n')
+  const quoted = (s: string) => s.replace(/\r/g, '%0D').replace(/\n/g, '%0A').replace(/"/g, '%22')
+  const parts: BlobPart[] = []
+  form.forEach((value, name) => {
+    const head = `--${boundary}\r\nContent-Disposition: form-data; name="${quoted(lines(name))}"`
+    if (typeof value === 'string') parts.push(`${head}\r\n\r\n${lines(value)}\r\n`)
+    else parts.push(`${head}; filename="${quoted(value.name)}"\r\nContent-Type: ${value.type || 'application/octet-stream'}\r\n\r\n`, value, '\r\n')
+  })
+  return new Blob([...parts, `--${boundary}--\r\n`], { type: `multipart/form-data; boundary=${boundary}` })
+}
+
+/**
+ * For a request that sends a file. Fetch also keeps a copy of all it sends in case
+ * it is redirected and has to send it again. Its standard drops the copy for a
+ * request that refuses redirects and has no window, and none of these services
+ * answers an upload with a redirect.
+ */
+const WITHOUT_A_COPY = { redirect: 'error', window: null } as const
+
 /** The whole answer, read inside the limit: a body that stops halfway is no answer either. */
 async function answerFrom(url: string, init: RequestInit, ms: number): Promise<Response> {
-  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(ms) })
-  const body = await res.arrayBuffer()
-  return new Response(body.byteLength ? body : null, { status: res.status, headers: res.headers })
+  const body = init.body instanceof FormData ? formBody(init.body) : init.body
+  const res = await fetch(url, { ...init, body, ...(body instanceof Blob ? WITHOUT_A_COPY : {}), signal: AbortSignal.timeout(ms) })
+  const answer = await res.arrayBuffer()
+  return new Response(answer.byteLength ? answer : null, { status: res.status, headers: res.headers })
 }
 
 const codeOf = (err: unknown) => (err as { cause?: { code?: string } } | null)?.cause?.code ?? ''

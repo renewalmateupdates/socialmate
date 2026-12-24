@@ -1,8 +1,8 @@
-import { bytesOf, openFile, readOnce } from './files'
 import { RetryablePublishError } from './retry'
 
 /**
- * Shared pieces for sending video to X, LinkedIn and Bluesky (Nov 2026).
+ * Shared pieces for sending video to X, LinkedIn and Bluesky (Nov 2026). The
+ * file itself is read in video-file.ts; this one is used in the browser too.
  *
  * Until then those three publishers dropped video and posted the text alone;
  * Compose warned about it (#779). Each platform makes you upload the file and
@@ -40,40 +40,18 @@ export class VideoStillProcessing extends RetryablePublishError {
   }
 }
 
-export interface FetchedVideo {
-  /** Backed by a plain ArrayBuffer, so slices of it can be sent as a request body. */
-  bytes: Uint8Array<ArrayBuffer>
-  contentType: string
-}
-
-function guessVideoType(url: string): string {
+/** What kind of video a file is. Storage often answers application/octet-stream; trust the name then. */
+export function videoType(url: string, header: string | null): string {
+  if (header?.startsWith('video/')) return header
   const ext = String(url).split('?')[0].split('.').pop()?.toLowerCase()
   if (ext === 'mov') return 'video/quicktime'
   if (ext === 'webm') return 'video/webm'
   return 'video/mp4'
 }
 
-const toMb = (n: number) => Math.round(n / 1024 / 1024)
-
-/** Reads the video, once for all the platforms getting it, refusing anything over the cap before reading it all. */
-export function fetchVideo(url: string, maxBytes = VIDEO_MAX_BYTES): Promise<FetchedVideo> {
-  return readOnce(`${maxBytes} ${url}`, () => readVideo(url, maxBytes))
-}
-
-async function readVideo(url: string, maxBytes: number): Promise<FetchedVideo> {
-  const res = await openFile(url, 'video')
-  const declared = Number(res.headers.get('content-length') || 0)
-  if (declared > maxBytes) {
-    throw new Error(`This video is ${toMb(declared)} MB. SocialMate sends videos up to ${toMb(maxBytes)} MB.`)
-  }
-  const bytes = await bytesOf(res, 'video')
-  if (bytes.byteLength > maxBytes) {
-    throw new Error(`This video is ${toMb(bytes.byteLength)} MB. SocialMate sends videos up to ${toMb(maxBytes)} MB.`)
-  }
-  const header = res.headers.get('content-type') || ''
-  // Storage often answers application/octet-stream; trust the extension then.
-  const contentType = header.startsWith('video/') ? header : guessVideoType(url)
-  return { bytes, contentType }
+/** The ending a file of that type is sent under. */
+export function videoExt(type: string): string {
+  return type === 'video/quicktime' ? 'mov' : type === 'video/webm' ? 'webm' : 'mp4'
 }
 
 // ── MP4 / MOV boxes ──────────────────────────────────────────────────────────
@@ -101,24 +79,31 @@ function boxType(b: Uint8Array, o: number): string {
   return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3])
 }
 
-/** Child boxes between start and end: [type, payloadStart, boxEnd]. */
-function boxes(b: Uint8Array, start: number, end: number): [string, number, number][] {
-  const out: [string, number, number][] = []
-  let o = start
-  while (o + 8 <= end) {
-    let size = u32(b, o)
-    const type = boxType(b, o + 4)
-    let header = 8
-    if (size === 1) {
-      if (o + 16 > end) break
-      size = u64(b, o + 8)
-      header = 16
-    } else if (size === 0) {
-      size = end - o
-    }
-    if (size < header || o + size > end) break
-    out.push([type, o + header, o + size])
-    o += size
+type Box = [type: string, payloadStart: number, end: number]
+
+/** The box that starts at o, or null when it says it runs past the end. Reads 16 bytes at most. */
+export function boxAt(b: Uint8Array, o: number, end: number): Box | null {
+  let size = u32(b, o)
+  let header = 8
+  if (size === 1) {
+    if (o + 16 > end) return null
+    size = u64(b, o + 8)
+    header = 16
+  } else if (size === 0) {
+    size = end - o
+  }
+  if (size < header || o + size > end) return null
+  return [boxType(b, o + 4), o + header, o + size]
+}
+
+/** Child boxes between start and end. */
+function boxes(b: Uint8Array, start: number, end: number): Box[] {
+  const out: Box[] = []
+  for (let o = start; o + 8 <= end;) {
+    const box = boxAt(b, o, end)
+    if (!box) break
+    out.push(box)
+    o = box[2]
   }
   return out
 }

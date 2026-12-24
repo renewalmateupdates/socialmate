@@ -2,7 +2,8 @@ import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { fetchImage } from './files'
 import { call, send } from './http'
-import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, sleep } from './video'
+import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, sleep, videoExt } from './video'
+import { fetchVideo } from './video-file'
 
 
 const MAX_MASTODON_LENGTH = PLATFORM_TEXT_LIMITS.mastodon
@@ -100,9 +101,8 @@ export async function publishToMastodon(
     // The video is the post (Mastodon does not mix it with images), so a
     // failure here fails the post rather than sending the text alone.
     const video = await fetchVideo(videoUrl)
-    const ext   = video.contentType === 'video/quicktime' ? 'mov' : video.contentType === 'video/webm' ? 'webm' : 'mp4'
     mediaIds.push(await uploadMastodonMedia(
-      instance, account.access_token, new Blob([video.bytes], { type: video.contentType }), `video.${ext}`, Date.now() + VIDEO_WAIT_MS,
+      instance, account.access_token, video, `video.${videoExt(video.type)}`, Date.now() + VIDEO_WAIT_MS,
     ))
   } else if (mediaUrls && mediaUrls.length > 0) {
     for (const url of mediaUrls.slice(0, 4)) {

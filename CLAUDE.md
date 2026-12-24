@@ -1104,6 +1104,12 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   is the one call that makes the post public, and when it gets no answer it is never repeated by
   itself. A file it can't use fails that platform with the reason; never post the words alone.
 
+**From: December 24, 2026: one 50 MB video took 265 MB of memory to post**
+
+- **Fetch holds what it sends.** It reads a form's files whole, and keeps a second copy of any body in
+  case of a redirect: five videos at once took over 1 GB. A post's video stays on disk
+  (`fetchVideo` in `lib/publish/video-file.ts`) and goes out through `call` or `send`, which avoid both.
+
 **From: December 24, 2026: "5x cheaper" was still counted from $5**
 
 - **A ratio is a price, and so is a translation.** "5x cheaper" outlived the August price change on 13
