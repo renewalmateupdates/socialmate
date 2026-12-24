@@ -2,7 +2,16 @@ import type { NextConfig } from "next";
 import { blogRedirectRules } from "./lib/blog/redirects";
 import { pdfGateRules } from "./lib/account-first";
 
+/**
+ * Set to 1 when building and running anywhere but Vercel (server/start.mjs and
+ * docs/RUN_ANYWHERE.md). Without it nothing here changes.
+ */
+const SELF_HOSTED = process.env.SELF_HOSTED === "1";
+
 const nextConfig: NextConfig = {
+  // One folder that runs by itself, without the 1 GB of packages a build needs,
+  // and a smaller page cache in memory: the pages are on the disk beside it.
+  ...(SELF_HOSTED ? { output: "standalone" as const, cacheMaxMemorySize: 10 * 1024 * 1024 } : {}),
   turbopack: {
     root: __dirname,
   },
@@ -23,11 +32,12 @@ const nextConfig: NextConfig = {
   // Sent with every page and API answer. Nobody else's site may put ours in a
   // frame, a file is only ever read as the type it was sent as, and the only
   // device a page can ask for is the microphone (voice-overs, lib/video/voice.ts).
-  // HTTPS-only is already sent by Vercel.
+  // HTTPS-only is already sent by Vercel; anywhere else we send the same line.
   async headers() {
     return [{
       source: '/:path*',
       headers: [
+        ...(SELF_HOSTED ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000' }] : []),
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
