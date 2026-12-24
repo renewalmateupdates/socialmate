@@ -26,7 +26,7 @@ const COMPARISON = [
   { feature: 'Link in bio (SIGIL)',           oneup: '❌',                            socialmate: '✅ Built in free'         },
   { feature: 'Team collaboration',            oneup: '✅ ($36+)',                     socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      oneup: '❌',                            socialmate: '✅ Tip jar + fan subs'   },
-  { feature: 'SM-Give charity program',       oneup: '❌',                            socialmate: '✅ 2% of revenue donated' },
+  { feature: 'SM-Give charity program',       oneup: '❌',                            socialmate: '✅ 2% of subscriptions' },
 ]
 
 const FAQ = [

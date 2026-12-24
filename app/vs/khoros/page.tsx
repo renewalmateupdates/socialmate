@@ -24,7 +24,7 @@ const COMPARISON = [
   { feature: 'Link in bio (SIGIL)',           khoros: '❌',                            socialmate: '✅ Built in free'         },
   { feature: 'Self-serve setup',             khoros: '❌ Requires demo + contract',   socialmate: '✅ Sign up in minutes'    },
   { feature: 'Creator Monetization Hub',      khoros: '❌',                            socialmate: '✅ Tip jar + fan subs'   },
-  { feature: 'SM-Give charity program',       khoros: '❌',                            socialmate: '✅ 2% of revenue donated' },
+  { feature: 'SM-Give charity program',       khoros: '❌',                            socialmate: '✅ 2% of subscriptions' },
 ]
 
 const FAQ = [

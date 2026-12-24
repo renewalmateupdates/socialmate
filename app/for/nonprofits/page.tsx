@@ -68,7 +68,7 @@ const FEATURES = [
   },
   {
     title: 'SM-Give: 2% of Revenue Goes to Charity',
-    desc:  "Every paying SocialMate subscription donates 2% to charity through SM-Give. When you use SocialMate Pro, you're not just saving money on tools — you're part of a platform that gives back.",
+    desc:  "2% of every paid SocialMate subscription is set aside for charity through SM-Give. When you use SocialMate Pro, you're not just saving money on tools — you're part of a platform that gives back.",
     icon:  Heart,
     badge: 'Free',
   },

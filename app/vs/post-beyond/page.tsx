@@ -25,7 +25,7 @@ const COMPARISON = [
   { feature: 'Link in bio (SIGIL)',           postbeyond: '❌',                           socialmate: '✅ Built in free'      },
   { feature: 'Team collaboration',            postbeyond: '✅ (enterprise-scale)',        socialmate: 'Free (2 seats)'        },
   { feature: 'Creator Monetization Hub',      postbeyond: '❌',                           socialmate: '✅ Tip jar + fan subs' },
-  { feature: 'SM-Give charity program',       postbeyond: '❌',                           socialmate: '✅ 2% of revenue donated' },
+  { feature: 'SM-Give charity program',       postbeyond: '❌',                           socialmate: '✅ 2% of subscriptions' },
 ]
 
 const FAQ = [

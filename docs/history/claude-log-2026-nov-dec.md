@@ -6,6 +6,21 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 24, 2026: the FAQ sent 45 questions and no answers
+
+- **/faq and /support** added an answer to the page only when its question was pressed, so the
+  HTML that search engines and AI assistants read had the questions alone. ChatGPT is the
+  largest known source of signups. The answers are always in the page now, hidden until
+  opened, and /faq gives them as FAQPage data as the comparison pages do.
+  `scripts/test-faq-answers.mjs` renders the closed accordion and looks for the answer.
+- **The free plan post** said 100 posts a month and up to 10 client workspaces on Agency
+  (250 and 5).
+- **SM-Give:** four stored posts still promised 75% of merch (25% of profit since December
+  14), and ten comparison tables said 2% of revenue is "donated". The 2% is recorded for the
+  fund when a payment clears; nothing has been paid out yet, so the pages say "2% of
+  subscriptions" and "set aside". Still open for Joshua: support donations are 10% in the
+  Terms, 50% on /give and 100% in the FAQ and in the webhook.
+
 ## December 24, 2026: "5x cheaper" was still counted from $5
 
 - **13 comparison pages, the FAQ, the agencies page and a stored post** did math from the
