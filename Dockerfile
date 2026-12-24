@@ -3,7 +3,7 @@
 # SocialMate as one container, for any host that isn't Vercel (docs/RUN_ANYWHERE.md).
 #
 #   docker build --secret id=build_env,src=build.env --build-arg APP_VERSION=abc1234 -t socialmate .
-#   docker run -p 3000:3000 --env-file run.env --memory 512m socialmate
+#   docker run --init --restart on-failure -p 3000:3000 --env-file run.env --memory 512m socialmate
 #
 # build.env holds what a build reads: the NEXT_PUBLIC_ values, which end up in the
 # pages, and the Supabase service key, which fills in the blog and is not kept.

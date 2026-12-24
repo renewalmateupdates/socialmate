@@ -71,6 +71,9 @@ await goesTo('the unsubscribe link lands on the site', '/api/unsubscribe/iris', 
 if (!hosted) await goesTo('www goes to the bare address', '/pricing', onSite('/pricing'), { host: `www.${SITE.host}` })
 await goesTo('an old address still forwards', '/contact', onSite('/support'))
 
+const picture = await ask('/_next/image?url=%2Ficon-512.png&w=96&q=75')
+expect('a picture can be made smaller, which needs a library of its own', picture.status === 200 && /^image\//.test(picture.headers['content-type']) && Number(picture.headers['content-length'] ?? 1) > 0, `${picture.status} ${picture.headers['content-type']}`)
+
 if (!hosted) {
   const theirs = await ask('/', { host: 'links.example.com' })
   expect("somebody else's domain never shows our home page", theirs.status === 404 && !theirs.text.includes('Create free account'), theirs.status)

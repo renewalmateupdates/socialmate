@@ -9,6 +9,7 @@
  *   3. It refuses bodies over 4.5 MB (body-limit.mjs).
  *   4. It lets work in progress finish before an old version stops, so a post
  *      being published during an update still goes out.
+ *   5. It replaces a server that has stopped answering (self-watch.mjs).
  */
 import { createServer } from 'node:http'
 import { existsSync, readFileSync } from 'node:fs'
@@ -16,6 +17,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { refuseLargeBody } from './body-limit.mjs'
+import { watchMyself } from './self-watch.mjs'
 import { startTimedJobs } from './timed-jobs.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -57,9 +59,10 @@ const server = createServer((req, res) => {
 server.keepAliveTimeout = 75_000
 server.requestTimeout = 0
 
-let stopTimer = () => {}
+let stopTimer = () => {}, stopWatching = () => {}
 server.listen(port, '0.0.0.0', () => {
   console.info(`[server] ${site.origin} is running on port ${port}`)
+  stopWatching = watchMyself(`http://127.0.0.1:${port}/api/up`)
   if (process.env.RUN_TIMED_JOBS !== '1') return
   if (!process.env.CRON_SECRET) {
     console.error('[timed-jobs] CRON_SECRET is not set, so the daily jobs are off')
@@ -78,6 +81,7 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
     if (stopping) return
     stopping = true
     stopTimer()
+    stopWatching()
     console.info('[server] stopping: finishing what is in progress')
     setTimeout(() => process.exit(0), FINISH_MS).unref()
     server.close(async () => {

@@ -8,9 +8,10 @@
  *
  * The running container is checked on GitHub (.github/workflows/runs-anywhere.yml).
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -138,6 +139,25 @@ test('a body over the limit is refused, whether or not it says so first', async 
   assert.equal(MAX_BODY_BYTES, 4.5 * 1024 * 1024, 'the same limit Vercel has')
 })
 
+test('a server that hangs is ended so the host starts it again, and one that answers is left alone', async () => {
+  const run = hang => new Promise(done => {
+    const child = spawn(process.execPath, ['--input-type=module', '-e', `
+      import { createServer } from 'node:http'
+      import { watchMyself } from ${JSON.stringify(pathToFileURL(join(root, 'server/self-watch.mjs')).href)}
+      const server = createServer((_, res) => { res.writeHead(500); res.end() }).listen(0, '127.0.0.1', () => {
+        watchMyself('http://127.0.0.1:' + server.address().port, { every: 300, patience: 3 })
+        setTimeout(() => { if (${hang}) for (;;); process.exit(0) }, 2500)
+      })`], { timeout: 15_000, killSignal: 'SIGTERM' }) // so a watcher that doesn't work fails here, and nothing is left spinning
+    let said = ''
+    child.stderr.on('data', d => { said += d })
+    child.on('exit', (code, signal) => done({ code, signal, said }))
+  })
+  const [fine, hung] = await Promise.all([run(false), run(true)])
+  assert.deepEqual(fine, { code: 0, signal: null, said: '' })
+  assert.match(hung.said, /has not answered itself 3 times in a row/)
+  assert.ok(hung.signal === 'SIGKILL' || hung.code > 0, `an exit the host counts as a failure, not ${hung.signal ?? hung.code}`)
+})
+
 test('nothing private can get into the container', () => {
   const rules = read('.dockerignore').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
   assert.equal(rules[0], '*', 'everything is left out unless it is named')
@@ -192,6 +212,18 @@ test('the settings come across whole, and the ones Vercel keeps back are named',
   for (const value of ['plain', 'a=b==', '$HOME', 'has space', 'q?x=1&y=2', '#start', '`tick`', "it's", 'back\\slash', '"quoted"']) assert.equal(readSettings(settingLine('A', value)).get('A'), value, value)
   assert.equal(insideProject(join(root, 'vercel.env')), true)
   assert.equal(insideProject(join(root, '..', 'elsewhere', 'vercel.env')), false)
+})
+
+test('the example file names every setting the code reads, so none is left behind in a move', () => {
+  // Set by the host, by a build or by fly.toml, never by a person.
+  const theirs = /^(NODE_ENV|PORT|APP_VERSION|SELF_HOSTED|RUN_TIMED_JOBS|STUB_PORT|VERCEL_\w+|__NEXT_\w+)$/
+  const named = new Set([...read('.env.example').matchAll(/^#? ?([A-Z][A-Z0-9_]+)=/gm)].map(m => m[1]))
+  const code = ['app', 'lib', 'components', 'contexts', 'hooks', 'server'].flatMap(dir => readdirSync(join(root, dir), { recursive: true }).filter(f => /\.(ts|tsx|mjs)$/.test(f)).map(f => join(dir, f)))
+  const missing = new Set()
+  for (const file of [...code, 'proxy.ts', 'next.config.ts']) for (const [, name] of read(file).matchAll(/process\.env\.([A-Z_][A-Z0-9_]*)/g)) if (!theirs.test(name) && !named.has(name)) missing.add(`${name} (${file})`)
+  assert.deepEqual([...missing], [])
+  assert.ok(named.has('INNGEST_EVENT_KEY') && named.has('INNGEST_SIGNING_KEY'), 'read by a library, so no search finds them')
+  assert.doesNotMatch(read('.env.example'), /^[A-Z][A-Z0-9_]*=.{25,}/m, 'names, never a value')
 })
 
 test('the deploy step is off until it is switched on, and starts one machine', () => {
