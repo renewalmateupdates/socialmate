@@ -158,7 +158,7 @@
         "ai_title": "15+ AI Tools Built In",
         "ai_desc": "Generate captions, hashtags, viral hooks, full threads, content calendars, and post scores — all powered by Google Gemini.",
         "analytics_title": "Real Analytics",
-        "analytics_desc": "Posting streaks, platform breakdown, best days and times, consistency scores, and engagement tracking. No inflated numbers.",
+        "analytics_desc": "Posting streaks, a platform breakdown, when your posts go out, and likes, reposts and replies from Bluesky and Mastodon. No inflated numbers.",
         "bio_title": "Link in Bio Builder",
         "bio_desc": "A fully-featured bio link page built right in. Custom themes, button styles, social icons, and a public URL — free on every plan.",
         "team_title": "Team Collaboration",
@@ -735,7 +735,7 @@
     "time_just_now": "just now",
     "time_m_ago": "{n}m ago",
     "tip_agents_hub": "The Agents Hub runs 8 AI agents automatically — from newsletters to inbox replies.",
-    "tip_analytics": "The analytics dashboard charts your reach and breaks engagement down per platform.",
+    "tip_analytics": "Analytics shows what you posted, where and when, with likes, reposts and replies from Bluesky and Mastodon.",
     "tip_analytics_dna": "The Content DNA page shows which posting style actually works for your audience.",
     "tip_brand_voice": "Brand Voice in Settings teaches the AI your exact tone and vocabulary.",
     "tip_bulk_scheduler": "Bulk Scheduler lets you paste many posts at once and schedule them in one click.",
@@ -1780,7 +1780,7 @@
     "features_desc": "All TikTok scheduling features are included on the free plan. No gatekeeping.",
     "why_free_eyebrow": "Why it's free",
     "why_free_title": "TikTok doesn't charge per post. We don't either.",
-    "why_free_desc": "X/Twitter charges $0.01 per tweet through their API, so SocialMate gates that behind a Pro plan. TikTok's Content Posting API has no per-post fee — just Supabase storage egress (~$0.09/GB). That cost is absorbed into the platform. You pay nothing extra to schedule TikTok videos.",
+    "why_free_desc": "X charges us for every post sent through its API, so X posts come with Pro, Agency or an X Booster pack. TikTok's Content Posting API has no per-post fee, only the cost of storing and sending the video, and we cover that. You pay nothing extra to schedule TikTok videos.",
     "platforms_eyebrow": "All your platforms",
     "platforms_title": "8 platforms live today",
     "platforms_desc": "Videos go to TikTok and YouTube Shorts from Video Studio, everything else from one compose window. Free, except X, which needs Pro.",
@@ -2696,7 +2696,7 @@
         },
         "analytics": {
           "title": "Analytics",
-          "desc": "Posting streaks, platform breakdown, best days and times, and engagement tracking. No inflated numbers."
+          "desc": "Posting streaks, a platform breakdown, when your posts go out, and likes, reposts and replies from Bluesky and Mastodon. No inflated numbers."
         },
         "sigil": {
           "title": "SIGIL link in bio",

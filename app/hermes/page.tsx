@@ -27,7 +27,7 @@ const STEPS = [
     number: '03',
     icon: PenLine,
     title: 'AI Writes Every Message',
-    desc: 'Gemini 2.5 Flash generates a personalized intro for each prospect based on their work, company, and your campaign goal. Not a mail merge.',
+    desc: 'Google Gemini writes a personalized intro for each prospect based on their work, company, and your campaign goal. Not a mail merge.',
   },
   {
     number: '04',
@@ -143,7 +143,7 @@ const FAQS = [
   },
   {
     q: 'How does it personalize messages?',
-    a: "Gemini 2.5 Flash reads the prospect's name, company, source, and your campaign persona description — then writes a message tailored to them. Not a mail merge. An actual AI-written intro based on real context.",
+    a: "Google Gemini reads the prospect's name, company, source, and your campaign persona description — then writes a message tailored to them. Not a mail merge. An actual AI-written intro based on real context.",
   },
   {
     q: "What's the 4-step sequence?",

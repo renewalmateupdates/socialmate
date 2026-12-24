@@ -15,7 +15,7 @@ const COMPARISON = [
   { feature: 'Bluesky scheduling',            socialreport: '❌',                        socialmate: '✅ Free'                  },
   { feature: 'TikTok scheduling',             socialreport: '✅ (paid)',                 socialmate: '✅ Free (20 videos/mo)'  },
   { feature: 'LinkedIn scheduling',           socialreport: '✅',                        socialmate: '✅ Free'                  },
-  { feature: 'Social analytics',              socialreport: '✅ (strength)',             socialmate: '✅ Multi-platform charts' },
+  { feature: 'Social analytics',              socialreport: '✅ (strength)',             socialmate: 'Basic: Bluesky and Mastodon likes' },
   { feature: 'AI writing tools',              socialreport: '❌',                        socialmate: '15+ tools, 50 credits/mo free'           },
   { feature: 'Autonomous content system',     socialreport: '❌',                        socialmate: '✅ SOMA — learns your voice' },
   { feature: '8 autonomous AI agents',        socialreport: '❌',                        socialmate: '✅ Pro+'                  },
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: 'How does SocialMate analytics compare to Social Report?',
-    a: "Social Report's analytics are a core strength — it offers detailed cross-platform reporting suitable for agency client reports. SocialMate's analytics include an SVG area chart dashboard, platform breakdown bars, best-times heatmap, Content DNA (engagement fingerprint), per-post performance alerts, and the Client Report Agent which generates automated weekly HTML email reports. For creator-scale analytics, SocialMate matches the need. For enterprise-level cross-platform BI reporting, Social Report has more depth.",
+    a: "Social Report's analytics are a core strength: it offers detailed reporting suitable for agency client reports. SocialMate shows what you posted, where and when, with likes, reposts and replies from Bluesky and Mastodon, a heatmap of when your posts go out, Content DNA, and an alert when a post takes off. Agency adds a monthly PDF report to hand a client. For reporting across every network, Social Report has more depth.",
   },
   {
     q: 'What AI tools does SocialMate include?',

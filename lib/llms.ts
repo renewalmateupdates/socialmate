@@ -126,7 +126,7 @@ function platformsSection(): string[] {
   const out = ['## Platforms', '']
   for (const p of PLATFORMS) {
     const kinds = [p.text ? 'text' : null, p.maxImages ? `up to ${p.maxImages} images` : null, p.video ? 'video' : null].filter(Boolean)
-    out.push(`- ${p.name}: ${kinds.join(', ')}, ${n(p.charLimit)} characters. Connect with ${p.connect}. ${p.minPlan === 'free' ? 'Free plan and up.' : 'Pro and Agency only.'} ${p.notes}`)
+    out.push(`- ${p.name}: ${kinds.join(', ')}, ${n(p.charLimit)} characters. Connect with ${p.connect}. ${p.minPlan === 'free' ? 'Free plan and up.' : 'Included with Pro and Agency.'} ${p.notes}`)
   }
   out.push('')
   out.push('Not available:')

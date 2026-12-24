@@ -29,7 +29,7 @@ const FAQS = [
   },
   {
     q: "What's X/Twitter pay-per-use?",
-    a: "X/Twitter uses a pay-per-use model at $0.01 per tweet due to X's API pricing. X posting is available on Pro and Agency only. Pro includes 150 tweets/month and Agency 400. This is separate from your AI credits.",
+    a: "X charges us for every post sent through its API, so X posts are counted. Pro includes 150 a month and Agency 400, and an X Booster pack adds posts on any plan, Free included. This is separate from your AI credits.",
   },
   {
     q: 'How does billing work?',

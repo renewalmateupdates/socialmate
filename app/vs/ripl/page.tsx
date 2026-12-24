@@ -17,7 +17,7 @@ const COMPARISON = [
   { feature: 'Autonomous content (SOMA)',   ripl: '❌',                         socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Animated video creation',     ripl: '✅ Core feature',            socialmate: 'Creator Studio (filters/trim/export)' },
   { feature: 'Bulk scheduling',             ripl: '❌',                         socialmate: '✅ Free'                     },
-  { feature: 'Analytics dashboard',         ripl: 'Basic',                     socialmate: '✅ Full analytics + Content DNA' },
+  { feature: 'Analytics dashboard',         ripl: 'Basic',                     socialmate: '✅ Analytics + Content DNA' },
   { feature: 'Free plan available',         ripl: '✅ Limited',                 socialmate: '✅ Full scheduling + AI'     },
   { feature: 'No per-channel fees',         ripl: '✅',                         socialmate: '✅'                          },
   { feature: 'Link in bio',                 ripl: '❌',                         socialmate: '✅ Free'                     },

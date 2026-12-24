@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate support X/Twitter threads?',
-    a: 'Yes — SocialMate supports X/Twitter thread scheduling. You can write, schedule, and publish multi-tweet threads. X posting is Pro and Agency only, because X bills us $0.01 per tweet. Pro includes 150 tweets/month and Agency 400.',
+    a: 'Yes — SocialMate supports X/Twitter thread scheduling. You can write, schedule, and publish multi-tweet threads. X charges us for every post, so X posts come with Pro (150 a month) and Agency (400), or with an X Booster pack on any plan.',
   },
   {
     q: 'Does SocialMate have auto-retweet?',

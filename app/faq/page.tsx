@@ -17,7 +17,7 @@ const sections = [
       },
       {
         q: 'What platforms does SocialMate support?',
-        a: 'Live today: Bluesky, Mastodon, Discord, Telegram (all free), X/Twitter (Pro+ plan — X charges us $0.01/tweet, so we gate it to Pro), TikTok (Production API approved May 2026), LinkedIn (personal profile, live since May 2026), and YouTube video uploads (approved by Google, December 2026). Clip support: Twitch and YouTube. Not available: Instagram, Facebook and Threads (they need app review by Meta), Pinterest and Reddit (both declined the SocialMate application).',
+        a: 'Live today: Bluesky, Mastodon, Discord, Telegram (all free), X/Twitter (with Pro, Agency or an X Booster pack, because X charges us for every post), TikTok (Production API approved May 2026), LinkedIn (personal profile, live since May 2026), and YouTube video uploads (approved by Google, December 2026). Clip support: Twitch and YouTube. Not available: Instagram, Facebook and Threads (they need app review by Meta), Pinterest and Reddit (both declined the SocialMate application).',
       },
       {
         q: 'Is there a free plan?',
@@ -100,7 +100,7 @@ const sections = [
     faqs: [
       {
         q: 'Why does X/Twitter cost extra?',
-        a: 'X charges us $0.01 per tweet on their API. That\'s their fee, not ours. So the monthly X posts come with paid plans: Pro gets 150 a month and Agency gets 400. The free plan has none, but a one-time X Booster pack (Spark: 50 posts for $1.99, up to Storm: 500 for $19.99) lets a free account post to X. Packs also add extra posts on Pro and Agency.',
+        a: 'X charges us for every post sent through its API. That\'s their fee, not ours. So the monthly X posts come with paid plans: Pro gets 150 a month and Agency gets 400. The free plan has none, but a one-time X Booster pack (Spark: 50 posts for $1.99, up to Storm: 500 for $19.99) lets a free account post to X. Packs also add extra posts on Pro and Agency.',
       },
       {
         q: 'Why is TikTok free (or so cheap)?',
@@ -132,7 +132,7 @@ const sections = [
       },
       {
         q: 'Which platforms are live today?',
-        a: 'Live now: Bluesky, Mastodon, Discord, Telegram (all free), X/Twitter (Pro+ plan), TikTok (Production API approved May 2026 — connect at /accounts), LinkedIn (personal profile, live since May 2026), and YouTube video uploads from Compose (free, up to 3 a day and 30 a month per account). Clip support: Twitch (OAuth connect + clip scheduler) and YouTube (RSS-based, no API key needed). Not available: Instagram, Facebook and Threads (they need app review by Meta), Pinterest and Reddit (both declined the SocialMate application).',
+        a: 'Live now: Bluesky, Mastodon, Discord, Telegram (all free), X/Twitter (Pro, Agency or an X Booster pack), TikTok (Production API approved May 2026 — connect at /accounts), LinkedIn (personal profile, live since May 2026), and YouTube video uploads from Compose (free, up to 3 a day and 30 a month per account). Clip support: Twitch (OAuth connect + clip scheduler) and YouTube (RSS-based, no API key needed). Not available: Instagram, Facebook and Threads (they need app review by Meta), Pinterest and Reddit (both declined the SocialMate application).',
       },
     ],
   },

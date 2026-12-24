@@ -9,7 +9,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',               shield: '$8/month',                  socialmate: '$0 — free forever'       },
   { feature: 'Post scheduling',              shield: '❌ Analytics only',          socialmate: '✅ All 8 platforms'      },
-  { feature: 'LinkedIn analytics',           shield: '✅ Deep LinkedIn metrics',   socialmate: '✅ Cross-platform'       },
+  { feature: 'LinkedIn analytics',           shield: '✅ Deep LinkedIn metrics',   socialmate: '❌ Not yet'       },
   { feature: 'LinkedIn scheduling',          shield: '❌',                         socialmate: '✅ Free'                  },
   { feature: 'Bluesky scheduling',           shield: '❌',                         socialmate: '✅ Free'                  },
   { feature: 'X / Twitter scheduling',       shield: '❌',                         socialmate: '✅ (Pro+)'                },
@@ -22,8 +22,8 @@ const COMPARISON = [
   { feature: 'Evergreen recycling',          shield: '❌',                         socialmate: '✅ Free'                  },
   { feature: 'Link in bio',                  shield: '❌',                         socialmate: '✅ Built in free'         },
   { feature: 'Competitor tracking',          shield: '✅ LinkedIn profiles',       socialmate: '✅ Free (3 accounts)'    },
-  { feature: 'Engagement analytics',         shield: '✅ LinkedIn-focused',        socialmate: '✅ Multi-platform'       },
-  { feature: 'Content DNA insights',         shield: '✅ (best post patterns)',    socialmate: '✅ /analytics/dna'       },
+  { feature: 'Engagement analytics',         shield: '✅ LinkedIn-focused',        socialmate: 'Bluesky and Mastodon likes'       },
+  { feature: 'Content DNA insights',         shield: '✅ (best post patterns)',    socialmate: '✅ Bluesky, Mastodon'   },
   { feature: 'Team collaboration',           shield: '$24+/month',                socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',     shield: '❌',                         socialmate: '✅ Tip jar + fan subs'   },
 ]
@@ -35,19 +35,19 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate replace Shield App?',
-    a: 'For scheduling and basic analytics, yes. SocialMate\'s Content DNA dashboard shows best-performing post patterns, optimal posting times, engagement by platform, and cross-platform breakdown. Shield App offers deeper LinkedIn-specific data like post impressions, SSI score tracking, and audience demographics. If deep LinkedIn analytics are your priority, Shield\'s metrics are more granular. For everything else, SocialMate covers it at $0.',
+    a: 'For scheduling, yes. SocialMate shows what you posted, where and when, and its Content DNA page finds your best day, time, length and format from the likes, reposts and replies on your Bluesky and Mastodon posts. It does not read LinkedIn numbers. Shield App is built for those: post impressions, SSI score and audience demographics. If LinkedIn analytics are your priority, keep Shield.',
   },
   {
     q: 'Why would I pay for Shield if it can\'t schedule posts?',
-    a: 'Shield fills a specific analytics gap: LinkedIn\'s native analytics only retains 60 days of data. Shield stores your full history. If you\'re a LinkedIn-first creator who needs historical post performance, Shield adds value alongside your scheduler. But at $8+/month on top of a scheduling tool, the combined cost exceeds SocialMate Pro ($8/month) which does both.',
+    a: 'Shield fills a specific analytics gap: LinkedIn\'s native analytics only retains 60 days of data. Shield stores your full history. If you\'re a LinkedIn-first creator who needs historical post performance, Shield adds value alongside your scheduler. SocialMate can be that scheduler: LinkedIn is on the free plan, so Shield is the only one you pay for.',
   },
   {
     q: 'What LinkedIn analytics does SocialMate show?',
-    a: 'SocialMate tracks published posts, engagement, scheduling patterns, and cross-platform performance. The /analytics/dna page shows best-performing content patterns, top 5 posts, best times, and format breakdowns. For LinkedIn specifically, SocialMate reads post-level engagement returned by the LinkedIn API after publishing.',
+    a: 'Which LinkedIn posts you published and when they went out. SocialMate does not read likes, comments or impressions from LinkedIn. Likes, reposts and replies come from Bluesky and Mastodon.',
   },
   {
     q: 'Can I use SocialMate and Shield App together?',
-    a: 'Yes — they don\'t conflict. Use SocialMate to schedule and publish across all 8 platforms, and Shield App to analyze deep LinkedIn-specific metrics if you need the granular data. But most creators will find SocialMate\'s built-in analytics sufficient, especially since it covers all platforms in one dashboard.',
+    a: 'Yes, they don\'t conflict. Use SocialMate to schedule and publish to all 8 platforms, and Shield App for your LinkedIn numbers, which SocialMate does not read.',
   },
 ]
 
@@ -91,7 +91,7 @@ export default function VsShieldAppPage() {
             SocialMate vs Shield App
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Shield App tracks LinkedIn analytics — but it can&apos;t schedule posts. SocialMate does both, plus seven more platforms, starting free.
+            Shield App tracks LinkedIn analytics — but it can&apos;t schedule posts. SocialMate schedules LinkedIn and seven more platforms, starting free, and leaves the LinkedIn numbers to Shield.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -119,13 +119,13 @@ export default function VsShieldAppPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Scheduling + analytics. 8 platforms, 7 free.</p>
+            <p className="font-extrabold text-lg mb-2">Scheduling. 8 platforms, 7 free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Schedules LinkedIn posts via official API</li>
-              <li>✅ Content DNA analytics dashboard</li>
+              <li>✅ Likes, reposts and replies from Bluesky and Mastodon</li>
               <li>✅ Bluesky, X, TikTok, YouTube, Discord, Telegram, Mastodon</li>
               <li>✅ 12 AI writing tools, 50 credits a month free</li>
-              <li>✅ No separate analytics tool needed</li>
+              <li>❌ No LinkedIn numbers</li>
               <li>✅ Pro plan $8/month for everything</li>
             </ul>
           </div>
@@ -159,17 +159,17 @@ export default function VsShieldAppPage() {
               {
                 n: '1',
                 title: 'Shield can\'t schedule a single post',
-                desc: 'Shield App is a read-only analytics tool. It shows you what\'s working — but you still need another tool to actually publish content. That means a second login, a second monthly fee, and two separate workflows. SocialMate handles scheduling and analytics in one place.',
+                desc: 'Shield App is a read-only analytics tool. It shows you what\'s working — but you still need another tool to actually publish content. That means a second login and often a second monthly fee. SocialMate schedules LinkedIn on the free plan, so the second tool costs nothing.',
               },
               {
                 n: '2',
                 title: 'You\'re paying $8+/month on top of your scheduler',
-                desc: 'Most Shield users also pay for Buffer, Publer, or another scheduling tool. Combined, that\'s $20–$50+/month for what SocialMate does for $8. If you\'re not at a scale where granular LinkedIn SSI tracking changes your strategy, SocialMate\'s Content DNA dashboard is the better economics.',
+                desc: 'Most Shield users also pay for Buffer, Publer, or another scheduling tool. SocialMate schedules LinkedIn and 6 other platforms for free, so Shield can be the only one you pay for.',
               },
               {
                 n: '3',
-                title: 'Content DNA gives you the same strategic insights',
-                desc: 'SocialMate\'s /analytics/dna page shows your best-performing post formats, optimal posting times by platform, top 5 posts by engagement, and content pattern breakdowns. It\'s built for creators who want actionable insights, not raw data dumps.',
+                title: 'Content DNA for your Bluesky and Mastodon posts',
+                desc: 'SocialMate\'s Content DNA page shows which day, time, length and format got the most likes, reposts and replies on your Bluesky and Mastodon posts, with your top 5. It does not cover LinkedIn.',
               },
               {
                 n: '4',
@@ -203,11 +203,11 @@ export default function VsShieldAppPage() {
 
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
-          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">Schedule + analyze — together</p>
-          <h2 className="text-3xl font-extrabold mb-4">One tool for LinkedIn scheduling and analytics</h2>
+          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">Schedule for free</p>
+          <h2 className="text-3xl font-extrabold mb-4">Free LinkedIn scheduling to go with Shield</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            Stop paying for a scheduler and an analytics tool separately.
-            SocialMate connects to LinkedIn via official OAuth, schedules posts, and tracks performance — all free to start.
+            Keep Shield for the numbers and stop paying for a scheduler.
+            SocialMate connects to LinkedIn via official OAuth, schedules posts, and tells you what went out, all on the free plan.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
             Start free — no credit card →

@@ -467,7 +467,7 @@ const TERMS: { letter: string; term: string; definition: string; related?: strin
     letter: 'X',
     term: 'X (Twitter)',
     definition:
-      'A microblogging platform for short-form text posts up to 280 characters (longer with subscriptions), known for real-time news, public conversation, and viral text content. Formerly Twitter, rebranded to X in 2023. X charges developers $0.01 per API tweet — SocialMate passes this cost through and gates X posting to Pro and Agency plans.',
+      'A microblogging platform for short-form text posts up to 280 characters (longer with subscriptions), known for real-time news, public conversation, and viral text content. Formerly Twitter, rebranded to X in 2023. X charges developers for every post sent through its API, so SocialMate includes X posts with Pro and Agency and sells X Booster packs for any plan.',
     related: ['Thread', 'Bluesky', 'Algorithm'],
   },
   // Y

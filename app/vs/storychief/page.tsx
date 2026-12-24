@@ -40,7 +40,7 @@ const FAQ = [
   },
   {
     q: 'Does StoryChief support Discord and Telegram?',
-    a: "No. StoryChief focuses on mainstream platforms like Facebook, Instagram, LinkedIn, Twitter, and Pinterest. Discord and Telegram are community platforms that most traditional social schedulers skip entirely. SocialMate was built with Discord and Telegram as first-class platforms — you can schedule posts, manage channels, and track engagement on both.",
+    a: "No. StoryChief focuses on mainstream platforms like Facebook, Instagram, LinkedIn, Twitter, and Pinterest. Discord and Telegram are community platforms that most traditional social schedulers skip entirely. SocialMate schedules posts to both, on every plan, Free included.",
   },
   {
     q: 'What AI tools does SocialMate include?',

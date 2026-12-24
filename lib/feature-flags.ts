@@ -29,7 +29,7 @@ export const FEATURE_FLAGS: FeatureFlagSpec[] = [
   {
     flag:    'twitter_posting',
     label:   'X / Twitter posting',
-    whenOff: 'Publishing to X fails immediately with a "paused" message. Other platforms are unaffected. Use when X is rejecting writes and you want to stop burning the $0.01-per-tweet charge.',
+    whenOff: 'Publishing to X fails immediately with a "paused" message. Other platforms are unaffected. Use when X is rejecting writes and you want to stop paying X for each attempt.',
   },
   {
     flag:    'ai_caption_generation',

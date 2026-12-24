@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
 
             <div style="background: #1a2a1a; border: 1px solid #2a4a2a; border-radius: 12px; padding: 16px; margin-bottom: 24px;">
               <p style="font-size: 13px; font-weight: 700; color: #4ade80; margin: 0 0 6px;">🎁 100 bonus AI credits</p>
-              <p style="font-size: 12px; color: #86efac; margin: 0;">Beta testers get 100 bonus AI credits added to their account when SocialMate ships to Google Play production. No action needed — we'll add them automatically.</p>
+              <p style="font-size: 12px; color: #86efac; margin: 0;">Beta testers get 100 bonus AI credits added to their account when SocialMate ships to Google Play production. We add them by hand to the account with this email address.</p>
             </div>
 
             <p style="font-size: 13px; color: #aaa; line-height: 1.7; margin: 0;">

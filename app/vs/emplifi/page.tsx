@@ -18,7 +18,7 @@ const COMPARISON = [
   { feature: 'AI writing tools',              emplifi: '✅ (enterprise paid)',         socialmate: '15+ tools, 50 credits/mo free'           },
   { feature: 'Autonomous content system',     emplifi: '❌',                           socialmate: '✅ SOMA — learns your voice' },
   { feature: '8 autonomous AI agents',        emplifi: '❌',                           socialmate: '✅ Pro+'                  },
-  { feature: 'Enterprise analytics',          emplifi: '✅ (deep BI-level)',           socialmate: '✅ Multi-platform (creator-level)' },
+  { feature: 'Enterprise analytics',          emplifi: '✅ (deep BI-level)',           socialmate: 'Basic: Bluesky and Mastodon likes' },
   { feature: 'Content calendar',             emplifi: '✅ (enterprise)',              socialmate: '✅ Free'                  },
   { feature: 'Bulk scheduling',              emplifi: '✅ (enterprise)',              socialmate: '✅ Free'                  },
   { feature: 'Link in bio (SIGIL)',           emplifi: '❌',                           socialmate: '✅ Built in free'         },

@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: 'Is SocialMate good for X/Twitter power users?',
-    a: 'Yes. SocialMate supports X/Twitter scheduling, thread support, and per-tweet quota management. X posting is Pro and Agency only, because X bills us $0.01 per tweet. Pro includes 150 tweets/month and Agency 400.',
+    a: 'Yes. SocialMate supports X/Twitter scheduling, thread support, and per-tweet quota management. X charges us for every post, so X posts come with Pro (150 a month) and Agency (400), or with an X Booster pack on any plan.',
   },
   {
     q: 'What does TweetDeck do better than SocialMate?',

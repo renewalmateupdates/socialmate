@@ -20,7 +20,7 @@ const COMPARISON = [
   { feature: 'Content calendar',            tiktoknative: 'TikTok-only calendar',       socialmate: '✅ All 8 platforms'        },
   { feature: 'Link in bio (SIGIL)',          tiktoknative: '❌',                         socialmate: '✅ Free'                   },
   { feature: 'Competitor tracking',         tiktoknative: '❌',                         socialmate: '✅ Free (3 accounts)'     },
-  { feature: 'Analytics across platforms',  tiktoknative: 'TikTok analytics only',      socialmate: '✅ Multi-platform'        },
+  { feature: 'Analytics across platforms',  tiktoknative: 'TikTok analytics only',      socialmate: 'Bluesky and Mastodon likes'        },
 ]
 
 const FAQ = [

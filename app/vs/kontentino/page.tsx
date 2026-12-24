@@ -18,7 +18,7 @@ const COMPARISON = [
   { feature: 'AI writing tools',            kontentino: 'Basic AI assist',       socialmate: '20+ social-specific tools'  },
   { feature: 'Autonomous content (SOMA)',   kontentino: '❌',                    socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             kontentino: '✅',                    socialmate: '✅ Free'                     },
-  { feature: 'Analytics dashboard',         kontentino: '✅',                    socialmate: '✅ Full analytics + Content DNA' },
+  { feature: 'Analytics dashboard',         kontentino: '✅',                    socialmate: '✅ Analytics + Content DNA' },
   { feature: 'Free plan available',         kontentino: '❌',                    socialmate: '✅ Full scheduling + AI'     },
   { feature: 'No per-channel fees',         kontentino: '✅',                    socialmate: '✅'                          },
   { feature: 'Client workspaces',           kontentino: '✅',                    socialmate: '✅ Agency plan $29/mo'       },

@@ -319,7 +319,7 @@ export default function AIToolsForCreatorsPage() {
 
                 <h3 className="mb-3 mt-8 text-lg font-bold text-amber-400">The Content DNA approach</h3>
                 <p className="mb-4 leading-relaxed text-gray-300">
-                  Instead of looking at individual post metrics, look at patterns across all your content. SocialMate&apos;s Content DNA dashboard at /analytics/dna does this automatically: it identifies your best-performing day, time, content length, and format — not based on generic industry data, but on your specific post history. This is the difference between &quot;LinkedIn posts perform best on Tuesday mornings&quot; (generic) and &quot;your posts about [specific topic] at [specific time] consistently get 3x your average engagement&quot; (actionable).
+                  Instead of looking at individual post metrics, look at patterns across all your content. SocialMate&apos;s Content DNA dashboard at /analytics/dna does this for Bluesky and Mastodon: it finds your best-performing day, time, content length, and format from the likes, reposts and replies your own posts got. This is the difference between &quot;LinkedIn posts perform best on Tuesday mornings&quot; (generic) and &quot;your posts about [specific topic] at [specific time] consistently get 3x your average engagement&quot; (actionable).
                 </p>
 
                 <h3 className="mb-3 mt-8 text-lg font-bold text-amber-400">Using AI to interpret your data</h3>

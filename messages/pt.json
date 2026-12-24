@@ -158,7 +158,7 @@
         "ai_title": "15+ ferramentas de IA incluídas",
         "ai_desc": "Gere legendas, hashtags, ganchos virais, threads completos e pontuações de posts.",
         "analytics_title": "Análises Reais",
-        "analytics_desc": "Sequências de postagens, detalhamento por plataforma, melhores dias e horários, pontuações de consistência e rastreamento de engajamento. Sem números inflacionados.",
+        "analytics_desc": "Sequências de postagens, detalhamento por plataforma, quando seus posts saem, e curtidas, reposts e respostas do Bluesky e do Mastodon. Sem números inflacionados.",
         "bio_title": "Construtor de Link na Bio",
         "bio_desc": "Uma página de link na bio completa e integrada. Temas personalizados, estilos de botão, ícones sociais e uma URL pública — grátis em todos os planos.",
         "team_title": "Colaboração em Equipe",
@@ -735,7 +735,7 @@
     "time_just_now": "agora mesmo",
     "time_m_ago": "há {n} min",
     "tip_agents_hub": "O Hub de Agentes roda 8 agentes de IA automaticamente — de newsletters a respostas.",
-    "tip_analytics": "O painel de análises mostra seu alcance e o engajamento por plataforma.",
+    "tip_analytics": "As análises mostram o que você postou, onde e quando, com curtidas, reposts e respostas do Bluesky e do Mastodon.",
     "tip_analytics_dna": "A página de DNA do Conteúdo mostra qual estilo realmente funciona com seu público.",
     "tip_brand_voice": "A Voz da Marca nas configurações ensina à IA seu tom e vocabulário exatos.",
     "tip_bulk_scheduler": "O Agendador em Lote deixa colar várias publicações e agendar tudo com um clique.",
@@ -1780,7 +1780,7 @@
     "features_desc": "Todas as funcionalidades de agendamento do TikTok estão incluídas no plano gratuito. Sem restrições.",
     "why_free_eyebrow": "Por que é grátis",
     "why_free_title": "O TikTok não cobra por publicação. Nós também não.",
-    "why_free_desc": "X/Twitter cobra $0,01 por tweet via API. A API do TikTok não tem cobrança por publicação — apenas egress do Supabase (~$0,09/GB).",
+    "why_free_desc": "O X nos cobra por cada post enviado pela API, por isso os posts no X vêm com o Pro, o Agency ou um pacote X Booster. A API do TikTok não cobra por post, só há o custo de guardar e enviar o vídeo, e nós pagamos isso. Você não paga nada a mais para agendar vídeos do TikTok.",
     "platforms_eyebrow": "Todas as suas plataformas",
     "platforms_title": "8 plataformas ao vivo hoje",
     "platforms_desc": "Os vídeos do TikTok saem pelo Video Studio, e todo o resto por uma única janela de composição. Grátis, exceto o X, que exige o Pro.",
@@ -2696,7 +2696,7 @@
         },
         "analytics": {
           "title": "Análises",
-          "desc": "Sequências de publicação, divisão por plataforma, melhores dias e horários e acompanhamento de engajamento. Sem números inflados."
+          "desc": "Sequências de postagens, detalhamento por plataforma, quando seus posts saem, e curtidas, reposts e respostas do Bluesky e do Mastodon. Sem números inflacionados."
         },
         "sigil": {
           "title": "SIGIL link na bio",

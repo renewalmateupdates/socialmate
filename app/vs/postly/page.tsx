@@ -21,7 +21,7 @@ const COMPARISON = [
   { feature: 'RSS / blog import',             competitor: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',           competitor: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Link in bio',                   competitor: '❌',                          socialmate: '✅ Built in free'         },
-  { feature: 'Analytics',                     competitor: '✅ Basic',                   socialmate: '✅ Multi-platform'       },
+  { feature: 'Analytics',                     competitor: '✅ Basic',                   socialmate: '✅ Basic, plus Bluesky and Mastodon likes'       },
   { feature: 'Team collaboration',            competitor: '$29+/month',                 socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      competitor: '❌',                          socialmate: '✅ Tip jar + fan subs'   },
   { feature: 'AI content system (SOMA)',       competitor: '❌',                          socialmate: '✅ Full week auto-gen'   },

@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate have analytics like Metricool?',
-    a: 'SocialMate has a built-in analytics dashboard tracking likes, replies, and reposts per platform. Metricool has deeper analytics, particularly for Instagram and TikTok. If deep Instagram analytics is your primary need, Metricool is strong there. If you want a full scheduling + AI suite without post limits, SocialMate is the better fit.',
+    a: 'Metricool goes deeper, particularly for Instagram and TikTok. SocialMate shows what you posted, where and when, with likes, replies and reposts from Bluesky and Mastodon. If analytics are your main need, Metricool is the stronger pick. If you mostly want to write and schedule for less, SocialMate is the better fit.',
   },
   {
     q: 'Which platforms does SocialMate support that Metricool does not?',

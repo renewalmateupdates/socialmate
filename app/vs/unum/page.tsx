@@ -17,7 +17,7 @@ const COMPARISON = [
   { feature: 'AI writing tools',            unum: 'Basic captions',           socialmate: '20+ social-specific tools'  },
   { feature: 'Autonomous content (SOMA)',   unum: '❌',                        socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             unum: '❌',                        socialmate: '✅ Free'                     },
-  { feature: 'Analytics dashboard',         unum: '✅ Basic',                  socialmate: '✅ Full analytics + Content DNA' },
+  { feature: 'Analytics dashboard',         unum: '✅ Basic',                  socialmate: '✅ Analytics + Content DNA' },
   { feature: 'Free plan available',         unum: '✅ Limited',                socialmate: '✅ Full scheduling + AI'     },
   { feature: 'No per-channel fees',         unum: '✅',                        socialmate: '✅'                          },
   { feature: 'Link in bio',                 unum: '✅',                        socialmate: '✅ Free + click analytics'   },
@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: "Is SocialMate more expensive than Unum?",
-    a: "No. SocialMate is free to start. Unum Pro starts at $8/month. SocialMate Pro is the same $8/month and includes more platforms, 15 AI tools, autonomous content generation (SOMA), full analytics, and a social inbox. None of these are available in Unum.",
+    a: "No. SocialMate is free to start. Unum Pro starts at $8/month. SocialMate Pro is the same $8/month and includes more platforms, 15 AI tools, autonomous content generation (SOMA), 90 days of posting history, and a social inbox. None of these are available in Unum.",
   },
   {
     q: "Can SocialMate plan Instagram visuals like Unum?",
@@ -164,8 +164,8 @@ export default function VsUnumPage() {
               },
               {
                 n: '4',
-                title: 'SocialMate has full analytics — Unum has basic stats',
-                desc: "Unum has basic analytics. SocialMate's analytics dashboard includes an SVG area chart, posting streaks (GitHub-style 365-day heatmap), Content DNA engagement fingerprint, best-times heatmap, and per-post performance alerts — all included free.",
+                title: 'More than a follower count',
+                desc: "Unum has basic analytics. SocialMate shows what you posted, where and when, a 365-day posting streak, likes, reposts and replies from Bluesky and Mastodon, Content DNA, and an alert when a post takes off. All of it is on the free plan.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge rounded-2xl hover:border-edge transition-all">

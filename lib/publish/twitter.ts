@@ -231,7 +231,7 @@ async function spendXAllowance(userId: string, workspaceId?: string | null): Pro
   // ─── Per-workspace X quota enforcement ──────────────────────────────────
   // Free tier API cap: 1,500 tweets/month per app (write).
   // Per-workspace monthly limits:
-  //   Free → 0 (X bills us $0.01/tweet; Free posts to X with an X Booster pack)
+  //   Free → 0 (X bills us for every post; Free posts to X with an X Booster pack)
   //   Pro  → 150 · Agency → 400
   // Keep this comment and the constant below in step — a stale copy of these
   // numbers here is where the wrong figures on /settings and /support came from.
