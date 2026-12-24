@@ -11,7 +11,9 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { loadWith } from './lib/load-ts.mjs'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadWith, repoRoot } from './lib/load-ts.mjs'
 import { fakeDb } from './lib/fake-db.mjs'
 
 process.env.NEXT_PUBLIC_APP_URL = 'https://app.test'
@@ -460,4 +462,24 @@ test('one file is read once for all the platforms getting it, and a failed read 
   const [a, b] = await Promise.all([fetchImage('https://s/shared.png'), fetchImage('https://s/shared.png')])
   assert.equal(reads, 2)
   assert.equal(a, b)
+})
+
+// ── The screens ──────────────────────────────────────────────────────────────
+
+test('a reason names its platform once', () => {
+  const { reasonLines } = loadWith('lib/publish/reasons.ts')
+  assert.deepEqual(reasonLines({ twitter: 'X token expired.', telegram: 'Too long.' }), ['X token expired.', 'Telegram: Too long.'])
+})
+
+test('the Queue and the notices show the whole of it, and a retry that failed is not called a success', () => {
+  const read = f => readFileSync(join(repoRoot, f), 'utf8')
+  const queue = read('app/queue/page.tsx')
+  assert.equal(queue.match(/<Reasons post=\{post\} \/>/g)?.length, 2, 'on failed posts and on partial ones')
+  assert.doesNotMatch(queue.match(/function Reasons[\s\S]*?\n\}/)[0], /truncate|line-clamp/)
+  assert.match(queue, /else showToast\('It still did not go out[^']*', 'error'\)/)
+  assert.doesNotMatch(read('app/notifications/page.tsx').match(/<p [^>]*>\{n\.title\}/)[0], /truncate/)
+  const bell = read('components/NotificationBell.tsx')
+  assert.match(bell, /\{n\.title\}/, 'the message alone does not say that a post failed')
+  assert.match(bell, /if \(onNavigate\) \{\s*return \(\s*<Link href="\/notifications"/, 'on a phone the list opened past the edge of the menu')
+  assert.match(read('components/Sidebar.tsx'), /<NotificationBell onNavigate=\{onNavClick\} \/>/)
 })

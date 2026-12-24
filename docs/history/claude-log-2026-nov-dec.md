@@ -2735,6 +2735,10 @@ Rules that follow:
   own retry use the same function, and the backstop counts what happened instead of "published".
 - **First-post credits** could be granted again by a later post that failed or went out partly.
 - **Compose** unticks the platforms that took a partial Post now.
+- **The screens hid it too.** The Queue cut a reason off after two lines, showed none on a post that
+  went out partly, and called a retry that failed "Partially retried" in green. The Notifications
+  page cut titles on a phone, and the bell in the phone menu opened its list past the edge of the
+  menu, where only the first letters showed. It opens the page now.
 - `.github/workflows/checks.yml` runs types, lint and the tests on every pull request. Until now
   they ran only when a session remembered to.
 
@@ -2743,3 +2747,5 @@ Rules that follow:
   tests, and the lie was between them.
 - **A guard against sending twice needs the ids the moment they exist**, not at the end.
 - **"It failed" and "we don't know" are different answers.** Only the first may be retried.
+- **Follow a message to the screen it is read on.** The words were right in the database and cut in
+  half on a phone.

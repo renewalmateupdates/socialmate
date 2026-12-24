@@ -3983,7 +3983,7 @@ function ComposeInner() {
       </div>
 
       {toast && (
-        <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }} className={`fixed right-6 flex items-center gap-3 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg z-50 ${
+        <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }} className={`fixed right-6 max-w-[calc(100vw-3rem)] flex items-center gap-3 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg z-50 ${
           toast.type === 'error' ? 'bg-red-500' :
           toast.type === 'info'  ? 'bg-blue-600' :
           'bg-black'

@@ -204,10 +204,10 @@ export default function Notifications() {
                       <config.icon className="w-4 h-4 flex-shrink-0 mt-0.5 text-gray-700 dark:text-gray-300" strokeWidth={1.75} />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2 mb-0.5">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <p className="text-xs font-extrabold truncate text-gray-900 dark:text-gray-100">{n.title}</p>
+                          <div className="flex items-start gap-2 min-w-0">
+                            <p className="text-xs font-extrabold leading-snug break-words min-w-0 text-gray-900 dark:text-gray-100">{n.title}</p>
                             {!n.read && (
-                              <div className="w-2 h-2 rounded-full bg-black dark:bg-white flex-shrink-0" />
+                              <div className="w-2 h-2 mt-1 rounded-full bg-black dark:bg-white flex-shrink-0" />
                             )}
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">

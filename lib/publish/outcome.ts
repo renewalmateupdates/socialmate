@@ -1,10 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
-import { listPlatformNames, platformDisplayName } from '@/lib/connected-platforms'
+import { listPlatformNames } from '@/lib/connected-platforms'
 import { escapeHtml } from '@/lib/iris-email'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { createNotification } from '@/lib/notify'
 import type { PublishResult } from '@/lib/publish'
+import { reasonLines } from './reasons'
 import { repairSentPost, sentPlatformIds } from './repair-sent'
 
 /**
@@ -34,14 +35,6 @@ export function outcomeOf(results: PublishResult[]): Outcome {
   }
   const sent = results.filter(r => r.success).length
   return { status: sent === 0 ? 'failed' : sent < results.length ? 'partial' : 'published', ids, errors }
-}
-
-/** One line for each platform that said no, naming it once. */
-export function reasonLines(errors: Record<string, string>): string[] {
-  return Object.entries(errors).map(([platform, reason]) => {
-    const name = platformDisplayName(platform)
-    return new RegExp(`\\b${name}\\b`).test(reason) ? reason : `${name}: ${reason}`
-  })
 }
 
 /** "Your post is live", with anything that was refused listed under it. */
