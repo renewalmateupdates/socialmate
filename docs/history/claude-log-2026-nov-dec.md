@@ -6,7 +6,7 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
-## December 24, 2026: the FAQ sent 45 questions and no answers
+## December 24, 2026: the FAQ sent 39 questions and no answers
 
 - **/faq and /support** added an answer to the page only when its question was pressed, so the
   HTML that search engines and AI assistants read had the questions alone. ChatGPT is the

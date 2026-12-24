@@ -3,7 +3,7 @@
  * Every answer on /faq and /support is in the page before anything is pressed.
  *
  * Until Dec 24, 2026 an answer was added to the page when its question was
- * pressed, so /faq sent 45 questions and no answers. Search engines and AI
+ * pressed, so /faq sent 39 questions and no answers. Search engines and AI
  * assistants read the HTML, and ChatGPT is where a third of signups come from.
  *
  *   node scripts/test-faq-answers.mjs

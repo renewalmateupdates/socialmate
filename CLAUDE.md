@@ -1109,7 +1109,7 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A ratio is a price, and so is a translation.** "5x cheaper" outlived the August price change on 13
   comparison pages, and eight languages still sold Pro at $5. `scripts/test-price-math.mjs` works each
   ratio out again; `scripts/test-locale-prices.mjs` holds every translated price to the English one.
-- **An answer added on a press is not on the page.** /faq sent 45 questions and no answers to every
+- **An answer added on a press is not on the page.** /faq sent 39 questions and no answers to every
   search engine and AI assistant. Render it and hide it (`hidden={!open}`).
 
 ## Pending / In Progress
