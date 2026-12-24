@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   // mutate somebody else's post.
   const { data: row, error: rowErr } = await getSupabaseAdmin()
     .from('tiktok_posts')
-    .select('id, status, workspace_id, post_caption')
+    .select('id, status, workspace_id, post_caption, tiktok_account_open_id')
     .eq('tiktok_post_id', publish_id)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -69,7 +69,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ status: row.status, settled: true })
   }
 
-  const auth = await getValidAccessToken(user.id, row.workspace_id ?? null)
+  // Only the account that sent it can ask about it.
+  const auth = await getValidAccessToken(user.id, row.workspace_id ?? null, row.tiktok_account_open_id)
   if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: 400 })
 
   const check = await fetchTiktokPublishStatus(publish_id, auth.token)

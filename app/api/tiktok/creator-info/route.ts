@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { getValidAccessToken, pickTiktokAccount } from '@/lib/tiktok-auth'
+import { getValidAccessToken, tiktokAccountsIn } from '@/lib/tiktok-auth'
 import { getSignedInUser } from '@/lib/mfa'
 
 /**
@@ -59,18 +59,25 @@ export async function GET(request: Request) {
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.json({ connected: false })
 
-  // The workspace Studio is open in picks the account (one TikTok per
-  // workspace, #948). No parameter means an older page: a sole account, else
-  // the personal one. This was .maybeSingle(), which errored for anyone with
-  // two TikToks and showed them "not connected".
-  const wsParam = new URL(request.url).searchParams.get('workspace_id')
+  // The accounts of the workspace Studio is open in (#948), and the one picked
+  // there when it has several. No workspace_id means an older page: a sole
+  // account, else the personal ones. This was .maybeSingle(), which errored
+  // for anyone with two TikToks and showed them "not connected".
+  const params = new URL(request.url).searchParams
+  const wsParam = params.get('workspace_id')
   const workspaceId = wsParam === null ? undefined : (wsParam || null)
   const { data: rows, error } = await getSupabaseAdmin()
     .from('connected_accounts')
-    .select('id, account_name, profile_image_url, platform_user_id, workspace_id')
+    .select('id, account_name, profile_image_url, platform_user_id, workspace_id, created_at')
     .eq('user_id', user.id)
     .eq('platform', 'tiktok')
-  const account = pickTiktokAccount(rows ?? [], workspaceId)
+    .order('created_at', { ascending: true })
+  const mine = tiktokAccountsIn(rows ?? [], workspaceId)
+  // One picked and since disconnected: the first, and the screen names it.
+  const account = mine.find(a => a.id === params.get('account_id')) ?? mine[0]
+  const accounts = mine.map(a => ({
+    id: a.id, name: a.account_name, avatar_url: a.profile_image_url, open_id: a.platform_user_id, connected_at: a.created_at,
+  }))
 
   if (error) console.warn('[tiktok/creator-info] account lookup failed:', error.message)
   if (!account) return NextResponse.json({ connected: false })
@@ -78,10 +85,11 @@ export async function GET(request: Request) {
   // Shared helper rather than a second copy of the refresh logic. The copy that
   // used to live here carried the same bug: it only refreshed when expires_at
   // was set, so a row without one presented a dead token forever.
-  const auth = await getValidAccessToken(user.id, workspaceId)
+  const auth = await getValidAccessToken(user.id, workspaceId, account.platform_user_id)
   if (!auth.ok) {
     return NextResponse.json({
       connected: true,
+      accounts,
       account_id:   account.id,
       account_name: account.account_name,
       avatar_url:   account.profile_image_url,
@@ -120,6 +128,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     connected:    true,
+    accounts,
     account_id:   account.id,
     // TikTok's own nickname is the name the audit expects to see on the screen.
     account_name: info?.creator_nickname || account.account_name,

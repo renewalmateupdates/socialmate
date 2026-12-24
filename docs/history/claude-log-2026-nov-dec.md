@@ -2586,3 +2586,31 @@ Rules that follow:
 - **Nothing joins a row that holds the main button.** Put what appears later somewhere else.
 - **What a page asks for first goes first.** A tour that explains where things are is a sign
   they are in the wrong place.
+
+
+---
+
+## December 24, 2026: a scheduled post forgot which account it was for
+
+- Compose asks which account to use when a platform has two. Post now used the answer; a
+  scheduled post never saved it, and Retry, the backstop and the repeats all sent from the
+  newest account. Connecting a second account would have moved every post already scheduled.
+  Nobody had two on one platform yet (191 connected rows checked), so nothing went out wrong.
+- The account is settled when the post is saved and kept in `posts.metadata.accounts`
+  (`lib/post-accounts.ts`). A post whose account was disconnected fails with the reason; it is
+  never sent from another one. A post with no account saved goes out from the first connected,
+  which is also the one Compose lists first.
+- Video Studio had no way to choose at all: Pro sold 5 TikTok accounts and every video went to
+  whichever row the database returned first. It has a picker now, shown with two or more, and
+  the choice is on the row (`tiktok_posts.tiktok_account_open_id`). Switching starts the
+  audience over, because each account has its own list.
+- Drafts never saved their channel or account, posts sent for approval went to the first ones,
+  and evergreen copies went out without their picture. All fixed.
+- Not done: Bulk, Campaigns, SOMA, the MCP server and Studio's YouTube card use the first
+  connected account and have no picker, and the Queue doesn't say which account a post is for.
+
+Rules that follow:
+- **An answer a screen asks for is saved with the row.** It works when the same request does the
+  sending, which is the case every check had tried, and is lost when anything else does.
+- **Fill in a missing choice when the thing is saved, not when it is sent.** A default read later
+  is a different default once something new is connected.

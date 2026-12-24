@@ -16,41 +16,91 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
 export type TikTokAuth =
   | { ok: true; token: string; openId: string }
-  | { ok: false; reason: 'not_connected' | 'reconnect_required'; message: string }
+  | { ok: false; reason: 'not_connected' | 'account_gone' | 'reconnect_required'; message: string }
 
 const RECONNECT =
   'Your TikTok connection has expired. Reconnect TikTok on the Accounts page and try again.'
 
+/** What a video hears when the account it was for was disconnected and others remain. */
+export const TIKTOK_ACCOUNT_GONE =
+  "The TikTok account this video was for isn't connected any more. Reconnect it on the Accounts page, or open Video Studio and pick another account."
+
 type TikTokAccountRow = { id: string; access_token: string; refresh_token: string | null; expires_at: string | null; platform_user_id: string; workspace_id: string | null }
 
 /**
- * Which of a person's TikTok accounts a post goes from. One account per
- * workspace: a client workspace's posts use its own account, and the personal
- * one (workspace_id null) is used when no workspace is named. This read was
- * `.maybeSingle()` on the user alone, so the day an owner connected a second
- * TikTok (a client workspace, Dec 14, 2026) every TikTok send for them failed.
- * `workspaceId` undefined means "not known": a sole account is used, else the
- * personal one. scripts/test-tiktok-auth-workspace.mjs covers it.
+ * The TikTok accounts a workspace can post from. A client workspace has its
+ * own, and the personal ones (workspace_id null) are used when no workspace is
+ * named. This read was `.maybeSingle()` on the user alone, so the day an owner
+ * connected a second TikTok (a client workspace, Dec 14, 2026) every TikTok
+ * send for them failed. `workspaceId` undefined means "not known": a sole
+ * account is used, else the personal ones.
  */
-export function pickTiktokAccount<T extends { workspace_id: string | null }>(rows: T[], workspaceId?: string | null): T | null {
-  if (workspaceId !== undefined) return rows.find(r => (r.workspace_id ?? null) === (workspaceId ?? null)) ?? null
-  if (rows.length === 1) return rows[0]
-  return rows.find(r => r.workspace_id == null) ?? null
+export function tiktokAccountsIn<T extends { workspace_id: string | null }>(rows: T[], workspaceId?: string | null): T[] {
+  if (workspaceId !== undefined) return rows.filter(r => (r.workspace_id ?? null) === (workspaceId ?? null))
+  return rows.length === 1 ? rows : rows.filter(r => r.workspace_id == null)
 }
 
-export async function getValidAccessToken(userId: string, workspaceId?: string | null): Promise<TikTokAuth> {
+/**
+ * Which of them a video goes from: the one named by `openId` (Video Studio's
+ * account picker, kept on the row), else the first connected. One that is named
+ * and not there is null, never another account. Pro and Agency sold several
+ * accounts per platform while this only ever used one (Dec 24, 2026).
+ * scripts/test-tiktok-auth-workspace.mjs covers it.
+ */
+export function pickTiktokAccount<T extends { workspace_id: string | null; platform_user_id?: string | null }>(
+  rows: T[], workspaceId?: string | null, openId?: string | null,
+): T | null {
+  const mine = tiktokAccountsIn(rows, workspaceId)
+  if (openId) return mine.find(r => r.platform_user_id === openId) ?? null
+  return mine[0] ?? null
+}
+
+/**
+ * The account a scheduled video keeps. With one TikTok in the workspace nothing
+ * is kept: someone who swaps it for another means their videos to follow. With
+ * several it is the one on the screen. `gone`: the one on the screen isn't
+ * connected any more, so the video would go to an account they didn't see.
+ */
+export function tiktokAccountToKeep<T extends { workspace_id: string | null; platform_user_id?: string | null }>(
+  rows: T[], workspaceId: string | null, openId?: string | null,
+): { openId: string | null; gone: boolean } {
+  const account = pickTiktokAccount(rows, workspaceId, openId)
+  if (!account) return { openId: null, gone: !!openId }
+  return { openId: tiktokAccountsIn(rows, workspaceId).length > 1 ? account.platform_user_id ?? null : null, gone: false }
+}
+
+/** tiktokAccountToKeep from the database. A failed read keeps what was asked for. */
+export async function keepTiktokAccount(userId: string, workspaceId: string | null, openId?: string | null): Promise<{ openId: string | null; gone: boolean }> {
+  const { data: rows, error } = await getSupabaseAdmin()
+    .from('connected_accounts')
+    .select('platform_user_id, workspace_id')
+    .eq('user_id', userId)
+    .eq('platform', 'tiktok')
+    .order('created_at', { ascending: true })
+  if (error) {
+    console.warn('[tiktok-auth] account lookup failed:', error.message)
+    return { openId: openId ?? null, gone: false }
+  }
+  return tiktokAccountToKeep(rows ?? [], workspaceId, openId)
+}
+
+export async function getValidAccessToken(userId: string, workspaceId?: string | null, openId?: string | null): Promise<TikTokAuth> {
   const { data: rows, error } = await getSupabaseAdmin()
     .from('connected_accounts')
     .select('id, access_token, refresh_token, expires_at, platform_user_id, workspace_id')
     .eq('user_id', userId)
     .eq('platform', 'tiktok')
-  const account = error ? null : pickTiktokAccount((rows ?? []) as TikTokAccountRow[], workspaceId)
+    .order('created_at', { ascending: true })
+  const account = error ? null : pickTiktokAccount((rows ?? []) as TikTokAccountRow[], workspaceId, openId)
 
   if (error) {
     console.warn('[tiktok-auth] account lookup failed:', error.message)
     return { ok: false, reason: 'not_connected', message: 'Could not read your TikTok connection.' }
   }
   if (!account) {
+    if (openId && tiktokAccountsIn((rows ?? []) as TikTokAccountRow[], workspaceId).length > 0) {
+      return { ok: false, reason: 'account_gone', message: TIKTOK_ACCOUNT_GONE }
+    }
     return { ok: false, reason: 'not_connected', message: 'No TikTok account connected.' }
   }
 

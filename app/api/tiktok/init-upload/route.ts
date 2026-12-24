@@ -66,8 +66,12 @@ async function initUpload(request: NextRequest) {
   if (!video_size) return NextResponse.json({ error: 'video_size required', code: 'video_size_required' }, { status: 400 })
   const plan = tiktokChunkPlan(Number(video_size))
 
-  // The workspace Studio posts from picks the TikTok account (#948).
-  const auth = await getValidAccessToken(user.id, typeof body.workspace_id === 'string' && body.workspace_id ? body.workspace_id : null)
+  // The workspace Studio posts from (#948) and the account shown on its screen.
+  const auth = await getValidAccessToken(
+    user.id,
+    typeof body.workspace_id === 'string' && body.workspace_id ? body.workspace_id : null,
+    typeof body.open_id === 'string' ? body.open_id : null,
+  )
   if (!auth.ok) return NextResponse.json({ error: auth.message, code: auth.reason }, { status: 400 })
 
   // Tags already typed into the caption are skipped, so filling in both the

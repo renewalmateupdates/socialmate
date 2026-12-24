@@ -19,6 +19,7 @@ import type { LucideIcon } from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
 import ComposeTabs from '@/components/ComposeTabs'
 import { forgetPost, keepPost, keptPost } from '@/lib/compose-keep'
+import { accountPicksOf, matchPicks } from '@/lib/post-accounts'
 import { HASHTAGS_COST, REPURPOSE_COST } from '@/lib/ai-tool-costs'
 import { loadWorkspacePosts } from '@/lib/workspace-posts'
 import { readToolDraft, TOOL_LABELS } from '@/lib/tool-draft'
@@ -659,6 +660,12 @@ function ComposeInner() {
           // one more step between the person and sending it.
           setSelectedPlatforms(draft.platforms?.length > 0 ? draft.platforms : defaultSelection)
           if (draft.tags?.length > 0) setPostTags(draft.tags)
+          // The channel and account it was written for, where they still exist.
+          const savedDests = (draft.destinations ?? {}) as Record<string, string>
+          const stillThere = Object.entries(savedDests).filter(([platform, id]) => (scope.destinations ?? []).some(d => d.platform === platform && d.id === id))
+          if (stillThere.length > 0) setSelectedDestinations(prev => ({ ...prev, ...Object.fromEntries(stillThere) }))
+          const savedAccounts = matchPicks(accountPicksOf(draft.metadata), scope.accounts ?? []).ids
+          if (Object.keys(savedAccounts).length > 0) setSelectedAccountIds(prev => ({ ...prev, ...savedAccounts }))
           setYoutubePrivacy(youtubePrivacyOf((draft as { metadata?: unknown }).metadata))
           const savedYoutube = youtubeDetailsOf((draft as { metadata?: unknown }).metadata)
           setYoutubeTitleText(savedYoutube.title ?? '')
@@ -1677,6 +1684,10 @@ function ComposeInner() {
           workspaceId: activeWorkspace?.id,
           status: 'pending_approval',
           scheduledAt,
+          // Where it goes once approved: it went to the first channel and account.
+          destinations: selectedDestinations,
+          selectedAccountIds,
+          tags: postTags.length > 0 ? postTags : undefined,
           // Attached images went nowhere: this body never carried them, so an
           // approved post published without the picture the editor added.
           // The whole list, so removing one from a saved draft sticks.
@@ -1715,6 +1726,8 @@ function ComposeInner() {
           platforms: selectedPlatforms,
           postId: currentDraftId,
           workspaceId: activeWorkspace?.id,
+          destinations: selectedDestinations,
+          selectedAccountIds,
           mediaUrls: attachedMediaUrls,
           tags: postTags.length > 0 ? postTags : undefined,
           poll_data: pollData || undefined,

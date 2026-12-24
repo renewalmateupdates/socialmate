@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       accountWorkspaceId,
       {},
       postMediaUrls(post.media_urls),
-      await publishOptionsFor(getSupabaseAdmin(), post),
+      await publishOptionsFor(getSupabaseAdmin(), post, { ownerId: accountOwnerId, accountWorkspaceId }),
     )
 
     const newSuccesses: Record<string, string> = {}

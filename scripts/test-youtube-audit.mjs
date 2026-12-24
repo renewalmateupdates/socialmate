@@ -108,7 +108,7 @@ test('the upload sends the chosen visibility, never a fixed Public', () => {
   const src = read('lib/publish/youtube.ts')
   assert.match(src, /privacyStatus: privacy\b/)
   assert.doesNotMatch(src, /privacyStatus:\s*'public'/)
-  assert.match(read('lib/publish/index.ts'), /publishToYouTube\([^)]*options\.youtubePrivacy, options\.youtubeDetails\)/)
+  assert.match(read('lib/publish/index.ts'), /publishToYouTube\([^\n]*options\.youtubePrivacy, options\.youtubeDetails\)/)
 })
 
 /** The text of each publishToAll(...) call under app/ and lib/, found by walking the tree. */
@@ -174,7 +174,8 @@ test('the picker is a labelled radio group with phone-sized targets', () => {
 test('the create and draft routes validate the choice and save it as metadata', () => {
   const create = read('app/api/posts/create/route.ts')
   assert.match(create, /youtubePrivacyProblem\(platforms, youtubePrivacy\)/)
-  assert.equal((create.match(/\.\.\.\(youtubeMetadata && \{ metadata: youtubeMetadata \}\)/g) ?? []).length, 2, 'scheduled and Post now inserts')
+  assert.match(create, /const postMetadata = withAccountPicks\(youtubeMetadata, accountPicks\)/)
+  assert.equal((create.match(/\.\.\.\(postMetadata && \{ metadata: postMetadata \}\)/g) ?? []).length, 2, 'scheduled and Post now inserts')
   const draft = read('app/api/posts/draft/route.ts')
   assert.match(draft, /youtubePrivacyProblem\(platforms, body\.youtubePrivacy\)/)
   assert.match(draft, /metadataWithYouTubePrivacy\(existing\.metadata, platforms, body\.youtubePrivacy\)/, 'an edit merges into the saved metadata')

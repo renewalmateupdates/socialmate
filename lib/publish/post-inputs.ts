@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { parseYouTubePrivacy, youtubeDetailsOf, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
 import type { PublishOptions } from '@/lib/publish'
+import { accountIdsFor, accountPicksOf, type AccountsOf } from '@/lib/post-accounts'
 
 /**
  * What a saved post hands publishToAll besides its text. The scheduled
@@ -34,30 +35,41 @@ type PostForOptions = {
 }
 
 /**
- * The per-post choices for publishToAll. A repeat of a recurring post is a
- * copy the publish job makes without the original's metadata, so its YouTube
- * choices are read from the first post in the series.
+ * The per-post choices for publishToAll: the account picked for each platform
+ * and, for YouTube, who can watch and its details. A repeat of a recurring post
+ * is a copy the publish job makes without the original's metadata, so what it
+ * lacks is read from the first post in the series. `scope` is whose accounts
+ * the post goes out from (accountScopeFor).
  */
-export async function publishOptionsFor(db: SupabaseClient, post: PostForOptions): Promise<PublishOptions> {
-  if (!Array.isArray(post.platforms) || !post.platforms.includes('youtube')) return {}
-
+export async function publishOptionsFor(db: SupabaseClient, post: PostForOptions, scope: AccountsOf): Promise<PublishOptions> {
+  const platforms = Array.isArray(post.platforms) ? post.platforms : []
   const meta = post.metadata && typeof post.metadata === 'object'
     ? (post.metadata as Record<string, unknown>)
     : null
-  const own = parseYouTubePrivacy(meta?.youtube_privacy)
-  if (own) return youtubeOptions(own, meta)
+  const youtube = platforms.includes('youtube')
+  let choices: unknown = meta
+  let picks = accountPicksOf(meta)
 
-  if (post.recurrence_parent_id) {
+  const needsChoices = youtube && !parseYouTubePrivacy(meta?.youtube_privacy)
+  const needsPicks   = Object.keys(picks).length === 0
+  if (post.recurrence_parent_id && (needsChoices || needsPicks)) {
     const { data, error } = await db
       .from('posts')
       .select('metadata')
       .eq('id', post.recurrence_parent_id)
       .maybeSingle()
-    if (error) console.warn('[publish] series YouTube choices lookup failed:', error.message)
-    return youtubeOptions(youtubePrivacyOf(data?.metadata), data?.metadata)
+    if (error) console.warn('[publish] series choices lookup failed:', error.message)
+    if (needsChoices) choices = data?.metadata
+    if (needsPicks) picks = accountPicksOf(data?.metadata)
   }
 
-  return youtubeOptions(youtubePrivacyOf(meta), meta)
+  const out: PublishOptions = youtube ? youtubeOptions(youtubePrivacyOf(choices), choices) : {}
+  const { ids, gone } = await accountIdsFor(
+    db, scope, Object.fromEntries(Object.entries(picks).filter(([platform]) => platforms.includes(platform))),
+  )
+  if (Object.keys(ids).length > 0) out.accountIds = ids
+  if (gone.length > 0) out.accountsGone = gone
+  return out
 }
 
 function youtubeOptions(privacy: YouTubePrivacy, metadata: unknown): PublishOptions {

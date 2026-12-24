@@ -54,6 +54,9 @@ export async function GET(request: NextRequest) {
     .from('connected_accounts')
     .select('id, platform, account_name, platform_user_id')
     .eq('user_id', ownerId)
+    // First connected first: Compose picks the first, and a post saved without
+    // an account goes out from it (lib/post-accounts.ts).
+    .order('created_at', { ascending: true })
   accountsQuery = accountWorkspaceId
     ? accountsQuery.eq('workspace_id', accountWorkspaceId)
     : accountsQuery.is('workspace_id', null)

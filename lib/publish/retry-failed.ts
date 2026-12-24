@@ -33,7 +33,7 @@ export async function retryFailedPlatforms(db: SupabaseClient, postId: string, a
   const { ownerId, accountWorkspaceId } = await accountScopeFor(db, post.workspace_id, actingUserId ?? post.user_id)
   const results = await publishToAll(
     ownerId, failed, post.content, post.destinations ?? {}, accountWorkspaceId, {},
-    postMediaUrls(post.media_urls), await publishOptionsFor(db, post),
+    postMediaUrls(post.media_urls), await publishOptionsFor(db, post, { ownerId, accountWorkspaceId }),
   )
 
   const ids = { ...existing }

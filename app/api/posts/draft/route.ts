@@ -7,7 +7,8 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { postLimitFor, postsUsedThisMonth, postLimitReachedBody, countsAgainstQuota } from '@/lib/post-limits'
 import { resolveWorkspacePlan } from '@/lib/plan'
 import { recordFunnel } from '@/lib/usage'
-import { canCreatePosts, canManagePost, realWorkspaceId, resolveWorkspaceAccess } from '@/lib/team-workspaces'
+import { accountScopeFor, canCreatePosts, canManagePost, realWorkspaceId, resolveWorkspaceAccess } from '@/lib/team-workspaces'
+import { pickAccounts, withAccountPicks } from '@/lib/post-accounts'
 import { metadataWithYouTubePrivacy, youtubePrivacyProblem, youtubeTitleProblem, youtubeDetailsInto } from '@/lib/youtube'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -40,6 +41,13 @@ export async function POST(request: NextRequest) {
     // Compose sends everything attached, so an empty list means it was removed.
     // A caller that sends nothing leaves a saved post's media as it was.
     const media: string[] | null = Array.isArray(mediaUrls) ? mediaUrls.filter((u: unknown) => typeof u === 'string') : null
+    // The channel and account picked for each platform, kept so the draft reopens
+    // as it was and an approved post goes where it was meant to. The Queue,
+    // Calendar and Drafts edit only the text and send neither.
+    const channels = body.destinations && typeof body.destinations === 'object' && !Array.isArray(body.destinations)
+      ? (body.destinations as Record<string, string>)
+      : null
+    const picked: unknown = body.selectedAccountIds
 
     // Only allow 'draft' or 'pending_approval' as valid statuses via this route
     const allowedStatuses = ['draft', 'pending_approval']
@@ -62,6 +70,7 @@ export async function POST(request: NextRequest) {
         poll_data: poll_data || null,
       }
       if (media) updateData.media_urls = media
+      if (channels) updateData.destinations = channels
       if (insertStatus === 'pending_approval') {
         updateData.status = 'pending_approval'
         updateData.approval_status = 'pending'
@@ -85,7 +94,11 @@ export async function POST(request: NextRequest) {
       }
       // Merged into what the row already holds, never written over it.
       const youtubeMetadata = youtubeDetailsInto(metadataWithYouTubePrivacy(existing.metadata, platforms, body.youtubePrivacy), body)
-      if (youtubeMetadata) updateData.metadata = youtubeMetadata
+      const accounts = picked === undefined
+        ? null
+        : await pickAccounts(admin, await accountScopeFor(admin, existing.workspace_id, existing.user_id), platforms ?? [], picked)
+      if (accounts) updateData.metadata = withAccountPicks(youtubeMetadata ?? existing.metadata, accounts.picks)
+      else if (youtubeMetadata) updateData.metadata = youtubeMetadata
       const { data: updated, error } = await (isAuthor ? supabase : admin)
         .from('posts')
         .update(updateData)
@@ -212,7 +225,10 @@ export async function POST(request: NextRequest) {
       poll_data:    poll_data || null,
     }
     const youtubeMetadata = youtubeDetailsInto(metadataWithYouTubePrivacy(null, platforms, body.youtubePrivacy), body)
-    if (youtubeMetadata) insertPayload.metadata = youtubeMetadata
+    const accounts = await pickAccounts(getSupabaseAdmin(), access, platforms ?? [], picked)
+    const metadata = withAccountPicks(youtubeMetadata, accounts?.picks ?? {})
+    if (metadata) insertPayload.metadata = metadata
+    if (channels) insertPayload.destinations = channels
     // A plain draft kept no media before Dec 5, 2026.
     if (media?.length) insertPayload.media_urls = media
     if (insertStatus === 'pending_approval') {
