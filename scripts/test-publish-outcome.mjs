@@ -479,7 +479,30 @@ test('the Queue and the notices show the whole of it, and a retry that failed is
   assert.match(queue, /else showToast\('It still did not go out[^']*', 'error'\)/)
   assert.doesNotMatch(read('app/notifications/page.tsx').match(/<p [^>]*>\{n\.title\}/)[0], /truncate/)
   const bell = read('components/NotificationBell.tsx')
-  assert.match(bell, /\{n\.title\}/, 'the message alone does not say that a post failed')
   assert.match(bell, /if \(onNavigate\) \{\s*return \(\s*<Link href="\/notifications"/, 'on a phone the list opened past the edge of the menu')
   assert.match(read('components/Sidebar.tsx'), /<NotificationBell onNavigate=\{onNavClick\} \/>/)
+})
+
+test('the bell gets a title and a message, not the two run together', async () => {
+  const at = '2026-12-24T12:00:00Z'
+  const db = fakeDb({ notifications: [
+    { id: 1, user_id: 'u1', type: 'post_failed', title: 'A scheduled post did not go out', message: 'Telegram: Chat not found.', data: { href: '/queue' }, is_read: false, created_at: at },
+    { id: 2, user_id: 'u1', type: 'system', title: '', message: 'Welcome', data: null, is_read: true, created_at: at },
+    { id: 3, user_id: 'u2', type: 'system', title: 'Someone else', message: 'Private', data: null, is_read: false, created_at: at },
+  ] })
+  const { GET } = loadWith('app/api/notifications/route.ts', {
+    'next/server': { NextResponse: { json: (body, init) => ({ body, status: init?.status ?? 200 }) } },
+    'next/headers': { cookies: async () => ({ getAll: () => [], set() {} }) },
+    '@supabase/ssr': { createServerClient: () => db },
+    '@/lib/mfa': { getSignedInUser: async () => ({ data: { user: { id: 'u1' } } }) },
+  })
+  const { body } = await GET()
+  assert.deepEqual(body.notifications.map(n => [n.title, n.message, n.action_url, n.read]), [
+    ['A scheduled post did not go out', 'Telegram: Chat not found.', '/queue', false],
+    ['Welcome', null, null, true],
+  ])
+  // Every field the bell reads is one the route sends.
+  const bell = readFileSync(join(repoRoot, 'components/NotificationBell.tsx'), 'utf8')
+  const read = new Set(Array.from(bell.matchAll(/\bn\.([a-z_]+)/g), m => m[1]))
+  assert.deepEqual(Array.from(read).filter(field => !(field in body.notifications[0])), [])
 })
