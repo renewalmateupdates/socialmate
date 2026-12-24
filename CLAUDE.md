@@ -1106,8 +1106,9 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 
 **From: December 24, 2026: "5x cheaper" was still counted from $5**
 
-- **A ratio is a price.** "5x cheaper" and "80% less" outlived the August price change on 13
-  comparison pages. `scripts/test-price-math.mjs` works each one out again from the prices on its page.
+- **A ratio is a price, and so is a translation.** "5x cheaper" outlived the August price change on 13
+  comparison pages, and eight languages still sold Pro at $5. `scripts/test-price-math.mjs` works each
+  ratio out again; `scripts/test-locale-prices.mjs` holds every translated price to the English one.
 
 ## Pending / In Progress
 

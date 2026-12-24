@@ -21,6 +21,11 @@ still open is in CLAUDE.md under "Pick up here".
   competitor facts have not been re-read since they were written.
 - **Three stored posts still sold BDAY31**, which ended December 15. They open with a line
   that says so.
+- **Eight languages still sold Pro at $5 and Agency at $20**, on about a hundred lines: the
+  audience pages, the agencies page, the home comparison, Partners, About and the Pro button
+  in SOMA. Someone reading in Spanish was shown one price and charged another.
+  `scripts/test-locale-prices.mjs` lets a translated line name only the prices its English
+  line names, however the language writes them. Two guides had the same leftovers.
 
 ## December 23, 2026: setup asks what they want to say, and a missed job emails
 
