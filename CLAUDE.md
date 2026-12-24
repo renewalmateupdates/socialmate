@@ -253,6 +253,10 @@ claiming otherwise. Enterprise seats are the single exception.
 - **Feature flags table** in Supabase — admin-only write, for kill switches.
 - **Inngest cron `'0 6 * * *'`** — evergreen recycling runs daily.
 - **Enki's Inngest jobs are not registered** (wound down Oct 2026; see the note in `app/api/inngest/route.ts`). Don't re-register them in SocialMate.
+- **Our own posted videos are deleted after three days** (`lib/own-videos.ts`, a step of the
+  daily `cleanup-staged-tiktok-videos` job): Supabase's free plan holds 1 GB of files. A
+  customer's file is never deleted for room. One file can be in several posts, so a job
+  that deletes one asks `filesStillNeeded` (`lib/media-in-use.ts`) first.
 - If a feature could have API costs, gate it like AI credits. Build for free-tier sustainability first.
 
 ---

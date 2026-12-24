@@ -41,6 +41,8 @@ import {
 import { createNotification } from '@/lib/notify'
 import { givePackVideoBack } from '@/lib/tiktok-pack'
 import { sendScheduledTiktok, draftsNotice, stagedFilesToClean, isStagedVideoUrl, type TiktokSendOutcome, type StagedTiktokRow } from '@/lib/tiktok-scheduled'
+import { filesStillNeeded, readMediaUse } from '@/lib/media-in-use'
+import { removeOwnPostedVideos } from '@/lib/own-videos'
 import { listAllAuthUsers, oldestFirst, selectAll } from '@/lib/admin-metrics'
 import { geminiLongModel } from '@/lib/gemini'
 
@@ -2870,7 +2872,8 @@ export const cleanupStagedTiktokVideos = inngest.createFunction(
   { cron: '30 7 * * *' },
   async ({ step }) => {
     const candidates = await step.run('find-staged-videos', async () => {
-      const { data, error } = await getSupabaseAdmin()
+      const db = getSupabaseAdmin()
+      const { data, error } = await db
         .from('tiktok_posts')
         .select('id, user_id, status, video_storage_path, video_url, scheduled_at, created_at')
         .not('video_storage_path', 'is', null)
@@ -2878,11 +2881,16 @@ export const cleanupStagedTiktokVideos = inngest.createFunction(
         .order('created_at', { ascending: true })
         .limit(300)
       if (error) throw new Error(`[tiktok-cleanup] could not read staged videos: ${error.message}`)
-      return stagedFilesToClean((data ?? []) as StagedTiktokRow[])
+      const done = stagedFilesToClean((data ?? []) as StagedTiktokRow[])
+      if (done.length === 0) return []
+      // A post to another platform can use the same file, later or on a retry.
+      const going = new Set(done.map(row => row.id))
+      const use = await readMediaUse(db)
+      const needed = filesStillNeeded({ ...use, tiktok: use.tiktok.filter(t => !going.has(t.id)) })
+      return done.filter(row => !needed.has(row.video_storage_path as string))
     })
-    if (candidates.length === 0) return { removed: 0 }
 
-    return await step.run('remove-staged-videos', async () => {
+    const staged = candidates.length === 0 ? { removed: 0 } : await step.run('remove-staged-videos', async () => {
       const db = getSupabaseAdmin()
       const paths = candidates.map(row => row.video_storage_path as string)
 
@@ -2907,6 +2915,10 @@ export const cleanupStagedTiktokVideos = inngest.createFunction(
 
       return { removed: paths.length }
     })
+
+    // Our own videos, once they're out: Supabase's free plan has no room for them.
+    const own = await step.run('remove-own-posted-videos', () => removeOwnPostedVideos(getSupabaseAdmin()))
+    return { removed: staged.removed, own: own.removed }
   }
 )
 
