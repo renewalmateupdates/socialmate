@@ -172,7 +172,7 @@ test('the machine is the size the free plan covers', () => {
   assert.ok(finish * 1000 > Number(/FINISH_MS = ([\d_]+)/.exec(read('server/start.mjs'))[1].replace(/_/g, '')))
 })
 
-test('the settings come across whole, and the empty ones are named', () => {
+test('the settings come across whole, and the ones Vercel keeps back are named', () => {
   const settings = readSettings('\uFEFF# exported\r\nVERCEL_ENV="production"\r\nNX_DAEMON=""\r\nCRON_SECRET="abc123\\n"\r\nNEXT_PUBLIC_APP_URL="https://socialmate.studio"\r\nLOCKED=""\r\nWITH_HASH="a#b c"\r\nexport QUOTE="it\'s"\r\nSUPABASE_SERVICE_ROLE_KEY=ey.a-b_c\r\nBOTH="x\'\\"y"\r\nLINES="one\\ntwo"\r\n')
   assert.equal(settings.has('VERCEL_ENV') || settings.has('NX_DAEMON'), false, "the old host's own")
   assert.equal(settings.get('CRON_SECRET'), 'abc123', 'without the stray line break')
@@ -181,6 +181,13 @@ test('the settings come across whole, and the empty ones are named', () => {
   assert.deepEqual(build, ['NEXT_PUBLIC_APP_URL=https://socialmate.studio', 'SUPABASE_SERVICE_ROLE_KEY=ey.a-b_c'], 'no other key goes to a build')
   assert.deepEqual(empty, ['LOCKED'])
   assert.deepEqual(byHand, ['BOTH', 'LINES'])
+  // Vercel exports a stand-in for a Secret. Its text isn't documented, so none is trusted.
+  const exported = new Map([['A_SECRET', 'some stand-in text'], ['B_KEY', 'some stand-in text'], ['C_KEY', '<secret>'], ['D_KEY', 'real-value-1'], ['X_OPEN', 'true'], ['Y_OPEN', 'true']])
+  const first = splitSettings(exported, new Map([['A_SECRET', '']]))
+  assert.deepEqual([first.run, first.empty, first.odd], [['B_KEY=some stand-in text'.replace(/=(.*)/, "='$1'"), 'D_KEY=real-value-1', 'X_OPEN=true', 'Y_OPEN=true'], ['A_SECRET'], ['C_KEY']], 'the file filled in by hand wins, empty or not')
+  assert.deepEqual(splitSettings(exported).odd, ['A_SECRET', 'B_KEY', 'C_KEY'], 'the same long text twice is nobody\'s key')
+  const done = splitSettings(exported, new Map([['A_SECRET', 'mine-a'], ['B_KEY', 'mine-b'], ['C_KEY', 'mine-c']]))
+  assert.deepEqual([done.run.length, done.empty, done.odd], [6, [], []])
   // Whatever it writes, reading it back gives the same value.
   for (const value of ['plain', 'a=b==', '$HOME', 'has space', 'q?x=1&y=2', '#start', '`tick`', "it's", 'back\\slash', '"quoted"']) assert.equal(readSettings(settingLine('A', value)).get('A'), value, value)
   assert.equal(insideProject(join(root, 'vercel.env')), true)

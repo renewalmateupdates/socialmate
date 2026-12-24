@@ -1,12 +1,15 @@
 /**
- * Turns the settings exported from Vercel into the two files a move needs, and
- * names the ones still empty: Vercel never gives back a setting marked Secret,
- * so those are copied again from the service each belongs to.
+ * Turns the settings exported from Vercel into the two files a move needs.
  *
  *   node server/check/settings.mjs <folder>/vercel.env
  *
+ * Vercel never gives back a setting marked Secret: the export holds a stand-in,
+ * which would pass for a real key until something failed. So those live in
+ * locked.env in the same folder, one NAME=value line each, copied from the
+ * service each belongs to, and what the export says about them is ignored.
+ *
  * Writes run.env (what the server reads) and build.env (what a build reads)
- * beside it. Prints names, never a value. The folder has to be outside this
+ * beside them. Prints names, never a value. The folder has to be outside this
  * project, which is public.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -39,16 +42,24 @@ export function settingLine(name, value) {
   return value.includes("'") ? `${name}="${value}"` : `${name}='${value}'`
 }
 
-export function splitSettings(settings) {
-  const run = [], build = [], empty = [], byHand = []
+/** Reads like a stand-in and not a value somebody set. */
+const STAND_IN = /placeholder|redacted|sensitive|replace|^[<[{(*].*[>\]})*]$/i
+
+export function splitSettings(exported, locked = new Map()) {
+  const settings = new Map([...exported, ...locked])
+  const seen = new Map()
+  for (const [name, value] of settings) if (value.length >= 8) seen.set(value, [...(seen.get(value) ?? []), name])
+  const run = [], build = [], empty = [], odd = [], byHand = []
   for (const [name, value] of settings) {
     if (!value) { empty.push(name); continue }
+    // Two settings never share a long value, and a stand-in repeats.
+    if (STAND_IN.test(value) || seen.get(value)?.length > 1) { odd.push(name); continue }
     const line = settingLine(name, value)
     if (line === null) { byHand.push(name); continue }
     run.push(line)
     if (FOR_BUILD.test(name)) build.push(line)
   }
-  return { run, build, empty, byHand }
+  return { run, build, empty, odd, byHand }
 }
 
 export const insideProject = path => {
@@ -60,12 +71,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const file = process.argv[2]
   if (!file || !existsSync(file)) { console.error('Name the exported file: node server/check/settings.mjs <folder>/vercel.env'); process.exit(1) }
   if (insideProject(file)) { console.error('Keep that file outside this project. The project is public.'); process.exit(1) }
-  const { run, build, empty, byHand } = splitSettings(readSettings(readFileSync(file, 'utf8')))
-  const folder = dirname(resolve(file))
+  const folder = dirname(resolve(file)), lockedFile = join(folder, 'locked.env')
+  if (!existsSync(lockedFile)) { console.error(`Make ${lockedFile} first: one NAME= line for every setting Vercel marks Secret, with its value from the service it belongs to.`); process.exit(1) }
+  const { run, build, empty, odd, byHand } = splitSettings(readSettings(readFileSync(file, 'utf8')), readSettings(readFileSync(lockedFile, 'utf8')))
   writeFileSync(join(folder, 'run.env'), run.join('\n') + '\n')
   writeFileSync(join(folder, 'build.env'), build.join('\n') + '\n')
   console.log(`${run.length} settings ready in run.env, ${build.length} of them also in build.env`)
   if (byHand.length) console.log(`\nSet by hand, they hold a line break or both kinds of quote:\n  ${byHand.join('\n  ')}`)
-  if (empty.length) console.log(`\nStill empty. Paste each value into ${file}, then run this again:\n  ${empty.join('\n  ')}`)
-  process.exit(empty.length || byHand.length ? 1 : 0)
+  if (odd.length) console.log(`\nNot a real value, by the look of it. Add each to locked.env with its value, then run this again:\n  ${odd.join('\n  ')}`)
+  if (empty.length) console.log(`\nStill empty. Paste each value into locked.env, then run this again:\n  ${empty.join('\n  ')}`)
+  process.exit(empty.length || odd.length || byHand.length ? 1 : 0)
 }

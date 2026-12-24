@@ -67,26 +67,27 @@ the site as `socialmate.studio`. They follow the domain, so none of them changes
 2. **(You)** Make a Fly.io account and add a card. Install its tool and sign in:
 
    ```powershell
-   iwr https://fly.io/install.ps1 -useb | iex
+   powershell -Command "iwr https://fly.io/install.ps1 -useb | iex"
    fly auth login
    fly apps create socialmate-studio
    ```
 
    If the name is taken, pick another and change it in `fly.toml` and
-   `.github/workflows/deploy-off-vercel.yml`.
+   `.github/workflows/deploy-off-vercel.yml`. Then set a spend alert at $5 (Billing,
+   Spend Alert). It emails at 90% and at the full amount; it doesn't stop anything.
 3. **(You)** Export the settings to a folder outside this project:
 
    ```powershell
-   mkdir ..\socialmate-settings
+   npx vercel link
    npx vercel env pull ..\socialmate-settings\vercel.env --environment=production
    node server/check/settings.mjs ..\socialmate-settings\vercel.env
    ```
 
-   Vercel never gives back a setting marked Secret, so those come out empty and the
-   last command names them. Copy each one again from the service it belongs to, paste
-   it into `vercel.env`, and run the last command until none is left. If a service
-   only shows a secret once, make a new one there, and remember that the live site
-   needs the new one too.
+   Vercel never gives back a setting marked Secret: the export holds a stand-in for it.
+   So those go in `locked.env` in the same folder, one `NAME=value` line each, copied
+   again from the service each belongs to. Run the last command until it names nothing.
+   If a service shows a secret only once, make a new one there, and remember that the
+   live site needs the new one too.
 4. **(You)** Hand them over. Neither command shows a value:
 
    ```powershell
@@ -123,8 +124,8 @@ the site as `socialmate.studio`. They follow the domain, so none of them changes
 
 Pick an hour with no post due for a while on either side.
 
-1. Vercel, project settings, Cron Jobs: turn them off. Both on would run every daily
-   job twice.
+1. On Vercel: Observability, Schedules, Cron Jobs, **Disable Cron Jobs**. Both on would
+   run every daily job twice.
 2. Merge a one-line change to `fly.toml`: `RUN_TIMED_JOBS = "1"`. Wait for the deploy.
 3. **(You)** Where the domain is registered, replace the two records that point at
    Vercel (the bare name and `www`) with the ones `fly certs add` gave. Leave the mail
@@ -146,7 +147,7 @@ Pick an hour with no post due for a while on either side.
   needs a deploy.
 - Somebody's own domain for their Link in Bio is added with `fly certs add`, not on Vercel.
 - Never deploy from a PC: the project folder there holds private files.
-- Set a spending alert if Fly.io offers one, and look at the month's use on the 1st.
+- Look at the month's use on the 1st.
 
 ## If Fly.io's free amount ends
 
