@@ -23,7 +23,7 @@ const COMPARISON = [
   { feature: 'Evergreen recycling',           taplio: '❌',                         socialmate: '✅ Free'                  },
   { feature: 'Link in bio',                   taplio: '❌',                         socialmate: '✅ Built in free'         },
   { feature: 'Competitor tracking',           taplio: '✅ (LinkedIn only, paid)',   socialmate: '✅ Free (3 accounts)'    },
-  { feature: 'Engagement analytics',          taplio: '✅ LinkedIn only',           socialmate: '✅ Multi-platform'       },
+  { feature: 'Engagement analytics',          taplio: '✅ LinkedIn only',           socialmate: 'Bluesky and Mastodon likes'       },
   { feature: 'Team collaboration',            taplio: '$59+/month',                socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      taplio: '❌',                         socialmate: '✅ Tip jar + fan subs'   },
 ]
@@ -47,7 +47,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate have LinkedIn analytics?',
-    a: 'SocialMate tracks engagement across all connected platforms. LinkedIn API returns limited public analytics compared to native LinkedIn analytics. For deep LinkedIn-specific metrics (profile views, post impressions, follower demographics), LinkedIn\'s native analytics dashboard remains the best source.',
+    a: 'Only what you posted and when. SocialMate does not read likes, comments or impressions from LinkedIn; likes, reposts and replies come from Bluesky and Mastodon. For LinkedIn numbers, LinkedIn\'s own analytics dashboard is the best source.',
   },
 ]
 

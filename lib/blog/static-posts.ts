@@ -371,7 +371,7 @@ This is also a good time to do a light editing pass. Fix anything that reads awk
 
 **Step 4: Bulk schedule everything (20–25 minutes)**
 
-Open the Bulk Scheduler. Select all 30 drafts. Assign posting times based on your Best Times data — or use platform best practices if you're newer and don't have enough posting history yet for personalized recommendations.
+Open the Bulk Scheduler. Select all 30 drafts. Assign posting times: the Best Times page lists the usual good hours for each platform. Once you have a few weeks of posts, use the hours your own posts did best.
 
 Spread posts across the month. Make sure you're not stacking 3 promotional posts in a row. Aim for variety in format and topic across any given week.
 
@@ -421,7 +421,7 @@ Timing is how you stack the deck in favor of that early engagement window. You w
 
 The figures below are aggregated industry benchmarks. They reflect general audience behavior across millions of accounts. They are a useful starting point, not a final answer.
 
-Your specific audience might be night-shift workers, people in different time zones, or a niche community with its own rhythms. After you've accumulated 3–4 weeks of posting history in SocialMate, check your Best Times heatmap — it shows you when your actual posts have gotten the most engagement. That data is worth far more than any industry benchmark.
+Your specific audience might be night-shift workers, people in different time zones, or a niche community with its own rhythms. After 3–4 weeks of posting, look at Content DNA in SocialMate: it shows which day and time your Bluesky and Mastodon posts got the most likes, reposts and replies. For other platforms, use the platform's own analytics. That data is worth far more than any industry benchmark.
 
 Use the benchmarks below to get started. Then replace them with your own data as quickly as you can.
 
@@ -501,11 +501,11 @@ Bluesky skews toward a tech-forward, media-adjacent audience that tends to be mo
 
 Here's the honest version: after 3–4 weeks of consistent posting, your own data will tell you more than any benchmark.
 
-In SocialMate, your Best Times page shows a heatmap of engagement across days and hours based on your actual posting history. The darker the cell, the higher your average engagement during that window. Once you have enough data, use that heatmap to anchor your scheduling.
+In SocialMate, the Content DNA page shows which day and time got the most likes, reposts and replies on your Bluesky and Mastodon posts. The Best Times page lists the usual good hours for each platform, beside when your own posts go out. For the other platforms, check their own analytics. Use what you find to anchor your scheduling.
 
 The process looks like this:
 
-Start with the industry benchmarks above for your main 2–3 platforms. Post consistently for 30 days. Check your Best Times heatmap. Identify your top 2–3 windows per platform. Adjust your scheduling template to match. Repeat this review every 60–90 days — audience behavior shifts with seasons, platform updates, and changes in your own content mix.
+Start with the industry benchmarks above for your main 2–3 platforms. Post consistently for 30 days. Check Content DNA and each platform's own analytics. Identify your top 2–3 windows per platform. Adjust your scheduling template to match. Repeat this review every 60–90 days — audience behavior shifts with seasons, platform updates, and changes in your own content mix.
 
 ## One Practical Note On Consistency Vs. Timing
 
@@ -570,7 +570,7 @@ Based on general engagement patterns for decentralized social platforms:
 - **9–11am and 5–7pm** in your audience's primary time zone tend to perform best
 - **Avoid Sunday mornings** — engagement is low across most platforms
 
-SocialMate's Best Times tool analyzes your own post performance over time and tells you exactly when your specific audience is most active. Use it after you've posted 20+ times.
+SocialMate's Content DNA page finds your best day and time from the likes, reposts and replies on your Bluesky and Mastodon posts. Use it after you've posted 20+ times.
 
 ## Cross-Posting to Multiple Platforms
 
@@ -729,7 +729,7 @@ Similar to Canva. Better integration with Adobe tools if you use Photoshop/Light
 ## Analytics
 
 **SocialMate Analytics (free)**
-Post performance, engagement rates, posting streak, best times to post, platform breakdown. Available in the free plan for the last 30 days of history.
+What you posted, where and when, your posting streak, and likes, reposts and replies from Bluesky and Mastodon. The free plan shows the last 30 days.
 
 **Native Platform Analytics**
 Every platform has free built-in analytics. Bluesky, Twitter/X, LinkedIn, and Instagram all offer engagement data. Not as consolidated as a third-party tool but zero cost.
@@ -828,7 +828,7 @@ SocialMate's cross-posting feature lets you write once and distribute to multipl
 
 ## Tracking Your Bluesky Growth
 
-SocialMate's Analytics dashboard shows your posting streak, engagement rates per platform, and best times to post based on your actual performance data.
+SocialMate's Analytics shows your posting streak and the likes, reposts and replies on your Bluesky posts, and its Content DNA page finds your best day and time from them.
 
 Check it weekly (not daily — daily analytics lead to overthinking). Look for:
 - Which posts got the most engagement — what did they have in common?
@@ -909,7 +909,7 @@ That's it. 90 minutes on Monday + a few minutes of opportunistic posting through
 
 One practical note: most scheduling tools publish exactly at the scheduled time but don't automatically engage with the replies. Block 15-20 minutes after your most important scheduled posts to reply to comments. That engagement window is as important as the post itself.
 
-SocialMate's Best Times feature tells you when your specific audience is most active, so you can schedule posts to go out at those times and then be ready to engage when they do.
+SocialMate's Best Times page lists the usual good hours for each platform, so you can schedule posts for those times and be ready to reply when they go out.
     `,
   },
 
@@ -1376,7 +1376,7 @@ The only reliable way to know is to look at your own data.
 
 After you've posted on Bluesky consistently for 3-4 weeks, you'll have enough data to identify patterns.
 
-In SocialMate, your Best Times page shows a heatmap of engagement across days and hours based on your actual posting history. The darker the cell, the higher your average engagement during that window. This tells you specifically when your audience is most active — not Bluesky's aggregate audience.
+In SocialMate, the Content DNA page shows which day and time your Bluesky posts got the most likes, reposts and replies, averaged from your own posts. That tells you what works for your followers, not for Bluesky as a whole.
 
 Once you have this data, update your scheduling template to cluster your most important posts around those windows.
 
@@ -1522,7 +1522,7 @@ The goal isn't to remove yourself from social media. The goal is to automate the
 Here's a lean automation setup that works for most solo creators:
 
 1. **Batch writing session** — 2 hours every Monday. Write all posts for the week.
-2. **SocialMate scheduling** — Schedule everything at once using the bulk uploader. Set to optimal posting times based on your Best Times data.
+2. **SocialMate scheduling** — Schedule everything at once using the bulk uploader. Use the usual good hours for each platform from the Best Times page, or the hours your own posts did best.
 3. **AI tools for drafts** — Use SocialMate's Caption Generator and Hook Generator to speed up the writing session.
 4. **15-minute daily engagement block** — Reply to comments, respond to DMs, comment on relevant posts in your niche.
 5. **Weekly analytics review** — 15 minutes on Friday to review performance and adjust next week's plan.
@@ -1591,9 +1591,9 @@ Buffer offers a free tier with 3 channels and 10 scheduled posts per channel. Th
 
 Buffer is polished and reliable. The free tier is just genuinely small.
 
-**Later (Free Plan)**
+**Later (no free plan listed)**
 
-Later's free plan gives you 14 posts per month per social profile. That's extremely limited — roughly 3 posts per week per platform. They're optimized for Instagram and TikTok. If that's your focus, Later is worth a look. For broader multi-platform use, the free tier won't cover it.
+Later's pricing page lists three paid plans and a 14-day trial, and no free plan (checked December 2026). The cheapest is $18.75 a month billed yearly, with 30 posts a month per profile. It is built around Instagram and TikTok, so if that's your focus and you can pay, it is worth a look.
 
 ## Direct Feature Comparison
 
@@ -1745,9 +1745,9 @@ Use it for: writing entire threads or longer posts that need to sound authentica
 
 ## AI Scheduling and Optimization Tools
 
-**SocialMate Best Times (free)**
+**SocialMate Content DNA (free)**
 
-Analyzes your posting history and shows a heatmap of when your audience is most engaged. Updates dynamically as you accumulate more data. After 3-4 weeks of consistent posting, this becomes one of the most useful tools in the stack.
+Finds the day, time, length and format that got the most likes, reposts and replies on your Bluesky and Mastodon posts. After 3-4 weeks of consistent posting, this becomes one of the most useful tools in the stack.
 
 **SocialMate AI Content Calendar (free credits)**
 
@@ -1967,7 +1967,7 @@ Clients want to see results. At minimum, monthly reporting should cover:
 - Follower growth
 - Top-performing posts with observations on why they worked
 
-SocialMate's analytics cover the first three. The fourth requires your own judgment and is where your value as a strategist comes through — not just reporting numbers but explaining what they mean.
+SocialMate covers the first one, and counts likes, reposts and replies on Bluesky and Mastodon. For the other platforms and for follower growth, use each platform's own analytics. The last one requires your own judgment and is where your value as a strategist comes through — not just reporting numbers but explaining what they mean.
 
 Keep reports short. A one-page monthly summary with 3 highlights and 1 recommendation for next month is more useful than a 15-slide deck with every metric available.
 
@@ -3361,8 +3361,8 @@ No credit card required. The free plan covers Bluesky, Mastodon, Discord, Telegr
 **Buffer's free plan**
 Buffer allows 3 channels and 10 scheduled posts per channel without a credit card. Functional for light use, but limiting if you post daily or manage more than 3 platforms.
 
-**Later's free plan**
-Later lets you connect one account per platform and schedule 30 posts per month on the free tier. No credit card required. Most useful for Instagram-focused creators.
+**Later**
+Later's pricing page lists no free plan as of December 2026, only a 14-day trial. The cheapest plan is $18.75 a month billed yearly, with 30 posts a month per profile. Most useful for Instagram-focused creators who can pay.
 
 ## What to Look For in a Genuinely Free Tool
 
@@ -4192,7 +4192,7 @@ If your goal is building a Telegram subscriber list, the metric that matters is 
 
 Define what success looks like before choosing which numbers to watch. Then ignore everything else.
 
-SocialMate's analytics show you engagement data across Bluesky, Mastodon, Discord, and Telegram — focused on the metrics that indicate real audience relationship.
+SocialMate shows the likes, reposts and replies on your Bluesky and Mastodon posts, which say more about a real audience than a follower count does.
 
 [Start building a real audience across all your platforms — free with SocialMate](/signup).
     `,

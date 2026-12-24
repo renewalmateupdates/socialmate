@@ -142,7 +142,7 @@ These have burned us before — always apply:
 
 ## Platforms
 
-**Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use, $0.01/tweet), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 — personal profile, `w_member_social` scope), YouTube video uploads (Google approved the OAuth verification and it opened to everyone Dec 4, 2026; every plan, Free included). Eight live, seven free (all but X).
+**Live now:** Bluesky, Discord, Telegram, Mastodon, X/Twitter (pay-per-use: $0.015 a post, $0.20 with a link, X's price list Dec 23, 2026), TikTok (Production API approved May 17, 2026; Direct Post audit approved Oct 23, 2026, so videos post publicly), LinkedIn (OAuth live May 21, 2026 — personal profile, `w_member_social` scope), YouTube video uploads (Google approved the OAuth verification and it opened to everyone Dec 4, 2026; every plan, Free included). Eight live, seven free (all but X).
 **Built, not open to users yet (Nov 17, 2026, PRs #805 to #807):** Instagram, Facebook Pages and Threads (waiting on Meta App Review). Only the admin and the reviewer logins in `META_REVIEWER_EMAILS` can connect them until `META_CONNECT_OPEN` is set; steps in `META_SETUP.md`. Not a public claim yet.
 **Not available:** Pinterest (built, application declined), Reddit (application declined; no connect or publish code exists)
 **Roadmap ideas:** Tumblr, Pixelfed, LinkedIn Company Pages
@@ -209,7 +209,7 @@ claiming otherwise. Enterprise seats are the single exception.
 - Flat 15% on Pro + Max credit packs
 
 **X/Twitter quota enforcement:**
-- Free: 0 tweets/month (X charges $0.01/tweet) | Pro: 150/month | Agency: 400/month. A Free account posts to X only with X Booster posts (Dec 4, 2026; `lib/x-posting.ts`)
+- Free: 0 tweets/month (X charges for every post) | Pro: 150/month | Agency: 400/month. A Free account posts to X only with X Booster posts (Dec 4, 2026; `lib/x-posting.ts`)
 - X Booster add-on (one-time purchase, stacks, rolls over): Spark 50/$1.99 · Boost 120/$4.99 · Surge 250/$9.99 · Storm 500/$19.99
 - Tracked by counting published posts with `platforms @> ['twitter']` this calendar month
 
@@ -239,7 +239,7 @@ claiming otherwise. Enterprise seats are the single exception.
 - Production API approved May 17, 2026. Connect button live on /accounts. Video Studio (TikTok Studio until Dec 15) live at /tiktok/studio; it also posts the same video to YouTube Shorts. Sandbox banner removed.
 - Content sharing audit (Direct Post) approved Oct 23, 2026: videos post to public profiles with the privacy the creator picks. Verified with a public post that day.
 
-**Platform philosophy:** Open social (Bluesky, Mastodon, Discord, Telegram, TikTok, YouTube) = free. Gatekept social (X/Twitter charges $0.01/tweet) = Pro+, or a paid X Booster pack.
+**Platform philosophy:** Open social (Bluesky, Mastodon, Discord, Telegram, TikTok, YouTube) = free. Gatekept social (X charges for every post; never put its price in copy) = Pro+, or a paid X Booster pack.
 
 ---
 
@@ -1105,7 +1105,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 24, 2026).** Everything through PR 1030 is merged, the account
+**Pick up here (updated Dec 24, 2026).** Everything through PR 1031 is merged, the account
 rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
 free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
 (Dec 21): fix any leak you find; the ask-first list still holds.

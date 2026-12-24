@@ -19,7 +19,7 @@ const COMPARISON = [
   { feature: 'TikTok script generator',       tiktoknative: '❌',                              socialmate: '✅ 5 credits'               },
   { feature: 'Content calendar UI',           tiktoknative: '⚠️ Video Studio only',          socialmate: '✅ Full cross-platform view' },
   { feature: 'Bulk scheduling (text posts)',  tiktoknative: '❌',                              socialmate: '✅ Free'                    },
-  { feature: 'Analytics',                     tiktoknative: 'TikTok analytics only',           socialmate: '✅ Cross-platform analytics' },
+  { feature: 'Analytics',                     tiktoknative: 'TikTok analytics only',           socialmate: 'Bluesky and Mastodon likes' },
   { feature: 'Link in bio (SIGIL)',            tiktoknative: '❌',                              socialmate: '✅ Free'                    },
   { feature: 'Clips repurposing',             tiktoknative: '❌',                              socialmate: '✅ Twitch + YouTube clips'   },
   { feature: 'Team collaboration',            tiktoknative: '❌',                              socialmate: '✅ Free (2 seats)'          },

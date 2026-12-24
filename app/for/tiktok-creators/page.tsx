@@ -18,7 +18,7 @@ function PlatformGlyph({ id, size = 16, className = '' }: { id: string; size?: n
 const FAQ = [
   {
     q: 'Is TikTok scheduling really free on SocialMate?',
-    a: "Yes. TikTok scheduling is free on every SocialMate plan including the free tier. Unlike X/Twitter which charges $0.01 per tweet (because the API is paid), TikTok's Content Posting API has no per-post cost. We pass that saving directly to you — zero extra charge.",
+    a: "Yes. TikTok scheduling is free on every SocialMate plan including the free tier. Unlike X/Twitter, which charges us for every post, TikTok's Content Posting API has no per-post cost. We pass that saving directly to you — zero extra charge.",
   },
   {
     q: 'What is the TikTok video limit per month?',
@@ -265,7 +265,7 @@ export default function TikTokCreatorsPage() {
             {[
               { platform: 'TikTok', cost: '$0 per post', note: 'Free on all plans', color: 'text-jade' },
               { platform: 'Bluesky / Mastodon / Discord / Telegram', cost: '$0 per post', note: 'Open APIs — always free', color: 'text-jade' },
-              { platform: 'X / Twitter', cost: '$0.01 per tweet', note: 'Pro+ required (API cost passed through)', color: 'text-amber' },
+              { platform: 'X / Twitter', cost: 'Paid per post', note: 'With Pro, Agency or an X Booster pack', color: 'text-amber' },
             ].map((r, i) => (
               <div key={i} className="bg-void border border-edge rounded-2xl p-5">
                 <p className="text-xs font-extrabold text-ink-body mb-1">{r.platform}</p>

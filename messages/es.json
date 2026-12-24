@@ -158,7 +158,7 @@
         "ai_title": "Más de 15 herramientas de IA",
         "ai_desc": "Genera subtítulos, hashtags, ganchos virales, hilos completos y puntuaciones de publicaciones.",
         "analytics_title": "Análisis Reales",
-        "analytics_desc": "Rachas de publicaciones, desglose por plataforma, mejores días y horas, puntuaciones de consistencia y seguimiento de la interacción. Sin números inflados.",
+        "analytics_desc": "Rachas de publicaciones, desglose por plataforma, cuándo salen tus publicaciones, y me gusta, republicaciones y respuestas de Bluesky y Mastodon. Sin números inflados.",
         "bio_title": "Constructor de Enlace en la Biografía",
         "bio_desc": "Una página de enlace en la biografía con todas las funciones integrada. Temas personalizados, estilos de botones, iconos sociales y una URL pública — gratis en todos los planes.",
         "team_title": "Colaboración en Equipo",
@@ -735,7 +735,7 @@
     "time_just_now": "ahora mismo",
     "time_m_ago": "hace {n} min",
     "tip_agents_hub": "El Centro de Agentes ejecuta 8 agentes de IA automáticamente, de boletines a respuestas del inbox.",
-    "tip_analytics": "El panel de analíticas grafica tu alcance y desglosa la interacción por plataforma.",
+    "tip_analytics": "Analíticas muestra qué publicaste, dónde y cuándo, con los me gusta, republicaciones y respuestas de Bluesky y Mastodon.",
     "tip_analytics_dna": "La página de ADN de Contenido muestra qué estilo funciona de verdad con tu audiencia.",
     "tip_brand_voice": "La Voz de Marca en Ajustes enseña a la IA tu tono y vocabulario exactos.",
     "tip_bulk_scheduler": "El Programador en Lote te deja pegar muchas publicaciones y programarlas de una sola vez.",
@@ -1780,7 +1780,7 @@
     "features_desc": "Todas las funciones de programación de TikTok están incluidas en el plan gratuito. Sin restricciones.",
     "why_free_eyebrow": "Por qué es gratis",
     "why_free_title": "TikTok no cobra por publicación. Nosotros tampoco.",
-    "why_free_desc": "X/Twitter cobra $0.01 por tweet a través de su API. La API de TikTok no tiene costo por publicación — solo egress de Supabase (~$0.09/GB). Ese costo es absorbido por la plataforma.",
+    "why_free_desc": "X nos cobra por cada publicación enviada por su API, así que las publicaciones en X vienen con Pro, Agency o un paquete X Booster. La API de TikTok no cobra por publicación: solo cuesta guardar y enviar el video, y eso lo cubrimos nosotros. No pagas nada extra por programar videos de TikTok.",
     "platforms_eyebrow": "Todas tus plataformas",
     "platforms_title": "8 plataformas activas hoy",
     "platforms_desc": "Los videos de TikTok salen desde Video Studio y todo lo demás desde una sola ventana de composición. Gratis, excepto X, que requiere Pro.",
@@ -2696,7 +2696,7 @@
         },
         "analytics": {
           "title": "Analíticas",
-          "desc": "Rachas de publicación, desglose por plataforma, mejores días y horas y seguimiento de interacción. Sin cifras infladas."
+          "desc": "Rachas de publicaciones, desglose por plataforma, cuándo salen tus publicaciones, y me gusta, republicaciones y respuestas de Bluesky y Mastodon. Sin números inflados."
         },
         "sigil": {
           "title": "SIGIL enlace en la bio",

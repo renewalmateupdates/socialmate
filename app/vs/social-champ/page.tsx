@@ -16,7 +16,7 @@ const COMPARISON = [
   { feature: 'AI writing tools',            champ: 'AI caption assist',          socialmate: '20+ social-specific tools'  },
   { feature: 'Autonomous content (SOMA)',   champ: '❌',                          socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             champ: '✅',                          socialmate: '✅ Free'                     },
-  { feature: 'Analytics dashboard',         champ: '✅',                          socialmate: '✅ Full analytics + Content DNA' },
+  { feature: 'Analytics dashboard',         champ: '✅',                          socialmate: '✅ Analytics + Content DNA' },
   { feature: 'Free plan available',         champ: '✅ Very limited',             socialmate: '✅ Full scheduling + AI'     },
   { feature: 'No per-channel fees',         champ: '✅',                          socialmate: '✅'                          },
   { feature: 'Link in bio',                 champ: '❌',                          socialmate: '✅ Free'                     },
@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: "Does Social Champ support Bluesky?",
-    a: "No. Social Champ does not currently support Bluesky. SocialMate supports Bluesky natively, including full analytics sync via the public AT Protocol API.",
+    a: "No. Social Champ does not currently support Bluesky. SocialMate supports Bluesky natively, and reads likes, reposts and replies back through its public API.",
   },
   {
     q: "How is SocialMate cheaper than Social Champ?",

@@ -1012,7 +1012,7 @@ export default function Pricing() {
               Packs stack, roll over month-to-month, and never expire.
             </p>
             <p className="text-xs text-ink-muted">
-              X posts cost $0.01 each via the Twitter API. Boosters let you pre-purchase in bulk — saving you ~75% vs. paying per-post at API cost.
+              X charges us for every post, which is why X posts are counted. Packs work on every plan, Free included.
             </p>
           </div>
         </div>

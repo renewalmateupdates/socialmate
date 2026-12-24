@@ -158,7 +158,7 @@
         "ai_title": "15+ outils IA intégrés",
         "ai_desc": "Générez des légendes, hashtags, accroches virales, threads complets et scores de posts.",
         "analytics_title": "Analyses réelles",
-        "analytics_desc": "Séries de publications, répartition par plateforme, meilleurs jours et heures, scores de cohérence et suivi de l'engagement. Pas de chiffres gonflés.",
+        "analytics_desc": "Séries de publications, répartition par plateforme, heures de sortie de vos publications, et j'aime, republications et réponses de Bluesky et Mastodon. Pas de chiffres gonflés.",
         "bio_title": "Créateur de lien en bio",
         "bio_desc": "Une page de lien en bio entièrement fonctionnelle intégrée. Thèmes personnalisés, styles de boutons, icônes sociales et une URL publique — gratuit sur tous les plans.",
         "team_title": "Collaboration d'équipe",
@@ -735,7 +735,7 @@
     "time_just_now": "à l'instant",
     "time_m_ago": "il y a {n} min",
     "tip_agents_hub": "Le Hub d'agents fait tourner 8 agents IA automatiquement, de la newsletter aux réponses.",
-    "tip_analytics": "Le tableau analytique trace votre portée et détaille l'engagement par plateforme.",
+    "tip_analytics": "Les analyses montrent ce que vous avez publié, où et quand, avec les j'aime, republications et réponses de Bluesky et Mastodon.",
     "tip_analytics_dna": "La page ADN de contenu montre quel style fonctionne vraiment auprès de votre audience.",
     "tip_brand_voice": "La Voix de marque dans les réglages apprend à l'IA votre ton et votre vocabulaire.",
     "tip_bulk_scheduler": "Le planificateur en lot permet de coller plusieurs publications et de tout planifier en un clic.",
@@ -1780,7 +1780,7 @@
     "features_desc": "Toutes les fonctionnalités de planification TikTok sont incluses dans le plan gratuit. Pas de blocage.",
     "why_free_eyebrow": "Pourquoi c'est gratuit",
     "why_free_title": "TikTok ne facture pas par publication. Nous non plus.",
-    "why_free_desc": "X/Twitter facture 0,01$ par tweet via leur API. L'API TikTok n'a pas de frais par publication — seulement l'egress Supabase (~0,09$/Go).",
+    "why_free_desc": "X nous facture chaque publication envoyée par son API, donc les publications X viennent avec Pro, Agency ou un pack X Booster. L'API de TikTok ne facture rien par publication, seulement le stockage et l'envoi de la vidéo, et nous le prenons en charge. Programmer des vidéos TikTok ne vous coûte rien de plus.",
     "platforms_eyebrow": "Toutes vos plateformes",
     "platforms_title": "8 plateformes en ligne aujourd'hui",
     "platforms_desc": "Les vidéos TikTok partent depuis Video Studio, tout le reste depuis une seule fenêtre de rédaction. Gratuit, sauf X, qui nécessite Pro.",
@@ -2696,7 +2696,7 @@
         },
         "analytics": {
           "title": "Statistiques",
-          "desc": "Séries de publication, répartition par plateforme, meilleurs jours et heures, suivi de l’engagement. Aucun chiffre gonflé."
+          "desc": "Séries de publications, répartition par plateforme, heures de sortie de vos publications, et j'aime, republications et réponses de Bluesky et Mastodon. Pas de chiffres gonflés."
         },
         "sigil": {
           "title": "SIGIL lien en bio",

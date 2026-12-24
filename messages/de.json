@@ -158,7 +158,7 @@
         "ai_title": "15+ KI-Tools integriert",
         "ai_desc": "Erstelle Bildunterschriften, Hashtags, virale Hooks, vollständige Threads und Post-Bewertungen.",
         "analytics_title": "Echte Analysen",
-        "analytics_desc": "Posting-Serien, Plattform-Aufschlüsselung, beste Tage und Zeiten, Konsistenz-Scores und Engagement-Tracking. Keine überhöhten Zahlen.",
+        "analytics_desc": "Posting-Serien, Aufschlüsselung nach Plattform, wann deine Beiträge rausgehen, und Likes, Reposts und Antworten von Bluesky und Mastodon. Keine überhöhten Zahlen.",
         "bio_title": "Link-in-Bio-Builder",
         "bio_desc": "Eine voll ausgestattete Bio-Link-Seite direkt integriert. Benutzerdefinierte Themes, Button-Stile, soziale Icons und eine öffentliche URL – kostenlos in jedem Plan.",
         "team_title": "Team-Zusammenarbeit",
@@ -735,7 +735,7 @@
     "time_just_now": "gerade eben",
     "time_m_ago": "vor {n} Min",
     "tip_agents_hub": "Der Agents-Hub betreibt 8 KI-Agenten automatisch — vom Newsletter bis zu Inbox-Antworten.",
-    "tip_analytics": "Das Analyse-Dashboard zeigt deine Reichweite und die Interaktion je Plattform.",
+    "tip_analytics": "Die Analyse zeigt, was du wo und wann gepostet hast, mit Likes, Reposts und Antworten von Bluesky und Mastodon.",
     "tip_analytics_dna": "Die Content-DNA-Seite zeigt, welcher Stil bei deinem Publikum wirklich zieht.",
     "tip_brand_voice": "Die Markenstimme in den Einstellungen bringt der KI deinen Ton und dein Vokabular bei.",
     "tip_bulk_scheduler": "Mit der Sammelplanung fügst du viele Beiträge auf einmal ein und planst sie mit einem Klick.",
@@ -1780,7 +1780,7 @@
     "features_desc": "Alle TikTok-Planungsfunktionen sind im kostenlosen Plan enthalten. Kein Gatekeeping.",
     "why_free_eyebrow": "Warum es kostenlos ist",
     "why_free_title": "TikTok berechnet nichts pro Post. Wir auch nicht.",
-    "why_free_desc": "X/Twitter berechnet $0,01 pro Tweet über ihre API. TikToks Content Posting API hat keine Gebühren pro Post — nur Supabase-Storage-Egress (~$0,09/GB).",
+    "why_free_desc": "X berechnet uns jeden Beitrag, der über seine API gesendet wird, deshalb gibt es X-Beiträge mit Pro, Agency oder einem X-Booster-Paket. TikToks Content Posting API kostet nichts pro Beitrag, nur das Speichern und Senden des Videos, und das übernehmen wir. Für geplante TikTok-Videos zahlst du nichts extra.",
     "platforms_eyebrow": "Alle deine Plattformen",
     "platforms_title": "8 Plattformen heute live",
     "platforms_desc": "TikTok-Videos gehen über Video Studio raus, alles andere über ein einziges Kompositionsfenster. Kostenlos, außer X, das Pro erfordert.",
@@ -2696,7 +2696,7 @@
         },
         "analytics": {
           "title": "Analysen",
-          "desc": "Posting-Serien, Aufschlüsselung nach Plattform, beste Tage und Zeiten und Interaktions-Tracking. Keine geschönten Zahlen."
+          "desc": "Posting-Serien, Aufschlüsselung nach Plattform, wann deine Beiträge rausgehen, und Likes, Reposts und Antworten von Bluesky und Mastodon. Keine überhöhten Zahlen."
         },
         "sigil": {
           "title": "SIGIL Link in Bio",

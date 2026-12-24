@@ -80,7 +80,7 @@ const FEATURES = [
     title: 'Best Times to Post',
     desc:  'The usual best times for each platform, beside a heatmap of when your own posts go out.',
     icon:  BarChart3,
-    badge: 'Pro',
+    badge: 'Free',
   },
   {
     title: 'Team Seats',

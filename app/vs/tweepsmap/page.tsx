@@ -10,7 +10,7 @@ const COMPARISON = [
   { feature: 'Starting price',               competitor: '$12+/month',                 socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                    competitor: '⚠️ Very limited free tier',   socialmate: '✅ 50 credits/month'     },
   { feature: 'Post scheduling',              competitor: '❌ No scheduling',            socialmate: '✅ Free on 7 platforms, X on Pro'},
-  { feature: 'X / Twitter analytics',        competitor: '✅ Deep audience analytics',  socialmate: '✅ Engagement tracking'  },
+  { feature: 'X / Twitter analytics',        competitor: '✅ Deep audience analytics',  socialmate: '❌ What went out, no X numbers'  },
   { feature: 'TikTok scheduling',             competitor: '❌',                          socialmate: '✅ Free (20 videos/mo)'  },
   { feature: 'LinkedIn scheduling',           competitor: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Bluesky scheduling',            competitor: '❌',                          socialmate: '✅ Free'                  },
@@ -21,7 +21,7 @@ const COMPARISON = [
   { feature: 'Bulk scheduling',              competitor: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',           competitor: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Link in bio',                   competitor: '❌',                          socialmate: '✅ Built in free'         },
-  { feature: 'Cross-platform analytics',      competitor: '❌ Twitter/X only',          socialmate: '✅ Multi-platform'       },
+  { feature: 'Cross-platform analytics',      competitor: '❌ Twitter/X only',          socialmate: 'Bluesky and Mastodon likes'       },
   { feature: 'Team collaboration',            competitor: 'Extra cost',                 socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      competitor: '❌',                          socialmate: '✅ Tip jar + fan subs'   },
 ]
@@ -33,11 +33,11 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate replace Tweepsmap\'s analytics?',
-    a: 'SocialMate includes engagement analytics across all connected platforms including X/Twitter. Best-times heatmaps, post performance tracking, and cross-platform comparison are all built in. For deep X-specific audience mapping (geographic distribution, follower demographics, audience interests), Tweepsmap has more granularity. But if you want scheduling + analytics in one tool, SocialMate covers both without paying separately.',
+    a: 'Not for X numbers. SocialMate shows what you posted, where and when, with likes, reposts and replies from Bluesky and Mastodon. It does not read engagement from X, and it does not map followers by place, age or interests, which is what Tweepsmap is for. If you mainly need to schedule, SocialMate covers that, with X on Pro.',
   },
   {
     q: 'Why pay for Tweepsmap analytics alone when scheduling costs extra?',
-    a: 'Tweepsmap is analytics-only — you still need Buffer, Hootsuite, or another scheduler on top of it. That\'s two subscriptions, two logins, two tools to manage. SocialMate combines scheduling across 8 platforms and multi-platform analytics in one dashboard, free on all but X. Pro is $8/month for X and advanced features.',
+    a: 'Tweepsmap is analytics-only — you still need Buffer, Hootsuite, or another scheduler on top of it. That\'s often two subscriptions. SocialMate can be the scheduler: 8 platforms from one dashboard, free on all but X. Pro is $8/month for X and advanced features.',
   },
   {
     q: 'Does SocialMate show best posting times for X/Twitter?',
@@ -89,7 +89,7 @@ export default function VsTweepsmapPage() {
             SocialMate vs Tweepsmap
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Tweepsmap is Twitter/X analytics only — no scheduling at all. SocialMate schedules 8 platforms and includes cross-platform analytics, all free except X.
+            Tweepsmap is Twitter/X analytics only — no scheduling at all. SocialMate schedules 8 platforms, all free except X.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -117,13 +117,13 @@ export default function VsTweepsmapPage() {
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Schedule + analyze. 8 platforms, 7 free.</p>
+            <p className="font-extrabold text-lg mb-2">Write and schedule. 8 platforms, 7 free.</p>
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Schedule across X, TikTok, YouTube, LinkedIn, Bluesky, Discord, Telegram, Mastodon</li>
-              <li>✅ Best-times heatmap per platform</li>
-              <li>✅ Post performance tracking built in</li>
+              <li>✅ The usual good hours for each platform</li>
+              <li>✅ Likes, reposts and replies from Bluesky and Mastodon</li>
               <li>✅ Pro plan for $8/month total</li>
-              <li>✅ No second tool needed</li>
+              <li>❌ No follower maps or X numbers</li>
               <li>✅ No credit card required to start</li>
             </ul>
           </div>
@@ -157,22 +157,22 @@ export default function VsTweepsmapPage() {
               {
                 n: '1',
                 title: 'Analytics without scheduling is half a workflow',
-                desc: 'Tweepsmap tells you when to post and who your audience is — but you still have to go post manually or pay for a second tool. SocialMate gives you scheduling + analytics in one platform. See your best times, schedule at those exact times, and watch engagement data come back — all without switching tabs.',
+                desc: 'Tweepsmap tells you when to post and who your audience is — but you still have to go post manually or pay for a second tool. SocialMate lists the usual good hours for each platform and schedules the post for you, so it goes out while you are doing something else.',
               },
               {
                 n: '2',
                 title: 'One tool instead of two subscriptions',
-                desc: 'Tweepsmap for analytics + another scheduler for posting = two monthly bills, two logins, two workflows. SocialMate replaces both for $8/month Pro. Your entire posting workflow — compose, schedule, analyze, optimize — lives in one place.',
+                desc: 'Tweepsmap for analytics + another scheduler for posting = two monthly bills, two logins, two workflows. SocialMate replaces the second one for $8/month with X, or free without it. It does not replace Tweepsmap\'s follower maps.',
               },
               {
                 n: '3',
-                title: 'Cross-platform vs single-platform analytics',
-                desc: 'Tweepsmap analytics only covers Twitter/X. SocialMate tracks engagement across all 8 connected platforms. See which platform drives the most engagement per post type, find your best times per network, and understand where your content resonates most — data Tweepsmap can never show you.',
+                title: 'One platform or eight',
+                desc: 'Tweepsmap only covers Twitter/X. SocialMate posts to 8 platforms, and reads likes, reposts and replies back from Bluesky and Mastodon.',
               },
               {
                 n: '4',
-                title: 'TikTok and LinkedIn analytics matter too',
-                desc: 'Twitter/X is one channel. TikTok, LinkedIn, and Bluesky are where creators are growing fastest in 2026. Understanding your TikTok performance, your LinkedIn engagement patterns, and your Bluesky community requires cross-platform analytics — which SocialMate provides and Tweepsmap can\'t.',
+                title: 'TikTok and LinkedIn matter too',
+                desc: 'Twitter/X is one channel. TikTok, LinkedIn, and Bluesky are where creators are growing fastest in 2026. SocialMate posts to all of them from one place, and reads likes, reposts and replies back from Bluesky and Mastodon.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -201,11 +201,11 @@ export default function VsTweepsmapPage() {
 
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
-          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">Schedule + analytics in one</p>
-          <h2 className="text-3xl font-extrabold mb-4">Stop paying for analytics without scheduling</h2>
+          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">The part Tweepsmap leaves out</p>
+          <h2 className="text-3xl font-extrabold mb-4">Get the scheduling Tweepsmap does not have</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            SocialMate gives you post scheduling and engagement analytics across 8 platforms (X needs Pro).
-            Free plan available. Pro is $8/month — one tool, not two.
+            SocialMate schedules to 8 platforms (X needs Pro).
+            Free plan available. Pro is $8/month.
           </p>
           <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
             Start free — no credit card →

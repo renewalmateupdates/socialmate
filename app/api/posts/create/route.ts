@@ -1,4 +1,5 @@
 import { textTooLongMessage } from '@/lib/post-length'
+import { HASHTAGS_COST } from '@/lib/ai-tool-costs'
 export const dynamic = 'force-dynamic'
 // Publishing a post with a video waits on each platform to process it
 // (lib/publish/video.ts). 60 s is the longest any route here sets.
@@ -355,7 +356,7 @@ export async function POST(request: NextRequest) {
       <div style="space-y:8px;">
         <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">
           <span style="color:#f59e0b;font-size:16px;flex-shrink:0;">✦</span>
-          <p style="color:#9ca3af;font-size:14px;margin:0;line-height:1.5;">Try <strong style="color:#e5e7eb;">AI Hashtag Suggestions</strong> in Compose — click the # button to get 12 suggestions for your next post (uses 1 credit).</p>
+          <p style="color:#9ca3af;font-size:14px;margin:0;line-height:1.5;">Try <strong style="color:#e5e7eb;">AI Hashtag Suggestions</strong> in Compose — click the # button to get 12 suggestions for your next post (${HASHTAGS_COST} credits).</p>
         </div>
         <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">
           <span style="color:#f59e0b;font-size:16px;flex-shrink:0;">✦</span>
@@ -363,7 +364,7 @@ export async function POST(request: NextRequest) {
         </div>
         <div style="display:flex;align-items:flex-start;gap:10px;">
           <span style="color:#f59e0b;font-size:16px;flex-shrink:0;">✦</span>
-          <p style="color:#9ca3af;font-size:14px;margin:0;line-height:1.5;">Try <strong style="color:#e5e7eb;">SOMA</strong> — it generates a full week of content for you automatically.</p>
+          <p style="color:#9ca3af;font-size:14px;margin:0;line-height:1.5;">On Pro, <strong style="color:#e5e7eb;">SOMA</strong> turns your notes into a week of posts.</p>
         </div>
       </div>
     </div>

@@ -17,7 +17,7 @@ const COMPARISON = [
   { feature: 'AI writing tools',            preview: 'Basic caption suggestions', socialmate: '20+ social-specific tools'  },
   { feature: 'Autonomous content (SOMA)',   preview: '❌',                         socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             preview: '❌',                         socialmate: '✅ Free'                     },
-  { feature: 'Analytics dashboard',         preview: '✅ Basic',                   socialmate: '✅ Full analytics + Content DNA' },
+  { feature: 'Analytics dashboard',         preview: '✅ Basic',                   socialmate: '✅ Analytics + Content DNA' },
   { feature: 'Free plan available',         preview: '✅ Very limited',            socialmate: '✅ Full scheduling + AI'     },
   { feature: 'No per-channel fees',         preview: '✅',                         socialmate: '✅'                          },
   { feature: 'Link in bio',                 preview: '✅',                         socialmate: '✅ Free'                     },
@@ -155,7 +155,7 @@ export default function VsPreviewAppPage() {
               {
                 n: '2',
                 title: "SocialMate is cheaper — and does far more",
-                desc: "Preview App Pro starts at $8/month. SocialMate is free to start and $8/month for Pro — which includes more platforms, 15 AI tools, autonomous content generation (SOMA), full analytics, and a social inbox. Preview App has none of these.",
+                desc: "Preview App Pro starts at $8/month. SocialMate is free to start and $8/month for Pro — which includes more platforms, 15 AI tools, autonomous content generation (SOMA), 90 days of posting history, and a social inbox. Preview App has none of these.",
               },
               {
                 n: '3',

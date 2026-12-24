@@ -16,7 +16,7 @@ const COMPARISON = [
   { feature: 'AI writing tools',            plann: 'Basic captions',              socialmate: '20+ social-specific tools' },
   { feature: 'Autonomous content (SOMA)',   plann: '❌',                           socialmate: '✅ (Autopilot/Full Send)'   },
   { feature: 'Bulk scheduling',             plann: '❌',                           socialmate: '✅ Free'                    },
-  { feature: 'Analytics dashboard',         plann: '✅ (paid plans)',              socialmate: '✅ Full analytics + Content DNA' },
+  { feature: 'Analytics dashboard',         plann: '✅ (paid plans)',              socialmate: '✅ Analytics + Content DNA' },
   { feature: 'Free plan available',         plann: '✅ Very limited',              socialmate: '✅ Full scheduling + AI'    },
   { feature: 'No per-channel fees',         plann: '✅',                           socialmate: '✅'                         },
   { feature: 'Link in bio',                 plann: '✅',                           socialmate: '✅ Free'                    },

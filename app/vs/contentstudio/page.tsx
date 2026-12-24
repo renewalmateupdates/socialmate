@@ -170,7 +170,7 @@ export default function VsContentStudioPage() {
               {
                 n: '4',
                 title: 'Key features are locked to higher ContentStudio tiers',
-                desc: 'Bulk scheduling, AI writing, and advanced analytics are available only on more expensive ContentStudio plans. You end up paying more for features that SocialMate includes in its free tier.',
+                desc: 'Bulk scheduling and AI writing are available only on more expensive ContentStudio plans. SocialMate includes both in its free tier.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

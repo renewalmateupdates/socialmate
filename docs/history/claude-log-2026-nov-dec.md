@@ -2641,3 +2641,30 @@ Rules that follow:
 Rules that follow:
 - **"In your time zone" is a claim about the server.** The browser is the only one that knows the
   zone, so a feature that promises it has to send it.
+
+---
+
+## December 24, 2026: sentences the app does not keep
+
+- **X's price was wrong everywhere.** The site said $0.01 a post. X's price list says $0.015, and
+  $0.20 for a post with a link (read Dec 23). No page names the number now, only that X charges
+  for every post. The one exception is the blog post that explains the price, with its date.
+- **We read likes, reposts and replies from Bluesky and Mastodon, nowhere else.** Comparison
+  pages for LinkedIn and X analytics tools said "across all connected platforms", which is the
+  one thing their readers were there to check.
+- Best Times shows the usual good hours beside when your own posts go out. Content DNA is the one
+  that ranks by engagement. Smart Queue uses the usual good hours. Posts and pages had the three
+  mixed up.
+- Hashtags said 1 credit (5), Repurpose 1 (10). /for/coaches and /for/small-business marked
+  Analytics and Best Times "Pro"; every plan has them.
+- 75 sentences in 63 rows of `blog_posts` were corrected the same way, by exact replacement after
+  a dry run that had to match each one. The old rows are kept outside the repo.
+- Repurpose.io re-read on its own page: Starter $35, Pro $79, Agency from $179 a month, and a free
+  plan of 10 posts in all.
+- `scripts/test-true-claims.mjs` holds the rules, each with sentences it must catch and near
+  misses it must leave alone. It reads pages, language files and the posts kept in code, not
+  `blog_posts`.
+
+Rules that follow:
+- **Don't print another company's price for something we pass on.** It changes without telling us.
+  Say what it means for the reader.

@@ -157,7 +157,7 @@ const PROFILE_TOOLS = [
     label: 'Bio Writer',
     credits: '5 credits',
     what: 'Generate a platform-optimized bio for X, LinkedIn, Instagram, TikTok, Bluesky, or a general bio — tailored to your tone and keywords.',
-    how: 'Powered by Gemini 2.5-flash. Knows every platform\'s character limit and style. Choose your tone (Professional, Casual, Bold, Playful, Authentic) and get a bio ready to paste.',
+    how: 'Powered by Google Gemini. Knows every platform\'s character limit and style. Choose your tone (Professional, Casual, Bold, Playful, Authentic) and get a bio ready to paste.',
     href: '/ai-features/bio-writer',
     available: true,
     proOnly: false,

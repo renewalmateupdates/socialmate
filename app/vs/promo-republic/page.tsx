@@ -22,7 +22,7 @@ const COMPARISON = [
   { feature: 'Evergreen recycling',           competitor: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'White label',                   competitor: '✅ (enterprise pricing)',     socialmate: '✅ $29–$40/month'        },
   { feature: 'Link in bio',                   competitor: '❌',                          socialmate: '✅ Built in free'         },
-  { feature: 'Analytics',                     competitor: '✅ Paid',                    socialmate: '✅ Multi-platform free'  },
+  { feature: 'Analytics',                     competitor: '✅ Paid',                    socialmate: '✅ Free: Bluesky and Mastodon likes'  },
   { feature: 'Team collaboration',            competitor: '$79+/month',                 socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      competitor: '❌',                          socialmate: '✅ Tip jar + fan subs'   },
 ]

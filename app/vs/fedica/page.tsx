@@ -23,7 +23,7 @@ const COMPARISON = [
   { feature: 'Link in bio',               fedica: '❌',                           socialmate: '✅ Free'                 },
   { feature: 'Hashtag manager',           fedica: 'Twitter/X hashtags only',     socialmate: '✅ Free'  },
   { feature: 'Evergreen recycling',       fedica: '❌',                           socialmate: '✅ Free'                 },
-  { feature: 'Audience analytics',        fedica: '✅ Deep Twitter/X analytics', socialmate: '✅ Free multi-platform'  },
+  { feature: 'Audience analytics',        fedica: '✅ Deep Twitter/X analytics', socialmate: '❌ Bluesky and Mastodon likes only'  },
   { feature: 'Competitor tracking',       fedica: 'Twitter/X only',              socialmate: '✅ Free (3 accounts)'   },
 ]
 
@@ -34,15 +34,15 @@ const FAQ = [
   },
   {
     q: 'Does Fedica support multiple platforms?',
-    a: 'Fedica is primarily a Twitter/X analytics tool. If you want to schedule and analyze content across Instagram, LinkedIn, Bluesky, Discord, Telegram, Mastodon, and more — Fedica is not the right tool. SocialMate supports 8 platforms.',
+    a: 'Fedica is primarily a Twitter/X analytics tool. If you want to schedule to LinkedIn, TikTok, YouTube, Bluesky, Discord, Telegram and Mastodon, that is what SocialMate does.',
   },
   {
     q: 'Is SocialMate a good Fedica alternative for multi-platform creators?',
-    a: 'Yes. SocialMate gives you scheduling, analytics, AI tools, bulk scheduling, evergreen recycling, and competitor tracking across 7 platforms (X needs Pro), all free. Fedica charges $15/month and focuses primarily on Twitter/X analytics.',
+    a: 'Yes. SocialMate gives you scheduling, AI tools, bulk scheduling, evergreen recycling and competitor tracking, with 7 platforms free (X needs Pro). Fedica charges $15/month and focuses primarily on Twitter/X analytics.',
   },
   {
     q: 'What if I just want Twitter/X analytics?',
-    a: 'If Twitter/X is your only platform and you need deep audience segmentation and geographic analytics, Fedica has specialized tools for that. But if you want to schedule content and track performance across multiple platforms including Bluesky, Discord, and Mastodon — SocialMate is the better fit.',
+    a: 'If Twitter/X is your only platform and you need deep audience segmentation and geographic analytics, Fedica has specialized tools for that. SocialMate does not read numbers from X. If you mostly need to write and schedule to several platforms, SocialMate is the better fit.',
   },
 ]
 
@@ -120,7 +120,7 @@ export default function VsFedicaPage() {
               <li>✅ Free forever — no trial countdown</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Discord, Telegram, Mastodon, Bluesky</li>
-              <li>✅ Full scheduling + analytics free</li>
+              <li>✅ Likes, reposts and replies from Bluesky and Mastodon</li>
               <li>✅ Bulk scheduling free</li>
               <li>✅ No credit card required</li>
             </ul>
@@ -201,7 +201,7 @@ export default function VsFedicaPage() {
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-extrabold tracking-tight mb-3">Go beyond Twitter/X — start free today</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is free forever — 7 platforms (X needs Pro), bulk scheduling, 15+ AI tools, analytics. No credit card required.
+            SocialMate is free forever — 7 platforms (X needs Pro), bulk scheduling, 15+ AI tools. No credit card required.
           </p>
           <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
             {t('vs_shared.cta_create_free')}

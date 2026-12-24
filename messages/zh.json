@@ -158,7 +158,7 @@
         "ai_title": "内置15+个AI工具",
         "ai_desc": "生成标题、话题标签、病毒式钩子、完整线程和帖子评分。",
         "analytics_title": "真实数据分析",
-        "analytics_desc": "发布连贯性、平台细分、最佳发布日期和时间、一致性评分以及互动追踪。绝无虚报数据。",
+        "analytics_desc": "发布连贯性、平台细分、帖子的发布时间，以及来自 Bluesky 和 Mastodon 的点赞、转发和回复。绝无虚报数据。",
         "bio_title": "个人简介链接生成器",
         "bio_desc": "内置功能齐全的个人简介链接页面。自定义主题、按钮样式、社交图标和公共URL——所有计划均免费。",
         "team_title": "团队协作",
@@ -735,7 +735,7 @@
     "time_just_now": "刚刚",
     "time_m_ago": "{n} 分钟前",
     "tip_agents_hub": "智能体中心会自动运行 8 个 AI 智能体 — 从生成新闻通讯到回复收件箱。",
-    "tip_analytics": "分析面板会绘制触达曲线，并按平台拆分互动数据。",
+    "tip_analytics": "分析会显示您在何时何地发布了什么，以及来自 Bluesky 和 Mastodon 的点赞、转发和回复。",
     "tip_analytics_dna": "内容 DNA 页面告诉你哪种发帖风格真正打动你的受众。",
     "tip_brand_voice": "设置里的品牌声音会让 AI 学会你的语气和用词。",
     "tip_bulk_scheduler": "批量排程器让你一次粘贴多条帖子，一键完成排程。",
@@ -1780,7 +1780,7 @@
     "features_desc": "所有TikTok排程功能均包含在免费方案中。无限制。",
     "why_free_eyebrow": "为什么是免费的",
     "why_free_title": "TikTok不按帖子收费。我们也不。",
-    "why_free_desc": "X/Twitter通过API每条推文收费$0.01。TikTok内容发布API没有每帖费用——只有Supabase存储出口（约$0.09/GB）。",
+    "why_free_desc": "X 对通过其 API 发送的每条帖子向我们收费，因此 X 帖子包含在 Pro、Agency 或 X Booster 套餐中。TikTok 的内容发布 API 不按帖收费，只有存储和传输视频的费用，由我们承担。安排 TikTok 视频无需额外付费。",
     "platforms_eyebrow": "您的所有平台",
     "platforms_title": "今天8个平台上线",
     "platforms_desc": "TikTok视频通过Video Studio发布，其他内容在一个撰写窗口中完成。免费，X除外（需要Pro）。",
@@ -2696,7 +2696,7 @@
         },
         "analytics": {
           "title": "数据分析",
-          "desc": "连续发布记录、平台分布、最佳日期与时段，以及互动追踪。没有注水的数字。"
+          "desc": "发布连贯性、平台细分、帖子的发布时间，以及来自 Bluesky 和 Mastodon 的点赞、转发和回复。绝无虚报数据。"
         },
         "sigil": {
           "title": "SIGIL 主页链接",

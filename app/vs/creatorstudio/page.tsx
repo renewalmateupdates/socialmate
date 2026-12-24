@@ -19,7 +19,7 @@ const COMPARISON = [
   { feature: 'Bulk scheduling',           creatorstudio: '❌',                      socialmate: '✅ Free'                   },
   { feature: 'Link in bio (SIGIL)',        creatorstudio: '❌',                      socialmate: '✅ Free'                   },
   { feature: 'Competitor tracking',       creatorstudio: '❌',                      socialmate: '✅ Free (3 accounts)'     },
-  { feature: 'Analytics beyond Meta',     creatorstudio: '❌',                      socialmate: '✅ Multi-platform'        },
+  { feature: 'Analytics beyond Meta',     creatorstudio: '❌',                      socialmate: 'Bluesky and Mastodon likes'        },
 ]
 
 const FAQ = [

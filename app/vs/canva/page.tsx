@@ -16,7 +16,7 @@ const COMPARISON = [
   { feature: 'AI writing tools',            canva: 'Magic Write (design-focused)', socialmate: '20+ social-specific tools'  },
   { feature: 'Autonomous content (SOMA)',   canva: '❌',                          socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             canva: '❌',                          socialmate: '✅ Free'                     },
-  { feature: 'Analytics dashboard',         canva: 'Basic',                      socialmate: '✅ Full analytics + Content DNA' },
+  { feature: 'Analytics dashboard',         canva: 'Basic',                      socialmate: '✅ Analytics + Content DNA' },
   { feature: 'Team approval workflows',     canva: '✅ (Pro)',                    socialmate: '✅ Free'                     },
   { feature: 'Free plan available',         canva: '✅ (design only)',            socialmate: '✅ Full scheduling + AI'     },
   { feature: 'No per-channel fees',         canva: '✅',                          socialmate: '✅'                          },
@@ -165,7 +165,7 @@ export default function VsCanvaPage() {
               {
                 n: '4',
                 title: 'SocialMate Pro is 3x cheaper than Canva Pro',
-                desc: "Canva Pro costs $15/month. SocialMate Pro costs $8/month — and includes features Canva does not have at any price: SOMA autonomous content, social inbox, posting streaks, and full analytics.",
+                desc: "Canva Pro costs $15/month. SocialMate Pro costs $8/month — and includes features Canva does not have at any price: SOMA autonomous content, social inbox, posting streaks, and 90 days of posting history.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge rounded-2xl hover:border-edge transition-all">

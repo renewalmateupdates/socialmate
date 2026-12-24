@@ -23,7 +23,7 @@ const COMPARISON = [
   { feature: 'RSS / blog import',             competitor: '❌',                            socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',           competitor: '✅ (paid)',                    socialmate: '✅ Free'                  },
   { feature: 'Link in bio',                   competitor: '❌',                            socialmate: '✅ Built in free'         },
-  { feature: 'Analytics',                     competitor: '✅ X only',                    socialmate: '✅ Multi-platform'       },
+  { feature: 'Analytics',                     competitor: '✅ X only',                    socialmate: 'Bluesky and Mastodon likes'       },
   { feature: 'Team collaboration',            competitor: '$79+/month',                   socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      competitor: '❌',                            socialmate: '✅ Tip jar + fan subs'   },
 ]
@@ -47,7 +47,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate have analytics for X/Twitter?',
-    a: 'SocialMate tracks engagement across connected platforms. X/Twitter API access provides engagement data on posts published through SocialMate. For deep X-specific metrics like profile impressions and audience demographics, X\'s native analytics remains more detailed. SocialMate adds value in cross-platform comparison — seeing how your X content performs vs Bluesky or LinkedIn.',
+    a: 'It shows which X posts went out and when, and how many you have left this month. It does not read likes, reposts or impressions from X; those come from Bluesky and Mastodon only. For X numbers, X\'s own analytics is the place to look.',
   },
 ]
 

@@ -159,7 +159,7 @@ export default function VsMentionPage() {
               {
                 n: '1',
                 title: "Mention monitors — it can't publish",
-                desc: "Mention is a powerful listening tool but it literally cannot publish a social post. If you need to monitor what people are saying AND actually respond by publishing content — you need two separate subscriptions. SocialMate does both: monitors competitors, tracks engagement, and publishes to 8 platforms — all from one platform.",
+                desc: "Mention is a powerful listening tool but it literally cannot publish a social post. If you need to monitor what people are saying AND actually respond by publishing content — you need two separate subscriptions. SocialMate follows the public posts of up to 3 competitors and publishes to 8 platforms, all from one place.",
               },
               {
                 n: '2',
