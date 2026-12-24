@@ -748,7 +748,7 @@
     "tip_media_library": "미디어 라이브러리에 이미지와 영상을 저장해 다른 게시물에 재사용하세요.",
     "tip_multi_platform": "여러 플랫폼에 한 번에 예약할 수 있습니다 — 작성 화면에서 연결된 계정을 모두 선택하세요.",
     "tip_short_links": "링크 단축기로 클릭 추적이 되는 브랜드 단축 링크를 만드세요.",
-    "tip_smart_queue": "스마트 큐가 플랫폼별 최적 시간에 초안을 자동으로 예약합니다.",
+    "tip_smart_queue": "스마트 큐는 플랫폼별로 일반적으로 좋은 시간의 빈 자리에 초안을 넣습니다. 시간은 내 시간대 기준입니다.",
     "tip_soma_generate": "SOMA가 일주일치 콘텐츠를 생성해 줍니다 — 프로젝트에 브랜드만 설명하세요.",
     "tip_streak": "연속 기록 페이지가 게시 꾸준함을 추적합니다 — 끊기지 않게 이어가 보세요.",
     "tip_team_invite": "팀원을 워크스페이스에 초대할 수 있습니다 — Pro는 최대 5석입니다.",
@@ -1561,12 +1561,13 @@
     "start_time": "시작 시간",
     "end_time": "종료 시간",
     "dnd_title": "🔕 방해 금지",
-    "dnd_desc": "이 시간 동안 모든 앱 알림 음소거",
+    "dnd_desc": "이 시간에는 푸시 알림을 보내지 않습니다. 종 모양 알림에는 그대로 표시됩니다.",
     "dnd_start": "방해 금지 시작",
     "dnd_end": "방해 금지 종료",
     "save": "저장",
     "saving": "저장 중...",
-    "saved": "저장됨 ✓"
+    "saved": "저장됨 ✓",
+    "not_saved": "저장되지 않았습니다. 다시 시도해 주세요."
   },
   "app_soma_upgrade": {
     "title": "SOMA는 Pro 기능입니다",
@@ -1574,7 +1575,7 @@
     "feature_voice": "음성 정체성 프로필 — SOMA가 당신의 톤을 학습",
     "feature_ingest": "주간 콘텐츠 수집 — 주제, 훅, 아이디어",
     "feature_generate": "AI 콘텐츠 생성 — 승인 준비 완료 게시물",
-    "feature_schedule": "스마트 스케줄링 — 최적의 시간에 게시",
+    "feature_schedule": "스케줄링: 게시물이 하루에 고르게 나뉘며 한꺼번에 올라가지 않습니다",
     "feature_autopilot": "오토파일럿 모드 — Pro+에서 완전 자동화（애드온）",
     "cta": "Pro로 업그레이드 — $8/월 →",
     "already_pro": "이미 Pro?",

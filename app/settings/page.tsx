@@ -199,6 +199,7 @@ function SettingsInner() {
   const [dndEnd, setDndEnd]                 = useState('08:00')
   const [schedSaving, setSchedSaving]       = useState(false)
   const [schedSaved, setSchedSaved]         = useState(false)
+  const [schedError, setSchedError]         = useState(false)
 
   useEffect(() => {
     try {
@@ -369,17 +370,25 @@ function SettingsInner() {
 
   const handleSaveScheduling = async () => {
     setSchedSaving(true)
+    setSchedError(false)
     const { data: { user } } = await supabase.auth.getUser()
-    if (user) {
-      await supabase.from('user_settings').update({
-        scheduling_window_start: schedStart,
-        scheduling_window_end:   schedEnd,
-        dnd_enabled:             dndEnabled,
-        dnd_start:               dndStart,
-        dnd_end:                 dndEnd,
-      }).eq('user_id', user.id)
-    }
+    const { error } = user
+      ? await supabase.from('user_settings').update({
+          scheduling_window_start: schedStart,
+          scheduling_window_end:   schedEnd,
+          dnd_enabled:             dndEnabled,
+          dnd_start:               dndStart,
+          dnd_end:                 dndEnd,
+          // Both windows are clock times in this zone (lib/clock-window.ts).
+          timezone:                Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+        }).eq('user_id', user.id)
+      : { error: { message: 'signed out' } }
     setSchedSaving(false)
+    if (error) {
+      console.warn('[settings] scheduling hours not saved:', error.message)
+      setSchedError(true)
+      return
+    }
     setSchedSaved(true)
     setTimeout(() => setSchedSaved(false), 2500)
   }
@@ -1914,6 +1923,7 @@ function SettingsInner() {
                   {schedSaving ? <><div className="w-3 h-3 border-2 border-white/30 dark:border-black/30 border-t-white dark:border-t-black rounded-full animate-spin" />{tSettings('app_settings_scheduling_tab.saving')}</> : tSettings('app_settings_scheduling_tab.save')}
                 </button>
                 {schedSaved && <span className="text-sm font-semibold text-green-500">{tSettings('app_settings_scheduling_tab.saved')}</span>}
+                {schedError && <span role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{tSettings('app_settings_scheduling_tab.not_saved')}</span>}
               </div>
             </div>
           )}

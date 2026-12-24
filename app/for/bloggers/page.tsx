@@ -89,7 +89,7 @@ const FEATURES = [
   },
   {
     title: 'Post Calendar & Scheduling Queue',
-    desc:  'See all your blog promo scheduled across all platforms. Drag and drop to reschedule. Smart Queue fills optimal time slots automatically on Pro.',
+    desc:  'See all your blog promo scheduled across all platforms. Drag and drop to reschedule. On Pro, Smart Queue gives your drafts open times at the usual good hours for each platform.',
     icon:  CalendarDays,
     badge: 'Free',
   },

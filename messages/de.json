@@ -748,7 +748,7 @@
     "tip_media_library": "Die Medienbibliothek speichert Bilder und Videos zur Wiederverwendung.",
     "tip_multi_platform": "Du kannst Beiträge auf mehreren Plattformen gleichzeitig planen — wähle im Editor einfach alle verbundenen Konten aus.",
     "tip_short_links": "Der Link-Shortener erstellt gebrandete Kurzlinks mit Klick-Tracking.",
-    "tip_smart_queue": "Die Smart Queue plant deine Entwürfe automatisch zu den besten Zeiten je Plattform.",
+    "tip_smart_queue": "Die Smart Queue gibt deinen Entwürfen freie Zeiten zu den üblichen guten Stunden jeder Plattform, in deiner Zeitzone.",
     "tip_soma_generate": "SOMA erzeugt dir eine ganze Woche Content — beschreibe deine Marke einfach in einem Projekt.",
     "tip_streak": "Die Serien-Seite misst deine Beständigkeit — halte sie am Leben und sieh sie wachsen.",
     "tip_team_invite": "Du kannst Teammitglieder in deinen Workspace einladen — bis zu 5 Plätze mit Pro.",
@@ -1561,12 +1561,13 @@
     "start_time": "Startzeit",
     "end_time": "Endzeit",
     "dnd_title": "🔕 Nicht stören",
-    "dnd_desc": "Alle App-Benachrichtigungen während dieser Stunden stumm schalten",
+    "dnd_desc": "Keine Push-Benachrichtigungen in diesen Stunden. In der Glocke erscheinen sie weiterhin.",
     "dnd_start": "DND-Beginn",
     "dnd_end": "DND-Ende",
     "save": "Speichern",
     "saving": "Wird gespeichert...",
-    "saved": "Gespeichert ✓"
+    "saved": "Gespeichert ✓",
+    "not_saved": "Nicht gespeichert. Versuche es noch einmal."
   },
   "app_soma_upgrade": {
     "title": "SOMA ist eine Pro-Funktion",
@@ -1574,7 +1575,7 @@
     "feature_voice": "Sprachidentitätsprofil — SOMA lernt deinen Ton",
     "feature_ingest": "Wöchentliche Inhaltsaufnahme — Themen, Hooks, Ideen",
     "feature_generate": "KI-Inhaltsgenerierung — genehmigungsfertige Beiträge",
-    "feature_schedule": "Intelligente Planung — Beiträge zu deinen besten Zeiten",
+    "feature_schedule": "Planung: Beiträge über den Tag verteilt, nie alle auf einmal",
     "feature_autopilot": "Autopilot-Modus — vollständig automatisiert auf Pro+ (Add-on)",
     "cta": "Auf Pro upgraden — $8/Monat →",
     "already_pro": "Bereits auf Pro?",

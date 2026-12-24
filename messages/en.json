@@ -748,7 +748,7 @@
     "tip_media_library": "The media library stores your uploaded images and videos for reuse across posts.",
     "tip_multi_platform": "You can schedule posts to multiple platforms at once — select all your connected accounts in Compose.",
     "tip_short_links": "The Link Shortener makes branded short links with click tracking.",
-    "tip_smart_queue": "The Smart Queue auto-schedules your drafts at optimal times based on platform best practices.",
+    "tip_smart_queue": "The Smart Queue gives your drafts open times at the usual good hours for each platform, in your time zone.",
     "tip_soma_generate": "SOMA can generate a full week of content for you — just describe your brand in a project.",
     "tip_streak": "The streak page tracks your posting consistency — keep it alive and watch it grow.",
     "tip_team_invite": "You can invite team members to your workspace — up to 5 seats on Pro.",
@@ -1561,12 +1561,13 @@
     "start_time": "Start time",
     "end_time": "End time",
     "dnd_title": "🔕 Do Not Disturb",
-    "dnd_desc": "Mute all app notifications during these hours",
+    "dnd_desc": "No push notifications during these hours. They still show under the bell.",
     "dnd_start": "DND start",
     "dnd_end": "DND end",
     "save": "Save",
     "saving": "Saving...",
-    "saved": "Saved ✓"
+    "saved": "Saved ✓",
+    "not_saved": "Not saved. Try again."
   },
   "app_soma_upgrade": {
     "title": "SOMA is a Pro feature",
@@ -1574,7 +1575,7 @@
     "feature_voice": "Voice identity profile — SOMA learns your tone",
     "feature_ingest": "Weekly content ingestion — themes, hooks, ideas",
     "feature_generate": "AI content generation — ready-to-approve posts",
-    "feature_schedule": "Smart scheduling — posts at your best times",
+    "feature_schedule": "Scheduling: posts spread through the day, never all at once",
     "feature_autopilot": "Autopilot mode — fully automated on Pro+ (add-on)",
     "cta": "Upgrade to Pro — $8/mo →",
     "already_pro": "Already on Pro?",

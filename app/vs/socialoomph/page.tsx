@@ -43,7 +43,7 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate replace SocialOomph for Twitter/X scheduling?',
-    a: 'Yes. SocialMate schedules X/Twitter posts via the official API with thread support, evergreen recycling, and queue management. SocialOomph\'s main differentiator on X is its queue drip system — SocialMate\'s Smart Queue feature (Pro+) does the equivalent, filling your schedule at optimal times automatically.',
+    a: 'Yes. SocialMate schedules X/Twitter posts via the official API with thread support, evergreen recycling, and queue management. SocialOomph\'s main differentiator on X is its queue drip system — SocialMate\'s Smart Queue feature (Pro and up) does something close: it gives your drafts open times over the next 14 to 30 days, at the usual good hours for each platform.',
   },
   {
     q: 'How does SocialMate\'s pricing compare to SocialOomph?',

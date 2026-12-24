@@ -2614,3 +2614,30 @@ Rules that follow:
   sending, which is the case every check had tried, and is lost when anything else does.
 - **Fill in a missing choice when the thing is saved, not when it is sent.** A default read later
   is a different default once something new is connected.
+
+---
+
+## December 24, 2026: Smart Queue used Eastern time for everyone
+
+- Settings has said "Times are in your local timezone" since the posting window shipped. Smart
+  Queue read the window and the good hours as Eastern time with a fixed 4-hour offset, so it was
+  wrong for everyone else, and an hour off for Eastern too in winter.
+- It also gave every draft in every workspace a time: empty ones, ones with no platform (17 of
+  the 28 drafts in the database), ones with nothing connected, text too long for the platform.
+  Those could only fail. When a day was full it put two posts on the same hour.
+- `lib/smart-queue.ts` holds the rules now and is pure: which drafts can go out
+  (`whyNotYet`, the same checks as `/api/posts/create`) and when (`fillSlots`: weekdays from
+  tomorrow, the emptiest day first, an hour used once per platform, inside the posting window).
+  What can't go out or doesn't fit stays a draft, and the Queue says how many and why. A seeded
+  test tries 150 random queues and fails if any two posts share an hour.
+- The browser sends its time zone; it is kept in `user_settings.timezone`, which had been UTC for
+  every account. Compose's "Use best time" and Smart Queue share `lib/usual-hours.ts`.
+- The wake-ups are awaited now. They were sent after the answer, where Vercel can drop them.
+- **Do Not Disturb had no reader.** Settings saved the hours and nothing looked at them. The push
+  route does now (`lib/clock-window.ts`). Nobody had it on, and nobody has push on yet.
+- SOMA still spreads its posts over 9:30 AM to 7:30 PM Eastern for everyone
+  (`lib/soma-schedule.ts`); its upgrade page no longer says "your best times".
+
+Rules that follow:
+- **"In your time zone" is a claim about the server.** The browser is the only one that knows the
+  zone, so a feature that promises it has to send it.

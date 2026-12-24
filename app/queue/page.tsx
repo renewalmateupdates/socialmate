@@ -9,6 +9,8 @@ import Sidebar from '@/components/Sidebar'
 import AppPageSkeleton from '@/components/AppPageSkeleton'
 import Link from 'next/link'
 import { useWorkspace, isOwnWorkspace } from '@/contexts/WorkspaceContext'
+import { PLAN_PRICES, PLAN_SMART_QUEUE_DAYS } from '@/lib/plan'
+import type { LeftInDrafts } from '@/lib/smart-queue'
 import { useI18n } from '@/contexts/I18nContext'
 import {
   connectionRowsFor, listPlatformNames, platformDisplayName, tiktokStudioConnected, unconnectedForPost,
@@ -446,7 +448,7 @@ function QueueInner() {
   // Auto-schedule state
   const [draftCount, setDraftCount]               = useState<number | null>(null)
   const [autoScheduling, setAutoScheduling]       = useState(false)
-  const [autoScheduleResult, setAutoScheduleResult] = useState<{ scheduled: number; days: number } | null>(null)
+  const [autoScheduleResult, setAutoScheduleResult] = useState<{ scheduled: number; days: number; left: LeftInDrafts[] } | null>(null)
   const [showUpgradeCard, setShowUpgradeCard]     = useState(false)
 
   const sensors = useSensors(
@@ -825,24 +827,27 @@ function QueueInner() {
     setAutoScheduling(true)
     setAutoScheduleResult(null)
     try {
-      const res  = await fetch('/api/posts/auto-schedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) })
+      const res  = await fetch('/api/posts/auto-schedule', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workspaceId: activeWorkspace?.id,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      })
       const data = await res.json()
       if (!res.ok) {
         if (data.error === 'upgrade_required') { setShowUpgradeCard(true); return }
         showToast(data.error || 'Auto-schedule failed', 'error')
         return
       }
-      if (data.scheduled === 0) {
+      const left: LeftInDrafts[] = Array.isArray(data.left) ? data.left : []
+      if (data.scheduled === 0 && left.length === 0) {
         showToast('No drafts to schedule', 'error')
         return
       }
-      // Compute how many distinct days were scheduled
-      const days = new Set(
-        (data.posts as Array<{ id: string; scheduled_at: string }>)
-          .map(p => new Date(p.scheduled_at).toDateString())
-      ).size
-      setAutoScheduleResult({ scheduled: data.scheduled, days })
-      setDraftCount(0)
+      setAutoScheduleResult({ scheduled: data.scheduled, days: data.days, left })
+      setDraftCount(left.reduce((n, l) => n + l.count, 0))
       // Reload queue to show newly scheduled posts
       const refreshed = await loadWorkspacePosts('queue', activeWorkspace?.id).catch(() => null)
       if (refreshed) setPosts(refreshed)
@@ -1028,7 +1033,7 @@ function QueueInner() {
                   onClick={handleAutoSchedule}
                   disabled={autoScheduling || draftCount === 0}
                   title={draftCount === 0 ? 'No drafts to schedule' : `Auto-schedule ${draftCount} draft${draftCount !== 1 ? 's' : ''}`}
-                  className="flex items-center gap-1.5 text-xs font-bold px-3 py-2.5 rounded-xl border border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                  className="flex items-center gap-1.5 text-xs font-bold px-3 py-2.5 rounded-xl border border-[#F59E0B] text-amber-900 dark:text-[#F59E0B] bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                   {autoScheduling
                     ? <><div className="w-3 h-3 border-2 border-[#F59E0B]/40 border-t-[#F59E0B] rounded-full animate-spin" />Scheduling...</>
                     : <><Zap className="w-3.5 h-3.5" strokeWidth={2} />Auto-schedule Drafts{draftCount !== null && draftCount > 0 ? ` (${draftCount})` : ''}</>}
@@ -1217,14 +1222,30 @@ function QueueInner() {
             <div className="mb-4 bg-[#111111] border border-[#F59E0B]/40 rounded-2xl px-5 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <Zap className="w-[18px] h-[18px] text-[#F59E0B] flex-shrink-0" strokeWidth={2} />
-                <p className="text-xs font-semibold text-[#F59E0B]">
-                  <span className="font-extrabold">Scheduled {autoScheduleResult.scheduled} post{autoScheduleResult.scheduled !== 1 ? 's' : ''}</span>
-                  {' '}across the next {autoScheduleResult.days} day{autoScheduleResult.days !== 1 ? 's' : ''} at optimal times
-                </p>
+                <div className="text-xs font-semibold text-[#F59E0B] space-y-1" role="status">
+                  <p>
+                    {autoScheduleResult.scheduled > 0 ? (
+                      <>
+                        <span className="font-extrabold">Scheduled {autoScheduleResult.scheduled} post{autoScheduleResult.scheduled !== 1 ? 's' : ''}</span>
+                        {' '}on {autoScheduleResult.days} day{autoScheduleResult.days !== 1 ? 's' : ''}, at the usual good hours for each platform in your time zone.
+                      </>
+                    ) : (
+                      <span className="font-extrabold">None of your drafts can go out yet.</span>
+                    )}
+                  </p>
+                  {autoScheduleResult.left.length > 0 && (
+                    <p className="text-[#d1d5db]">
+                      Still in{' '}
+                      <Link href="/drafts" className="underline underline-offset-2 hover:text-white">Drafts</Link>
+                      : {autoScheduleResult.left.map(l => `${l.count} (${l.why})`).join(', ')}.
+                    </p>
+                  )}
+                </div>
               </div>
               <button
                 onClick={() => setAutoScheduleResult(null)}
-                className="text-[#9ca3af] hover:text-white transition-colors text-sm font-bold w-6 h-6 flex items-center justify-center flex-shrink-0">
+                aria-label="Close"
+                className="text-[#9ca3af] hover:text-white transition-colors text-sm font-bold w-11 h-11 -my-2 -mr-3 flex items-center justify-center flex-shrink-0">
                 ×
               </button>
             </div>
@@ -1236,8 +1257,11 @@ function QueueInner() {
               <div className="flex items-start gap-3">
                 <Zap className="w-5 h-5 text-[#F59E0B] flex-shrink-0 mt-0.5" strokeWidth={2} />
                 <div>
-                  <p className="text-sm font-extrabold text-white mb-0.5">Auto-scheduling is a Pro feature</p>
-                  <p className="text-xs text-[#9ca3af]">Let SocialMate fill your queue automatically — Pro fills 14 days, Agency fills 30 days at peak engagement times. Upgrade for $8/mo.</p>
+                  <p className="text-sm font-extrabold text-white mb-0.5">Smart Queue comes with Pro</p>
+                  <p className="text-xs text-[#9ca3af]">
+                    It gives every draft an open time at the usual good hours for each platform, in your time zone:
+                    the next {PLAN_SMART_QUEUE_DAYS.pro} days on Pro, {PLAN_SMART_QUEUE_DAYS.agency} on Agency. Pro is ${PLAN_PRICES.pro.monthly} a month.
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0 self-start sm:self-auto">

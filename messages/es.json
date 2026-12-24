@@ -748,7 +748,7 @@
     "tip_media_library": "La biblioteca de medios guarda tus imágenes y vídeos para reutilizarlos en otras publicaciones.",
     "tip_multi_platform": "Puedes programar publicaciones en varias plataformas a la vez: selecciona todas tus cuentas conectadas en Redactar.",
     "tip_short_links": "El Acortador crea enlaces cortos con tu marca y seguimiento de clics.",
-    "tip_smart_queue": "La Cola Inteligente programa tus borradores automáticamente en los mejores horarios de cada plataforma.",
+    "tip_smart_queue": "La Cola Inteligente asigna a tus borradores horarios libres en las horas habituales de cada plataforma, en tu zona horaria.",
     "tip_soma_generate": "SOMA puede generarte una semana entera de contenido: solo describe tu marca en un proyecto.",
     "tip_streak": "La página de racha mide tu constancia al publicar: mantenla viva y verás cómo crece.",
     "tip_team_invite": "Puedes invitar a tu equipo al espacio de trabajo: hasta 5 asientos en Pro.",
@@ -1561,12 +1561,13 @@
     "start_time": "Hora de inicio",
     "end_time": "Hora de fin",
     "dnd_title": "🔕 No molestar",
-    "dnd_desc": "Silencia todas las notificaciones de la app durante estas horas",
+    "dnd_desc": "Sin notificaciones push durante estas horas. Siguen apareciendo en la campana.",
     "dnd_start": "Inicio del DND",
     "dnd_end": "Fin del DND",
     "save": "Guardar",
     "saving": "Guardando...",
-    "saved": "Guardado ✓"
+    "saved": "Guardado ✓",
+    "not_saved": "No se guardó. Inténtalo de nuevo."
   },
   "app_soma_upgrade": {
     "title": "SOMA es una función Pro",
@@ -1574,7 +1575,7 @@
     "feature_voice": "Perfil de identidad de voz — SOMA aprende tu tono",
     "feature_ingest": "Ingesta de contenido semanal — temas, ganchos, ideas",
     "feature_generate": "Generación de contenido con IA — publicaciones listas para aprobar",
-    "feature_schedule": "Programación inteligente — publicaciones en tus mejores momentos",
+    "feature_schedule": "Programación: publicaciones repartidas a lo largo del día, nunca todas a la vez",
     "feature_autopilot": "Modo Autopiloto — totalmente automatizado en Pro+ (complemento)",
     "cta": "Actualiza a Pro — $8/mes →",
     "already_pro": "¿Ya estás en Pro?",

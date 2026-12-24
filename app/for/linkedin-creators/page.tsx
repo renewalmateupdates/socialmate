@@ -130,7 +130,7 @@ const FEATURES = [
   },
   {
     title: 'LinkedIn Post Queue',
-    desc:  'Build a backlog of LinkedIn content that publishes on your schedule. Draft ideas throughout the week and let the queue handle the actual publishing at optimal times.',
+    desc:  'Build a backlog of LinkedIn content that publishes on your schedule. Draft ideas throughout the week and let the queue publish each post at the time you picked.',
     icon:  ClipboardList,
     badge: 'Free',
     live:  true,

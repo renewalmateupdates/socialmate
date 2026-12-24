@@ -79,7 +79,7 @@ const FEATURES = [
   },
   {
     title: 'Batch Your Week in 30 Minutes',
-    desc:  'Schedule all 8 platforms in one sitting (X needs Pro). Use templates, bulk-upload content ideas, or let Smart Queue fill optimal time slots automatically.',
+    desc:  'Schedule all 8 platforms in one sitting (X needs Pro). Use templates, bulk-upload content ideas, or let Smart Queue (Pro) give your drafts open times at the usual good hours for each platform.',
     icon:  CalendarDays,
     badge: 'Free',
   },
@@ -135,7 +135,7 @@ const PRICING = [
 const FAQ = [
   {
     q: 'Can I really schedule a week of content in 30 minutes?',
-    a: 'Yes. Open compose, write or generate a post with AI, pick all your platforms, choose your schedule (or let Smart Queue pick optimal times), and repeat. Most coaches do a Sunday batch session and have the whole week covered in 30–45 minutes.',
+    a: 'Yes. Open compose, write or generate a post with AI, pick all your platforms, choose your schedule (or let Smart Queue, on Pro, pick the times), and repeat. Most coaches do a Sunday batch session and have the whole week covered in 30–45 minutes.',
   },
   {
     q: 'Will the AI actually sound like me, or will it sound generic?',

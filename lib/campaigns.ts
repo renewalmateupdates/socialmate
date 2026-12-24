@@ -118,12 +118,14 @@ export function zonedTimeToUtc(day: string, time: string, timeZone: string): Dat
   return new Date(second)
 }
 
-function addDays(day: string, n: number): string {
+/** The calendar day `n` days after this one. */
+export function addDays(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d) + n * DAY_MS).toISOString().slice(0, 10)
 }
 
-function weekday(day: string): number {
+/** 0 for Sunday to 6 for Saturday. */
+export function weekday(day: string): number {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
 }

@@ -5,6 +5,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { canManagePost, managesTeamPosts, realWorkspaceId, resolveWorkspaceAccess, type TeamRole } from '@/lib/team-workspaces'
 import { getSignedInUser } from '@/lib/mfa'
+import { draftsIn } from '@/lib/smart-queue'
 
 /**
  * /api/workspaces/posts — the posts in a workspace, whoever wrote them.
@@ -30,7 +31,7 @@ async function currentUser(request: Request): Promise<User | null> {
   return user
 }
 
-type Scope = { filter: string; role: TeamRole; ownerId: string }
+type Scope = { filter: string; drafts: string; role: TeamRole; ownerId: string }
 
 /**
  * Which posts a workspace holds, as a PostgREST or() filter.
@@ -42,8 +43,8 @@ async function scopeFor(admin: SupabaseClient, user: User, requested: string | n
     const access = await resolveWorkspaceAccess(admin, user, requested)
     if (!access) return null
     return access.isPersonal
-      ? { filter: `user_id.eq.${access.ownerId},workspace_id.eq.${access.workspaceId}`, role: access.role, ownerId: access.ownerId }
-      : { filter: `workspace_id.eq.${access.workspaceId}`, role: access.role, ownerId: access.ownerId }
+      ? { filter: `user_id.eq.${access.ownerId},workspace_id.eq.${access.workspaceId}`, drafts: draftsIn(access), role: access.role, ownerId: access.ownerId }
+      : { filter: `workspace_id.eq.${access.workspaceId}`, drafts: draftsIn(access), role: access.role, ownerId: access.ownerId }
   }
   // No workspace selected yet: the caller's own personal workspace.
   const { data: ws, error } = await admin
@@ -55,6 +56,7 @@ async function scopeFor(admin: SupabaseClient, user: User, requested: string | n
   if (error) console.warn('[workspaces/posts] personal workspace lookup failed:', error.message)
   return {
     filter: ws ? `user_id.eq.${user.id},workspace_id.eq.${ws.id}` : `user_id.eq.${user.id}`,
+    drafts: ws ? draftsIn({ workspaceId: ws.id, isPersonal: true }) : 'workspace_id.is.null',
     role: 'owner',
     ownerId: user.id,
   }
@@ -72,12 +74,15 @@ export async function GET(request: NextRequest) {
   const view = params.get('view') ?? 'calendar'
   const base = () => admin.from('posts').select('*').or(scope.filter)
 
+  // The number on the Queue's Smart Queue button: the caller's own drafts here,
+  // the ones /api/posts/auto-schedule works through.
   if (view === 'draft-count') {
     const { count, error } = await admin
       .from('posts')
       .select('id', { count: 'exact', head: true })
-      .or(scope.filter)
+      .eq('user_id', user.id)
       .eq('status', 'draft')
+      .or(scope.drafts)
     if (error) console.warn('[workspaces/posts] draft count failed:', error.message)
     return NextResponse.json({ count: count ?? 0 })
   }
