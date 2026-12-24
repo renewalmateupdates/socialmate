@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 import { FlipCard } from '@/components/pricing/FlipCard'
 import { track, trackOnce } from '@/lib/analytics'
 import { CreditCard, Flame, Gift, Heart, Lock, RotateCcw, Tornado, Waves, X as CloseIcon, Zap } from 'lucide-react'
-import { PLAN_VIDEO_EDITS, PLAN_X_POSTS } from '@/lib/plan'
+import { PLAN_ANALYTICS_DAYS, PLAN_STORAGE_GB, PLAN_VIDEO_EDITS, PLAN_X_POSTS } from '@/lib/plan'
 import { localeToBCP47 } from '@/lib/i18n'
 import { BLACK_FRIDAY, BLACK_FRIDAY_PRICES, COUPON_LENGTH, blackFridayEndLabel, isBlackFridayLive } from '@/lib/promos'
 import { LIVE_PLATFORM_NAMES, SENTENCES, listWords } from '@/lib/site-facts'
@@ -48,9 +48,9 @@ const PLANS = [
       { label: '2 team seats'                                                  },
       { label: '250 posts / month'                                             },
       { label: '50 AI credits / month',            note: 'refreshes every 30 days'},
-      { label: '1 GB media storage'                                            },
+      { label: `${PLAN_STORAGE_GB.free} GB media storage`                       },
       { label: '2-week scheduling window'                                      },
-      { label: '14-day & 30-day analytics'                                     },
+      { label: `${PLAN_ANALYTICS_DAYS.free}-day analytics history`              },
       { label: 'Link in Bio page'                                              },
       { label: 'Bulk scheduler'                                                },
       { label: 'Post templates & hashtag library'                              },
@@ -107,10 +107,12 @@ const PLANS = [
       { label: '1 client workspace'                                            },
       { label: '1,000 posts / month'                                           },
       { label: '500 AI credits / month',           note: 'refreshes every 30 days'},
-      { label: '10 GB media storage'                                           },
+      { label: `${PLAN_STORAGE_GB.pro} GB media storage`                        },
       { label: '1-month scheduling window'                                     },
-      { label: '90-day analytics history'                                      },
-      { label: 'AI Content Calendar',              note: '5 credits'          },
+      { label: `${PLAN_ANALYTICS_DAYS.pro}-day analytics history`               },
+      { label: 'Post Score',                       note: 'grades a draft before it goes out' },
+      { label: 'Smart Queue',                      note: 'fills your open slots' },
+      { label: 'Approvals for your team’s posts'                                },
       { label: 'Custom domain for Link in Bio'                                 },
       { label: 'White Label add-on available',     note: '+$20/mo or +$40/mo' },
       { label: 'Priority support & early features'                             },
@@ -133,10 +135,11 @@ const PLANS = [
       { label: '5 team seats',                      from: '2' },
       { label: '1 client workspace',                from: 'none' },
       { label: '1-month scheduling window',         from: '2 weeks' },
-      { label: '90-day analytics history',          from: '30 days' },
-      { label: '10 GB media storage',               from: '1 GB' },
+      { label: `${PLAN_ANALYTICS_DAYS.pro}-day analytics history`, from: `${PLAN_ANALYTICS_DAYS.free} days` },
+      { label: `${PLAN_STORAGE_GB.pro} GB media storage`, from: `${PLAN_STORAGE_GB.free} GB` },
       { label: 'Custom domain for Link in Bio' },
-      { label: 'AI Content Calendar and priority support' },
+      { label: 'Post Score, Smart Queue and approvals' },
+      { label: 'Priority support' },
     ],
   },
   {
@@ -159,11 +162,10 @@ const PLANS = [
       { label: '5 client workspaces',              note: 'more available on request' },
       { label: '5,000 posts / month'                                           },
       { label: '2,000 AI credits / month',         note: 'refreshes every 30 days'},
-      { label: '50 GB media storage'                                           },
+      { label: `${PLAN_STORAGE_GB.agency} GB media storage`                     },
       { label: '3-month scheduling window'                                     },
       { label: '6-month analytics history'                                     },
-      { label: 'PDF analytics reports'                                         },
-      { label: 'Content approval workflows'                                    },
+      { label: 'PDF reports to hand a client'                                   },
       { label: 'White Label add-on available',     note: '+$20/mo or +$40/mo' },
       { label: 'Dedicated support'                                             },
     ],
@@ -183,9 +185,9 @@ const PLANS = [
       { label: '5 client workspaces',                from: '1' },
       { label: '3-month scheduling window',          from: '1 month' },
       { label: '6-month analytics history',          from: '90 days' },
-      { label: '50 GB media storage',                from: '10 GB' },
-      { label: 'PDF analytics reports for clients' },
-      { label: 'Content approval workflows and dedicated support' },
+      { label: `${PLAN_STORAGE_GB.agency} GB media storage`, from: `${PLAN_STORAGE_GB.pro} GB` },
+      { label: 'PDF reports to hand a client' },
+      { label: 'Dedicated support' },
     ],
   },
 ]
@@ -197,12 +199,11 @@ const AI_CREDITS = [
   { feature: 'Viral Hook Generator',    cost: '5 credits',  proOnly: false },
   { feature: 'Thread Generator',        cost: '10 credits', proOnly: false },
   { feature: 'Content Repurposer',      cost: '10 credits', proOnly: false },
-  { feature: 'Post Score',              cost: '5 credits',  proOnly: false },
+  { feature: 'Post Score',              cost: '5 credits',  proOnly: true  },
   { feature: 'SM-Pulse',                cost: '20 credits', proOnly: false },
   { feature: 'SM-Radar',                cost: '20 credits', proOnly: false },
   { feature: 'Content Gap Detector',    cost: '10 credits', proOnly: false },
-  { feature: 'AI Content Calendar',     cost: '5 credits',  proOnly: true  },
-  { feature: 'AI Image Generation',     cost: '25 credits', proOnly: true  },
+  { feature: 'AI Content Calendar',     cost: '5 credits',  proOnly: false },
   { feature: 'TikTok AI Caption',       cost: '5 credits',  proOnly: false },
   { feature: 'TikTok AI Hashtags',      cost: '5 credits',  proOnly: false },
 ]

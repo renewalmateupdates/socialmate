@@ -18,13 +18,19 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: 'December 24, 2026',
-    version: 'Link in Bio works now',
+    version: 'Link in Bio works, and Analytics goes back further',
     changes: [
       { type: 'Fixed',    text: 'Your Link in Bio page now saves. A bug on our side stopped every page from saving, so if you made one and lost it, we are sorry. It takes about a minute to make again.' },
       { type: 'New',      text: 'You can upload your picture to your Link in Bio page. It used to need a link to an image that was already online.' },
       { type: 'Improved', text: 'Link in Bio now fixes addresses as you save them. Type mysite.com, an email address or @yourname, and the button opens the right page.' },
       { type: 'Improved', text: 'A custom domain for your Link in Bio page is now switched on by hand. Save your domain on the page and we email you the one DNS record to add. It comes with Pro and Agency.' },
       { type: 'Fixed',    text: 'Sharing your Link in Bio page now shows your own name and picture. The preview used to show SocialMate\'s home page.' },
+      { type: 'Fixed',    text: 'Analytics now looks back as far as your plan says: 30 days on Free, 90 days on Pro and 6 months on Agency. Every plan used to get 30 days.' },
+      { type: 'New',      text: 'Agency can now save a month of any workspace as a PDF to hand a client: every post, where it went, and its likes, reposts and replies. The spreadsheet is still on every plan.' },
+      { type: 'Improved', text: 'Analytics now counts days and hours in your own time zone, and its chart of when you post is counted from your real posts.' },
+      { type: 'Improved', text: 'One post can now carry up to 10 files, up from 4. Compose tells you when a platform takes fewer.' },
+      { type: 'Fixed',    text: 'Use best time in Compose now picks the hour on your own clock. It used Eastern time for everyone, and was an hour off in winter.' },
+      { type: 'Fixed',    text: 'Our pricing and feature pages now match the app. They listed AI image generation, which isn\'t built, and showed the AI Content Calendar as Pro when every plan has it. Post Score is the one AI writing tool that needs Pro.' },
     ],
   },
   {

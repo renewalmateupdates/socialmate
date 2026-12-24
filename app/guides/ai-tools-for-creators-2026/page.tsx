@@ -286,7 +286,7 @@ export default function AIToolsForCreatorsPage() {
 
                 <h3 className="mb-3 mt-8 text-lg font-bold text-amber-400">Smart scheduling vs. manual scheduling</h3>
                 <p className="mb-4 leading-relaxed text-gray-300">
-                  Manual scheduling means you pick a time based on guesswork or a generic best-practices article. AI-powered smart scheduling analyzes your own historical data — which posts got the most engagement, at what time, on what platform, for your specific audience — and recommends posting windows based on actual patterns. SocialMate&apos;s Smart Queue does this: it fills your queue automatically with platform-optimal times based on your audience&apos;s engagement history. No more guessing. The tool uses your data to make the call.
+                  Manual scheduling means you pick a time based on guesswork or a generic best-practices article. Some tools study your own history, which posts got the most engagement, at what time and on what platform, and suggest hours from it. That needs a few months of regular posting before the pattern means anything. SocialMate&apos;s Smart Queue is simpler: it takes your drafts and places them in open slots at the usual best hours for each platform, so you don&apos;t pick a time for each one.
                 </p>
 
                 <h3 className="mb-3 mt-8 text-lg font-bold text-amber-400">Autonomous content agents</h3>

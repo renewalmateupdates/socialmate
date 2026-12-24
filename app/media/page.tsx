@@ -6,6 +6,7 @@ import Sidebar from '@/components/Sidebar'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
 import { useI18n } from '@/contexts/I18nContext'
 import Link from 'next/link'
+import { PLAN_STORAGE_GB, type PlanTier } from '@/lib/plan'
 import { Check, CheckCircle2, FolderOpen, ImagePlus, Loader2, Video, X as CloseIcon, XCircle } from 'lucide-react'
 
 function SkeletonBox({ className }: { className?: string }) {
@@ -16,11 +17,7 @@ const FILTERS = ['All', 'Images', 'Videos']
 const MAX_FILE_SIZE_MB = 50
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'video/quicktime', 'video/webm']
 
-const PLAN_STORAGE_LIMITS: Record<string, number> = {
-  free:   1  * 1024 * 1024 * 1024,
-  pro:    10 * 1024 * 1024 * 1024,
-  agency: 50 * 1024 * 1024 * 1024,
-}
+const storageBytes = (plan: PlanTier) => PLAN_STORAGE_GB[plan] * 1024 ** 3
 
 export default function MediaLibrary() {
   const [files, setFiles] = useState<any[]>([])
@@ -79,7 +76,7 @@ export default function MediaLibrary() {
 
     const currentUsed  = files.reduce((sum, f) => sum + (f.size_bytes || 0), 0)
     const incomingSize = selected.reduce((sum, f) => sum + f.size, 0)
-    const storageLimit = PLAN_STORAGE_LIMITS[plan] ?? PLAN_STORAGE_LIMITS.free
+    const storageLimit = storageBytes(plan)
     if (currentUsed + incomingSize > storageLimit) {
       const limitGB = storageLimit / (1024 * 1024 * 1024)
       const usedGB  = (currentUsed / (1024 * 1024 * 1024)).toFixed(2)
@@ -156,7 +153,7 @@ export default function MediaLibrary() {
   })
 
   const totalSize     = files.reduce((sum, f) => sum + (f.size_bytes || 0), 0)
-  const storageLimit  = PLAN_STORAGE_LIMITS[plan] ?? PLAN_STORAGE_LIMITS.free
+  const storageLimit  = storageBytes(plan)
   const storagePercent = Math.min((totalSize / storageLimit) * 100, 100)
   const storageLimitGB = storageLimit / (1024 * 1024 * 1024)
 

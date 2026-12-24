@@ -33,7 +33,7 @@ const TERMS: { letter: string; term: string; definition: string; related?: strin
     letter: 'A',
     term: 'Auto-scheduling',
     definition:
-      'Automatically queuing posts at optimal times based on audience behavior data and platform engagement patterns. Auto-scheduling removes the guesswork from timing — tools like SocialMate analyze when your audience is most active and slot posts into those windows for maximum reach.',
+      'Filling a posting schedule automatically instead of picking a time for each post. Some tools use each account\'s own results to choose the hours. SocialMate\'s Smart Queue places your drafts in open slots at the usual best hours for each platform.',
     related: ['Post Scheduling', 'Content Calendar', 'Scheduling Tool'],
   },
   // B

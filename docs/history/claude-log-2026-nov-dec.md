@@ -2536,3 +2536,27 @@ Rules that follow:
   with a second one that must fail (`id: null`), so the database judges it and keeps nothing.
 - **Grep a paid feature's settings for a reader.** A value that only the settings screen reads
   back is a promise with nothing behind it.
+
+---
+
+## December 24, 2026: four paid promises had nothing behind them
+
+- /pricing sold 90-day and 6-month analytics, PDF reports and AI image generation at 25
+  credits. Every plan got 30 days, the only report was a CSV, and there is no image tool.
+  Post Score was listed as free and the Content Calendar as Pro, the wrong way round.
+- Analytics was rebuilt on `lib/analytics-stats.ts` and `/api/analytics/stats`: ranges held to
+  `PLAN_ANALYTICS_DAYS` on the server, days in the reader's zone, a counted grid (the old
+  heatmap was multiplied out of a day total and an hour total), and the same days of last
+  month instead of all of it. `/analytics/report` prints a month as a PDF, Agency only.
+- Several pages said Smart Queue and "Use best time" follow when your audience is online. Both
+  are fixed lists of hours. The copy says so now.
+- LinkedIn, Discord and Telegram were listed at 9 and 10 images while Compose stopped at 4.
+- `scripts/test-plan-promises.mjs` holds the four lists of AI tools, the plan cards and the
+  image counts to the code.
+
+Rules that follow:
+- **A number on a plan card is imported, never typed.** The ones that were imported were right;
+  the typed ones had drifted.
+- **A comment in the code is not a fix.** `app/api/ai/route.ts` had said since the summer that
+  image generation didn't exist while /pricing sold it.
+

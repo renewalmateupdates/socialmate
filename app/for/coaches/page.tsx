@@ -103,7 +103,7 @@ const FEATURES = [
   },
   {
     title: 'Analytics & Best Times',
-    desc:  'See which content lands, when your audience is most active, and which platform drives the most engagement. Double down on what works.',
+    desc:  'See what you posted, when it went out, and which posts got the most likes, reposts and replies on Bluesky and Mastodon. Double down on what works.',
     icon:  BarChart3,
     badge: 'Pro',
   },

@@ -18,7 +18,7 @@ import { FREE_PLATFORM_NAMES, PAID_ONLY_PLATFORM_NAMES } from '@/lib/site-facts'
 import { PLAN_AI_CREDITS } from '@/lib/plan'
 import {
   PenLine, Hash, RefreshCw, TrendingUp, MessagesSquare, Recycle, Zap, Flame,
-  Radar, Search, CalendarDays, ImagePlus, CalendarClock, BarChart3, Link2,
+  Radar, Search, CalendarDays, UserPen, CalendarClock, BarChart3, Link2,
   Users, Building2, Rss, Telescope, Clapperboard, Check, Backpack, Baby,
   Home as HomeIcon,
   type LucideIcon,
@@ -105,8 +105,8 @@ const AI_TOOLS: { name: string; icon: LucideIcon; credits: string }[] = [
   { name: 'SM-Pulse',             icon: Flame,          credits: '20' },
   { name: 'SM-Radar',             icon: Radar,          credits: '20' },
   { name: 'Content Gap Detector', icon: Search,         credits: '10' },
-  { name: 'AI Content Calendar',  icon: CalendarDays,   credits: '25' },
-  { name: 'AI Image Generation',  icon: ImagePlus,      credits: '25' },
+  { name: 'AI Content Calendar',  icon: CalendarDays,   credits: '5'  },
+  { name: 'Bio Writer',           icon: UserPen,        credits: '5'  },
 ]
 
 const FEATURES: { icon: LucideIcon; key: string }[] = [

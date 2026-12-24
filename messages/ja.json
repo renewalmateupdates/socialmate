@@ -1270,7 +1270,7 @@
     "get_more_credits": "クレジットを追加 →",
     "all_tools_live": "全ツール稼働中",
     "tools_ready": "9つのAIツール準備完了 — SM-Pulse、SM-Radar、Content Gap含む",
-    "pro_required": "AI画像生成とAIコンテンツカレンダーにはPro+が必要です。",
+    "pro_required": "Post ScoreにはProが必要です。",
     "open_compose": "Composeを開く →",
     "why_credits": "AIツールにクレジットが必要な理由",
     "credits_explanation": "AI生成のたびにGoogle Geminiを呼び出し、実際の計算コストが発生します。クレジットはSocialMateを持続可能に保ちます。無料プランは月50クレジット付き — キャプション約15個、ハッシュタグセット約25個、またはSM-Pulseスキャン約5回に十分です。月間クレジットは繰り越されず、購入したクレジットは失効しません。",

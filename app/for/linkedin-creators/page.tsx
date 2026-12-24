@@ -45,7 +45,7 @@ const faqSchema = {
       name: 'What is the best time to post on LinkedIn?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Research shows Tuesday through Thursday, 8–10am and 12–1pm in your local timezone drives the highest engagement on LinkedIn. SocialMate\'s best times feature shows platform-specific recommendations and lets you auto-schedule to the optimal slot with one click.',
+        text: 'Research shows Tuesday through Thursday, 8–10am and 12–1pm in your local timezone drives the highest engagement on LinkedIn. SocialMate lists the usual best times for each platform, and "Use best time" in Compose fills one in for you.',
       },
     },
   ],
@@ -95,7 +95,7 @@ const FEATURES = [
   },
   {
     title: 'Best Time to Post on LinkedIn',
-    desc:  'Data-driven recommendations for your best LinkedIn posting windows. Tue–Thu 8–10am and 12–1pm consistently outperforms other slots. One-click "Use best time" in the scheduler.',
+    desc:  'The usual best LinkedIn windows, Tuesday to Thursday from 8 to 10am and 12 to 1pm, in one place. "Use best time" in Compose fills in a good hour for you.',
     icon:  AlarmClock,
     badge: 'Free',
     live:  true,

@@ -145,6 +145,21 @@ export const PLAN_VIDEO_EDITS: Record<PlanTier, number> = {
   agency: 10,
 }
 
+// How far back Analytics looks, in days. /pricing sold 90 days on Pro and 6
+// months on Agency from March to Dec 24, 2026 while every plan got 30.
+export const PLAN_ANALYTICS_DAYS: Record<PlanTier, number> = {
+  free:   30,
+  pro:    90,
+  agency: 180,
+}
+
+// Media storage, in GB.
+export const PLAN_STORAGE_GB: Record<PlanTier, number> = {
+  free:   1,
+  pro:    10,
+  agency: 50,
+}
+
 // What each paid plan costs, in whole US dollars. The Stripe price IDs that
 // charge these amounts are in lib/site-facts.ts (STRIPE_PLAN_PRICE_IDS).
 export const PLAN_PRICES: Record<Exclude<PlanTier, 'free'>, { monthly: number; annual: number }> = {
