@@ -1,8 +1,10 @@
 'use client'
-// The AI Video Editor add-on (lib/video-edit.ts). Gemini suggests the cuts and
+// The AI Video Editor (lib/video-edit.ts): Pro and Agency include some AI edits,
+// and the add-on and top-ups sell more. Gemini suggests the cuts and
 // captions; everything after that (turning cuts on or off, editing captions,
 // the export) runs in this browser and costs nothing.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Loader2, Scissors, Sparkles, Download, Send, RotateCcw, Play, Square } from 'lucide-react'
 import { uploadMediaFile } from '@/lib/media-upload'
@@ -10,16 +12,19 @@ import { track } from '@/lib/analytics'
 import { finishVideo } from '@/lib/video/finish'
 import {
   VIDEO_EDIT_MAX_BYTES, VIDEO_EDIT_MAX_SECONDS, VIDEO_EDIT_TYPES,
-  captionAt, keepFromCuts, keptDuration, type Caption, type EditPlan, type Segment,
+  captionAt, keepFromCuts, keptDuration, refillDay, type Caption, type EditPlan, type Segment,
 } from '@/lib/video-edit'
 
 type Status = {
   allowed: boolean
   subscribed: boolean
+  planEdits: number
+  planLeft: number
+  planRefills: string
   monthLeft: number
   packLeft: number
   periodEnd: string | null
-  offer: { monthly: { edits: number; price: string }; pack: { edits: number; price: string } }
+  offer: { pro: { edits: number; price: string }; monthly: { edits: number; price: string }; pack: { edits: number; price: string } }
   error?: string
 }
 
@@ -329,7 +334,13 @@ export default function AiVideoEditor() {
   }
 
   const canEdit = !!status?.allowed
-  const left = status ? status.monthLeft + status.packLeft : 0
+  const left = status ? status.planLeft + status.monthLeft + status.packLeft : 0
+  const fromPlan = !!status && status.planEdits > 0
+  const where = status ? [
+    fromPlan && `${status.planLeft} from your plan, refills ${refillDay(status.planRefills, true)}`,
+    status.subscribed && `${status.monthLeft} from the add-on${status.periodEnd ? `, refills ${refillDay(status.periodEnd)}` : ''}`,
+    status.packLeft > 0 && `${status.packLeft} from top-ups`,
+  ].filter(Boolean).join(' · ') : ''
 
   return (
     <div className="flex-1 overflow-y-auto p-5 md:p-8">
@@ -352,24 +363,23 @@ export default function AiVideoEditor() {
               Thanks! Stripe can take up to a minute to confirm a payment. <button onClick={() => void loadStatus()} className="underline font-semibold">Check again</button>
             </p>
           )}
-          {status && (status.subscribed || status.packLeft > 0) && (
+          {status && (fromPlan || status.subscribed || status.packLeft > 0) && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-gray-200">
                 <strong className="text-white">{left}</strong> AI edit{left === 1 ? '' : 's'} left
-                {status.subscribed && <> ({status.monthLeft} this month{status.periodEnd ? `, refills ${new Date(status.periodEnd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''})</>}
-                {status.packLeft > 0 && <> ({status.packLeft} from top-ups)</>}
+                <span className="block text-xs text-gray-400 mt-0.5">{where}</span>
               </p>
-              <div className="flex gap-2">
-                <button onClick={() => checkout('pack')} disabled={!!busy} className="px-3 py-2 rounded-lg border border-gray-700 text-xs font-semibold text-gray-200 hover:border-amber-500/50 disabled:opacity-60">
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => checkout('pack')} disabled={!!busy} className="min-h-[44px] px-3 rounded-lg border border-gray-700 text-xs font-semibold text-gray-200 hover:border-amber-500/50 disabled:opacity-60">
                   {busy === 'pack' ? 'Opening…' : `Top up ${status.offer.pack.edits} for ${status.offer.pack.price}`}
                 </button>
                 {status.subscribed
-                  ? <button onClick={() => checkout('manage')} disabled={!!busy} className="px-3 py-2 rounded-lg border border-gray-700 text-xs font-semibold text-gray-400 hover:text-gray-200 disabled:opacity-60">{busy === 'manage' ? 'Opening…' : 'Manage or cancel'}</button>
-                  : <button onClick={() => checkout('monthly')} disabled={!!busy} className="px-3 py-2 rounded-lg bg-amber-500 text-gray-950 text-xs font-bold hover:opacity-90 disabled:opacity-60">{busy === 'monthly' ? 'Opening…' : `${status.offer.monthly.edits} a month for ${status.offer.monthly.price}`}</button>}
+                  ? <button onClick={() => checkout('manage')} disabled={!!busy} className="min-h-[44px] px-3 rounded-lg border border-gray-700 text-xs font-semibold text-gray-400 hover:text-gray-200 disabled:opacity-60">{busy === 'manage' ? 'Opening…' : 'Manage or cancel'}</button>
+                  : <button onClick={() => checkout('monthly')} disabled={!!busy} className="min-h-[44px] px-3 rounded-lg bg-amber-500 text-gray-950 text-xs font-bold hover:opacity-90 disabled:opacity-60">{busy === 'monthly' ? 'Opening…' : `${status.offer.monthly.edits} ${fromPlan ? 'more ' : ''}a month for ${status.offer.monthly.price}`}</button>}
               </div>
             </div>
           )}
-          {status && !status.subscribed && status.packLeft === 0 && (
+          {status && !fromPlan && !status.subscribed && status.packLeft === 0 && (
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
                 <p className="text-sm font-bold text-white">AI Video Editor</p>
@@ -387,6 +397,10 @@ export default function AiVideoEditor() {
                   {busy === 'pack' ? 'Opening checkout…' : `Buy ${status.offer.pack.edits} edits`}
                 </button>
               </div>
+              <p className="sm:col-span-2 text-xs text-gray-400">
+                {status.offer.pro.edits} AI edits a month also come with Pro, {status.offer.pro.price} a month, along with everything else in it.
+                <Link href="/pricing" className="flex w-fit min-h-[44px] items-center font-bold text-amber-400 underline underline-offset-4">See Pro</Link>
+              </p>
               <p className="sm:col-span-2 text-xs text-gray-500">An edit is one AI pass over a video. Changing its cuts and captions, previewing and exporting are free.</p>
             </div>
           )}
@@ -421,7 +435,7 @@ export default function AiVideoEditor() {
             <div className="space-y-4 min-w-0">
               {stage === 'ready' && (
                 <button onClick={analyze} disabled={!canEdit} className="w-full min-h-[48px] rounded-xl bg-amber-500 text-gray-950 font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-2">
-                  <Sparkles className="w-4 h-4" /> {canEdit ? 'Edit with AI (uses 1 edit)' : 'Add the AI Video Editor above to edit'}
+                  <Sparkles className="w-4 h-4" /> {canEdit ? 'Edit with AI (uses 1 edit)' : fromPlan ? 'No AI edits left. Add more above' : 'Add AI edits above to start'}
                 </button>
               )}
               {stage === 'analyzing' && (

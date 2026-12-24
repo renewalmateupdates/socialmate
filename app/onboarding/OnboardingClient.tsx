@@ -1470,7 +1470,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 <div className="border-2 border-amber-400 bg-amber-50 dark:bg-amber-950/20 rounded-2xl p-5 mb-5 text-left">
                   <div className="mb-3">
                     <p className="text-sm font-extrabold text-amber-800 dark:text-amber-300 inline-flex items-center gap-1.5"><Zap size={14} strokeWidth={2} /> Upgrade to Pro — $8/month</p>
-                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">500 AI credits · 5 connected accounts · Smart Queue · Brand Voice AI</p>
+                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">500 AI credits · 10 AI video edits a month · 5 accounts per platform · Posting to X</p>
                   </div>
                   <div className="mb-3">
                     {couponApplied ? (

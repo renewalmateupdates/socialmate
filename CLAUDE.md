@@ -183,6 +183,9 @@ claiming otherwise. Enterprise seats are the single exception.
 - White Label Basic: $20/mo (custom logo/colors/branding)
 - White Label Pro: $40/mo (everything + custom domain)
 - Credit packs: $1.99 (100cr) / $4.99 (300cr) / $9.99 (750cr) / $19.99 (2,000cr)
+- **AI video edits in the plan** (Dec 23, 2026): Pro and Agency include 10 a month
+  (`PLAN_VIDEO_EDITS` in `lib/plan.ts`), for the person who pays, refilled on the 1st
+  UTC and used before the add-on's and the top-ups'. Rows carry `metadata.source` plan.
 - AI Video Editor (Dec 10, 2026): $5/mo add-on on any plan, 40 AI edits a
   month; top-up 20 edits for $1.99, one-time, never expire. `lib/video-edit.ts`
   holds the numbers (Stripe `price_data`, no Price IDs). Stripe is the record:

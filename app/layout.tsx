@@ -159,7 +159,7 @@ function offer(tier: 'free' | 'pro' | 'agency') {
     priceCurrency: 'USD',
     url: `${APP_URL}/pricing`,
     availability: 'https://schema.org/InStock',
-    description: `${p.postsPerMonth.toLocaleString('en-US')} posts and ${p.aiCreditsPerMonth.toLocaleString('en-US')} AI credits a month, ${p.seats} seats${workspaces}${tier === 'free' ? ', no credit card required' : ''}`,
+    description: `${p.postsPerMonth.toLocaleString('en-US')} posts and ${p.aiCreditsPerMonth.toLocaleString('en-US')} AI credits a month, ${p.aiVideoEditsPerMonth ? `${p.aiVideoEditsPerMonth} AI video edits a month, ` : ''}${p.seats} seats${workspaces}${tier === 'free' ? ', no credit card required' : ''}`,
     ...(tier === 'free' ? {} : {
       priceSpecification: {
         '@type': 'UnitPriceSpecification',

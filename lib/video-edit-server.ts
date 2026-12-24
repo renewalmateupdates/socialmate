@@ -1,17 +1,21 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { stripe } from '@/lib/stripe'
 import { isInternalEmail } from '@/lib/internal-accounts'
+import { PLAN_VIDEO_EDITS, resolveWorkspacePlan } from '@/lib/plan'
 import {
   VIDEO_EDIT_EVENT, VIDEO_EDIT_PACK, VIDEO_EDIT_PACK_TYPE, VIDEO_EDIT_PLAN, VIDEO_EDIT_SUB_TYPE,
-  editAllowance, type EditAllowance, type EditSource,
+  editAllowance, planEditMonth, type EditAllowance, type EditSource,
 } from '@/lib/video-edit'
 
 /**
- * Who has paid for the AI Video Editor, asked of Stripe each time (lib/video-edit.ts
- * says why). Stripe Search can lag a new payment by up to a minute, so the
- * screen says so after checkout.
+ * Who has AI edits: from their plan (lib/plan.ts), and from the add-on or a
+ * top-up, asked of Stripe each time (lib/video-edit.ts says why). Stripe Search
+ * can lag a new payment by up to a minute, so the screen says so after checkout.
  */
 export type EditorStatus = EditAllowance & {
+  /** Edits a month the person's own plan includes, and when they refill. */
+  planEdits:   number
+  planRefills: string
   subscribed:  boolean
   periodStart: string | null
   periodEnd:   string | null
@@ -75,17 +79,22 @@ export async function editorCustomer(userId: string): Promise<string | null> {
 
 /** Where the creator stands. Throws when Stripe or the database can't be read. */
 export async function editorStatus(db: SupabaseClient, userId: string, email?: string | null): Promise<EditorStatus> {
+  const month = planEditMonth()
   // Our own accounts test it without paying ourselves (the same as HERMES).
   if (isInternalEmail(email)) {
-    return { allowed: true, source: 'month', monthLeft: VIDEO_EDIT_PLAN.editsPerMonth, packLeft: 0, subscribed: true, periodStart: null, periodEnd: null, packsBought: 0 }
+    return { allowed: true, source: 'month', planLeft: 0, monthLeft: VIDEO_EDIT_PLAN.editsPerMonth, packLeft: 0, planEdits: 0, planRefills: month.end.toISOString(), subscribed: true, periodStart: null, periodEnd: null, packsBought: 0 }
   }
-  const [sub, packs] = await Promise.all([activeSubscription(userId), packsBought(userId)])
-  const [usedMonth, usedPack] = await Promise.all([
+  const [plan, sub, packs] = await Promise.all([resolveWorkspacePlan(db, userId), activeSubscription(userId), packsBought(userId)])
+  const planEdits = PLAN_VIDEO_EDITS[plan]
+  const [planUsed, monthUsed, packUsed] = await Promise.all([
+    planEdits ? countEdits(db, userId, 'plan', month.start) : Promise.resolve(0),
     sub ? countEdits(db, userId, 'month', sub.periodStart) : Promise.resolve(0),
     countEdits(db, userId, 'pack'),
   ])
   return {
-    ...editAllowance(!!sub, usedMonth, packs, usedPack),
+    ...editAllowance({ planEdits, planUsed, subscribed: !!sub, monthUsed, packsBought: packs, packUsed }),
+    planEdits,
+    planRefills: month.end.toISOString(),
     subscribed:  !!sub,
     periodStart: sub ? sub.periodStart.toISOString() : null,
     periodEnd:   sub?.periodEnd ? sub.periodEnd.toISOString() : null,
@@ -122,10 +131,11 @@ export async function reserveVideoEdit(db: SupabaseClient, userId: string, email
   }
 
   if (isInternalEmail(email)) return { source, release }
-  const limit = source === 'month' ? VIDEO_EDIT_PLAN.editsPerMonth : status.packsBought * VIDEO_EDIT_PACK.edits
+  const limit = source === 'plan' ? status.planEdits : source === 'month' ? VIDEO_EDIT_PLAN.editsPerMonth : status.packsBought * VIDEO_EDIT_PACK.edits
+  const since = source === 'plan' ? planEditMonth().start.toISOString() : source === 'month' ? status.periodStart : null
   let first = db.from('usage_events').select('id')
     .eq('user_id', userId).eq('event_type', VIDEO_EDIT_EVENT).eq('metadata->>source', source)
-  if (source === 'month' && status.periodStart) first = first.gte('created_at', status.periodStart)
+  if (since) first = first.gte('created_at', since)
   const { data: rows, error: readError } = await first
     .order('created_at', { ascending: true }).order('id', { ascending: true }).limit(Math.max(1, limit))
   if (readError || !rows) {

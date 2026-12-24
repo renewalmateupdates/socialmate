@@ -6,6 +6,7 @@ import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import ClipMaker from '@/components/clips/ClipMaker'
 import { OG_IMAGES } from '@/lib/og-image'
+import { PLAN_PRICES, PLAN_VIDEO_EDITS } from '@/lib/plan'
 import { VIDEO_EDIT_PACK, VIDEO_EDIT_PACK_PRICE, VIDEO_EDIT_PLAN, VIDEO_EDIT_PRICE } from '@/lib/video-edit'
 
 const URL = 'https://socialmate.studio/tools/clip-maker'
@@ -58,7 +59,7 @@ const FAQ = [
   },
   {
     q: 'What costs money?',
-    a: `One optional step in the app: AI picks. An AI listens to your moments, ranks them, and writes a title, a caption and hashtags for each. It uses one AI edit from the AI Video Editor add-on, ${VIDEO_EDIT_PRICE} a month for ${VIDEO_EDIT_PLAN.editsPerMonth} or ${VIDEO_EDIT_PACK_PRICE} once for ${VIDEO_EDIT_PACK.edits}. Everything else on this page is free.`,
+    a: `One optional step in the app: AI picks. An AI listens to your moments, ranks them, and writes a title, a caption and hashtags for each. It uses one AI edit. Pro, $${PLAN_PRICES.pro.monthly} a month, comes with ${PLAN_VIDEO_EDITS.pro} a month. On any plan you can buy them on their own: ${VIDEO_EDIT_PRICE} a month for ${VIDEO_EDIT_PLAN.editsPerMonth}, or ${VIDEO_EDIT_PACK_PRICE} once for ${VIDEO_EDIT_PACK.edits}. Everything else on this page is free.`,
   },
 ]
 
