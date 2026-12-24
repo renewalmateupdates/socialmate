@@ -1069,14 +1069,17 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 22, 2026).** Everything through PR 1008 is merged. Joshua's
-standing yes (Dec 21): fix any leak you find; the ask-first list still holds.
+**Pick up here (updated Dec 23, 2026).** Everything through PR 1024 is merged, the account
+rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
+free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
+(Dec 21): fix any leak you find; the ask-first list still holds.
 
 *Clipping, shipped Dec 23 (PRs 1016, 1017 and Catch live):* AI picks answered for
 real on production that day (39 s for three clips). Still to prove: one Twitch clip made by
 Catch live. The Gemini key in this PC's `.env.local` is refused by Google, so AI can only
 be tested on production. Read `clip_saved`,
-`clip_to_post` and `live_catch_started` about Jan 2. After Dec 26, re-check Highlightz's
+`clip_to_post`, `live_catch_started` and `words_video_made` about Jan 2. Words to video has
+not been tried on an iPhone. After Dec 26, re-check Highlightz's
 prices and `/vs/highlightz`: its free plan was due to end that day.
 
 *Next to build, in order:*

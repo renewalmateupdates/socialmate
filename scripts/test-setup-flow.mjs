@@ -143,7 +143,20 @@ test('proxy leaves an ordinary connect on /accounts', async () => {
 test('proxy still asks a signed-out visitor to sign in first', async () => {
   const proxy = proxyWith(null)
   const res = await proxy(request('https://socialmate.studio/accounts?success=tiktok_connected', 'sm_setup_return=tiktok'))
-  assert.match(res.headers.get('location'), /\/login\?redirect=%2Faccounts$/)
+  const back = new URL(res.headers.get('location'))
+  assert.equal(back.pathname, '/login')
+  assert.equal(back.searchParams.get('redirect'), '/accounts?success=tiktok_connected')
+})
+
+test('signing in goes back to the same tab, and never carries Next\'s own marker', async () => {
+  const proxy = proxyWith(null)
+  const to = async url => new URL((await proxy(request(url))).headers.get('location')).searchParams.get('redirect')
+  assert.equal(await to('https://socialmate.studio/settings?tab=Plan'), '/settings?tab=Plan')
+  assert.equal(await to('https://socialmate.studio/settings?tab=Plan&_rsc=1abc'), '/settings?tab=Plan')
+  assert.equal(await to('https://socialmate.studio/settings?_rsc=1abc'), '/settings')
+  assert.equal(await to('https://socialmate.studio/settings'), '/settings')
+  // Clips checks the sign-in itself, so it keeps its own tab.
+  assert.match(readFileSync('app/clips/page.tsx', 'utf8'), /TABS\.includes\(tab\) \? `\/clips\?tab=\$\{tab\}` : '\/clips'/)
 })
 
 // ── the pieces are wired together ───────────────────────────────────────────
