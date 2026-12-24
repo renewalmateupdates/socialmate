@@ -211,7 +211,9 @@ claiming otherwise. Enterprise seats are the single exception.
   holds one row per Stripe payment, its id made from the payment, and `affiliate_payouts` one per
   request. `lib/affiliate-balance.ts` is the one place that adds them up; never add a balance column.
   The webhook tells Stripe 200 even when a commission can't be saved, so `partner-commission-check`
-  (Inngest, 09:45 UTC) records what it missed and emails only then.
+  (Inngest, 09:45 UTC) records what it missed and emails only then. Money is sent by hand:
+  a payout is `paid` only once "Mark as sent" on /admin/partners has a transfer ID, which
+  Stripe is asked about (`lib/partner-transfer.ts`). Approved is not paid.
 
 **X/Twitter quota enforcement:**
 - Free: 0 tweets/month (X charges for every post) | Pro: 150/month | Agency: 400/month. A Free account posts to X only with X Booster posts (Dec 4, 2026; `lib/x-posting.ts`)

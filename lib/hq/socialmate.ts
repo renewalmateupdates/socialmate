@@ -47,7 +47,7 @@ export async function loadWaiting(db: SupabaseClient, sinceIso: string): Promise
   const [stax, applications, payouts, whiteLabel, enterprise, feedbackOpen, feedbackOlder] = await Promise.all([
     db.from('curated_listings').select('id', head).eq('status', 'pending'),
     db.from('affiliates').select('id', head).eq('status', 'pending_review'),
-    db.from('affiliate_payouts').select('id', head).eq('status', 'requested'),
+    db.from('affiliate_payouts').select('id', head).in('status', ['requested', 'approved']),
     db.from('user_settings').select('user_id', head).eq('white_label_status', 'pending'),
     db.from('enterprise_inquiries').select('id', head).gte('created_at', sinceIso),
     db.from('feedback').select('id', head).is('replied_at', null).gte('created_at', sinceIso),
@@ -58,7 +58,7 @@ export async function loadWaiting(db: SupabaseClient, sinceIso: string): Promise
   const waiting: WaitingItem[] = [
     { label: 'Studio Stax applications',  count: must('curated_listings', stax).count ?? 0,         href: '/admin/studio-stax' },
     { label: 'Partner applications',      count: must('affiliates', applications).count ?? 0,       href: '/admin/affiliates' },
-    { label: 'Partner payout requests',   count: must('affiliate_payouts', payouts).count ?? 0,     href: '/admin/partners' },
+    { label: 'Partner payouts to answer or send', count: must('affiliate_payouts', payouts).count ?? 0,     href: '/admin/partners' },
     { label: 'White label requests',      count: must('user_settings', whiteLabel).count ?? 0,      href: '/admin/white-label' },
     { label: 'Unanswered feedback',       count: must('feedback', feedbackOpen).count ?? 0,         href: '/admin/feedback',
       note: olderFeedback ? `+${olderFeedback} older` : undefined },

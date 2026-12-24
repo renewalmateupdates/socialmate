@@ -4,10 +4,12 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { Resend } from 'resend'
-import { payoutConfirmationEmail, payoutApprovedEmail } from '@/lib/emails/affiliateEmails'
+import { payoutConfirmationEmail, payoutApprovedEmail, payoutSentEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { MIN_PAYOUT_CENTS, OPEN_PAYOUTS, partnerMoney, rowIdFor } from '@/lib/affiliate-balance'
 import { getSignedInUser } from '@/lib/mfa'
+import { stripe } from '@/lib/stripe'
+import { isStripeTransfer, transferProblem } from '@/lib/partner-transfer'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
@@ -180,7 +182,14 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ success: true, payout_id: payout.id })
 }
 
-// ── PATCH — admin approves/rejects payout ────────────────────────────────
+// ── PATCH — admin answers a request, and records the money it sent ───────
+//
+//   requested ─ approve ─▶ approved ─ sent ─▶ paid
+//       └─ reject ─▶ rejected ◀─ not_sent ─┘
+//
+// Nothing here moves money. Until Dec 24, 2026 nothing ever recorded that it had
+// moved either: "approved" was shown as paid out, and stayed open for good, so a
+// partner's second payout would have been refused as already pending.
 
 export async function PATCH(req: NextRequest) {
   const { data: { user } } = await getAuthedUser()
@@ -191,7 +200,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const { id, action } = await req.json()
+  const { id, action, reference: typed } = await req.json()
   if (!id || !action) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
 
   const db = getAdminSupabase()
@@ -205,17 +214,18 @@ export async function PATCH(req: NextRequest) {
   if (!payout) return NextResponse.json({ error: 'Payout not found' }, { status: 404 })
 
   // The amount came off the balance when it was asked for (lib/affiliate-balance.ts),
-  // so answering a request only changes its status, and only while it is still waiting:
-  // a second press, or a second tab, changes nothing and sends nothing.
-  const answer = async (change: Record<string, string | undefined>): Promise<NextResponse | null> => {
+  // so answering a request only changes its status, and only from the status the
+  // answer is for: a second press, or a second tab, changes nothing and sends nothing.
+  const answer = async (change: Record<string, string | undefined>, from = 'requested'): Promise<NextResponse | null> => {
     const { data: changed, error } = await db
       .from('affiliate_payouts')
       .update(change)
       .eq('id', id)
-      .eq('status', 'requested')
+      .eq('status', from)
       .select('id')
+    if (error?.code === '23505') return NextResponse.json({ error: 'That transfer is already recorded for another payout.' }, { status: 409 })
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    return changed?.length ? null : NextResponse.json({ error: 'This request was already answered.' }, { status: 409 })
+    return changed?.length ? null : NextResponse.json({ error: from === 'requested' ? 'This request was already answered.' : 'Only an approved payout that is still waiting to be sent can be changed.' }, { status: 409 })
   }
 
   if (action === 'approve') {
@@ -247,6 +257,47 @@ export async function PATCH(req: NextRequest) {
   } else if (action === 'reject') {
     const refused = await answer({ status: 'rejected', rejected_at: new Date().toISOString() })
     if (refused) return refused
+
+  } else if (action === 'not_sent') {
+    // Approved, but the money could not go out: it goes back on their balance.
+    const refused = await answer({ status: 'rejected', rejected_at: new Date().toISOString(), rejection_reason: 'Approved, then not sent' }, 'approved')
+    if (refused) return refused
+
+  } else if (action === 'sent') {
+    const reference = String(typed ?? '').trim()
+    if (reference.length < 4 || reference.length > 200) {
+      return NextResponse.json({ error: 'Enter the Stripe transfer ID (it starts with tr_), or how and where you sent it.' }, { status: 400 })
+    }
+    const column = isStripeTransfer(reference) ? 'stripe_transfer_id' : 'notes'
+    const { data: used, error: usedErr } = await db.from('affiliate_payouts').select('id').eq(column, reference).neq('id', id).limit(1)
+    if (usedErr) return NextResponse.json({ error: usedErr.message }, { status: 500 })
+    if (used?.length) return NextResponse.json({ error: 'That transfer is already recorded for another payout.' }, { status: 409 })
+    if (column === 'stripe_transfer_id') {
+      let problem: string | null
+      try {
+        problem = await transferProblem(stripe, reference, payout.amount_cents, [payout.stripe_account_id, (payout.affiliate_profiles as any).stripe_account_id])
+      } catch (err) {
+        console.error('[partners/payout] not marked as sent, Stripe could not be asked:', err)
+        return NextResponse.json({ error: "Couldn't check that transfer with Stripe. Nothing was recorded. Try again in a minute." }, { status: 503 })
+      }
+      if (problem) return NextResponse.json({ error: `${problem} Nothing was recorded.` }, { status: 409 })
+    }
+    const refused = await answer({ status: 'paid', paid_at: new Date().toISOString(), [column]: reference }, 'approved')
+    if (refused) return refused
+
+    const affiliateEmail = (payout.affiliate_profiles as any).email
+    if (affiliateEmail) {
+      await logIfRejected('api/partners/payout:sent', getResend().emails.send({
+        from: 'SocialMate Partners <hello@socialmate.studio>',
+        replyTo: REPLY_TO,
+        to: affiliateEmail,
+        subject: 'Your payout was sent',
+        html: payoutSentEmail({ amountCents: payout.amount_cents, reference }),
+      }))
+    }
+
+  } else {
+    return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
   }
 
   return NextResponse.json({ success: true })

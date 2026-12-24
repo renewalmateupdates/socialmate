@@ -42,7 +42,9 @@ export interface PartnerMoney {
   thisYearCents: number
   heldCents: number
   requestedCents: number
-  /** Approved, on its way or paid. */
+  /** Approved, and the money has not been sent yet. */
+  approvedCents: number
+  /** Sent. */
   paidOutCents: number
   /** Past the hold, less every payout asked for or made. Below zero when more was asked for than earned. */
   balanceCents: number
@@ -68,7 +70,7 @@ export async function partnerMoney(db: SupabaseClient, profileIds?: string[]): P
   const holdStart = Date.now() - PAYOUT_HOLD_DAYS * 86_400_000
   const yearStart = Date.UTC(new Date().getUTCFullYear(), 0, 1)
   return profileId => {
-    const m = { earnedCents: 0, thisYearCents: 0, heldCents: 0, requestedCents: 0, paidOutCents: 0 }
+    const m = { earnedCents: 0, thisYearCents: 0, heldCents: 0, requestedCents: 0, approvedCents: 0, paidOutCents: 0 }
     for (const c of commissions) {
       if (c.affiliate_id !== profileId) continue
       const at = Date.parse(c.converted_at)
@@ -81,9 +83,10 @@ export async function partnerMoney(db: SupabaseClient, profileIds?: string[]): P
       if (p.affiliate_id !== profileId) continue
       const cents = Math.max(0, p.amount_cents)
       if (p.status === 'requested') m.requestedCents += cents
-      else m.paidOutCents += cents
+      else if (p.status === 'paid') m.paidOutCents += cents
+      else m.approvedCents += cents
     }
-    const balanceCents = m.earnedCents - m.heldCents - m.requestedCents - m.paidOutCents
+    const balanceCents = m.earnedCents - m.heldCents - m.requestedCents - m.approvedCents - m.paidOutCents
     return { ...m, balanceCents, availableCents: Math.max(0, balanceCents) }
   }
 }
@@ -116,6 +119,7 @@ export async function partnerFigures(db: SupabaseClient, partners: { id: string 
       yearly_earnings_cents:   m.thisYearCents,
       held_cents:              m.heldCents,
       available_balance_cents: m.availableCents,
+      on_the_way_cents:        m.requestedCents + m.approvedCents,
       paid_out_cents:          m.paidOutCents,
     }
   }

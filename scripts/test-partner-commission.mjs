@@ -74,7 +74,7 @@ test('a first payment is recorded, and the ledger row is the balance', async () 
   assert.equal(more.length, 0)
   assert.deepEqual([row.affiliate_id, row.referred_user_id, row.stripe_session_id], ['prof-1', 'buyer', 'in_1'])
   assert.deepEqual([row.event_type, row.commission_rate, row.commission_cents, row.status], ['subscription', 0.3, 240, 'holding'])
-  assert.deepEqual(await w.money(), { earnedCents: 240, thisYearCents: 240, heldCents: 240, requestedCents: 0, paidOutCents: 0, balanceCents: 0, availableCents: 0 })
+  assert.deepEqual(await w.money(), { earnedCents: 240, thisYearCents: 240, heldCents: 240, requestedCents: 0, approvedCents: 0, paidOutCents: 0, balanceCents: 0, availableCents: 0 })
   assert.deepEqual([w.referral().status, w.referral().total_earned, w.partner().active_referral_count], ['locked', 2.4, 1])
   assert.ok(!w.db.log.some(c => c.op === 'update' && c.row && ('unpaid_earnings' in c.row || 'total_earnings' in c.row)), 'no second copy of the money')
 })
@@ -265,7 +265,7 @@ test('the lists show the ledger, for each partner their own', async () => {
   assert.deepEqual(figures({ id: 'prof-1', user_id: 'partner' }), {
     active_referral_count: 3, commission_rate: 0.3, total_earnings_cents: 240, lifetime_earnings_cents: 240,
     yearly_earnings_cents: new Date(ago(61)).getUTCFullYear() === new Date().getUTCFullYear() ? 240 : 0,
-    held_cents: 0, available_balance_cents: 240, paid_out_cents: 0,
+    held_cents: 0, available_balance_cents: 240, on_the_way_cents: 0, paid_out_cents: 0,
   })
   const none = figures({ id: 'prof-2', user_id: 'someone' })
   assert.deepEqual([none.active_referral_count, none.total_earnings_cents, none.available_balance_cents, none.commission_rate], [0, 0, 0, 0.3])

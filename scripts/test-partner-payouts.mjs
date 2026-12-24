@@ -30,12 +30,12 @@ function world(commissions = [], { status = 'active' } = {}) {
     affiliate_conversions: commissions.map(([commission_cents, days], i) => ({ id: `c-${i}`, affiliate_id: 'prof-1', referred_user_id: `buyer-${i}`, amount_cents: commission_cents * 3, commission_cents, commission_rate: 0.3, status: 'holding', event_type: 'renewal', converted_at: ago(days), created_at: ago(days) })),
     affiliate_payouts: [],
     referral_conversions: commissions.map((_, i) => ({ id: `r-${i}`, affiliate_user_id: 'partner', referred_user_id: `buyer-${i}`, status: 'locked', converted_at: ago(150), created_at: ago(150) })),
-  }, { fail, unique: { affiliate_conversions: ['id'], affiliate_payouts: ['id'] } })
+  }, { fail, unique: { affiliate_conversions: ['id'], affiliate_payouts: ['id', 'stripe_transfer_id'] } })
   // The payout list and the approval read the partner through the payout.
   const from = db.from
   db.from = table => { if (table === 'affiliate_payouts') for (const p of db.tables.affiliate_payouts) p.affiliate_profiles = db.tables.affiliate_profiles.find(x => x.id === p.affiliate_id); return from(table) }
 
-  const mail = []
+  const mail = [], transfers = {}
   let user = null
   const route = file => loadWith(file, {
     'next/server': { NextResponse: { json: (body, init) => ({ status: init?.status ?? 200, body }) } },
@@ -43,16 +43,21 @@ function world(commissions = [], { status = 'active' } = {}) {
     '@supabase/ssr': { createServerClient: () => db },
     '@supabase/supabase-js': { createClient: () => db },
     resend: { Resend: class { emails = { send: async m => { mail.push(m); return {} } } } },
-    '@/lib/stripe': { stripe: {} },
+    '@/lib/stripe': { stripe: { transfers: { retrieve: async id => {
+      if (fail.stripe) throw new Error('Stripe is down')
+      if (!transfers[id]) throw Object.assign(new Error('No such transfer'), { code: 'resource_missing' })
+      return { id, currency: 'usd', destination: 'acct_1', reversed: false, amount_reversed: 0, ...transfers[id] }
+    } } } },
     '@/lib/mfa': { getSignedInUser: async () => ({ data: { user } }) },
     '@/lib/mail': { REPLY_TO: 'r@example.com', logIfRejected: async (_l, p) => p },
   }, quiet)
   const payout = route('app/api/partners/payout/route.ts')
   const call = (who, handler, path, body) => { user = who; return handler({ url: `http://site${path}`, nextUrl: new URL(`http://site${path}`), json: async () => body }) }
   return {
-    db, fail, mail, profile,
+    db, fail, mail, profile, transfers,
     ask: () => call(PARTNER, payout.POST, '/'),
-    answer: (action, id = db.tables.affiliate_payouts.at(-1).id, who = ADMIN) => call(who, payout.PATCH, '/', { id, action }),
+    answer: (action, id = db.tables.affiliate_payouts.at(-1).id, who = ADMIN, reference = undefined) => call(who, payout.PATCH, '/', { id, action, reference }),
+    sent: (reference, id = db.tables.affiliate_payouts.at(-1).id, who = ADMIN) => call(who, payout.PATCH, '/', { id, action: 'sent', reference }),
     get: (who, file, path = '/') => call(who, route(file).GET, path),
     payouts: () => db.tables.affiliate_payouts.map(p => [p.status, p.amount_cents]),
     money: async () => (await partnerMoney(db, ['prof-1']))('prof-1'),
@@ -117,7 +122,87 @@ test('approving pays it once, however many times it is pressed', async () => {
   assert.deepEqual(w.payouts(), [['approved', 4000]])
   assert.deepEqual(w.mailTo(PARTNER.email), ['Payout request received', 'Your payout has been approved!'])
   const m = await w.money()
-  assert.deepEqual([m.paidOutCents, m.availableCents, m.earnedCents], [4000, 0, 4000])
+  assert.deepEqual([m.approvedCents, m.paidOutCents, m.availableCents, m.earnedCents], [4000, 0, 0, 4000], 'approved is not paid')
+})
+
+// ── Recording that the money was sent ───────────────────────────────────────
+
+test('it is paid once the transfer is recorded, and the partner can be paid again later', async () => {
+  const w = world([[4000, 90]])
+  w.transfers.tr_1 = { amount: 4000 }
+  await w.ask()
+  assert.equal((await w.sent('tr_1')).status, 409, 'not before it is approved')
+  await w.answer('approve')
+  const presses = await Promise.all([w.sent('tr_1'), w.sent('tr_1'), w.sent('tr_1')])
+  assert.deepEqual(presses.map(r => r.status).sort(), [200, 409, 409])
+  const [row] = w.db.tables.affiliate_payouts
+  assert.deepEqual([row.status, row.stripe_transfer_id, Boolean(row.paid_at)], ['paid', 'tr_1', true])
+  assert.deepEqual(w.mailTo(PARTNER.email), ['Payout request received', 'Your payout has been approved!', 'Your payout was sent'])
+  assert.match(w.mail.at(-1).html, /tr_1/)
+  assert.deepEqual([(await w.money()).paidOutCents, (await w.money()).approvedCents], [4000, 0])
+  for (const action of ['approve', 'reject', 'not_sent']) assert.equal((await w.answer(action)).status, 409, `${action} after it was paid`)
+
+  // Until Dec 24 a payout stayed open for good, so this second one was refused.
+  w.db.tables.affiliate_conversions.push({ id: 'c-new', affiliate_id: 'prof-1', commission_cents: 3000, status: 'holding', converted_at: ago(70) })
+  assert.equal((await w.ask()).status, 200)
+  assert.deepEqual(w.payouts(), [['paid', 4000], ['requested', 3000]])
+})
+
+test('a Stripe transfer has to be the one that paid this payout', async () => {
+  const wrong = { tr_less: { amount: 3999 }, tr_more: { amount: 4001 }, tr_eur: { amount: 4000, currency: 'eur' }, tr_other: { amount: 4000, destination: 'acct_2' }, tr_object: { amount: 4000, destination: { id: 'acct_2' } }, tr_back: { amount: 4000, reversed: true }, tr_part: { amount: 4000, amount_reversed: 1 } }
+  const w = world([[4000, 90]])
+  Object.assign(w.transfers, wrong, { tr_ok: { amount: 4000, destination: { id: 'acct_1' } } })
+  await w.ask()
+  await w.answer('approve')
+  for (const id of [...Object.keys(wrong), 'tr_nothing']) {
+    const r = await w.sent(id)
+    assert.equal(r.status, 409, id)
+    assert.match(r.body.error, /Nothing was recorded/, id)
+  }
+  for (const typed of ['', '  ', 'x', undefined, 'y'.repeat(201)]) assert.equal((await w.sent(typed)).status, 400, String(typed))
+  w.fail.stripe = true
+  assert.equal((await w.sent('tr_ok')).status, 503, 'not knowing is never a yes')
+  w.fail.stripe = false
+  assert.deepEqual([w.payouts(), w.mail.filter(m => /was sent/.test(m.subject)).length], [[['approved', 4000]], 0])
+  w.db.tables.affiliate_payouts[0].stripe_account_id = 'acct_before'
+  assert.equal((await w.sent('tr_other')).status, 409)
+  w.profile.stripe_account_id = null
+  w.db.tables.affiliate_payouts[0].stripe_account_id = null
+  assert.equal((await w.sent('tr_ok')).status, 409, 'nor to a partner with no Stripe account on the payout')
+  assert.equal((await w.sent('PayPal 5XK12345')).status, 200, 'sent another way is written down as said')
+  assert.equal(w.db.tables.affiliate_payouts[0].notes, 'PayPal 5XK12345')
+})
+
+test('one transfer pays one payout, even for two pressed at the same moment', async () => {
+  for (const [reference, together] of [['tr_1', false], ['tr_1', true], ['PayPal 5XK12345', false]]) {
+    const w = world([])
+    w.transfers.tr_1 = { amount: 4000 }
+    for (const id of ['p-1', 'p-2']) w.db.tables.affiliate_payouts.push({ id, affiliate_id: id === 'p-1' ? 'prof-1' : 'prof-2', amount_cents: 4000, status: 'approved', stripe_account_id: 'acct_1' })
+    const both = together ? await Promise.all([w.sent(reference, 'p-1'), w.sent(reference, 'p-2')]) : [await w.sent(reference, 'p-1'), await w.sent(reference, 'p-2')]
+    assert.deepEqual(both.map(r => r.status).sort(), [200, 409], `${reference} ${together}`)
+    assert.deepEqual(w.payouts().map(([s]) => s).sort(), ['approved', 'paid'])
+  }
+})
+
+test('money that could not be sent goes back on the balance', async () => {
+  const w = world([[4000, 90]])
+  await w.ask()
+  assert.equal((await w.answer('not_sent')).status, 409, 'only once it was approved')
+  await w.answer('approve')
+  assert.equal((await w.answer('not_sent')).status, 200)
+  assert.equal((await w.money()).availableCents, 4000)
+  assert.equal((await w.sent('PayPal 5XK12345')).status, 409, 'and it can no longer be marked as sent')
+  assert.equal((await w.ask()).status, 200)
+})
+
+test('only the admin records a transfer, and an unknown answer is refused', async () => {
+  const w = world([[4000, 90]])
+  await w.ask()
+  await w.answer('approve')
+  assert.equal((await w.sent('PayPal 5XK12345', undefined, PARTNER)).status, 403)
+  assert.equal((await w.sent('PayPal 5XK12345', undefined, null)).status, 401)
+  assert.equal((await w.answer('pay')).status, 400)
+  assert.deepEqual(w.payouts(), [['approved', 4000]])
 })
 
 test('turning one down gives the money back, and they can ask again', async () => {
@@ -173,6 +258,7 @@ test('through 3,000 random steps, nobody is ever paid more than they earned', as
   const roll = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n) }
   for (let run = 0; run < 10; run++) {
     const w = world([])
+    let sent = 0
     w.db.tables.referral_conversions = Array.from({ length: 6 }, (_, i) => ({ id: `r-${i}`, affiliate_user_id: 'partner', referred_user_id: `b-${i}`, status: 'pending', converted_at: ago(100) }))
     let invoices = 0, expected = 0
     for (let step = 0; step < 300; step++) {
@@ -188,17 +274,24 @@ test('through 3,000 random steps, nobody is ever paid more than they earned', as
       if (move === 4) await Promise.all([w.ask(), w.ask()])
       if (move === 5 && w.payouts().length) await Promise.all([w.answer('approve'), w.answer(roll(2) ? 'approve' : 'reject')])
       if (move === 6 && w.payouts().length) await w.answer('reject')
-      if (move === 7) for (const p of w.db.tables.affiliate_payouts) if (p.status === 'approved') p.status = 'paid'
+      if (move === 7 && w.payouts().length) {
+        const p = w.db.tables.affiliate_payouts.at(-1), was = p.status, tr = `tr_${run}x${step}`
+        w.transfers[tr] = { amount: p.amount_cents }
+        const [paid, back] = (await Promise.all([w.sent(tr), roll(3) ? w.sent(tr) : w.answer('not_sent')])).map(r => r.status)
+        assert.deepEqual([paid, back].filter(s => s === 200).length, was === 'approved' ? 1 : 0, `run ${run} step ${step}: ${was}`)
+        if (p.status === 'paid' && was === 'approved') sent += p.amount_cents
+      }
 
       const past = w.db.tables.affiliate_conversions.filter(c => Date.parse(c.converted_at) < Date.now() - 60 * 86_400_000).reduce((s, c) => s + c.commission_cents, 0)
       const spent = w.db.tables.affiliate_payouts.filter(p => p.status !== 'rejected').reduce((s, p) => s + p.amount_cents, 0)
       const m = await w.money()
       assert.ok(spent <= past, `run ${run} step ${step}: ${spent} asked for, ${past} earned past the hold`)
-      assert.deepEqual([m.earnedCents, m.balanceCents, m.availableCents], [expected, past - spent, past - spent], `run ${run} step ${step}`)
+      assert.deepEqual([m.earnedCents, m.balanceCents, m.availableCents, m.paidOutCents], [expected, past - spent, past - spent, sent], `run ${run} step ${step}`)
       assert.ok(w.payouts().filter(([s]) => s === 'requested' || s === 'approved').length <= 1, `run ${run} step ${step}: one open request`)
     }
-    const approved = w.payouts().filter(([s]) => s !== 'rejected' && s !== 'requested').length
+    const approved = w.db.tables.affiliate_payouts.filter(p => p.approved_at).length
     assert.equal(w.mailTo(PARTNER.email).filter(s => /approved/.test(s)).length, approved, 'one approval email for each')
+    assert.equal(w.mailTo(PARTNER.email).filter(s => /was sent/.test(s)).length, w.payouts().filter(([s]) => s === 'paid').length, 'one email for each transfer')
     paidOut += approved
   }
   assert.ok(paidOut > 20, `only ${paidOut} payouts in all, too few to prove anything`)
@@ -212,8 +305,12 @@ test("a partner's dashboard, the admin list and the leaderboard say the same as 
   const w = world([[3000, 61], [5000, 5]])
   await w.ask()
   await w.answer('approve')
+  const before = (await w.get(PARTNER, STATS)).body.profile
+  assert.deepEqual([before.on_the_way_cents, before.paid_out_cents], [3000, 0], 'approved is on its way, not paid')
+  w.transfers.tr_1 = { amount: 3000 }
+  await w.sent('tr_1')
   const mine = (await w.get(PARTNER, STATS)).body.profile
-  const want = { total_earnings_cents: 8000, lifetime_earnings_cents: 8000, held_cents: 5000, available_balance_cents: 0, paid_out_cents: 3000, active_referral_count: 2, commission_rate: 0.3 }
+  const want = { on_the_way_cents: 0, total_earnings_cents: 8000, lifetime_earnings_cents: 8000, held_cents: 5000, available_balance_cents: 0, paid_out_cents: 3000, active_referral_count: 2, commission_rate: 0.3 }
   for (const [k, v] of Object.entries(want)) assert.equal(mine[k], v, k)
 
   const list = (await w.get(ADMIN, STATS, '/?admin=true')).body.affiliates

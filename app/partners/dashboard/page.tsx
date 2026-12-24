@@ -105,6 +105,7 @@ interface AffiliateProfile {
   active_referral_count: number
   total_earnings_cents: number
   available_balance_cents: number
+  on_the_way_cents: number
   paid_out_cents: number
   held_cents: number
   lifetime_earnings_cents: number
@@ -630,7 +631,7 @@ export default function PartnersDashboardPage() {
           {[
             { label: 'Pending',          value: cents(profile.held_cents),                      sub: '60-day hold',             icon: Clock,        accent: gold },
             { label: 'Available',        value: cents(profile.available_balance_cents),   sub: 'Ready to cash out',       icon: CheckCircle2, accent: green },
-            { label: 'Paid Out',         value: cents(profile.paid_out_cents),            sub: 'Total disbursed',         icon: CreditCard,   accent: '#60a5fa' },
+            { label: 'Paid Out',         value: cents(profile.paid_out_cents),            sub: profile.on_the_way_cents ? `${cents(profile.on_the_way_cents)} more on the way` : 'Money sent to you', icon: CreditCard,   accent: '#60a5fa' },
             { label: `${new Date().getFullYear()} Earnings`, value: cents(profile.yearly_earnings_cents), sub: 'W-9 required at $600', icon: CalendarDays, accent: '#e879f9' },
             { label: 'Active Referrals', value: String(profile.active_referral_count),   sub: `${commission_label}/renewal`, icon: Users, accent: purple },
           ].map(stat => (

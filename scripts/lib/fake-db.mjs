@@ -17,7 +17,12 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {}, unique 
       if (fail[`${op} ${table}`]) return { data: null, count: null, error: { message: `${op} ${table} failed` } }
       const rows = (tables[table] ??= [])
       if (op === 'delete') { const gone = rows.filter(hit); tables[table] = rows.filter(r => !hit(r)); return { data: wantsRows ? gone : null, error: null } }
-      if (op === 'update') { const hits = rows.filter(hit); hits.forEach(r => Object.assign(r, row)); return { data: wantsRows ? hits.map(r => ({ ...r })) : null, error: null } }
+      if (op === 'update') {
+        const hits = rows.filter(hit)
+        const taken = (unique[table] ?? []).find(k => row[k] != null && hits.length && rows.some(r => r[k] === row[k] && (hits.length > 1 || r !== hits[0])))
+        if (taken) return { data: null, count: null, error: { code: '23505', message: `duplicate key value violates unique constraint (${table}.${taken})` } }
+        hits.forEach(r => Object.assign(r, row)); return { data: wantsRows ? hits.map(r => ({ ...r })) : null, error: null }
+      }
       if (op === 'insert') {
         const made = [row].flat().map((r, i) => ({ id: `${table}-${rows.length + i + 1}`, created_at: new Date().toISOString(), ...r }))
         const twice = (unique[table] ?? []).find(k => made.some((m, i) => m[k] != null && [...rows, ...made.slice(0, i)].some(r => r[k] === m[k])))
