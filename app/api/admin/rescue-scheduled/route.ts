@@ -43,8 +43,8 @@ export async function POST(req: NextRequest) {
     try {
       const res = await fetch(`${APP_URL}/api/posts/publish`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ postId: post.id, fromInngest: true, backup: true }),
+        headers: { 'Content-Type': 'application/json', 'x-internal-key': process.env.CRON_SECRET || '' },
+        body: JSON.stringify({ postId: post.id }),
       })
       const data = await res.json().catch(() => ({}))
       if (data.status === 'partial' || data.status === 'retrying') {

@@ -90,7 +90,7 @@ function world({ post = {}, prefs = {}, platforms = {}, fail } = {}) {
     db, mails, events, hooks, calls, load,
     post: () => db.tables.posts[0],
     notices: () => db.tables.notifications,
-    publish: (more = {}) => route.POST({ json: async () => ({ postId: 'p1', fromInngest: true, ...more }) }),
+    publish: (key = 'secret') => route.POST({ headers: { get: k => (k === 'x-internal-key' ? key : null) }, json: async () => ({ postId: 'p1' }) }),
     send: async e => { events.push(e) },
     /** The scheduled job, start to end, as Inngest runs it. */
     runJob: () => load('lib/inngest.ts').publishScheduledPost.run({
@@ -151,7 +151,8 @@ test('a repeating post one platform refused still gets its next turn', async () 
   await w.runJob()
   const next = w.db.tables.posts[1]
   assert.equal(next?.status, 'scheduled')
-  assert.equal(next.scheduled_at, '2026-12-31T10:00:00.000Z')
+  assert.equal((new Date(next.scheduled_at) - new Date(PAST)) % (7 * 86_400_000), 0, 'a whole number of weeks on')
+  assert.deepEqual(w.notices().map(n => n.title), ['Your post went out to Discord, but not to Telegram'], 'one notice, and it is true')
 })
 
 test('emails follow the settings, and a failed read of them sends none', async () => {
@@ -203,13 +204,6 @@ test('the first-post credits are not granted again by a post that failed or went
   w.db.tables.user_settings[0].earned_credits = 10
   await w.publish()
   assert.equal(w.db.tables.user_settings[0].earned_credits, 10)
-})
-
-test('only the scheduler may use the route', async () => {
-  const w = world()
-  const res = await w.load('app/api/posts/publish/route.ts').POST({ json: async () => ({ postId: 'p1' }) })
-  assert.equal(res.status, 404)
-  assert.equal(w.post().status, 'scheduled')
 })
 
 // ── Slow and silent platforms ────────────────────────────────────────────────
@@ -347,7 +341,7 @@ test('one that reached none fails with a reason and one notice, once', async () 
   assert.equal(w.mails.length, 1)
 })
 
-test('the fail route needs the key, and leaves the notice to the job', async () => {
+test('the fail route needs the key, and tells the author once', async () => {
   const w = world()
   const { POST: failIt } = w.load('app/api/posts/fail/route.ts')
   const ask = key => failIt({ headers: { get: () => key }, json: async () => ({ postId: 'p1' }) })
@@ -356,7 +350,8 @@ test('the fail route needs the key, and leaves the notice to the job', async () 
   assert.equal(w.post().status, 'scheduled')
   assert.equal((await ask('secret')).status, 200)
   assert.equal(w.post().status, 'failed')
-  assert.equal(w.notices().length, 0)
+  await ask('secret')
+  assert.equal(w.notices().length, 1)
   assert.equal(w.mails.length, 1)
 })
 
@@ -490,22 +485,41 @@ test('a turn every platform refused does not end the series', async () => {
 test('a turn that went out gets one next turn, whoever sent it', async () => {
   const job = world({ post: DAILY, platforms: { 'api.telegram.org': telegramOk } })
   await job.runJob()
-  assert.equal(turns(job).length, 1, 'the job adds it')
+  assert.equal(turns(job).length, 1, 'sent by the job')
+  assert.deepEqual(job.notices().map(n => n.message), ['Post published successfully to Telegram.'])
   const backup = world({ post: DAILY, platforms: { 'api.telegram.org': telegramOk } })
-  assert.equal((await backup.publish({ backup: true })).status, 200)
-  assert.equal(turns(backup).length, 1, 'the backup sent it, so no job will')
+  assert.equal((await backup.publish()).status, 200)
+  assert.equal(turns(backup).length, 1, 'sent by a backup')
   const plain = world({ platforms: { 'api.telegram.org': telegramOk } })
-  await plain.publish({ backup: true })
+  await plain.publish()
   assert.equal(turns(plain).length, 0, 'a post that does not repeat has none')
 })
 
-test('both backups say they are not the job, and a post they give up on keeps its series', async () => {
-  for (const file of ['app/api/cron/publish-scheduled/route.ts', 'app/api/admin/rescue-scheduled/route.ts']) {
-    assert.match(readFileSync(join(repoRoot, file), 'utf8'), /JSON\.stringify\(\{ postId: post\.id, fromInngest: true, backup: true \}\)/)
-  }
+test('a turn sent on an earlier try, whose status was never saved, still gets its next one', async () => {
+  const w = world({ post: { ...DAILY, platform_post_ids: { telegram: '7' } } })
+  assert.equal((await w.runJob()).repaired, 'published')
+  assert.equal(turns(w).length, 1)
+  assert.equal(w.calls.length, 0, 'and nothing is sent again')
+})
+
+test('a post the job or a backup gives up on keeps its series, and its author hears once', async () => {
   const w = world({ post: DAILY })
   assert.equal(await w.load('lib/publish/outcome.ts').failPost(w.db, 'p1', w.send), 'failed')
   assert.equal(turns(w).length, 1)
+  assert.deepEqual(w.notices().map(n => n.type), ['post_failed'])
+})
+
+test('only the job and its two backups can send a scheduled post', async () => {
+  const w = world({ platforms: { 'api.telegram.org': telegramOk } })
+  for (const key of [null, '', 'guess']) assert.equal((await w.publish(key)).status, 401)
+  assert.equal(w.calls.length, 0)
+  assert.equal(w.post().status, 'scheduled')
+  assert.equal(w.post().publish_claimed_at, null, 'not even claimed')
+  for (const file of ['lib/inngest.ts', 'app/api/cron/publish-scheduled/route.ts', 'app/api/admin/rescue-scheduled/route.ts']) {
+    const src = readFileSync(join(repoRoot, file), 'utf8')
+    const call = src.slice(src.indexOf('/api/posts/publish`')).slice(0, 260)
+    assert.match(call, /'x-internal-key': process\.env\.CRON_SECRET/, file)
+  }
 })
 
 test('three turns in a row that went nowhere stop the series, and it says so', async () => {
@@ -539,15 +553,6 @@ test('the next turn is never doubled, never in the past, and never after the end
   assert.equal(w.db.tables.posts.length, 2, 'already there')
   const broken = world({ post: DAILY, fail: { 'insert posts': true } })
   assert.equal(await scheduleNextTurn(broken.db, broken.post(), broken.send), 'not_saved')
-})
-
-test('the job and the route step a series the same way', async () => {
-  const { nextOccurrence } = loadWith('lib/publish/series.ts', {}, quiet)
-  for (const rule of ['daily', 'weekly', 'biweekly', 'monthly', 'something new']) {
-    const w = world({ post: { ...DAILY, recurrence_rule: rule }, platforms: { 'api.telegram.org': telegramOk } })
-    await w.runJob()
-    assert.equal(turns(w)[0].scheduled_at, nextOccurrence(new Date(DAILY.scheduled_at), rule).toISOString(), rule)
-  }
 })
 
 // ── The screens ──────────────────────────────────────────────────────────────

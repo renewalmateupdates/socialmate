@@ -29,14 +29,15 @@ import { accountScopeFor } from '@/lib/team-workspaces'
 const settled = (body: Record<string, unknown>) => NextResponse.json(body, { status: 409 })
 
 /**
- * Sends one scheduled post that is due. "Post now" is /api/posts/create.
- * `backup` marks a call that isn't the scheduled job's: the job adds a repeating
- * post's next turn itself, and nothing else would (lib/publish/series.ts).
+ * Sends one scheduled post that is due, and schedules the next turn of one that
+ * repeats. Called by the scheduled job and its two backups, which prove it with
+ * the internal key. "Post now" is /api/posts/create.
  */
 export async function POST(request: NextRequest) {
-  const { postId, fromInngest, backup } = await request.json()
+  const key = request.headers.get('x-internal-key')
+  if (!key || key !== process.env.CRON_SECRET) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { postId } = await request.json()
   if (!postId) return NextResponse.json({ error: 'postId is required' }, { status: 400 })
-  if (!fromInngest) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   // Atomic claim. Two independent schedulers can call this with the same
   // postId around the same moment (Inngest's own publishScheduledPost, and
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest) {
         detail: repair.error,
       }, { status: 500 })
     }
-    if (backup) await nextTurn()
+    await nextTurn()
     return NextResponse.json({ status: repair.status, repaired: true })
   }
 
@@ -239,7 +240,7 @@ export async function POST(request: NextRequest) {
   }).catch(() => {}))
 
   if (allFailed) {
-    await tellFailed(getSupabaseAdmin(), post, outcome.errors, { next: await nextTurn() })
+    await tellFailed(getSupabaseAdmin(), post, outcome.errors, await nextTurn())
     return settled({ error: reasonLines(outcome.errors).join(' ') || 'Not sent', status: 'failed', results })
   }
 
@@ -275,9 +276,8 @@ export async function POST(request: NextRequest) {
     })
   }
 
-  if (backup) await nextTurn()
+  await nextTurn()
 
   const answer = { success: true, results, status: outcome.status }
-  // A repeating post still needs the job, which schedules its next turn.
-  return partial && !post.is_recurring ? settled(answer) : NextResponse.json(answer)
+  return partial ? settled(answer) : NextResponse.json(answer)
 }
