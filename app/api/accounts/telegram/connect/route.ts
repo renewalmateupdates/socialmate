@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
   const account_name = username || first_name || 'Telegram Bot'
   const platform_user_id = String(id)
 
-  // One owner per Telegram bot, and a 45-day pause before a different SocialMate
+  // One owner per Telegram bot, and a wait before a different SocialMate
   // user can pick it up. Reconnecting your own is always allowed.
   const verdict = await checkReconnect('telegram', platform_user_id, user.id)
   if (!verdict.allowed) {

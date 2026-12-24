@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { checkReconnect, markConnected, refusalQuery } from '@/lib/platform-jail'
 import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -78,13 +79,20 @@ export async function GET(request: NextRequest) {
   // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
   const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
 
+  // One SocialMate account per LinkedIn account (lib/platform-jail.ts).
+  const verdict = await checkReconnect('linkedin', platform_user_id, user.id)
+  if (!verdict.allowed) {
+    cookieStore.delete('linkedin_oauth_state')
+    return NextResponse.redirect(`${appUrl}/accounts?${refusalQuery('linkedin', verdict)}`)
+  }
+
   const { data: existing } = await supabase
     .from('connected_accounts')
     .select('id')
     .eq('user_id', user.id)
     .eq('platform', 'linkedin')
     .eq('platform_user_id', platform_user_id)
-    .single()
+    .maybeSingle()
 
   // Plan cap on connected accounts per platform. Reconnecting an account this
   // workspace already holds is a token refresh, not a new slot, so it passes.
@@ -123,6 +131,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(`${appUrl}/accounts?error=linkedin_db_error`)
     }
   }
+
+  await markConnected('linkedin', platform_user_id, user.id)
 
   cookieStore.delete('linkedin_oauth_state')
   return NextResponse.redirect(`${appUrl}/accounts?success=linkedin_connected`)

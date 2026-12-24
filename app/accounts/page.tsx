@@ -18,6 +18,7 @@ import { isLegacyDiscordAccount } from '@/lib/discord-accounts'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 import { Building2, CheckCircle2, Plug, Rocket, Smartphone, Unlock, Zap } from 'lucide-react'
 import { YOUTUBE_DISCONNECT_NOTE } from '@/lib/youtube'
+import { COOLING_DAYS } from '@/lib/cooling-days'
 import { connectErrorMessage } from '@/lib/connect-errors'
 import { noteConnectLeft, takeConnectLeft } from '@/lib/connect-left'
 import { readTelegramDraft } from '@/lib/telegram-setup'
@@ -180,11 +181,6 @@ function PlatformCard({
             </li>
           ))}
         </ul>
-      )}
-      {platform === 'twitter' && !atLimit && (
-        <p className="text-xs text-gray-400 leading-relaxed pl-1">
-          Each X account can belong to one SocialMate account. After you disconnect it, only you can reconnect it for 45 days. This protects against abuse.
-        </p>
       )}
       {platform === 'tiktok' && !atLimit && (
         <p className="text-xs text-gray-400 leading-relaxed pl-1">
@@ -533,47 +529,30 @@ function AccountsInner() {
   const handleDisconnect = async (id: string, platform: string) => {
     setDisconnecting(id)
 
-    if (platform === 'twitter') {
-      // Use the API route so the jail registry is updated
-      const res = await fetch('/api/accounts/twitter/disconnect', {
+    // One route for every platform (lib/disconnect-account.ts). It also starts
+    // the wait before a different SocialMate account can connect this one.
+    const label = PLATFORM_META[platform]?.label || platform
+    let failed = ''
+    try {
+      const res = await fetch('/api/accounts/disconnect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ accountId: id }),
       })
-      if (!res.ok) {
-        showToast('Failed to disconnect X account — please try again', 'error')
-        setDisconnecting(null)
-        return
-      }
-    } else if (platform === 'youtube') {
-      // The route also removes SocialMate's access in the person's Google
-      // Account, as YouTube's policies expect of a disconnect. This used to
-      // delete the row from here, and the route went unused (Nov 28, 2026).
-      const res = await fetch('/api/accounts/youtube/disconnect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accountId: id }),
-      })
-      if (!res.ok) {
-        showToast('Could not disconnect YouTube. Please try again.', 'error')
-        setDisconnecting(null)
-        return
-      }
-    } else {
-      // The error was discarded, so a failed delete still said "disconnected".
-      const { error } = await supabase.from('connected_accounts').delete().eq('id', id)
-      if (error) {
-        console.warn('[accounts] disconnect failed:', error.message)
-        showToast(`Could not disconnect ${PLATFORM_META[platform]?.label || platform}. Please try again.`, 'error')
-        setDisconnecting(null)
-        return
-      }
+      if (!res.ok) failed = (await res.json().catch(() => null))?.error || `Could not disconnect ${label}. Please try again.`
+    } catch {
+      failed = `Could not disconnect ${label}. Check your connection and try again.`
+    }
+    if (failed) {
+      showToast(failed, 'error')
+      setDisconnecting(null)
+      return
     }
 
     setAccounts(prev => prev.filter(a => a.id !== id))
     setConfirmDisconnect(null)
     setDisconnecting(null)
-    showToast(`${PLATFORM_META[platform]?.label || platform} disconnected`, 'success')
+    showToast(`${label} disconnected`, 'success')
   }
 
   const handleConnect = (platform: string) => {
@@ -1078,9 +1057,9 @@ function AccountsInner() {
                       {isConfirming && (
                         <div className="mt-3 pt-3 border-t border-white/60 flex flex-col sm:flex-row items-start sm:items-center gap-2">
                           <p className="text-xs text-red-600 font-semibold flex-1">
-                            {/* Owners can always reconnect (lib/platform-jail.ts), so neither
-                                "locked for 45 days" nor "cannot be undone" was true. */}
-                            {`Disconnect @${account.account_name} from ${meta.label}? You can reconnect it any time.`}
+                            {/* Owners can always reconnect (lib/platform-jail.ts); the wait is for everyone else. */}
+                            {`Disconnect ${account.account_name || 'this account'} from ${meta.label}?`}
+                            <span className="block mt-1 font-normal text-gray-600 dark:text-gray-300">{`You can reconnect it here any time. A different SocialMate account can't use it for ${COOLING_DAYS} days.`}</span>
                             {account.platform === 'youtube' && (
                               <span className="block mt-1 font-normal text-gray-600 dark:text-gray-300">{YOUTUBE_DISCONNECT_NOTE}</span>
                             )}

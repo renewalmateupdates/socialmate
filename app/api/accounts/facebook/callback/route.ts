@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { checkReconnect, markConnected, refusalQuery } from '@/lib/platform-jail'
 import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
 import { FB_GRAPH, FACEBOOK_SCOPES, appUrl } from '@/lib/meta'
@@ -140,8 +141,16 @@ export async function GET(request: NextRequest) {
 
   let saved = 0
   let refusedByPlan: { limit: number; plan: string } | null = null
+  let refusedByOwner: string | null = null
 
   for (const page of postable) {
+    // One SocialMate account per Facebook Page (lib/platform-jail.ts).
+    const verdict = await checkReconnect('facebook', page.id, user.id)
+    if (!verdict.allowed) {
+      refusedByOwner = refusalQuery('facebook', verdict)
+      continue
+    }
+
     const { data: existing, error: existingErr } = await db
       .from('connected_accounts')
       .select('id')
@@ -165,7 +174,7 @@ export async function GET(request: NextRequest) {
         .update({ ...row, is_active: true, updated_at: new Date().toISOString() })
         .eq('id', existing.id)
       if (updateErr) console.error('[Facebook OAuth] update failed:', updateErr)
-      else saved++
+      else { saved++; await markConnected('facebook', page.id, user.id) }
       continue
     }
 
@@ -187,11 +196,12 @@ export async function GET(request: NextRequest) {
         ...row,
       })
     if (insertErr) console.error('[Facebook OAuth] insert failed:', insertErr)
-    else saved++
+    else { saved++; await markConnected('facebook', page.id, user.id) }
   }
 
   cookieStore.delete('facebook_oauth_state')
 
+  if (saved === 0 && refusedByOwner) return NextResponse.redirect(`${base}/accounts?${refusedByOwner}`)
   if (saved === 0 && refusedByPlan) {
     return NextResponse.redirect(
       `${base}/accounts?error=facebook_plan_limit&limit=${refusedByPlan.limit}&plan=${refusedByPlan.plan}`,

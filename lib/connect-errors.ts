@@ -76,7 +76,7 @@ export function connectErrorMessage(error: string, extras: ConnectErrorExtras = 
     case 'db_error':
       return 'Something went wrong saving your account. Please try again.'
     case 'already_connected':
-      return `This ${label} account is already connected to another SocialMate account`
+      return `This ${label} account is already connected to another SocialMate account. Each one can only be on one at a time.`
     case 'in_cooldown': {
       const date = extras.until
         ? new Date(extras.until).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })

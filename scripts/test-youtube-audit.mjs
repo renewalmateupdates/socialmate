@@ -8,7 +8,7 @@
  *   - the channel details stored at connect were never refreshed, and the
  *     policies allow 30 days before they must be refreshed or deleted;
  *   - Disconnect deleted the row from the browser, ignoring errors, and never
- *     revoked SocialMate's access at Google; /api/accounts/youtube/disconnect
+ *     revoked SocialMate's access at Google; lib/disconnect-account.ts
  *     was never called.
  * Also found on the way: Retry and the admin rescue passed no media, so a
  * retried post went out without its picture or video.
@@ -309,14 +309,13 @@ test('revoking at Google treats an already-dead token as done', async () => {
 
 test('Disconnect goes through the route, which revokes, and says YouTube is untouched', () => {
   const page = read('app/accounts/page.tsx')
-  assert.match(page, /platform === 'youtube'\) \{[\s\S]{0,400}fetch\('\/api\/accounts\/youtube\/disconnect'/)
+  assert.match(page, /fetch\('\/api\/accounts\/disconnect'/)
   assert.match(page, /\{YOUTUBE_DISCONNECT_NOTE\}/)
-  assert.match(page, /const \{ error \} = await supabase\.from\('connected_accounts'\)\.delete\(\)/, 'other platforms check the delete')
+  assert.doesNotMatch(page, /from\('connected_accounts'\)\.delete\(\)/, 'the page never deletes a connection itself')
   assert.match(yt.YOUTUBE_DISCONNECT_NOTE, /Nothing changes on YouTube/)
 
-  const route = read('app/api/accounts/youtube/disconnect/route.ts')
-  assert.match(route, /revokeGoogleToken\(account\.refresh_token \|\| account\.access_token\)/)
-  assert.match(route, /if \(error\) \{\s*console\.error\('YouTube disconnect error:'/)
+  // The revoking itself is exercised in scripts/test-one-social-account.mjs.
+  assert.match(read('lib/disconnect-account.ts'), /revokeGoogleToken\(account\.refresh_token \|\| account\.access_token\)/)
 })
 
 test('the privacy policy says what the app now does', () => {
