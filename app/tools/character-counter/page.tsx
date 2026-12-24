@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import CharacterCounter from './CharacterCounter'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -11,7 +12,7 @@ const URL = 'https://socialmate.studio/tools/character-counter'
 export const metadata: Metadata = {
   title: 'Character Counter for X, Bluesky, LinkedIn, TikTok and More',
   description:
-    'Paste a post and see whether it fits X, Bluesky, Mastodon, LinkedIn, TikTok, Discord, Telegram and more, counted the way each one counts. Free, no signup.',
+    'Paste a post and see whether it fits X, Bluesky, Mastodon, LinkedIn, TikTok, Discord, Telegram and more, counted the way each one counts. Free with an account.',
   openGraph: {
     title: 'Social Media Character Counter',
     description: 'One post, every platform\'s limit, counted the way each platform counts. Free.',
@@ -66,7 +67,7 @@ export default function CharacterCounterPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Character counter for every platform</Display>
           <Body size="lg" className="mt-4">
             Write once and see straight away where it fits: X, Bluesky, Mastodon, LinkedIn, TikTok, Discord,
@@ -74,7 +75,9 @@ export default function CharacterCounterPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <CharacterCounter />
+          <ToolGate href="/tools/character-counter">
+            <CharacterCounter />
+          </ToolGate>
         </div>
       </Section>
 

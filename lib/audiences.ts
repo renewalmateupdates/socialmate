@@ -349,7 +349,7 @@ const BASE_AUDIENCES: Audience[] = [
       'It does not post new clips on its own; you pick every one. Instagram Reels and Reddit are not available. A vertical clip of up to 3 minutes sent to YouTube becomes a Short. Posting to X needs the Pro plan.',
     ],
     faq: [
-      { q: 'Is there a free tool for Twitch clippers?', a: 'Yes. The clip maker at socialmate.studio/tools/clip-maker is free without an account: it finds moments in a recording and makes vertical clips with captions, with no watermark. SocialMate\'s free plan also includes 100 Twitch channel lookups a month and up to 250 scheduled posts a month to Bluesky, Discord, Telegram, Mastodon, LinkedIn and YouTube (up to 30 videos), plus 20 TikTok videos. X needs Pro, $8 a month.' },
+      { q: 'Is there a free tool for Twitch clippers?', a: 'Yes. The clip maker at socialmate.studio/tools/clip-maker is free with an account: it finds moments in a recording and makes vertical clips with captions, with no watermark. SocialMate\'s free plan also includes 100 Twitch channel lookups a month and up to 250 scheduled posts a month to Bluesky, Discord, Telegram, Mastodon, LinkedIn and YouTube (up to 30 videos), plus 20 TikTok videos. X needs Pro, $8 a month.' },
       { q: 'Can SocialMate post new clips automatically?', a: 'No. You choose each clip, so nothing goes out under your name that you did not pick.' },
       { q: 'Can I post the same clip to TikTok and X?', a: 'Yes, in two steps: the link post goes out from Compose, and the video goes to TikTok from Video Studio.' },
       { q: 'Can I run more than one clip channel?', a: 'Yes. The free plan connects 1 account per platform, Pro up to 5 and Agency up to 10.' },
@@ -1031,7 +1031,7 @@ const BASE_AUDIENCES: Audience[] = [
     faq: [
       { q: 'How do LinkedIn ghostwriters post for clients?', a: 'In SocialMate, the client connects LinkedIn and invites the writer as an Editor. The writer schedules posts to the client\'s profile from their own login, with no shared password.' },
       { q: 'Can my client approve posts before they go out?', a: 'Yes, on Pro ($8 a month) and Agency: an Editor\'s posts wait for the owner\'s approval. On the free plan they go straight to the queue, where the owner can still edit or delete them.' },
-      { q: 'Is there a free LinkedIn formatter?', a: 'Yes. The LinkedIn formatter at socialmate.studio/tools/linkedin-formatter adds bold, italics and bullets that survive the paste, free with no signup.' },
+      { q: 'Is there a free LinkedIn formatter?', a: 'Yes. The LinkedIn formatter at socialmate.studio/tools/linkedin-formatter adds bold, italics and bullets that survive the paste, free with an account.' },
     ],
     related: [
       { href: '/for/virtual-assistants', label: 'SocialMate for assistants and managers' },

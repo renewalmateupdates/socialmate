@@ -303,7 +303,8 @@ export default function AdminFeedbackPage() {
 
               {/* Clear keeps the message; delete does not */}
               <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 space-y-1">
-                {(!selected.replied_at || isCleared(selected)) && (
+                {/* Not after a reply goes out: that already takes it off the list. */}
+                {!replySuccess && (!selected.replied_at || isCleared(selected)) && (
                   <button
                     onClick={() => setCleared(selected, !selected.replied_at)}
                     className="w-full min-h-[44px] text-sm font-semibold text-gray-700 dark:text-gray-200 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-gray-400 transition-all">

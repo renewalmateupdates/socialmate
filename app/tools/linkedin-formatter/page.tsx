@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import LinkedInFormatter from './LinkedInFormatter'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -11,7 +12,7 @@ const URL = 'https://socialmate.studio/tools/linkedin-formatter'
 export const metadata: Metadata = {
   title: 'LinkedIn Text Formatter: Bold, Italic and Lists for Posts',
   description:
-    'Add bold, italic, bullets and numbered lists to LinkedIn posts, see where “see more” cuts in, and count against the 3,000-character limit. Free, no signup.',
+    'Add bold, italic, bullets and numbered lists to LinkedIn posts, see where “see more” cuts in, and count against the 3,000-character limit. Free with an account.',
   openGraph: {
     title: 'LinkedIn Text Formatter',
     description: 'Bold, italic and lists for LinkedIn posts, with a preview of the “see more” fold. Free.',
@@ -70,7 +71,7 @@ export default function LinkedInFormatterPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">LinkedIn text formatter</Display>
           <Body size="lg" className="mt-4">
             Bold a word, italicize a line, turn notes into a clean list, and see where LinkedIn will cut your post
@@ -78,7 +79,9 @@ export default function LinkedInFormatterPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <LinkedInFormatter />
+          <ToolGate href="/tools/linkedin-formatter">
+            <LinkedInFormatter />
+          </ToolGate>
         </div>
       </Section>
 

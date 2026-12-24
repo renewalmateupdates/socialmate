@@ -1,6 +1,8 @@
 'use client'
 import { useEffect } from 'react'
 import { FileDown } from 'lucide-react'
+import { signUpFor } from '@/lib/account-first'
+import { useSignedIn } from '@/hooks/useSignedIn'
 
 interface Props {
   title: string
@@ -17,7 +19,10 @@ export default function GuidePDFDownload({ title }: Props) {
     return () => { el.remove() }
   }, [])
 
+  // Reading is open to everyone; the PDF needs a free account.
+  const open = useSignedIn()
   const handlePrint = () => {
+    if (!open) { window.location.assign(signUpFor(window.location.pathname)); return }
     document.title = title + ' — Gilgamesh\'s Guides'
     window.print()
     setTimeout(() => { document.title = 'SocialMate' }, 1000)

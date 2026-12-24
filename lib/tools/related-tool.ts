@@ -17,37 +17,37 @@ export interface RelatedTool {
 const DISCORD: RelatedTool = {
   href: '/tools/discord-timestamp',
   name: 'Discord timestamp generator',
-  pitch: 'Put event times in your announcements that show in every member’s own time zone. Free, no signup.',
+  pitch: 'Put event times in your announcements that show in every member’s own time zone. Free with an account.',
 }
 
 const THREADS: RelatedTool = {
   href: '/tools/thread-splitter',
   name: 'Thread splitter',
-  pitch: 'Turn long text into a numbered thread that fits X, Bluesky or Mastodon, counted the way each platform counts. Free, no signup.',
+  pitch: 'Turn long text into a numbered thread that fits X, Bluesky or Mastodon, counted the way each platform counts. Free with an account.',
 }
 
 const LINKEDIN: RelatedTool = {
   href: '/tools/linkedin-formatter',
   name: 'LinkedIn text formatter',
-  pitch: 'Add bold, italic and clean lists to a LinkedIn post and see where “see more” cuts in. Free, no signup.',
+  pitch: 'Add bold, italic and clean lists to a LinkedIn post and see where “see more” cuts in. Free with an account.',
 }
 
 const BLUESKY_DOMAIN: RelatedTool = {
   href: '/tools/bluesky-custom-domain',
   name: 'Bluesky custom domain helper',
-  pitch: 'Get the exact DNS record to use your own domain as your Bluesky handle, and check it is live. Free, no signup.',
+  pitch: 'Get the exact DNS record to use your own domain as your Bluesky handle, and check it is live. Free with an account.',
 }
 
 const CHARACTER_COUNTER: RelatedTool = {
   href: '/tools/character-counter',
   name: 'Character counter',
-  pitch: 'See at once whether a post fits X, Bluesky, Mastodon, LinkedIn, TikTok, Discord and Telegram. Free, no signup.',
+  pitch: 'See at once whether a post fits X, Bluesky, Mastodon, LinkedIn, TikTok, Discord and Telegram. Free with an account.',
 }
 
 const UTM: RelatedTool = {
   href: '/tools/utm-builder',
   name: 'UTM link builder',
-  pitch: 'Tag one link for every platform you post to, so your analytics show which post sent each visit. Free, no signup.',
+  pitch: 'Tag one link for every platform you post to, so your analytics show which post sent each visit. Free with an account.',
 }
 
 const IMAGE_RESIZER: RelatedTool = {
@@ -59,7 +59,7 @@ const IMAGE_RESIZER: RelatedTool = {
 const QUOTE_CARD: RelatedTool = {
   href: '/tools/quote-card',
   name: 'Quote card maker',
-  pitch: 'Turn a quote into a clean image card at every platform size. Free, no signup.',
+  pitch: 'Turn a quote into a clean image card at every platform size. Free with an account.',
 }
 
 export function relatedToolFor(post: { slug: string; title: string }): RelatedTool | null {

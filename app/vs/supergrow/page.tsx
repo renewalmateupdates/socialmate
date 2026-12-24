@@ -29,7 +29,7 @@ export default function VsSupergrowPage() {
         { feature: 'Auto first comment',       them: '✅',                                          us: '❌ Not yet' },
         { feature: 'Approval before posting',  them: 'Teams plan',                                  us: 'Pro and Agency' },
         { feature: 'AI',                       them: 'Voice learning, AI interviews, repurposing, carousels', us: `15+ AI writing tools; ${SM.freeCredits} credits/month free` },
-        { feature: 'Free LinkedIn formatter',  them: 'Not listed',                                  us: '✅ No signup needed' },
+        { feature: 'Free LinkedIn formatter',  them: 'Not listed',                                  us: '✅ On every plan' },
       ]}
       theyWin={[
         'LinkedIn is your only channel and you want AI built around it: voice learning, interviews that turn into posts, carousels.',

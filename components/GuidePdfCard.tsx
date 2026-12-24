@@ -1,19 +1,17 @@
-'use client'
 import Link from 'next/link'
 import { Download } from 'lucide-react'
-import { track } from '@/lib/analytics'
+import PdfLink from '@/components/PdfLink'
 import { pdfPickFor } from '@/lib/guide-pdfs'
 
 /**
  * The free PDF that fits a guide, shown at the end of the guide. These were
- * shop products until Nov 20, 2026 (see lib/guide-pdfs.ts). A client
- * component only so the download is recorded (`guide_pdf_downloaded`).
+ * shop products until Nov 20, 2026 (see lib/guide-pdfs.ts). Reading the guide
+ * is open to everyone; the PDF needs a free account (components/PdfLink.tsx).
  */
 export default function GuidePdfCard({ guide }: { guide: string }) {
   const pick = pdfPickFor(guide)
   if (!pick) return null
   const { pdf, note, bundle } = pick
-  const downloaded = (key: string) => () => track('guide_pdf_downloaded', { from: 'guide', guide, pdf: key })
 
   return (
     <aside className="my-16 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 sm:p-8">
@@ -32,30 +30,32 @@ export default function GuidePdfCard({ guide }: { guide: string }) {
           <p className="text-lg font-extrabold leading-snug text-white">{pdf.name}</p>
           <p className="mt-2 text-sm leading-relaxed text-gray-300">{note}</p>
           {bundle && <p className="mt-1 text-sm leading-relaxed text-gray-400">{pdf.pitch}</p>}
-          <a
-            href={pdf.file}
-            download
-            onClick={downloaded(pdf.key)}
+          <PdfLink
+            file={pdf.file}
+            pdf={pdf.key}
+            from="guide"
+            guide={guide}
             className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-amber-500 px-5 text-sm font-bold text-black transition-colors hover:bg-amber-400"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Download the PDF <span className="font-semibold text-black/60">({pdf.size})</span>
-          </a>
+          </PdfLink>
           {bundle && (
             <p className="mt-4 text-sm text-gray-400">
               Or all 14 guides and the worksheets in one file:{' '}
-              <a
-                href={bundle.file}
-                download
-                onClick={downloaded(bundle.key)}
+              <PdfLink
+                file={bundle.file}
+                pdf={bundle.key}
+                from="guide"
+                guide={guide}
                 className="font-semibold text-amber-400 underline decoration-amber-500/40 underline-offset-2 hover:text-amber-300"
               >
                 the Complete Edition
-              </a>{' '}
+              </PdfLink>{' '}
               ({bundle.size}).
             </p>
           )}
-          <p className="mt-3 text-xs text-gray-500">Free. No sign-up, no email. More PDFs and kits on <Link href="/guides#downloads" className="underline underline-offset-2 hover:text-gray-300">the guides page</Link>.</p>
+          <p className="mt-3 text-xs text-gray-500">Free with an account; reading the guides needs nothing. More PDFs and kits on <Link href="/guides#downloads" className="underline underline-offset-2 hover:text-gray-300">the guides page</Link>.</p>
         </div>
       </div>
     </aside>

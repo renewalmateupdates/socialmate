@@ -9,10 +9,10 @@ const URL = 'https://socialmate.studio/tools'
 
 export const metadata: Metadata = {
   title: 'Free Social Media Tools',
-  description: 'Free tools for people who post: character counter, thread splitter, quote cards, image resizer, UTM builder, LinkedIn formatter and more. No signup.',
+  description: 'Free tools for people who post: character counter, thread splitter, quote cards, image resizer, UTM builder, LinkedIn formatter and more. Free with an account.',
   openGraph: {
     title: 'Free Social Media Tools',
-    description: 'Character counter, thread splitter, quote cards, image resizer, UTM builder, LinkedIn formatter, Discord timestamps and a Bluesky custom domain helper. Free, no signup.',
+    description: 'Character counter, thread splitter, quote cards, image resizer, UTM builder, LinkedIn formatter, Discord timestamps and a Bluesky custom domain helper. Free with an account.',
     url: URL,
     images: OG_IMAGES,
   },
@@ -25,7 +25,7 @@ export default function ToolsPage() {
     <PublicLayout>
       <Section>
         <div className="max-w-2xl">
-          <Eyebrow tone="amber">Free · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Free tools for people who post</Display>
           <Body size="lg" className="mt-4">
             Small, fast tools for the fiddly parts of posting. They run in your browser and store nothing, and the

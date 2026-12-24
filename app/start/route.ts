@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
   const next = clip ? '/tiktok/studio?from=clip' : from ? `/compose?from=${from}` : '/compose'
   const note = clip ? 'clip' : from
 
-  let signedIn = false
+  let signedIn = false, needsSetup = false
   try {
     const cookieStore = await cookies()
     const supabase = createServerClient(
@@ -39,13 +39,20 @@ export async function GET(request: NextRequest) {
     )
     const { data: { user } } = await supabase.auth.getUser()
     signedIn = !!user
+    // Signed up from a free tool and skipped setup (lib/account-first.ts): setup's
+    // first post opens with what they wrote. A clip goes straight to Video Studio.
+    if (user && from) {
+      const { data, error } = await supabase.from('profiles').select('onboarding_completed').eq('id', user.id).maybeSingle()
+      if (error) console.warn('[start] setup check failed:', error.message)
+      needsSetup = !error && !data?.onboarding_completed
+    }
   } catch (err) {
     // Unknown is treated as signed out: signup offers a sign-in link anyway.
     console.warn('[start] session check failed:', err)
   }
 
   const target = signedIn
-    ? next
+    ? needsSetup ? '/onboarding' : next
     : `/signup?redirect=${encodeURIComponent(next)}${note ? `&from=${note}` : ''}`
   const res = NextResponse.redirect(new URL(target, request.url))
   res.headers.set('Cache-Control', 'no-store')

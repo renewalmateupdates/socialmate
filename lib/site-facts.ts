@@ -369,7 +369,7 @@ export const FEATURES: FeatureFacts[] = [
   { name: 'Smart Queue', what: 'Fills open slots with your drafts at suggested times', status: 'live', href: '/queue', minPlan: 'pro' },
   { name: 'Media library', what: 'Upload images and videos once and reuse them', status: 'live', href: '/media', minPlan: 'free' },
   { name: 'Words to video', what: 'Type a few lines and get a vertical video: bold words on color, words over your own photos, or Tomo saying them, with 20 music tracks SocialMate made or your own; made in the browser with no upload and no watermark, then posted from Video Studio', status: 'live', href: '/clips?tab=words', minPlan: 'free' },
-  { name: 'Clip maker', what: 'Open a stream, podcast or long video and get its best moments as vertical clips with word by word captions, made in the browser with no upload and no watermark; free without an account at /tools/clip-maker', status: 'live', href: '/clips', minPlan: 'free' },
+  { name: 'Clip maker', what: 'Open a stream, podcast or long video and get its best moments as vertical clips with word by word captions, made in the browser with no upload and no watermark; free with an account', status: 'live', href: '/clips', minPlan: 'free' },
   { name: 'Catch live', what: 'Watch up to 10 Twitch chats from an open browser tab and make a Twitch clip, on your own account, the moment one goes off (up to 100 clips a day); or only mark the moments and add them to a recording afterwards', status: 'live', href: '/clips', minPlan: 'free' },
   { name: 'Clips', what: 'Browse your Twitch clips and YouTube videos and schedule a post about one', status: 'live', href: '/clips', minPlan: 'free' },
   // Team
@@ -384,7 +384,7 @@ export const FEATURES: FeatureFacts[] = [
   // Creator tools
   { name: 'SIGIL link in bio', what: 'A link-in-bio page with click counts', status: 'live', href: '/link-in-bio', minPlan: 'free' },
   { name: 'Link shortener', what: 'Short links on socialmate.studio/go with click counts', status: 'live', href: '/links', minPlan: 'free' },
-  { name: 'Free tools', what: 'Character counter, thread splitter, UTM builder, LinkedIn formatter, Discord timestamps and a Bluesky domain helper. No account needed', status: 'live', href: '/tools', minPlan: 'free' },
+  { name: 'Free tools', what: 'Character counter, thread splitter, UTM builder, LinkedIn formatter, Discord timestamps and a Bluesky domain helper. Free with an account', status: 'live', href: '/tools', minPlan: 'free' },
   { name: 'SOMA', what: 'Reads a master document and your voice profile, then drafts or schedules a week of posts', status: 'live', href: '/soma', minPlan: 'pro' },
   { name: 'AI agents', what: 'Eight scheduled helpers: newsletter, client report, repurpose, caption, trend scout, growth scout, inbox replies and email outreach drafts', status: 'live', href: '/agents', minPlan: 'pro' },
   { name: 'HERMES', what: 'Cold outreach campaigns by email, Bluesky and Mastodon, sold as an add-on', status: 'live', href: '/hermes', minPlan: 'free' },

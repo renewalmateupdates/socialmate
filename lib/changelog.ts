@@ -20,7 +20,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: 'December 23, 2026',
     version: 'A free clip maker, and your voice on your videos',
     changes: [
-      { type: 'New',      text: 'The new clip maker finds the best moments in a stream, podcast or long video and turns them into vertical clips. It is free, has no watermark, and works in your browser, so nothing is uploaded. Open Clips, or use it without an account at socialmate.studio/tools/clip-maker.' },
+      { type: 'New',      text: 'The new clip maker finds the best moments in a stream, podcast or long video and turns them into vertical clips. It is free, has no watermark, and works in your browser, so nothing is uploaded. Open Clips to use it.' },
       { type: 'New',      text: 'Clips can have word by word captions, made on your own device for free. Fix any word, and choose the style, color, size and height.' },
       { type: 'New',      text: 'You can now turn words into a vertical video. Type what you want to say, pick bold words on color, words over your own photos, or Tomo saying them, and add one of 20 music tracks we made or your own. It is free, has no watermark, and is made on your device. Open Clips and press From words.' },
       { type: 'New',      text: 'Catch live clips a Twitch stream for you. Add up to 10 channels, keep the tab open, and when a chat goes off it makes a clip on your own Twitch account. You can also only mark the moments and add them to your recording afterwards.' },
@@ -37,6 +37,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { type: 'Fixed',    text: 'A social account you disconnect can move to a different SocialMate account 30 days later. Some stayed locked to the old one for good. You can still reconnect your own any time, and Disconnect now says so before you press it.' },
       { type: 'Fixed',    text: 'Disconnect in Video Studio now removes only the TikTok account on the screen. With more than one TikTok connected it used to remove them all.' },
       { type: 'Fixed',    text: 'Marking all notifications read now clears every one of them, older ones included. The badge could stay up over a list that said you were all caught up.' },
+      { type: 'Improved', text: 'The clip maker, the free tools and the guide PDFs now need a free account. They are still free on every plan, and signing up takes you straight back to what you opened. Every guide is still open to read.' },
     ],
   },
   {

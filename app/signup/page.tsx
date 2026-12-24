@@ -100,6 +100,8 @@ function SignupForm() {
   const fromTool = searchParams.get('from') === 'tool'
   const fromToolImage = searchParams.get('from') === 'tool-image'
   const fromClip = searchParams.get('from') === 'clip'
+  // A free tool or a guide PDF asked for an account (lib/account-first.ts).
+  const comingBack = searchParams.get('from') === 'back'
   // Derived directly from the URL rather than mirrored into state via an
   // effect — useSearchParams() already resolves synchronously on the first
   // render (server and client agree, since both know the request URL), so
@@ -295,7 +297,10 @@ function SignupForm() {
           ? 'Your image is saved in this browser and waits for you in Compose. Free plan, no card, about a minute.'
           : fromClip
             ? 'Your clip is saved in this browser and opens in Video Studio. Free plan, no card, about a minute.'
-            : 'Free plan, no card, about a minute.'}
+            : comingBack
+              ? 'Free plan, no card, about a minute. Then you go straight back to what you came for.'
+              : 'Free plan, no card, about a minute.'}
+      mascot
       altHref={loginHref}
       altLabel="Sign in"
       asideNote={<SignupPerks />}

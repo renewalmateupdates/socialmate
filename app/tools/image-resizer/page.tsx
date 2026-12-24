@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import ImageResizer from './ImageResizer'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -11,7 +12,7 @@ const URL = 'https://socialmate.studio/tools/image-resizer'
 export const metadata: Metadata = {
   title: 'Free Image Resizer for X, LinkedIn, Bluesky, TikTok and More',
   description:
-    'Upload one picture and get it sized for X, LinkedIn, Bluesky, Discord, YouTube thumbnails, TikTok covers and more. Free, no signup, nothing is uploaded.',
+    'Upload one picture and get it sized for X, LinkedIn, Bluesky, Discord, YouTube thumbnails, TikTok covers and more. Free with an account, nothing is uploaded.',
   openGraph: {
     title: 'Free Social Media Image Resizer',
     description: 'One picture, every platform size, drag to move the crop. Runs in your browser, nothing uploaded.',
@@ -66,7 +67,7 @@ export default function ImageResizerPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Image resizer for every platform</Display>
           <Body size="lg" className="mt-4">
             Choose one picture and see it at once at the size X, LinkedIn, Bluesky, Discord, YouTube, TikTok and
@@ -74,7 +75,9 @@ export default function ImageResizerPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <ImageResizer />
+          <ToolGate href="/tools/image-resizer">
+            <ImageResizer />
+          </ToolGate>
         </div>
       </Section>
 

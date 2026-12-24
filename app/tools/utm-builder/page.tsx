@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import UtmBuilder from './UtmBuilder'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -11,7 +12,7 @@ const URL = 'https://socialmate.studio/tools/utm-builder'
 export const metadata: Metadata = {
   title: 'UTM Link Builder for Social Media Posts',
   description:
-    'Build UTM-tagged links for Bluesky, LinkedIn, X, Mastodon, Discord, Telegram, TikTok and YouTube in one go, so your analytics show which post sent each visit. Free, no signup.',
+    'Build UTM-tagged links for Bluesky, LinkedIn, X, Mastodon, Discord, Telegram, TikTok and YouTube in one go, so your analytics show which post sent each visit. Free with an account.',
   openGraph: {
     title: 'UTM Link Builder for Social Media',
     description: 'Tagged links for every platform you post to, in one go. Free.',
@@ -66,7 +67,7 @@ export default function UtmBuilderPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">UTM link builder for social posts</Display>
           <Body size="lg" className="mt-4">
             Tag a link once for every platform you post to, and your analytics will show which post actually
@@ -74,7 +75,9 @@ export default function UtmBuilderPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <UtmBuilder />
+          <ToolGate href="/tools/utm-builder">
+            <UtmBuilder />
+          </ToolGate>
         </div>
       </Section>
 
@@ -84,7 +87,7 @@ export default function UtmBuilderPage() {
           {FAQ.map(f => (
             <div key={f.q}>
               <dt className="text-body font-medium text-ink-high">{f.q}</dt>
-              <dd className="mt-2 text-body text-ink-body">{f.a}</dd>
+              <dd className="mt-2 text-body text-ink-body [overflow-wrap:anywhere]">{f.a}</dd>
             </div>
           ))}
         </dl>

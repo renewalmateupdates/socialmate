@@ -2563,7 +2563,7 @@
     "footer_copy": "© Gilgamesh Enterprise LLC — Escrito por Joshua Bostic. Todos os guias são gratuitos, para sempre.",
     "pdfs_badge": "PDFs grátis",
     "pdfs_title": "Para ler offline, de graça",
-    "pdfs_desc": "Todos os guias em um PDF, mais as planilhas, o planejador de conteúdo 2027 e quatro kits. Sem cadastro, sem e-mail.",
+    "pdfs_desc": "Todos os guias em um PDF, mais as planilhas, o planejador de conteúdo 2027 e quatro kits. Grátis com uma conta.",
     "pdfs_download": "Baixar PDF",
     "pdfs_note": "Os PDFs estão em inglês. Imprima quantas cópias precisar para uso próprio.",
     "pdfs_jump": "PDFs grátis: todos os guias, o planejador 2027 e quatro kits"
@@ -2656,7 +2656,7 @@
         "bulk": "Um mês de posts em um só upload",
         "schedule": "Toda a sua agenda",
         "tiktok": "Video Studio",
-        "tools": "Ferramentas grátis, sem conta",
+        "tools": "Ferramentas grátis",
         "pricing": "Preços"
       }
     },

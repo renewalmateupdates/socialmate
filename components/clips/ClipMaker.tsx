@@ -2,7 +2,9 @@
 // Open a long recording, get its best moments, and turn them into tall clips
 // with captions. The whole of it runs in the person's browser: the recording is
 // never uploaded, there is no watermark, and it costs us nothing, so it is free
-// on every plan and without an account (/tools/clip-maker). Only AI picks cost.
+// on every plan, with an account (/tools/clip-maker is behind ToolGate since
+// Dec 23, 2026). TikTok bans an app's name or logo on videos shared there, so
+// never add a "made with" mark. Only AI picks cost.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Captions, Check, Download, Film, ImagePlus, Loader2, Plus, RotateCcw, Scissors, Trash2, Type, Upload, X } from 'lucide-react'
 import { track } from '@/lib/analytics'

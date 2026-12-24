@@ -5,7 +5,8 @@
  * Until Nov 20 these were sold in the Gilgamesh shop on Shopify, $7 to $49.
  * Joshua's call: the guides are free on this site, so charging for the same
  * guides there isn't right. The shop is merch only now, and the PDFs download
- * from public/downloads, free, with no sign-up and no email.
+ * from public/downloads, free. Since Dec 23, 2026 they need a free account
+ * (components/PdfLink.tsx, and pdfGateRules for a link opened directly).
  *
  * Each guide page ends with the PDF that fits it (components/GuidePdfCard.tsx);
  * /guides lists all of them. scripts/test-guide-pdfs.mjs fails when a file is

@@ -44,7 +44,7 @@ export default function VsOpusClipPage() {
       weWin={[
         { title: 'Posting on the free plan', desc: `OpusClip's free plan clips but does not post. SocialMate's free plan schedules ${SM.freePosts} posts a month to TikTok, YouTube, LinkedIn, Bluesky, Mastodon, Discord and Telegram.` },
         { title: 'Every kind of post', desc: 'Announcements, threads, links and images, not only clips. Write once and send it to 8 platforms.' },
-        { title: 'Clips at no cost', desc: 'The clip maker works without an account. Your recording is never uploaded, clips have no watermark, and there are no minutes to run out of.' },
+        { title: 'Clips at no cost', desc: 'The clip maker is free with an account. Your recording is never uploaded, clips have no watermark, and there are no minutes to run out of.' },
       ]}
       faq={[
         { q: 'How much does OpusClip cost?', a: 'Its pricing page lists a free plan, Starter at $15 a month and Pro at $29 a month, plus Business on request. Auto-posting starts on Starter; the scheduler is on Pro.' },
