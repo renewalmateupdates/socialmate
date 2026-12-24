@@ -40,6 +40,10 @@ jobs:
           - { kind: ARM, machine: ubuntu-24.04-arm }
     env:
       MARKER: marker-that-must-not-be-in-the-container
+    # Spelled out, so that a check that fails is not hidden by what its output is piped into.
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -88,7 +92,7 @@ jobs:
           echo "Processor time:     $(( $(use cpu.stat | awk '/^usage_usec/{print $2}') / 1000000 )) seconds"
           use memory.events | tr '\n' ' '; echo
           docker logs app 2>&1 | tail -20
-          use memory.events | grep -qx 'oom_kill 0'
+          test "$(use memory.events | grep -cx 'oom_kill 0')" = 1
 
       # Fly.io's shared processor gives a machine 5 ms of every 80 once the time it saved up is spent.
       - name: The same on a sixteenth of a processor
@@ -126,7 +130,7 @@ jobs:
           back "Hung"
           docker logs app 2>&1 | grep "has not answered itself"
           test "$(docker inspect -f '{{.RestartCount}}' app)" = 2
-          node server/check/check.mjs http://localhost:3000 20 | tail -3
+          node server/check/check.mjs http://localhost:3000 150 | tail -3
 
       - name: It stops cleanly when told to
         run: |
