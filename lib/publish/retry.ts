@@ -21,6 +21,17 @@ export class RetryablePublishError extends Error {
   }
 }
 
+/**
+ * The platform never confirmed a post it may have taken. Not worth trying again
+ * by itself: two copies in public are worse than asking the person to look.
+ */
+export class UnconfirmedPublishError extends Error {
+  constructor(platform: string) {
+    super(`${platform} did not confirm this post. Look at your ${platform} page first: if the post is there, leave it. If it isn't, press Retry.`)
+    this.name = 'UnconfirmedPublishError'
+  }
+}
+
 // Message patterns that mean "the platform was unwilling right now", for
 // publishers that throw plain Errors. Deliberately conservative: anything not
 // matched here is treated as terminal, because retrying a genuinely bad post
@@ -56,6 +67,7 @@ const TERMINAL_OVERRIDES: RegExp[] = [
 
 export function isRetryablePublishError(err: unknown): boolean {
   if (err instanceof RetryablePublishError) return true
+  if (err instanceof UnconfirmedPublishError) return false
   const message = err instanceof Error ? err.message : String(err ?? '')
   if (!message) return false
   if (TERMINAL_OVERRIDES.some(re => re.test(message))) return false

@@ -2,14 +2,20 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { resolveWorkspacePlan } from '@/lib/plan'
 import { giveBoosterPostBack, takeBoosterPost } from '@/lib/x-booster'
 import { X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
-import { RetryablePublishError } from './retry'
-import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, sleep, type FetchedVideo } from './video'
+import { checkImageSize, fetchImage } from './files'
+import { call, send } from './http'
+import { RetryablePublishError, UnconfirmedPublishError } from './retry'
+import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, isVideoUrl, sleep, type FetchedVideo } from './video'
 
 // X (Twitter) API v2
 // Required env vars: TWITTER_CLIENT_ID, TWITTER_CLIENT_SECRET
 // Free tier: 1500 tweets/month per app (write) — enforced at quota level in WorkspaceContext
 
 const MAX_TWEET_LENGTH = 280
+/** tweet_image and tweet_gif (docs.x.com, media best practices, read Dec 24, 2026). */
+const MAX_IMAGE_BYTES = 5_000_000
+const MAX_GIF_BYTES = 15_000_000
+const EXPIRED = 'X token expired. Please reconnect your X account in Accounts → X.'
 
 /** Whether a stored OAuth scope string includes X's media upload permission. */
 export function hasMediaScope(scope: string | null | undefined): boolean {
@@ -55,7 +61,7 @@ function processingOf(body: Record<string, unknown>): XProcessing | undefined {
  */
 export async function uploadXVideo(accessToken: string, video: FetchedVideo, deadline: number): Promise<string> {
   const auth = { Authorization: `Bearer ${accessToken}` }
-  const init = await xJson(await fetch('https://api.x.com/2/media/upload/initialize', {
+  const init = await xJson(await call('X', 'https://api.x.com/2/media/upload/initialize', {
     method:  'POST',
     headers: { ...auth, 'Content-Type': 'application/json' },
     body:    JSON.stringify({
@@ -72,12 +78,12 @@ export async function uploadXVideo(accessToken: string, video: FetchedVideo, dea
     const form = new FormData()
     form.append('segment_index', String(segment))
     form.append('media', new Blob([video.bytes.subarray(start, start + X_VIDEO_CHUNK_BYTES)], { type: video.contentType }), 'chunk')
-    await xJson(await fetch(`https://api.x.com/2/media/upload/${id}/append`, {
+    await xJson(await call('X', `https://api.x.com/2/media/upload/${id}/append`, {
       method: 'POST', headers: auth, body: form,
     }), `append ${segment}`)
   }
 
-  const fin = await xJson(await fetch(`https://api.x.com/2/media/upload/${id}/finalize`, {
+  const fin = await xJson(await call('X', `https://api.x.com/2/media/upload/${id}/finalize`, {
     method: 'POST', headers: auth,
   }), 'finalize')
 
@@ -89,7 +95,8 @@ export async function uploadXVideo(accessToken: string, video: FetchedVideo, dea
     const wait = Math.max(1, Number(processing.check_after_secs) || 2) * 1000
     if (Date.now() + wait > deadline) throw new VideoStillProcessing('X')
     await sleep(wait)
-    processing = processingOf(await xJson(await fetch(
+    processing = processingOf(await xJson(await call(
+      'X',
       `https://api.x.com/2/media/upload?command=STATUS&media_id=${encodeURIComponent(id)}`,
       { headers: auth },
     ), 'status'))
@@ -98,17 +105,15 @@ export async function uploadXVideo(accessToken: string, video: FetchedVideo, dea
 }
 
 async function uploadXImage(accessToken: string, imageUrl: string): Promise<string> {
-  const imgRes = await fetch(imageUrl)
-  if (!imgRes.ok) throw new Error(`could not fetch the image (HTTP ${imgRes.status})`)
-  const bytes = await imgRes.arrayBuffer()
-  const contentType = imgRes.headers.get('content-type') || 'image/jpeg'
-  const isGif = /gif/i.test(contentType) || /\.gif$/i.test(imageUrl.split('?')[0])
+  const image = await fetchImage(imageUrl)
+  const isGif = image.contentType === 'image/gif'
+  checkImageSize(image, 'X', isGif ? MAX_GIF_BYTES : MAX_IMAGE_BYTES)
 
   const form = new FormData()
-  form.append('media', new Blob([bytes], { type: contentType }), isGif ? 'image.gif' : 'image')
+  form.append('media', new Blob([image.bytes], { type: image.contentType }), isGif ? 'image.gif' : 'image')
   form.append('media_category', isGif ? 'tweet_gif' : 'tweet_image')
 
-  const res = await fetch('https://api.x.com/2/media/upload', {
+  const res = await call('X', 'https://api.x.com/2/media/upload', {
     method:  'POST',
     headers: { Authorization: `Bearer ${accessToken}` },
     body:    form,
@@ -116,10 +121,10 @@ async function uploadXImage(accessToken: string, imageUrl: string): Promise<stri
   const body = await res.json().catch(() => ({}))
   if (!res.ok) {
     const detail = body?.detail || body?.errors?.[0]?.message || body?.title || `HTTP ${res.status}`
-    throw Object.assign(new Error(`X media upload failed: ${detail}`), { status: res.status })
+    throw Object.assign(new Error(`X would not take a picture on this post: ${detail}`), { status: res.status })
   }
   const id = body?.data?.id
-  if (!id) throw new Error('X media upload returned no media id')
+  if (!id) throw new Error('X took a picture on this post but gave no id for it. Press Retry.')
   return String(id)
 }
 
@@ -127,7 +132,7 @@ export async function refreshTwitterToken(
   refreshToken: string,
   accountId: string
 ): Promise<string> {
-  const res = await fetch('https://api.twitter.com/2/oauth2/token', {
+  const res = await call('X', 'https://api.twitter.com/2/oauth2/token', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -340,9 +345,9 @@ async function sendTweet(account: XAccount, content: string, mediaUrls?: string[
   // video wins and the images are left off.
   const mediaIds: string[] = []
   const videoUrl = firstVideo(mediaUrls)
-  const imageUrls = videoUrl ? [] : (mediaUrls || []).filter(u =>
-    /\.(jpg|jpeg|png|gif|webp)$/i.test(u.split('?')[0])
-  ).slice(0, 4) // X allows max 4 images
+  // Everything that isn't a video, as on the other platforms. It went by the file
+  // ending until Dec 24, 2026, so a stock photo, whose address has none, was left off.
+  const imageUrls = videoUrl ? [] : (mediaUrls || []).filter(u => !isVideoUrl(u)).slice(0, 4) // X allows max 4 images
 
   if (videoUrl || imageUrls.length > 0) {
     // Accounts connected before Nov 2026 were never asked for media.write,
@@ -360,10 +365,9 @@ async function sendTweet(account: XAccount, content: string, mediaUrls?: string[
       mediaIds.push(await uploadXVideo(accessToken, await fetchVideo(videoUrl), Date.now() + VIDEO_WAIT_MS))
     } catch (e) {
       const status = (e as { status?: number }).status
-      if (status === 401) throw new Error('X token expired. Please reconnect your X account in Accounts → X.')
+      if (status === 401) throw new Error(EXPIRED)
       if (status === 403) throw new Error('X refused the video upload. Reconnect X on the Accounts page, then retry this post.')
-      // Unlike an image, a video is the post: going out as text alone would
-      // not be the post the creator wrote. Fail it with the reason.
+      // The video is the post: its text alone is not what the creator wrote.
       throw e
     }
   }
@@ -374,13 +378,11 @@ async function sendTweet(account: XAccount, content: string, mediaUrls?: string[
         mediaIds.push(await uploadXImage(accessToken, imageUrl))
       } catch (e) {
         const status = (e as { status?: number }).status
-        if (status === 401) throw new Error('X token expired. Please reconnect your X account in Accounts → X.')
+        if (status === 401) throw new Error(EXPIRED)
         if (status === 403) {
           throw new Error('X refused the image upload. Reconnect X on the Accounts page, then retry this post.')
         }
-        // Anything else (too big, unreadable): post without that image, as
-        // the other platforms do, and leave a trace.
-        console.warn('[Twitter] Image upload failed:', imageUrl, e instanceof Error ? e.message : e)
+        throw e
       }
     }
   }
@@ -394,7 +396,7 @@ async function sendTweet(account: XAccount, content: string, mediaUrls?: string[
     tweetBody.reply = { in_reply_to_tweet_id: replyToId }
   }
 
-  const res = await fetch('https://api.twitter.com/2/tweets', {
+  const res = await send('X', 'https://api.twitter.com/2/tweets', {
     method: 'POST',
     headers: {
       Authorization:  `Bearer ${accessToken}`,
@@ -410,7 +412,7 @@ async function sendTweet(account: XAccount, content: string, mediaUrls?: string[
     // Attempt one token refresh and retry the post.
     try {
       accessToken = await refreshTwitterToken(account.refresh_token, account.id)
-      const retryRes = await fetch('https://api.twitter.com/2/tweets', {
+      const retryRes = await send('X', 'https://api.twitter.com/2/tweets', {
         method: 'POST',
         headers: {
           Authorization:  `Bearer ${accessToken}`,
@@ -423,8 +425,10 @@ async function sendTweet(account: XAccount, content: string, mediaUrls?: string[
         console.log(`[Twitter] Published tweet (after token retry): ${data.id}`)
         return data.id
       }
-    } catch {
-      // Refresh+retry also failed — fall through to the normal error handling
+    } catch (err) {
+      // It may be out, so this can't end as a plain "reconnect".
+      if (err instanceof UnconfirmedPublishError) throw err
+      // Refresh+retry also failed: fall through to the normal error handling.
     }
   }
 
@@ -433,24 +437,21 @@ async function sendTweet(account: XAccount, content: string, mediaUrls?: string[
     console.error('[Twitter] Post failed:', JSON.stringify(err))
 
     if (res.status === 401) {
-      throw new Error('X token expired. Please reconnect your X account in Accounts → X.')
+      throw new Error(EXPIRED)
     }
     if (res.status === 403) {
       const detail = err?.detail || err?.errors?.[0]?.message || ''
       if (detail.toLowerCase().includes('duplicate')) {
         throw new Error('X rejected this post as a duplicate. Please change the text slightly.')
       }
-      // Surface the actual Twitter error so it appears in the failure log
-      const twitterMsg = detail || `${err?.title || 'unknown'} (type: ${err?.type || 'unknown'})`
       throw new Error(
-        `X API 403: ${twitterMsg}. ` +
-        `Fix: go to developer.twitter.com → your app → Settings → "Read and Write" permissions, ` +
-        `then users must reconnect their X account.`
+        `X would not let this account post${detail || err?.title ? ` (${detail || err.title})` : ''}. ` +
+        'Reconnect X on the Accounts page, then retry this post.'
       )
     }
     if (res.status === 429) {
       throw new RetryablePublishError(
-        'X rate limit reached. The post will be retried automatically.'
+        'X is limiting how often this account can post. Give it a few minutes.'
       )
     }
 
@@ -463,15 +464,14 @@ async function sendTweet(account: XAccount, content: string, mediaUrls?: string[
     // raw API string that reads like they ran out of AI credits.
     if (/credits? depleted|usage ?cap/i.test(detail)) {
       throw new RetryablePublishError(
-        'X is temporarily refusing new posts from SocialMate (API write credits ' +
-        'exhausted on their side). This is not your account or your plan — the ' +
-        'post will be retried automatically.'
+        'X is refusing new posts from SocialMate for now. It is a limit between ' +
+        'SocialMate and X, not your account or your plan.'
       )
     }
 
     // Upstream is broken rather than refusing: worth another attempt.
     if (res.status >= 500) {
-      throw new RetryablePublishError(`X is having problems (HTTP ${res.status}). Retrying automatically.`)
+      throw new RetryablePublishError(`X is having problems right now (HTTP ${res.status}).`)
     }
 
     throw new Error(`X post failed: ${detail}`)

@@ -279,7 +279,7 @@ export const PLATFORMS: PlatformFacts[] = [
     id: 'telegram', name: 'Telegram', minPlan: 'free', charLimit: 4096,
     text: true, maxImages: 10, video: true, threads: false, analytics: false, inbox: true,
     connect: 'a bot you create with @BotFather',
-    notes: 'Channels and groups. Text sent with a photo or video is capped at 1,024 characters by Telegram.',
+    notes: 'Channels and groups. Telegram fits 1,024 characters under a photo or video, so longer text follows the file as its own message.',
   },
   {
     id: 'mastodon', name: 'Mastodon', minPlan: 'free', charLimit: 500,

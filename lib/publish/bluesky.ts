@@ -1,9 +1,13 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { postFacets } from '@/lib/bluesky-facets'
+import { checkImageSize, fetchImage } from './files'
+import { call, send } from './http'
 import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, mp4Info, sleep, type FetchedVideo } from './video'
 
 
 const MAX_BLUESKY_LENGTH = 300
+/** maxSize in app.bsky.embed.images (bluesky-social/atproto, read Dec 24, 2026). */
+const MAX_IMAGE_BYTES = 2_000_000
 
 function countGraphemes(str: string): number {
   return Array.from(new Intl.Segmenter().segment(str)).length
@@ -42,7 +46,7 @@ async function resolvePds(did: string): Promise<string | null> {
     : null
   if (!url) return null
   try {
-    const res = await fetch(url)
+    const res = await call('Bluesky', url)
     return res.ok ? pdsFromDidDoc(await res.json()) : null
   } catch {
     return null
@@ -75,7 +79,8 @@ type JobStatus = { state?: string; blob?: unknown; error?: string; failureCode?:
 export async function uploadBlueskyVideo(accessJwt: string, pdsUrl: string, video: FetchedVideo, deadline: number): Promise<unknown> {
   const pds = pdsUrl.replace(/\/+$/, '')
   const exp = Math.floor(Date.now() / 1000) + 30 * 60 // whole seconds: a fraction is rejected
-  const auth = await bskyJson(await fetch(
+  const auth = await bskyJson(await call(
+    'Bluesky',
     `${pds}/xrpc/com.atproto.server.getServiceAuth?aud=${encodeURIComponent(`did:web:${new URL(pds).hostname}`)}&lxm=com.atproto.repo.uploadBlob&exp=${exp}`,
     { headers: { Authorization: `Bearer ${accessJwt}` } },
   ), 'sign-in')
@@ -84,7 +89,7 @@ export async function uploadBlueskyVideo(accessJwt: string, pdsUrl: string, vide
   const headers = { Authorization: `Bearer ${token}` }
 
   const ext = video.contentType === 'video/quicktime' ? 'mov' : video.contentType === 'video/webm' ? 'webm' : 'mp4'
-  const start = await bskyJson(await fetch(`${VIDEO_SERVICE}/xrpc/app.bsky.video.startUpload`, {
+  const start = await bskyJson(await call('Bluesky', `${VIDEO_SERVICE}/xrpc/app.bsky.video.startUpload`, {
     method:  'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
     body:    JSON.stringify({ sizeBytes: video.bytes.byteLength, mimeType: video.contentType, name: `socialmate-${Date.now()}.${ext}` }),
@@ -94,13 +99,14 @@ export async function uploadBlueskyVideo(accessJwt: string, pdsUrl: string, vide
   if (!jobId || parts.length !== Number(start.partCount)) throw new Error('Bluesky returned an upload plan SocialMate could not follow')
 
   for (const part of parts) {
-    await bskyJson(await fetch(
+    await bskyJson(await call(
+      'Bluesky',
       `${VIDEO_SERVICE}/xrpc/app.bsky.video.uploadPart?jobId=${encodeURIComponent(jobId)}&partNumber=${part.partNumber}`,
       { method: 'POST', headers: { ...headers, 'Content-Type': 'application/octet-stream' }, body: video.bytes.subarray(part.start, part.end) },
     ), `part ${part.partNumber}`)
   }
 
-  const fin = await bskyJson(await fetch(`${VIDEO_SERVICE}/xrpc/app.bsky.video.finishUpload`, {
+  const fin = await bskyJson(await call('Bluesky', `${VIDEO_SERVICE}/xrpc/app.bsky.video.finishUpload`, {
     method:  'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
     body:    JSON.stringify({ jobId }),
@@ -114,7 +120,7 @@ export async function uploadBlueskyVideo(accessJwt: string, pdsUrl: string, vide
     }
     if (Date.now() + 2000 > deadline) throw new VideoStillProcessing('Bluesky')
     await sleep(2000)
-    const st = await bskyJson(await fetch(`${VIDEO_SERVICE}/xrpc/app.bsky.video.getJobStatus?jobId=${encodeURIComponent(pollId)}`), 'status')
+    const st = await bskyJson(await call('Bluesky', `${VIDEO_SERVICE}/xrpc/app.bsky.video.getJobStatus?jobId=${encodeURIComponent(pollId)}`), 'status')
     status = st.jobStatus as JobStatus | undefined
   }
   return status.blob
@@ -170,7 +176,7 @@ export async function publishToBluesky(
   // The account's own server (PDS): video uploads need it for their token.
   let pdsUrl: string | null = null
 
-  const sessionRes = await fetch('https://bsky.social/xrpc/com.atproto.server.refreshSession', {
+  const sessionRes = await call('Bluesky', 'https://bsky.social/xrpc/com.atproto.server.refreshSession', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${account.refresh_token}`,
@@ -212,7 +218,7 @@ export async function publishToBluesky(
 
   // A video goes through Bluesky's video service and is embedded on its own
   // (a post holds a video or images, not both). Otherwise images go to the
-  // blob store (max 4 images, 1MB each).
+  // blob store (max 4 images, 2 MB each).
   let embed: Record<string, unknown> | undefined
   const videoUrl = firstVideo(mediaUrls)
 
@@ -234,36 +240,21 @@ export async function publishToBluesky(
       const imageBlobs: Array<{ alt: string; image: unknown }> = []
 
       for (const url of imageUrls.slice(0, 4)) {
-        try {
-          const mediaRes  = await fetch(url)
-          const buffer    = await mediaRes.arrayBuffer()
-          const cType     = mediaRes.headers.get('content-type') || 'image/jpeg'
-
-          const blobRes = await fetch('https://bsky.social/xrpc/com.atproto.repo.uploadBlob', {
-            method:  'POST',
-            headers: {
-              Authorization:  `Bearer ${accessJwt}`,
-              'Content-Type': cType,
-            },
-            body: Buffer.from(buffer),
-          })
-
-          if (blobRes.ok) {
-            const blobData = await blobRes.json()
-            if (blobData.blob) {
-              imageBlobs.push({ alt: '', image: blobData.blob })
-            }
-          } else {
-            console.warn('[Bluesky] Blob upload failed for', url, await blobRes.text())
-          }
-        } catch (err) {
-          console.warn('[Bluesky] Failed to fetch/upload media:', err)
+        const image = await fetchImage(url)
+        checkImageSize(image, 'Bluesky', MAX_IMAGE_BYTES)
+        const blobRes = await call('Bluesky', 'https://bsky.social/xrpc/com.atproto.repo.uploadBlob', {
+          method:  'POST',
+          headers: { Authorization: `Bearer ${accessJwt}`, 'Content-Type': image.contentType },
+          body:    image.bytes,
+        })
+        const answer = await blobRes.json().catch(() => ({}))
+        if (!blobRes.ok || !answer.blob) {
+          throw new Error(`Bluesky would not take a picture on this post: ${answer.message || answer.error || `HTTP ${blobRes.status}`}`)
         }
+        imageBlobs.push({ alt: '', image: answer.blob })
       }
 
-      if (imageBlobs.length > 0) {
-        embed = { $type: 'app.bsky.embed.images', images: imageBlobs }
-      }
+      embed = { $type: 'app.bsky.embed.images', images: imageBlobs }
     }
   }
 
@@ -274,7 +265,7 @@ export async function publishToBluesky(
   const facets = postFacets(content)
 
   // Create the post
-  const postRes = await fetch('https://bsky.social/xrpc/com.atproto.repo.createRecord', {
+  const postRes = await send('Bluesky', 'https://bsky.social/xrpc/com.atproto.repo.createRecord', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessJwt}`,

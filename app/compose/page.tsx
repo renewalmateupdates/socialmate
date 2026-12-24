@@ -1642,8 +1642,11 @@ function ComposeInner() {
         const allFailed  = data.results?.every((r: PublishResult) => !r.success)
         const someFailed = data.results?.some((r: PublishResult) => !r.success)
         if (allFailed) { track('post_failed', { reason: 'all_platforms_failed' }); showToast('Failed to publish to all platforms', 'error') }
-        else if (someFailed) showToast('Published to some platforms — check results below', 'info')
-        else {
+        else if (someFailed) {
+          // Untick the ones that took it, so pressing Post now again can't post it there twice.
+          setSelectedPlatforms(prev => prev.filter(p => data.results.some((r: PublishResult) => r.platform === p && !r.success)))
+          showToast('Published to some platforms. The ones that refused it are still ticked.', 'info')
+        } else {
           showToast('Published successfully! ✓')
           setContent('')
           setCurrentDraftId(null)

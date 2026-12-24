@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { failPost } from '@/lib/publish/outcome'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
@@ -47,6 +48,7 @@ export async function GET(req: NextRequest) {
 
   let published = 0
   let failed = 0
+  let retrying = 0
   let claimedByOther = 0
 
   for (const post of duePosts) {
@@ -58,7 +60,13 @@ export async function GET(req: NextRequest) {
       })
       const data = await res.json().catch(() => ({}))
 
-      if (res.ok) {
+      // The publish route settles a post itself, whatever came of it, and says
+      // which in `status`. Counting any 200 as published hid the refused ones.
+      if (data?.status === 'failed' && res.status === 409) {
+        failed++
+      } else if (data?.status === 'retrying') {
+        retrying++
+      } else if (res.ok || data?.status === 'partial') {
         published++
       } else if (res.status === 409) {
         // Atomic claim already held by Inngest (or a previous run of this
@@ -71,20 +79,17 @@ export async function GET(req: NextRequest) {
         // instead of re-publishing.
         console.warn('[cron/publish-scheduled] publishedOk but status write failed for', post.id)
       } else {
-        await getSupabaseAdmin()
-          .from('posts')
-          .update({ status: 'failed' })
-          .eq('id', post.id)
-          .eq('status', 'scheduled')
-        failed++
+        const status = await failPost(getSupabaseAdmin(), post.id)
+        if (status === 'failed') failed++
+        else if (status !== 'left') published++
       }
-    } catch {
+    } catch (err) {
       // A network/fetch-level failure says nothing about whether the post
       // actually went out -- same reasoning as the publishedOk branch above.
-      console.warn('[cron/publish-scheduled] request failed for', post.id, '-- leaving for next pass')
+      console.warn('[cron/publish-scheduled] request failed for', post.id, '-- leaving for next pass:', err instanceof Error ? err.message : err)
     }
   }
 
-  console.log(`[cron/publish-scheduled] ${now.toISOString()} — published: ${published}, failed: ${failed}, claimedByOther: ${claimedByOther}, total: ${duePosts.length}`)
-  return NextResponse.json({ published, failed, claimedByOther, total: duePosts.length, ran_at: now.toISOString() })
+  console.log(`[cron/publish-scheduled] ${now.toISOString()} — published: ${published}, failed: ${failed}, retrying: ${retrying}, claimedByOther: ${claimedByOther}, total: ${duePosts.length}`)
+  return NextResponse.json({ published, failed, retrying, claimedByOther, total: duePosts.length, ran_at: now.toISOString() })
 }

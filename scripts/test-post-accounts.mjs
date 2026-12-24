@@ -188,7 +188,7 @@ function files(dir, out = []) {
 
 test('every sender of a saved post says whose accounts it uses', () => {
   const callers = [...files('app/api'), ...files('lib')].filter(f => f !== 'lib/publish/post-inputs.ts' && /publishOptionsFor\(/.test(read(f)))
-  assert.ok(callers.length >= 3, callers.join())
+  assert.deepEqual(callers.sort(), ['app/api/posts/publish/route.ts', 'lib/publish/retry-failed.ts'])
   for (const f of callers) {
     for (const call of read(f).match(/publishOptionsFor\([^\n]*/g)) assert.match(call, /accountWorkspaceId \}\)/, `${f}: ${call}`)
   }

@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { DEFAULT_YOUTUBE_PRIVACY, youtubeDescription, youtubeTitle, type YouTubeDetails, type YouTubePrivacy } from '@/lib/youtube'
 import { reserveYouTubeUpload } from '@/lib/youtube-limits'
+import { call, send } from './http'
 import { RetryablePublishError } from './retry'
 import { fetchVideo, firstVideo } from './video'
 
@@ -33,7 +34,7 @@ async function refreshToken(account: YtAccount): Promise<string> {
   if (!account.refresh_token) {
     throw new Error('YouTube sign-in expired. Reconnect your YouTube account on the Accounts page.')
   }
-  const res = await fetch('https://oauth2.googleapis.com/token', {
+  const res = await call('YouTube', 'https://oauth2.googleapis.com/token', {
     method:  'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -46,7 +47,7 @@ async function refreshToken(account: YtAccount): Promise<string> {
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))
     console.error('[YouTube] token refresh failed:', res.status, err)
-    if (res.status >= 500) throw new RetryablePublishError('Google sign-in is temporarily unavailable. SocialMate will try again.')
+    if (res.status >= 500) throw new RetryablePublishError('Google sign-in is temporarily unavailable.')
     throw new Error('YouTube sign-in expired. Reconnect your YouTube account on the Accounts page.')
   }
   const data = await res.json()
@@ -79,7 +80,7 @@ async function youtubeError(res: Response): Promise<Error> {
     return new Error('This Google account has no YouTube channel. Create one on YouTube, then reconnect.')
   }
   if (res.status === 429 || res.status >= 500) {
-    return new RetryablePublishError('YouTube is busy right now. SocialMate will try the upload again.')
+    return new RetryablePublishError('YouTube is busy right now. Nothing was uploaded.')
   }
   return new Error(`YouTube upload failed: ${message}`)
 }
@@ -139,7 +140,7 @@ export async function publishToYouTube(
     const video = await fetchVideo(url)
 
     // 1. Start a resumable upload with the video's details.
-    const startRes = await fetch(UPLOAD_URL, {
+    const startRes = await call('YouTube', UPLOAD_URL, {
       method: 'POST',
       headers: {
         Authorization:             `Bearer ${accessToken}`,
@@ -168,7 +169,7 @@ export async function publishToYouTube(
     if (!uploadUrl) throw new Error('YouTube did not return an upload address. Press Retry on the post.')
 
     // 2. Send the file.
-    const putRes = await fetch(uploadUrl, {
+    const putRes = await send('YouTube', uploadUrl, {
       method:  'PUT',
       headers: {
         Authorization:    `Bearer ${accessToken}`,

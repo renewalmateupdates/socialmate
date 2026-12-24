@@ -1,3 +1,4 @@
+import { bytesOf, openFile, readOnce } from './files'
 import { RetryablePublishError } from './retry'
 
 /**
@@ -54,15 +55,18 @@ function guessVideoType(url: string): string {
 
 const toMb = (n: number) => Math.round(n / 1024 / 1024)
 
-/** Downloads the video once, refusing anything over the cap before reading it all. */
-export async function fetchVideo(url: string, maxBytes = VIDEO_MAX_BYTES): Promise<FetchedVideo> {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`Could not read the video file (HTTP ${res.status}).`)
+/** Reads the video, once for all the platforms getting it, refusing anything over the cap before reading it all. */
+export function fetchVideo(url: string, maxBytes = VIDEO_MAX_BYTES): Promise<FetchedVideo> {
+  return readOnce(`${maxBytes} ${url}`, () => readVideo(url, maxBytes))
+}
+
+async function readVideo(url: string, maxBytes: number): Promise<FetchedVideo> {
+  const res = await openFile(url, 'video')
   const declared = Number(res.headers.get('content-length') || 0)
   if (declared > maxBytes) {
     throw new Error(`This video is ${toMb(declared)} MB. SocialMate sends videos up to ${toMb(maxBytes)} MB.`)
   }
-  const bytes = new Uint8Array(await res.arrayBuffer())
+  const bytes = await bytesOf(res, 'video')
   if (bytes.byteLength > maxBytes) {
     throw new Error(`This video is ${toMb(bytes.byteLength)} MB. SocialMate sends videos up to ${toMb(maxBytes)} MB.`)
   }

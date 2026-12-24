@@ -138,7 +138,8 @@ function publishCalls() {
 
 test('every publishToAll call passes the post\'s choices, and saved posts pass their media', () => {
   const calls = publishCalls()
-  assert.ok(calls.length >= 5, `found ${calls.length} calls`)
+  // Post now, the scheduled publish, and the one retry everything else goes through.
+  assert.deepEqual(calls.map(c => c.file).sort(), ['app/api/posts/create/route.ts', 'app/api/posts/publish/route.ts', 'lib/publish/retry-failed.ts'])
   for (const { file, text } of calls) {
     assert.match(text, /publishOptions|youtubePrivacy/, `${file} calls publishToAll without the post's choices`)
     if (/publishOptions\d?\)\s*$/.test(text)) {

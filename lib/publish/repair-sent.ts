@@ -1,6 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { recordFunnel } from '@/lib/usage'
-import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
+import { countPublished } from '@/lib/post-activation'
 
 /**
  * A post that has platform_post_ids has already gone out. It must never be
@@ -72,13 +71,7 @@ export async function repairSentPost(post: SentPost, source: string): Promise<Re
   const changed = (rows?.length ?? 0) > 0
   if (changed) {
     console.log(`[PUBLISH-REPAIR] Post ${post.id} was already sent. Repaired status to ${status} (${source})`)
-    recordFunnel(db, post.user_id, 'post_published', {
-      platforms: platforms.join(','),
-      count: platforms.length,
-      source: 'scheduled_repair',
-    })
-    await handleFirstPostCredits(post.user_id)
-    await updateStreak(post.user_id)
+    await countPublished(db, post, { status, ids: sent }, 'scheduled_repair')
   }
 
   return { ok: true, status, changed }

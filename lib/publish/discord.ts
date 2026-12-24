@@ -1,6 +1,8 @@
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { isVideoUrl } from './video'
+import { fetchImage } from './files'
+import { send } from './http'
+import { fetchVideo, isVideoUrl } from './video'
 
 
 const MAX_DISCORD_LENGTH = PLATFORM_TEXT_LIMITS.discord
@@ -21,18 +23,12 @@ async function buildBody(content: string, mediaUrls?: string[]): Promise<{ body:
     const form = new FormData()
     form.append('payload_json', JSON.stringify({ content }))
 
+    // A file is part of the post: its text alone is not what was asked for.
     for (let i = 0; i < Math.min(mediaUrls.length, 10); i++) {
-      try {
-        const mediaRes = await fetch(mediaUrls[i])
-        if (!mediaRes.ok) throw new Error(`could not read the file (HTTP ${mediaRes.status})`)
-        const blob     = await mediaRes.blob()
-        const ext      = mediaUrls[i].split('?')[0].split('.').pop() || 'jpg'
-        form.append(`files[${i}]`, blob, `attachment_${i}.${ext}`)
-      } catch (fetchErr) {
-        console.warn(`[Discord] Failed to fetch media ${i}:`, fetchErr)
-        // A video is the post: its text alone is not what was asked for.
-        if (isVideoUrl(mediaUrls[i])) throw new Error(`Could not read the video file for Discord: ${(fetchErr as Error).message}`)
-      }
+      const url  = mediaUrls[i]
+      const file = isVideoUrl(url) ? await fetchVideo(url) : await fetchImage(url)
+      const ext  = 'ext' in file ? file.ext : url.split('?')[0].split('.').pop() || 'mp4'
+      form.append(`files[${i}]`, new Blob([file.bytes], { type: file.contentType }), `attachment_${i}.${ext}`)
     }
     // Let fetch set the multipart boundary itself.
     return { body: form, headers: {} }
@@ -119,7 +115,7 @@ export async function publishToDiscord(
     : target
 
   const { body, headers } = await buildBody(content, mediaUrls)
-  const res = await fetch(url, {
+  const res = await send('Discord', url, {
     method: 'POST',
     headers: viaBot ? { ...headers, Authorization: `Bot ${token}` } : headers,
     body,

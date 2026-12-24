@@ -1,23 +1,24 @@
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { fetchImage } from './files'
+import { call, send } from './http'
 import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, sleep, type FetchedVideo } from './video'
 
 
 // LinkedIn UGC posts max length
 const MAX_LINKEDIN_LENGTH = PLATFORM_TEXT_LIMITS.linkedin
+const EXPIRED = 'LinkedIn token expired (LinkedIn tokens last 60 days). Please reconnect your LinkedIn account.'
 
 // Registers an upload slot with LinkedIn's Assets API, PUTs the image bytes
-// to it, and returns the resulting asset URN to reference in the post.
-// Resilient by design: any failure here is caught by the caller and the post
-// still goes out, just without that image -- matching how Bluesky/Mastodon's
-// media upload already behaves, rather than failing the whole post over one
-// bad image URL.
+// to it, and returns the resulting asset URN to reference in the post. A
+// picture LinkedIn refuses fails the post with the reason, as on every platform.
 async function uploadLinkedInImage(
   accessToken: string,
   personUrn: string,
   imageUrl: string,
-): Promise<string | null> {
-  const registerRes = await fetch('https://api.linkedin.com/v2/assets?action=registerUpload', {
+): Promise<string> {
+  const image = await fetchImage(imageUrl)
+  const registerRes = await call('LinkedIn', 'https://api.linkedin.com/v2/assets?action=registerUpload', {
     method:  'POST',
     headers: {
       Authorization:  `Bearer ${accessToken}`,
@@ -33,35 +34,26 @@ async function uploadLinkedInImage(
       },
     }),
   })
+  if (registerRes.status === 401) throw new Error(EXPIRED)
   if (!registerRes.ok) {
-    console.warn('[LinkedIn] Asset registration failed for', imageUrl, await registerRes.text().catch(() => ''))
-    return null
+    console.warn('[LinkedIn] image registration failed:', await registerRes.text().catch(() => ''))
+    throw new Error(`LinkedIn would not take a picture on this post (HTTP ${registerRes.status}).`)
   }
 
   const registerData = await registerRes.json()
   const uploadUrl: string | undefined =
     registerData?.value?.uploadMechanism?.['com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest']?.uploadUrl
   const asset: string | undefined = registerData?.value?.asset
-  if (!uploadUrl || !asset) {
-    console.warn('[LinkedIn] Asset registration returned no upload URL for', imageUrl)
-    return null
-  }
+  if (!uploadUrl || !asset) throw new Error('LinkedIn returned no upload address for a picture on this post. Press Retry.')
 
-  const mediaRes = await fetch(imageUrl)
-  if (!mediaRes.ok) {
-    console.warn('[LinkedIn] Could not fetch media for upload:', imageUrl)
-    return null
-  }
-  const buffer = await mediaRes.arrayBuffer()
-
-  const putRes = await fetch(uploadUrl, {
+  const putRes = await call('LinkedIn', uploadUrl, {
     method:  'PUT',
     headers: { Authorization: `Bearer ${accessToken}` },
-    body:    Buffer.from(buffer),
+    body:    image.bytes,
   })
   if (!putRes.ok) {
-    console.warn('[LinkedIn] Image PUT failed for', imageUrl, await putRes.text().catch(() => ''))
-    return null
+    console.warn('[LinkedIn] image upload failed:', await putRes.text().catch(() => ''))
+    throw new Error(`LinkedIn would not take a picture on this post (HTTP ${putRes.status}).`)
   }
 
   return asset
@@ -80,7 +72,7 @@ export async function uploadLinkedInVideo(
   video: FetchedVideo,
   deadline: number,
 ): Promise<{ asset: string; ready: boolean }> {
-  const registerRes = await fetch('https://api.linkedin.com/v2/assets?action=registerUpload', {
+  const registerRes = await call('LinkedIn', 'https://api.linkedin.com/v2/assets?action=registerUpload', {
     method:  'POST',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -95,7 +87,7 @@ export async function uploadLinkedInVideo(
   })
   if (!registerRes.ok) {
     const detail = await registerRes.text().catch(() => '')
-    if (registerRes.status === 401) throw new Error('LinkedIn token expired (LinkedIn tokens last 60 days). Please reconnect your LinkedIn account.')
+    if (registerRes.status === 401) throw new Error(EXPIRED)
     throw new Error(`LinkedIn would not take the video (register ${registerRes.status}): ${detail.slice(0, 200)}`)
   }
   const registerData = await registerRes.json()
@@ -104,11 +96,11 @@ export async function uploadLinkedInVideo(
   const asset: string | undefined = registerData?.value?.asset
   if (!uploadUrl || !asset) throw new Error('LinkedIn returned no upload address for the video.')
 
-  const putRes = await fetch(uploadUrl, {
+  const putRes = await call('LinkedIn', uploadUrl, {
     method:  'PUT',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/octet-stream' },
     body:    video.bytes,
-  })
+  }, 40_000)
   if (!putRes.ok) {
     const detail = await putRes.text().catch(() => '')
     throw new Error(`The video upload to LinkedIn failed (${putRes.status}): ${detail.slice(0, 200)}`)
@@ -118,7 +110,7 @@ export async function uploadLinkedInVideo(
   // stop polling and let the post decide: LinkedIn may still accept it.
   const assetId = asset.split(':').pop()
   while (Date.now() < deadline) {
-    const res = await fetch(`https://api.linkedin.com/v2/assets/${encodeURIComponent(assetId ?? '')}`, {
+    const res = await call('LinkedIn', `https://api.linkedin.com/v2/assets/${encodeURIComponent(assetId ?? '')}`, {
       headers: { Authorization: `Bearer ${accessToken}`, 'X-Restli-Protocol-Version': '2.0.0' },
     })
     if (!res.ok) {
@@ -211,8 +203,7 @@ export async function publishToLinkedIn(
     const imageUrls = mediaUrls.filter(u => !u.match(/\.(mp4|mov|avi|webm)/i)).slice(0, 9)
     const assets: string[] = []
     for (const url of imageUrls) {
-      const asset = await uploadLinkedInImage(account.access_token, personUrn, url)
-      if (asset) assets.push(asset)
+      assets.push(await uploadLinkedInImage(account.access_token, personUrn, url))
     }
     if (assets.length > 0) {
       shareContent.shareMediaCategory = 'IMAGE'
@@ -220,7 +211,7 @@ export async function publishToLinkedIn(
     }
   }
 
-  const res = await fetch('https://api.linkedin.com/v2/ugcPosts', {
+  const res = await send('LinkedIn', 'https://api.linkedin.com/v2/ugcPosts', {
     method:  'POST',
     headers: {
       Authorization:               `Bearer ${account.access_token}`,
@@ -244,10 +235,10 @@ export async function publishToLinkedIn(
     console.error('[LinkedIn] Post failed:', err)
 
     if (res.status === 401) {
-      throw new Error('LinkedIn token expired (LinkedIn tokens last 60 days). Please reconnect your LinkedIn account.')
+      throw new Error(EXPIRED)
     }
     if (res.status === 403) {
-      throw new Error('LinkedIn API permission denied. Your app may not have the r/w_member_social scope approved. See /accounts for details.')
+      throw new Error('LinkedIn would not let SocialMate post to this profile. Reconnect your LinkedIn account on the Accounts page, then press Retry.')
     }
     // Posted before LinkedIn said the video was ready, and refused: that's
     // the processing, not the post. Retrying in a minute or two sends it.

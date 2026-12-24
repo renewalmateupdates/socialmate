@@ -2,9 +2,10 @@
  * A small in-memory stand-in for the Supabase client, for tests that run a route
  * or a helper. Holds real filters, so a query that forgets one finds the row it
  * should not have. `fail` names calls that answer with an error, as 'update posts'.
- * Every call lands in `log` in order; `files` is what each storage bucket holds.
+ * Every call lands in `log` in order; `files` is what each storage bucket holds, and
+ * `users` maps a user id to an email address.
  */
-export function fakeDb(tables = {}, { fail = {}, files = {} } = {}) {
+export function fakeDb(tables = {}, { fail = {}, files = {}, users = {} } = {}) {
   const log = []
   const from = table => {
     const where = []
@@ -50,6 +51,20 @@ export function fakeDb(tables = {}, { fail = {}, files = {} } = {}) {
       in: (k, list) => { where.push(r => list.includes(r[k])); return q },
       gte: (k, v) => { where.push(r => r[k] >= v); return q },
       lte: (k, v) => { where.push(r => r[k] <= v); return q },
+      lt: (k, v) => { where.push(r => r[k] < v); return q },
+      contains: (k, list) => { where.push(r => list.every(v => (r[k] ?? []).includes(v))); return q },
+      // 'a.is.null,a.lt.2026-01-01': true when any one of them is.
+      or: list => {
+        const tests = list.split(',').map(part => {
+          const [, k, is, v] = part.match(/^(\w+)\.(\w+)\.(.*)$/)
+          if (is === 'is' && v === 'null') return r => (r[k] ?? null) === null
+          if (is === 'lt') return r => r[k] != null && r[k] < v
+          if (is === 'eq') return r => String(r[k]) === v
+          throw new Error(`fake-db: no .or() for ${part}`)
+        })
+        where.push(r => tests.some(t => t(r)))
+        return q
+      },
       not: (k, _is, v) => { where.push(r => (r[k] ?? null) !== v); return q },
       order: () => q,
       range: (a, b) => { range = [a, b]; return q },
@@ -75,5 +90,6 @@ export function fakeDb(tables = {}, { fail = {}, files = {} } = {}) {
       },
     }),
   }
-  return { from, storage, tables, files, log }
+  const auth = { admin: { getUserById: async id => ({ data: { user: users[id] ? { id, email: users[id] } : null }, error: null }) } }
+  return { from, storage, auth, tables, files, log }
 }

@@ -1,6 +1,7 @@
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { FB_GRAPH, metaError } from '@/lib/meta'
+import { call, send } from './http'
 import { firstVideo, isVideoUrl } from './video'
 
 /**
@@ -20,7 +21,9 @@ const MAX_MESSAGE = PLATFORM_TEXT_LIMITS.facebook
 const MAX_PHOTOS = 10
 
 async function post(path: string, token: string, fields: Record<string, string>): Promise<Record<string, unknown>> {
-  const res = await fetch(`${FB_GRAPH}/${path}`, {
+  // A photo uploaded unpublished is a step; everything else here is the post.
+  const step = fields.published === 'false'
+  const res = await (step ? call : send)('Facebook', `${FB_GRAPH}/${path}`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body:    new URLSearchParams({ ...fields, access_token: token }),

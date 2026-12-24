@@ -9,9 +9,10 @@ import { publishToTwitter }   from './twitter'
 import { publishToInstagram } from './instagram'
 import { publishToFacebook }  from './facebook'
 import { publishToThreads }   from './threads'
+import { withinLimit } from './http'
 import { isRetryablePublishError } from './retry'
-import { firstVideo } from './video'
 import { accountGoneMessage } from '@/lib/post-accounts'
+import { platformDisplayName } from '@/lib/connected-platforms'
 import type { YouTubeDetails, YouTubePrivacy } from '@/lib/youtube'
 
 /**
@@ -28,6 +29,11 @@ export type PublishOptions = {
   accountIds?: Record<string, string>
   /** Platforms whose picked account was disconnected. They fail; another account is never used instead. */
   accountsGone?: string[]
+  /**
+   * Told each platform's post id the moment it lands, so that a publish cut off
+   * partway never sends to that platform again (lib/publish/sent-ids.ts).
+   */
+  onSent?: (platform: string, postId: string) => Promise<void>
 }
 
 export type PublishResult = {
@@ -63,66 +69,62 @@ export async function publishToAll(
   const media = mediaUrls.length > 0 ? mediaUrls : undefined
   const accountFor = (platform: string): string | undefined => selectedAccountIds[platform] || options.accountIds?.[platform]
 
+  /** The new post's id, or null for a platform there is no publisher for. */
+  const publishTo = async (platform: string): Promise<string | null> => {
+    const destId = destinations[platform]
+    switch (platform) {
+      case 'discord':
+        return publishToDiscord(userId, content, destId, media, workspaceId)
+      case 'bluesky':
+        // It answers { uri, cid }; the cid is only needed to reply to a post
+        // (the thread builder).
+        return (await publishToBluesky(userId, content, workspaceId, accountFor('bluesky'), media)).uri
+      case 'telegram':
+        return publishToTelegram(userId, content, destId, media, accountFor('telegram'), workspaceId)
+      case 'mastodon':
+        return publishToMastodon(userId, content, workspaceId, accountFor('mastodon'), media)
+      case 'youtube':
+        return publishToYouTube(userId, content, workspaceId, accountFor('youtube'), media, options.youtubePrivacy, options.youtubeDetails)
+      case 'linkedin':
+        return publishToLinkedIn(userId, content, workspaceId, accountFor('linkedin'), media)
+      case 'pinterest':
+        return publishToPinterest(userId, content, destId)
+      case 'twitter':
+        return publishToTwitter(userId, content, workspaceId, accountFor('twitter'), media)
+      case 'instagram':
+        return publishToInstagram(userId, content, workspaceId, accountFor('instagram'), media)
+      case 'facebook':
+        return publishToFacebook(userId, content, workspaceId, accountFor('facebook'), media)
+      case 'threads':
+        return publishToThreads(userId, content, workspaceId, accountFor('threads'), media)
+      case 'tiktok':
+        throw new Error('TikTok only supports video posts. Use Video Studio to upload and schedule a video.')
+      default:
+        return null
+    }
+  }
+
+  const saving: (Promise<void> | undefined)[] = []
   const publishOne = async (platform: string): Promise<PublishResult> => {
     if (options.accountsGone?.includes(platform)) {
       const message = accountGoneMessage(platform)
       return { platform, success: false, error: message, userError: message }
     }
     try {
-      let postId: string | undefined
-      const destId = destinations[platform]
-
-      switch (platform) {
-        case 'discord':
-          postId = await publishToDiscord(userId, content, destId, media, workspaceId)
-          break
-        case 'bluesky':
-          // publishToBluesky now returns { uri, cid } -- cid is needed to
-          // reply to a post (see the thread-builder path), which the
-          // general pipeline here has no use for.
-          postId = (await publishToBluesky(userId, content, workspaceId, accountFor('bluesky'), media)).uri
-          break
-        case 'telegram':
-          postId = await publishToTelegram(userId, content, destId, media, accountFor('telegram'), workspaceId)
-          break
-        case 'mastodon':
-          postId = await publishToMastodon(userId, content, workspaceId, accountFor('mastodon'), media)
-          break
-        case 'youtube':
-          postId = await publishToYouTube(userId, content, workspaceId, accountFor('youtube'), media, options.youtubePrivacy, options.youtubeDetails)
-          break
-        case 'linkedin':
-          postId = await publishToLinkedIn(userId, content, workspaceId, accountFor('linkedin'), media)
-          break
-        case 'pinterest':
-          postId = await publishToPinterest(userId, content, destId)
-          break
-        case 'twitter':
-          postId = await publishToTwitter(userId, content, workspaceId, accountFor('twitter'), media)
-          break
-        case 'instagram':
-          postId = await publishToInstagram(userId, content, workspaceId, accountFor('instagram'), media)
-          break
-        case 'facebook':
-          postId = await publishToFacebook(userId, content, workspaceId, accountFor('facebook'), media)
-          break
-        case 'threads':
-          postId = await publishToThreads(userId, content, workspaceId, accountFor('threads'), media)
-          break
-        case 'tiktok':
-          throw new Error(
-            'TikTok only supports video posts — text scheduling is not available for TikTok. ' +
-            'Use Video Studio (/tiktok/studio) to upload and schedule videos directly.'
-          )
-        default:
-          return {
-            platform,
-            success:   false,
-            error:     `${platform} publishing is not yet available`,
-            userError: `SocialMate can't post to ${capitalize(platform)}. Remove it from this post.`,
-          }
+      const postId = await withinLimit(platformDisplayName(platform), async () => {
+        const id = await publishTo(platform)
+        // Written down even when it lands after its time was up.
+        if (id) saving.push(options.onSent?.(platform, id))
+        return id
+      })
+      if (postId === null) {
+        return {
+          platform,
+          success:   false,
+          error:     `${platform} publishing is not yet available`,
+          userError: `SocialMate can't post to ${platformDisplayName(platform)}. Remove it from this post.`,
+        }
       }
-
       return { platform, success: true, postId }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
@@ -136,17 +138,11 @@ export async function publishToAll(
     }
   }
 
-  // A post with a video waits on each platform to process it, and a publish
-  // route has 60 seconds. So those posts go to every platform at once (each
-  // publisher waits at most VIDEO_WAIT_MS). Everything else goes one platform
-  // at a time, exactly as before. Results keep the platforms' order either way.
-  if (firstVideo(mediaUrls)) return Promise.all(platforms.map(publishOne))
-
-  const results: PublishResult[] = []
-  for (const platform of platforms) results.push(await publishOne(platform))
+  // Every platform at the same time, each within its own limit, so one that is
+  // slow or down never holds up the others. Posts without a video went one
+  // platform at a time until Dec 24, 2026: a hang on the second kept the third
+  // from ever being tried. Results keep the platforms' order.
+  const results = await Promise.all(platforms.map(publishOne))
+  await Promise.all(saving)
   return results
-}
-
-function capitalize(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1)
 }

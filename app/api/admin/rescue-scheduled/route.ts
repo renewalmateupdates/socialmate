@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
+import { failPost } from '@/lib/publish/outcome'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -44,25 +45,26 @@ export async function POST(req: NextRequest) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ postId: post.id, fromInngest: true }),
       })
-      const data = await res.json()
-      if (res.ok) {
+      const data = await res.json().catch(() => ({}))
+      if (data.status === 'partial' || data.status === 'retrying') {
+        results.push({ postId: post.id, status: data.status })
+      } else if (res.ok) {
         results.push({ postId: post.id, status: 'published' })
+      } else if (data.status !== 'failed' && (res.status === 409 || data.publishedOk)) {
+        // Being sent by something else, or sent already with its status behind.
+        // Forcing either to failed would be untrue.
+        results.push({ postId: post.id, status: 'left', error: data.error, detail: data.detail })
       } else {
-        // Publish route failed — force status to 'failed' via admin so it never stays 'scheduled'
-        await getSupabaseAdmin()
-          .from('posts')
-          .update({ status: 'failed' })
-          .eq('id', post.id)
-          .eq('status', 'scheduled')
+        // Refused everywhere, or no usable answer: never left as 'scheduled'.
+        await failPost(getSupabaseAdmin(), post.id)
         results.push({ postId: post.id, status: 'force-failed', error: data.error, detail: data.detail })
       }
     } catch (err) {
-      await getSupabaseAdmin().from('posts').update({ status: 'failed' }).eq('id', post.id).eq('status', 'scheduled')
-      results.push({ postId: post.id, status: 'force-failed', error: String(err) })
+      results.push({ postId: post.id, status: 'error', error: String(err) })
     }
   }
 
-  const published   = results.filter(r => r.status === 'published').length
+  const published   = results.filter(r => r.status === 'published' || r.status === 'partial').length
   const forceFailed = results.filter(r => r.status === 'force-failed').length
   const errored     = results.filter(r => r.status === 'error').length
 

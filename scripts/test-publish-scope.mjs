@@ -30,10 +30,8 @@ test('telegram picks the bot by workspace when no account is named', () => {
   assert.match(src, /else acctQuery = workspaceId \? acctQuery\.eq\('workspace_id', workspaceId\) : acctQuery\.is\('workspace_id', null\)/)
 })
 
-test('a partial scheduled post with only retryable failures queues a retry', () => {
-  const src = read('app/api/posts/publish/route.ts')
-  assert.match(src, /someFailed && !allFailed && results\.filter\(r => !r\.success\)\.every\(r => r\.retryable\)/)
-  assert.match(src, /name: 'post\/retry-failed'/)
+// The route queueing it is run for real in scripts/test-publish-outcome.mjs.
+test('the automatic retry of a partial post is registered, and stops after a few tries', () => {
   const ing = read('lib/inngest.ts')
   assert.match(ing, /event: 'post\/retry-failed'/)
   assert.match(ing, /post\.status !== 'partial'/)

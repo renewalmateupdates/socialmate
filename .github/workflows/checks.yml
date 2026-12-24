@@ -1,0 +1,33 @@
+name: Checks
+
+# The same checks a session runs before pushing, on every pull request, so one
+# that skipped them can't be merged by mistake. Free: the repo is public. It uses
+# no secrets, and a pull request from a fork gets a read-only token.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # next-env.d.ts and the route types are generated, not committed.
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm run lint -- --quiet
+      - run: npm test

@@ -13,6 +13,24 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const nodeRequire = createRequire(join(root, 'package.json'))
 const ts = nodeRequire('typescript')
 const cache = new Map()
+const compiled = new Map()
+
+/** A file as plain JavaScript, worked out once however often it is loaded. */
+function compile(full) {
+  if (!compiled.has(full)) {
+    compiled.set(full, ts.transpileModule(readFileSync(full, 'utf8'), {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+        jsx: ts.JsxEmit.ReactJSX,
+        esModuleInterop: true,
+        resolveJsonModule: true,
+      },
+      fileName: full,
+    }).outputText)
+  }
+  return compiled.get(full)
+}
 
 function resolveFile(spec, fromDir) {
   const base = spec.startsWith('@/') ? join(root, spec.slice(2)) : resolve(fromDir, spec)
@@ -31,16 +49,6 @@ export function loadTs(file) {
     mod.exports = JSON.parse(readFileSync(full, 'utf8'))
     return mod.exports
   }
-  const { outputText } = ts.transpileModule(readFileSync(full, 'utf8'), {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      jsx: ts.JsxEmit.ReactJSX,
-      esModuleInterop: true,
-      resolveJsonModule: true,
-    },
-    fileName: full,
-  })
   const localRequire = (spec) => {
     if (spec.startsWith('.') || spec.startsWith('@/')) {
       const target = resolveFile(spec, dirname(full))
@@ -49,7 +57,7 @@ export function loadTs(file) {
     }
     return nodeRequire(spec)
   }
-  new Function('module', 'exports', 'require', outputText)(mod, mod.exports, localRequire)
+  new Function('module', 'exports', 'require', compile(full))(mod, mod.exports, localRequire)
   return mod.exports
 }
 
@@ -69,10 +77,6 @@ export function loadWith(file, stubs = {}, globals = {}) {
     const mod = { exports: {} }
     own.set(full, mod)
     if (full.endsWith('.json')) return (mod.exports = JSON.parse(readFileSync(full, 'utf8')))
-    const { outputText } = ts.transpileModule(readFileSync(full, 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, resolveJsonModule: true },
-      fileName: full,
-    })
     const localRequire = spec => {
       if (spec in stubs) return stubs[spec]
       if (!spec.startsWith('.') && !spec.startsWith('@/')) return nodeRequire(spec)
@@ -80,7 +84,7 @@ export function loadWith(file, stubs = {}, globals = {}) {
       if (!target) throw new Error(`load-ts: cannot resolve ${spec} from ${full}`)
       return load(target)
     }
-    new Function('module', 'exports', 'require', ...names, outputText)(mod, mod.exports, localRequire, ...names.map(n => globals[n]))
+    new Function('module', 'exports', 'require', ...names, compile(full))(mod, mod.exports, localRequire, ...names.map(n => globals[n]))
     return mod.exports
   }
   return load(resolve(root, file))

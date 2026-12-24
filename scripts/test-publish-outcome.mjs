@@ -1,0 +1,463 @@
+#!/usr/bin/env node
+/**
+ * What a person is told about a scheduled post, and what is sent when a platform
+ * is slow, down or says no (Dec 24, 2026).
+ *
+ * Runs the real job, route, publisher and senders against a made-up database and
+ * made-up platforms. The bug that started it: a post every platform had refused
+ * was announced as "Post published successfully".
+ *
+ *   node scripts/test-publish-outcome.mjs
+ */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { loadWith } from './lib/load-ts.mjs'
+import { fakeDb } from './lib/fake-db.mjs'
+
+process.env.NEXT_PUBLIC_APP_URL = 'https://app.test'
+process.env.CRON_SECRET = 'secret'
+process.env.RESEND_API_KEY = 'x'
+process.env.DISCORD_BOT_TOKEN = 'bot-token'
+
+const realFetch = globalThis.fetch
+test.afterEach(() => { globalThis.fetch = realFetch })
+const quiet = { console: { ...console, log() {}, warn() {}, error() {} } }
+
+const reply = (body, status = 200) => new Response(JSON.stringify(body), { status })
+/** A platform that never answers: only a time limit ends the call. */
+const silence = init => new Promise((_, no) => init.signal.addEventListener('abort', () => no(init.signal.reason)))
+const dropped = code => Object.assign(new TypeError('fetch failed'), { cause: { code } })
+
+const PAST = '2026-12-24T10:00:00.000Z'
+const POST = {
+  id: 'p1', user_id: 'u', content: 'Hello <b>there</b>', platforms: ['telegram'], destinations: {}, status: 'scheduled',
+  scheduled_at: PAST, published_at: null, workspace_id: null, media_urls: null, metadata: null, platform_post_ids: null,
+  platform_errors: null, publish_claimed_at: null, is_recurring: false,
+}
+
+/** One account's world: its rows, what the platforms answer, and what came of it. */
+function world({ post = {}, prefs = {}, platforms = {}, fail } = {}) {
+  const db = fakeDb({
+    posts: [{ ...POST, ...post }],
+    notifications: [],
+    usage_events: [],
+    user_settings: [{ user_id: 'u', notification_prefs: prefs }],
+    connected_accounts: [
+      { id: 'a1', user_id: 'u', platform: 'telegram', workspace_id: null, access_token: 'BOT' },
+      { id: 'a2', user_id: 'u', platform: 'bluesky', workspace_id: null, access_token: 't', refresh_token: 'r', platform_user_id: 'did:me' },
+      { id: 'a3', user_id: 'u', platform: 'linkedin', workspace_id: null, access_token: 't', platform_user_id: 'me' },
+      { id: 'a4', user_id: 'u', platform: 'mastodon', workspace_id: null, access_token: 't', platform_user_id: '1@masto.test' },
+      { id: 'a5', user_id: 'u', platform: 'twitter', workspace_id: null, access_token: 't', refresh_token: null, expires_at: null, scope: 'media.write' },
+    ],
+    post_destinations: [
+      { id: 'd1', user_id: 'u', platform: 'telegram', workspace_id: null, destination_id: '-100' },
+      { id: 'd2', user_id: 'u', platform: 'discord', workspace_id: null, destination_id: '123456789012345678' },
+    ],
+  }, { users: { u: 'u@example.com' }, fail })
+
+  const mails = [], events = [], hooks = [], calls = []
+  const stubs = {
+    'next/server': {
+      NextResponse: { json: (body, init) => reply(body, init?.status) },
+      after: work => { work() },
+    },
+    inngest: { Inngest: class { createFunction(_config, _trigger, run) { return { run } } async send(e) { events.push(e) } } },
+    resend: { Resend: class { emails = { send: async m => { mails.push(m); return {} } } } },
+    '@/lib/supabase-admin': { getSupabaseAdmin: () => db },
+    '@/lib/webhooks': { dispatchWebhook: async (...a) => { hooks.push(a) } },
+    '@/lib/workspace-activity': { logActivity: async () => {} },
+    '@/lib/team-workspaces': { accountScopeFor: async (_db, _ws, id) => ({ ownerId: id, accountWorkspaceId: null }), realWorkspaceId: v => v ?? null },
+    '@/lib/x-booster': { takeBoosterPost: async () => true, giveBoosterPostBack: async () => {} },
+    '@/lib/push': { sendPushNotification: async () => {} },
+  }
+  const load = file => loadWith(file, stubs, quiet)
+  const route = load('app/api/posts/publish/route.ts')
+  const failRoute = load('app/api/posts/fail/route.ts')
+
+  globalThis.fetch = async (url, init = {}) => {
+    url = String(url)
+    const request = { json: async () => JSON.parse(init.body), headers: { get: k => init.headers?.[k] ?? null } }
+    if (url === 'https://app.test/api/posts/publish') return route.POST(request)
+    if (url === 'https://app.test/api/posts/fail') return failRoute.POST(request)
+    calls.push({ url, body: init.body, method: init.method ?? 'GET' })
+    for (const [part, answer] of Object.entries(platforms)) if (url.includes(part)) return answer(init, url)
+    throw new Error(`nothing answers ${url}`)
+  }
+
+  return {
+    db, mails, events, hooks, calls, load,
+    post: () => db.tables.posts[0],
+    notices: () => db.tables.notifications,
+    publish: () => route.POST({ json: async () => ({ postId: 'p1', fromInngest: true }) }),
+    /** The scheduled job, start to end, as Inngest runs it. */
+    runJob: () => load('lib/inngest.ts').publishScheduledPost.run({
+      event: { data: { postId: 'p1', scheduledAt: PAST } },
+      step: { sleepUntil: async () => {}, run: async (_name, work) => work() },
+    }),
+  }
+}
+const chatNotFound = () => reply({ ok: false, description: 'Bad Request: chat not found' }, 400)
+const telegramOk = () => reply({ ok: true, result: { message_id: 7 } })
+const discordOk = () => reply({ id: 'm9' })
+
+// ── What the person is told ──────────────────────────────────────────────────
+
+test('a post every platform refused is never announced as published', async () => {
+  const w = world({ platforms: { 'api.telegram.org': chatNotFound } })
+  const result = await w.runJob()
+  assert.equal(result.skipped, true, 'the job adds nothing of its own')
+  assert.equal(w.post().status, 'failed')
+  assert.equal(w.post().published_at, null)
+  assert.match(w.post().platform_errors.telegram, /Chat not found/)
+  assert.deepEqual(w.notices().map(n => n.type), ['post_failed'], 'one notice, and it says it failed')
+  assert.match(w.notices()[0].message, /^Telegram: Chat not found/)
+  assert.equal(w.notices()[0].data.href, '/queue')
+  assert.equal(w.mails.length, 1)
+  assert.equal(w.mails[0].subject, 'Your scheduled post did not go out')
+  assert.match(w.mails[0].html, /Telegram: Chat not found/)
+  assert.match(w.mails[0].html, /Hello &lt;b&gt;there&lt;\/b&gt;/, 'their words are shown, not run as HTML')
+  assert.equal(w.hooks[0][1], 'post.failed')
+})
+
+test('a post that went out everywhere says so once', async () => {
+  const w = world({ platforms: { 'api.telegram.org': telegramOk } })
+  await w.runJob()
+  assert.equal(w.post().status, 'published')
+  assert.deepEqual(w.post().platform_post_ids, { telegram: '7' })
+  assert.equal(w.post().platform_errors, null)
+  assert.equal(w.post().publish_claimed_at, null, 'let go, so that nothing finds it busy')
+  assert.deepEqual(w.notices().map(n => n.type), ['post_published'])
+  assert.deepEqual(w.mails.map(m => m.subject), ['Your post is live ✓'])
+})
+
+test('a post one platform refused names that one, and is not called published everywhere', async () => {
+  const w = world({ post: { platforms: ['discord', 'telegram'] }, platforms: { 'api.telegram.org': chatNotFound, 'discord.com': discordOk } })
+  await w.runJob()
+  assert.equal(w.post().status, 'partial')
+  assert.deepEqual(w.post().platform_post_ids, { discord: 'm9' })
+  assert.deepEqual(w.notices().map(n => n.title), ['Your post went out to Discord, but not to Telegram'])
+  assert.deepEqual(w.mails.map(m => m.subject), ['Your post went out to Discord, but not to Telegram'])
+  assert.match(w.mails[0].html, /Chat not found/)
+})
+
+test('a repeating post one platform refused still gets its next turn', async () => {
+  const w = world({
+    post: { platforms: ['discord', 'telegram'], is_recurring: true, recurrence_rule: 'weekly' },
+    platforms: { 'api.telegram.org': chatNotFound, 'discord.com': discordOk },
+  })
+  await w.runJob()
+  const next = w.db.tables.posts[1]
+  assert.equal(next?.status, 'scheduled')
+  assert.equal(next.scheduled_at, '2026-12-31T10:00:00.000Z')
+})
+
+test('emails follow the settings, and a failed read of them sends none', async () => {
+  for (const [prefs, status, count] of [
+    [{ post_failed: false }, chatNotFound, 0], [{ post_published: false }, chatNotFound, 1],
+    [{ post_published: false }, telegramOk, 0], [{ post_failed: false }, telegramOk, 1],
+  ]) {
+    const w = world({ prefs, platforms: { 'api.telegram.org': status } })
+    await w.publish()
+    assert.equal(w.mails.length, count, JSON.stringify(prefs))
+  }
+  const partly = platforms => ({ post: { platforms: ['discord', 'telegram'] }, platforms: { 'api.telegram.org': chatNotFound, 'discord.com': discordOk }, ...platforms })
+  const some = world(partly({ prefs: { post_published: false } }))
+  await some.publish()
+  assert.equal(some.mails.length, 1, 'part of it failed, and they asked to hear about that')
+  const none = world(partly({ prefs: { post_published: false, post_failed: false } }))
+  await none.publish()
+  assert.equal(none.mails.length, 0)
+  const blind = world({ platforms: { 'api.telegram.org': chatNotFound }, fail: { 'select user_settings': true } })
+  await blind.publish()
+  assert.equal(blind.mails.length, 0)
+  assert.equal(blind.notices().length, 1, 'the notice in the app is there either way')
+})
+
+test('a busy platform puts the post back in line, and says nothing yet', async () => {
+  const w = world({ platforms: { 'api.telegram.org': () => reply({ description: 'Too Many Requests: retry later' }, 429) } })
+  const result = await w.runJob()
+  assert.equal(result.requeued, true)
+  assert.equal(w.post().status, 'scheduled')
+  assert.ok(w.post().scheduled_at > PAST)
+  assert.equal(w.notices().length + w.mails.length, 0)
+  assert.deepEqual(w.events.map(e => e.name), ['post/scheduled'])
+})
+
+test('part busy: the rest goes out, and the busy one is tried again by itself', async () => {
+  const w = world({
+    post: { platforms: ['discord', 'telegram'] },
+    platforms: { 'api.telegram.org': () => reply({ description: 'Too Many Requests' }, 429), 'discord.com': discordOk },
+  })
+  await w.publish()
+  assert.deepEqual(w.events, [{ name: 'post/retry-failed', data: { postId: 'p1', attempt: 1 } }])
+  assert.match(w.notices()[0].message, /SocialMate will try again in a few minutes\.$/)
+})
+
+test('the first-post credits are not granted again by a post that failed or went out partly', async () => {
+  const before = { id: 'p0', user_id: 'u', status: 'published' }
+  const w = world({ post: { platforms: ['discord', 'telegram'] }, platforms: { 'api.telegram.org': chatNotFound, 'discord.com': discordOk } })
+  w.db.tables.posts.push(before)
+  w.db.tables.user_settings[0].earned_credits = 10
+  await w.publish()
+  assert.equal(w.db.tables.user_settings[0].earned_credits, 10)
+})
+
+test('only the scheduler may use the route', async () => {
+  const w = world()
+  const res = await w.load('app/api/posts/publish/route.ts').POST({ json: async () => ({ postId: 'p1' }) })
+  assert.equal(res.status, 404)
+  assert.equal(w.post().status, 'scheduled')
+})
+
+// ── Slow and silent platforms ────────────────────────────────────────────────
+
+const http = loadWith('lib/publish/http.ts', {}, quiet)
+const { isRetryablePublishError } = loadWith('lib/publish/retry.ts')
+
+test('a step that gets no answer can be tried again; the post itself cannot', async () => {
+  globalThis.fetch = async (_url, init) => silence(init)
+  const step = await http.call('Bluesky', 'https://x', {}, 20).catch(e => e)
+  assert.match(step.message, /Bluesky took too long to answer, so this was not sent/)
+  assert.equal(step.name, 'RetryablePublishError')
+  const post = await http.send('Bluesky', 'https://x', {}, 20).catch(e => e)
+  assert.equal(post.name, 'UnconfirmedPublishError')
+  assert.match(post.message, /Look at your Bluesky page first/)
+  assert.equal(isRetryablePublishError(new Error(post.message)), false, 'nor by its words')
+})
+
+test('a connection that was never made is safe to try again; one that dropped is not', async () => {
+  globalThis.fetch = async () => { throw dropped('ECONNREFUSED') }
+  assert.equal((await http.send('X', 'https://x').catch(e => e)).name, 'RetryablePublishError')
+  globalThis.fetch = async () => { throw dropped('UND_ERR_SOCKET') }
+  assert.equal((await http.send('X', 'https://x').catch(e => e)).name, 'UnconfirmedPublishError')
+  globalThis.fetch = async () => reply({}, 504)
+  assert.equal((await http.send('X', 'https://x').catch(e => e)).name, 'UnconfirmedPublishError')
+  globalThis.fetch = async () => reply({ error: 'busy' }, 503)
+  assert.equal((await http.send('X', 'https://x')).status, 503, 'a real answer is the sender\'s to read')
+})
+
+test('a platform out of time is not sent to afterwards', async () => {
+  let posted = 0
+  globalThis.fetch = async () => { posted++; return reply({}) }
+  let later
+  const err = await http.withinLimit('X', async () => {
+    await new Promise(r => setTimeout(r, 40))
+    later = http.send('X', 'https://x').catch(e => e)
+    return later
+  }, 10).catch(e => e)
+  assert.equal(err.name, 'RetryablePublishError')
+  await new Promise(r => setTimeout(r, 50))
+  assert.equal((await later).name, 'RetryablePublishError')
+  assert.equal(posted, 0)
+})
+
+test('out of time with the post on its way: the person is asked to look', async () => {
+  globalThis.fetch = async () => { await new Promise(r => setTimeout(r, 60)); return reply({}) }
+  const err = await http.withinLimit('X', () => http.send('X', 'https://x'), 15).catch(e => e)
+  assert.equal(err.name, 'UnconfirmedPublishError')
+  await new Promise(r => setTimeout(r, 60))
+})
+
+test('one platform hanging does not keep the others from going out, or their ids from being saved', async () => {
+  let answer
+  const slow = () => new Promise(r => { answer = () => r(telegramOk()) })
+  const w = world({ post: { platforms: ['telegram', 'discord'] }, platforms: { 'api.telegram.org': slow, 'discord.com': discordOk } })
+  const { publishToAll } = w.load('lib/publish/index.ts')
+  const { sentIdSaver } = w.load('lib/publish/sent-ids.ts')
+  const saver = sentIdSaver(w.db, 'p1')
+  const sending = publishToAll('u', ['telegram', 'discord'], 'hi', {}, null, {}, [], { onSent: saver.save })
+  await new Promise(r => setTimeout(r, 60))
+  assert.deepEqual(w.post().platform_post_ids, { discord: 'm9' }, 'saved while Telegram is still silent')
+  answer()
+  await sending
+  assert.deepEqual(w.post().platform_post_ids, { discord: 'm9', telegram: '7' })
+})
+
+test('ids that land together, or whose write failed, are all on the post in the end', async () => {
+  const fail = { 'update posts': true }
+  const w = world({ fail })
+  const { sentIdSaver } = w.load('lib/publish/sent-ids.ts')
+  const saver = sentIdSaver(w.db, 'p1', { mastodon: '1' })
+  await Promise.all([saver.save('discord', '2'), saver.save('telegram', '3')])
+  assert.equal(w.post().platform_post_ids, null)
+  delete fail['update posts']
+  await saver.finish()
+  assert.deepEqual(w.post().platform_post_ids, { mastodon: '1', discord: '2', telegram: '3' })
+  const writes = w.db.log.length
+  await saver.finish()
+  assert.equal(w.db.log.length, writes, 'nothing to write twice')
+})
+
+// ── Retry ────────────────────────────────────────────────────────────────────
+
+const failedPost = { status: 'failed', platform_errors: { telegram: 'Telegram: Chat not found.' } }
+
+test('two retries at once send once', async () => {
+  let sends = 0
+  const w = world({ post: failedPost, platforms: { 'api.telegram.org': async () => { sends++; await new Promise(r => setTimeout(r, 20)); return telegramOk() } } })
+  const { retryFailedPlatforms } = w.load('lib/publish/retry-failed.ts')
+  const both = await Promise.all([retryFailedPlatforms(w.db, 'p1'), retryFailedPlatforms(w.db, 'p1')])
+  assert.equal(sends, 1)
+  assert.deepEqual(both.map(r => r.ok ? r.status : r.reason).sort(), ['busy', 'published'])
+  assert.equal(w.post().platform_errors, null)
+  assert.equal(w.post().publish_claimed_at, null)
+  assert.ok(w.post().published_at)
+  assert.deepEqual(w.db.tables.usage_events.map(e => e.event ?? e.event_type ?? e.name ?? e.kind).length, 1, 'counted as published, once')
+})
+
+test('a post a platform confirmed late is put right, not sent again', async () => {
+  const w = world({ post: { ...failedPost, platform_post_ids: { telegram: '7' } } })
+  const { retryFailedPlatforms } = w.load('lib/publish/retry-failed.ts')
+  const r = await retryFailedPlatforms(w.db, 'p1')
+  assert.equal(r.status, 'published')
+  assert.equal(w.calls.length, 0)
+  assert.equal(w.post().status, 'published')
+})
+
+test('a scheduled post, a published one and a missing one are not for Retry', async () => {
+  for (const [status, reason] of [['scheduled', 'nothing_to_retry'], ['published', 'nothing_to_retry'], [null, 'not_found']]) {
+    const w = world({ post: { status } })
+    if (!status) w.db.tables.posts.length = 0
+    const { retryFailedPlatforms } = w.load('lib/publish/retry-failed.ts')
+    assert.equal((await retryFailedPlatforms(w.db, 'p1')).reason, reason)
+    assert.equal(w.calls.length, 0)
+  }
+})
+
+// ── A publish that never answered ────────────────────────────────────────────
+
+test('a post that reached a platform before its publish died is recorded as sent', async () => {
+  const w = world({ post: { platforms: ['discord', 'telegram'], platform_post_ids: { discord: 'm9' } } })
+  const { failPost } = w.load('lib/publish/outcome.ts')
+  assert.equal(await failPost(w.db, 'p1'), 'partial')
+  assert.equal(w.post().status, 'partial')
+  assert.equal(w.mails.length, 0)
+})
+
+test('one that reached none fails with a reason and one notice, once', async () => {
+  const w = world()
+  const { failPost } = w.load('lib/publish/outcome.ts')
+  assert.equal(await failPost(w.db, 'p1'), 'failed')
+  assert.equal(await failPost(w.db, 'p1'), 'left')
+  assert.equal(w.notices().length, 1)
+  assert.match(w.notices()[0].message, /Look at your pages first/)
+  assert.equal(w.mails.length, 1)
+})
+
+test('the fail route needs the key, and leaves the notice to the job', async () => {
+  const w = world()
+  const { POST: failIt } = w.load('app/api/posts/fail/route.ts')
+  const ask = key => failIt({ headers: { get: () => key }, json: async () => ({ postId: 'p1' }) })
+  assert.equal((await ask(null)).status, 401)
+  assert.equal((await ask('wrong')).status, 401)
+  assert.equal(w.post().status, 'scheduled')
+  assert.equal((await ask('secret')).status, 200)
+  assert.equal(w.post().status, 'failed')
+  assert.equal(w.notices().length, 0)
+  assert.equal(w.mails.length, 1)
+})
+
+test('the backstop counts what really happened', async () => {
+  for (const [answer, expected] of [
+    [telegramOk, { published: 1, failed: 0, retrying: 0 }],
+    [chatNotFound, { published: 0, failed: 1, retrying: 0 }],
+    [() => reply({ description: 'Too Many Requests' }, 429), { published: 0, failed: 0, retrying: 1 }],
+  ]) {
+    const w = world({ platforms: { 'api.telegram.org': answer } })
+    const { GET } = w.load('app/api/cron/publish-scheduled/route.ts')
+    const { published, failed, retrying } = await (await GET({ headers: { get: () => 'Bearer secret' } })).json()
+    assert.deepEqual({ published, failed, retrying }, expected)
+  }
+})
+
+// ── Telegram ─────────────────────────────────────────────────────────────────
+
+const png = () => new Response(new Uint8Array(10), { headers: { 'content-type': 'image/png' } })
+const long = 'word '.repeat(300).trim() // 1,499 characters
+const sendTelegram = (w, text, files) => w.load('lib/publish/telegram.ts').publishToTelegram('u', text, undefined, files)
+const methodOf = c => c.url.split('/').pop()
+
+test('Telegram: what was typed is what goes out', async () => {
+  const w = world({ platforms: { 'api.telegram.org': telegramOk } })
+  await sendTelegram(w, 'I <3 you & <b>this</b>')
+  const body = JSON.parse(w.calls[0].body)
+  assert.equal(body.text, 'I <3 you & <b>this</b>')
+  assert.ok(!('parse_mode' in body))
+})
+
+test('Telegram: text too long for a file follows it whole', async () => {
+  const w = world({ platforms: { 'api.telegram.org': telegramOk } })
+  assert.equal(await sendTelegram(w, long, ['https://s/a.png']), '7')
+  assert.deepEqual(w.calls.map(methodOf), ['sendPhoto', 'sendMessage'])
+  assert.equal(JSON.parse(w.calls[0].body).caption, '')
+  assert.equal(JSON.parse(w.calls[1].body).text, long)
+  const short = world({ platforms: { 'api.telegram.org': telegramOk } })
+  await sendTelegram(short, 'x'.repeat(1024), ['https://s/a.png'])
+  assert.deepEqual(short.calls.map(methodOf), ['sendPhoto'])
+})
+
+test('Telegram: a refused text takes its file back, so Retry leaves one of each', async () => {
+  const says = (deleted, text) => ({
+    'sendPhoto': telegramOk, 'sendMessage': text, 'deleteMessages': () => reply({ ok: deleted }, deleted ? 200 : 400),
+  })
+  const w = world({ platforms: says(true, () => reply({ description: 'Bad Request: message is odd' }, 400)) })
+  await assert.rejects(sendTelegram(w, long, ['https://s/a.png']), /message is odd/)
+  assert.deepEqual(JSON.parse(w.calls.at(-1).body), { chat_id: '-100', message_ids: [7] })
+  const stuck = world({ platforms: says(false, () => reply({ description: 'Bad Request: message is odd' }, 400)) })
+  await assert.rejects(sendTelegram(stuck, long, ['https://s/a.png']), /Delete the file in your channel, then press Retry/)
+  const unsure = world({ platforms: says(true, () => { throw dropped('UND_ERR_SOCKET') }) })
+  const err = await sendTelegram(unsure, long, ['https://s/a.png']).catch(e => e)
+  assert.equal(err.name, 'UnconfirmedPublishError')
+  assert.ok(!unsure.calls.some(c => methodOf(c) === 'deleteMessages'), 'the text may be there: nothing is taken back')
+})
+
+// ── Pictures ─────────────────────────────────────────────────────────────────
+
+const session = { 'refreshSession': () => reply({ accessJwt: 'a', refreshJwt: 'b', did: 'did:me' }) }
+const SENDERS = {
+  bluesky:  { run: w => w.load('lib/publish/bluesky.ts').publishToBluesky('u', 'hi', null, undefined, ['https://s/pic']), posts: 'createRecord', refuse: { ...session, 'uploadBlob': () => reply({ message: 'no thanks' }, 400) } },
+  linkedin: { run: w => w.load('lib/publish/linkedin.ts').publishToLinkedIn('u', 'hi', null, undefined, ['https://s/pic']), posts: 'ugcPosts', refuse: { 'registerUpload': () => reply({}, 400) } },
+  mastodon: { run: w => w.load('lib/publish/mastodon.ts').publishToMastodon('u', 'hi', null, undefined, ['https://s/pic']), posts: 'statuses', refuse: { '/media': () => reply({ error: 'no thanks' }, 422) } },
+  twitter:  { run: w => w.load('lib/publish/twitter.ts').publishToTwitter('u', 'hi', null, undefined, ['https://s/pic']), posts: '2/tweets', refuse: { 'media/upload': () => reply({ detail: 'no thanks' }, 400) } },
+}
+for (const [name, { run, posts, refuse }] of Object.entries(SENDERS)) {
+  test(`${name}: a picture it refuses, or that is gone, stops the post with the reason`, async () => {
+    const no = world({ platforms: { 'https://s/pic': png, ...refuse } })
+    await assert.rejects(run(no), /would not take/)
+    assert.ok(!no.calls.some(c => c.url.includes(posts)), 'the text alone is not what they wrote')
+    const gone = world({ platforms: { 'https://s/pic': () => new Response('', { status: 404 }), ...session } })
+    await assert.rejects(run(gone), /The picture on this post could not be read \(HTTP 404\)/)
+    assert.ok(!gone.calls.some(c => c.url.includes(posts)))
+  })
+}
+
+test('Discord: a picture that is gone stops the post', async () => {
+  const w = world({ platforms: { 'https://s/pic': () => new Response('', { status: 404 }) } })
+  await assert.rejects(w.load('lib/publish/discord.ts').publishToDiscord('u', 'hi', undefined, ['https://s/pic']), /could not be read/)
+  assert.ok(!w.calls.some(c => c.url.includes('discord.com')))
+})
+
+test('X: a stock photo, whose address has no file ending, goes with the post', async () => {
+  const w = world({ platforms: { 'https://images.test/photo-1': png, 'media/upload': () => reply({ data: { id: 'M' } }), '2/tweets': () => reply({ data: { id: 'T' } }) } })
+  await w.load('lib/publish/twitter.ts').publishToTwitter('u', 'hi', null, undefined, ['https://images.test/photo-1?w=1080'])
+  assert.deepEqual(JSON.parse(w.calls.at(-1).body).media, { media_ids: ['M'] })
+})
+
+test('pictures: too big says how big, a page instead of a picture says so, a hiccup can be tried again', async () => {
+  const { fetchImage, checkImageSize } = loadWith('lib/publish/files.ts', {}, quiet)
+  assert.throws(() => checkImageSize({ bytes: new Uint8Array(3_400_000), contentType: 'image/png', ext: 'png' }, 'Bluesky', 2_000_000), /3\.4 MB and Bluesky takes up to 2 MB/)
+  globalThis.fetch = async () => new Response('<html>', { headers: { 'content-type': 'text/html' } })
+  await assert.rejects(fetchImage('https://s/page.png'), /no longer an image file/)
+  globalThis.fetch = async () => new Response('', { status: 503 })
+  assert.equal((await fetchImage('https://s/hiccup.png').catch(e => e)).name, 'RetryablePublishError')
+})
+
+test('one file is read once for all the platforms getting it, and a failed read is not kept', async () => {
+  const { fetchImage } = loadWith('lib/publish/files.ts', {}, quiet)
+  let reads = 0
+  globalThis.fetch = async () => { reads++; return reads === 1 ? new Response('', { status: 503 }) : png() }
+  await fetchImage('https://s/shared.png').catch(() => {})
+  const [a, b] = await Promise.all([fetchImage('https://s/shared.png'), fetchImage('https://s/shared.png')])
+  assert.equal(reads, 2)
+  assert.equal(a, b)
+})
