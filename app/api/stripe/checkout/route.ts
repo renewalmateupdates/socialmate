@@ -11,7 +11,7 @@ import { paidWithCode, schoolEmailProblem, worksAtCheckout } from '@/lib/coupon-
 import { getSignedInUser } from '@/lib/mfa'
 import { PRO_PASS, PRO_PASS_CHECKOUT_TEXT } from '@/lib/pro-pass'
 import { normalizePlan } from '@/lib/plan'
-import { STRIPE_PLAN_PRICE_IDS } from '@/lib/site-facts'
+import { STRIPE_PLAN_PRICE_IDS, SUBSCRIPTIONS_ON_SALE } from '@/lib/site-facts'
 
 function getSupabaseAdmin() {
   return createClient(
@@ -38,6 +38,9 @@ export async function POST(req: NextRequest) {
   const isPass = body.pass === true
   const priceId: string = isPass ? (STRIPE_PLAN_PRICE_IDS.proMonthly) : body.priceId
   const coupon_code = isPass ? undefined : body.coupon_code
+  if (!SUBSCRIPTIONS_ON_SALE.includes(priceId)) {
+    return NextResponse.json({ error: 'That plan is not on sale.' }, { status: 400 })
+  }
 
   if (isPass) {
     const { data: s, error: sErr } = await getSupabaseAdmin().from('user_settings').select('plan').eq('user_id', user.id).maybeSingle()

@@ -180,8 +180,10 @@ claiming otherwise. Enterprise seats are the single exception.
   daily `end-pro-pass-renewals` job turn renewal off. The webhook is
   unchanged: Pro ends on `customer.subscription.deleted`. Not for accounts
   already on a paid plan; no codes.
-- White Label Basic: $20/mo (custom logo/colors/branding)
-- White Label Pro: $40/mo (everything + custom domain)
+- **White Label is off sale** (Dec 24, 2026; it was $20 and $40 a month). Nobody had it, and no
+  client could see it. Its two prices stay in the webhook. Don't offer it again before a client sees it.
+- `/api/stripe/checkout` sells only `SUBSCRIPTIONS_ON_SALE` (`lib/site-facts.ts`). A new
+  subscription goes on that list or its button gets a 400.
 - Credit packs: $1.99 (100cr) / $4.99 (300cr) / $9.99 (750cr) / $19.99 (2,000cr)
 - **AI video edits in the plan** (Dec 23, 2026): Pro and Agency include 10 a month
   (`PLAN_VIDEO_EDITS` in `lib/plan.ts`), for the person who pays, refilled on the 1st

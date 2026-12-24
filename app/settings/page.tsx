@@ -1533,7 +1533,7 @@ function SettingsInner() {
                         <div className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-800 text-gray-400 dark:text-gray-500">
                           app.yourbrand.com
                         </div>
-                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Upgrade to White Label Pro to use a custom domain.</p>
+                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Not part of White Label Basic.</p>
                       </div>
                     )}
 
@@ -1569,7 +1569,7 @@ function SettingsInner() {
                         <p className="text-xs text-gray-400 dark:text-gray-500">
                           {whiteLabelTier === 'pro'
                             ? 'Hides the "Powered by SocialMate" footer and removes SocialMate attribution from your white-labeled app.'
-                            : 'Upgrade to White Label Pro to fully remove SocialMate branding for your clients.'}
+                            : 'Not part of White Label Basic.'}
                         </p>
                       </div>
                       <button

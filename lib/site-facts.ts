@@ -152,6 +152,20 @@ export const STRIPE_PLAN_PRICE_IDS = {
   agencyAnnual: 'price_1U3jSJ7OMwDowUuUTMLaC9Fu',
 } as const
 
+/** The add-on subscriptions sold through /api/stripe/checkout. */
+export const STRIPE_ADDON_PRICE_IDS = {
+  hermesStarter: 'price_1UEHaA7OMwDowUuUJ2OA4jic',
+  hermesPro: 'price_1UEHcB7OMwDowUuUFwqE1Hk6',
+  somaAutopilot: 'price_1TP8rU7OMwDowUuUYLBNAVux',
+  somaFullSend: 'price_1TPlGE7OMwDowUuUWS0QUnLw',
+} as const
+
+/**
+ * Every subscription on sale. Checkout refuses any other price, so taking one off
+ * this list takes it off sale. A retired price stays in the webhook, for whoever has one.
+ */
+export const SUBSCRIPTIONS_ON_SALE: readonly string[] = [...Object.values(STRIPE_PLAN_PRICE_IDS), ...Object.values(STRIPE_ADDON_PRICE_IDS)]
+
 /** Add-ons and one-time packs. Prices in US dollars. */
 export const ADDONS = {
   aiCreditPacks: [
