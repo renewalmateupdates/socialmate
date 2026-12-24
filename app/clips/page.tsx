@@ -24,7 +24,11 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/clips' },
 }
 
-export default async function Page() {
+// Which tab the link named, so signing in lands on it and not on the first one.
+const TABS = ['words', 'live']
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+  const { tab } = await searchParams
   const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -32,7 +36,10 @@ export default async function Page() {
     { cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} } }
   )
   const { data: { user } } = await getSignedInUser(supabase)
-  if (!user) redirect('/login?redirect=/clips')
+  if (!user) {
+    const here = typeof tab === 'string' && TABS.includes(tab) ? `/clips?tab=${tab}` : '/clips'
+    redirect(`/login?redirect=${encodeURIComponent(here)}`)
+  }
 
   return (
     <Suspense fallback={

@@ -76,7 +76,11 @@ export async function proxy(request: NextRequest) {
     // This was `next`, which the login page ignores, so anyone deep-linked into
     // a protected route landed on /dashboard after signing in instead of the
     // page they actually asked for. See the CLAUDE.md gotcha.
-    loginUrl.searchParams.set('redirect', pathname)
+    // With the query, so /settings?tab=Plan opens on that tab after signing in.
+    const query = new URLSearchParams(request.nextUrl.search)
+    query.delete('_rsc') // Next's own marker on in-app navigations, never part of the page
+    const search = query.toString()
+    loginUrl.searchParams.set('redirect', search ? `${pathname}?${search}` : pathname)
     return NextResponse.redirect(loginUrl)
   }
 
