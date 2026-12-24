@@ -26,7 +26,7 @@ const COMPARISON = [
   { feature: 'Link in bio (SIGIL)',           talkwalker: '❌',                           socialmate: '✅ Built in free'         },
   { feature: 'Self-serve signup',            talkwalker: '❌ Demo + contract required',  socialmate: '✅ Sign up in minutes'    },
   { feature: 'Creator Monetization Hub',      talkwalker: '❌',                           socialmate: '✅ Tip jar + fan subs'   },
-  { feature: 'SM-Give charity program',       talkwalker: '❌',                           socialmate: '✅ 2% of revenue donated' },
+  { feature: 'SM-Give charity program',       talkwalker: '❌',                           socialmate: '✅ 2% of subscriptions' },
 ]
 
 const FAQ = [

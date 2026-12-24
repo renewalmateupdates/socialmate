@@ -161,7 +161,7 @@ const sections = [
       },
       {
         q: 'Are there annual plan discounts?',
-        a: 'Yes. Pro Annual is $80/year (save ~8% vs monthly). Agency Annual is $290/year. Both include the same features as the monthly equivalents. You can switch from monthly to annual in Settings → Plan.',
+        a: 'Yes. Pro Annual is $80/year and Agency Annual is $290/year. That is two months free, about 17% less than paying monthly. Both include the same features as the monthly equivalents. You can switch from monthly to annual in Settings → Plan.',
       },
       {
         q: 'What\'s SM-Give?',
@@ -196,10 +196,21 @@ const sections = [
   },
 ]
 
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: sections.flatMap(s => s.faqs).map(f => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
+
 export default function FaqPage() {
   const { t } = useI18n()
   return (
     <div className="min-h-screen bg-void text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <PublicNav />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24">

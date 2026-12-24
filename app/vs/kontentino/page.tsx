@@ -31,7 +31,7 @@ const FAQ = [
   },
   {
     q: "How does SocialMate Agency compare to Kontentino for agencies?",
-    a: "SocialMate Agency is $29/month vs Kontentino at $99/month — 5x cheaper. Both offer client approval workflows and team collaboration. SocialMate adds Discord, Telegram, Bluesky, 15 AI tools, and SOMA autonomous content — none of which Kontentino provides.",
+    a: "SocialMate Agency is $29/month vs Kontentino at $99/month — less than a third of the price. Both offer client approval workflows and team collaboration. SocialMate adds Discord, Telegram, Bluesky, 15 AI tools, and SOMA autonomous content — none of which Kontentino provides.",
   },
   {
     q: "Does Kontentino support Discord, Telegram, or Bluesky?",
@@ -111,7 +111,7 @@ export default function VsKontentinoPage() {
           </div>
           <div className="bg-amber/10 text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Agency OS. 5x cheaper. More of everything.</p>
+            <p className="font-extrabold text-lg mb-2">Agency OS. Less than a third of the price.</p>
             <ul className="space-y-1 text-xs text-ink-high">
               <li>✅ Full client approval workflows (free)</li>
               <li>✅ 8 platforms including Discord + Telegram + Bluesky</li>
@@ -150,8 +150,8 @@ export default function VsKontentinoPage() {
             {[
               {
                 n: '1',
-                title: "Kontentino costs 5x more than SocialMate Agency",
-                desc: "Kontentino starts at $99/month. SocialMate Agency is $29/month — that is $79/month saved, every month. Both include client approval workflows. SocialMate adds 8 platforms, 15 AI tools and SOMA, which Kontentino does not have at any price.",
+                title: "Kontentino costs over 3 times as much as SocialMate Agency",
+                desc: "Kontentino starts at $99/month. SocialMate Agency is $29/month — that is $70 saved, every month. Both include client approval workflows. SocialMate adds 8 platforms, 15 AI tools and SOMA, which Kontentino does not have at any price.",
               },
               {
                 n: '2',

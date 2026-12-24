@@ -25,7 +25,7 @@ const COMPARISON = [
   { feature: 'Link in bio (SIGIL)',           brand24: '❌',                           socialmate: '✅ Built in free'         },
   { feature: 'Team collaboration',            brand24: '✅ ($149+)',                   socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      brand24: '❌',                           socialmate: '✅ Tip jar + fan subs'   },
-  { feature: 'SM-Give charity program',       brand24: '❌',                           socialmate: '✅ 2% of revenue donated' },
+  { feature: 'SM-Give charity program',       brand24: '❌',                           socialmate: '✅ 2% of subscriptions' },
 ]
 
 const FAQ = [

@@ -29,7 +29,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'What is HubSpot Social and how much does it actually cost?',
-    a: 'HubSpot\'s social media tools are bundled inside HubSpot Marketing Hub — there\'s no social-only plan. The Starter Marketing Hub is $800+/month (billed annually). You\'re not paying for social scheduling; you\'re buying a full marketing platform where social is a secondary feature. For creators and small businesses who primarily need social scheduling, you\'re paying enterprise CRM pricing for one use case.',
+    a: 'HubSpot\'s social media tools are bundled inside HubSpot Marketing Hub — there\'s no social-only plan. Marketing Hub Professional lists at $800+/month. You\'re not paying for social scheduling; you\'re buying a full marketing platform where social is a secondary feature. For creators and small businesses who primarily need social scheduling, you\'re paying enterprise CRM pricing for one use case.',
   },
   {
     q: 'Does HubSpot support TikTok scheduling?',
@@ -123,7 +123,7 @@ export default function VsHubSpotSocialPage() {
               <li>✅ TikTok free — HubSpot has none</li>
               <li>✅ X + LinkedIn + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Pro $8/month — 160x cheaper than HubSpot</li>
+              <li>✅ Pro $8/month, not $800+</li>
               <li>✅ No credit card required to start</li>
             </ul>
           </div>
@@ -166,8 +166,8 @@ export default function VsHubSpotSocialPage() {
               },
               {
                 n: '3',
-                title: '160x cheaper at the Pro tier',
-                desc: 'HubSpot Marketing Hub Starter: $800+/month. SocialMate Pro: $8/month. Same core social scheduling result. Different scope — HubSpot is a full marketing suite; SocialMate is a focused social scheduler with AI tools. If social scheduling is the job, don\'t pay enterprise pricing for it.',
+                title: '$8 a month instead of $800',
+                desc: 'HubSpot Marketing Hub Professional: $800+/month. SocialMate Pro: $8/month. Same core social scheduling result. Different scope — HubSpot is a full marketing suite; SocialMate is a focused social scheduler with AI tools. If social scheduling is the job, don\'t pay enterprise pricing for it.',
               },
               {
                 n: '4',
