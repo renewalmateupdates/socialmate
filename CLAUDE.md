@@ -1109,6 +1109,8 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A ratio is a price, and so is a translation.** "5x cheaper" outlived the August price change on 13
   comparison pages, and eight languages still sold Pro at $5. `scripts/test-price-math.mjs` works each
   ratio out again; `scripts/test-locale-prices.mjs` holds every translated price to the English one.
+- **An answer added on a press is not on the page.** /faq sent 39 questions and no answers to every
+  search engine and AI assistant. Render it and hide it (`hidden={!open}`).
 
 ## Pending / In Progress
 
@@ -1129,7 +1131,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 24, 2026).** Everything through PR 1035 is merged, the account
+**Pick up here (updated Dec 24, 2026).** Everything through PR 1040 is merged, the account
 rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
 free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
 (Dec 21): fix any leak you find; the ask-first list still holds.
