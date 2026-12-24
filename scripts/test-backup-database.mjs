@@ -3,11 +3,12 @@
  * Tests for the database backup (scripts/backup-database.mjs), against a pretend
  * database that answers the way Supabase does: every row comes back exactly as it
  * was, nothing half made is kept, and putting rows back never touches a live one.
+ * scripts/check-restore.mjs does it once more with Supabase's own software, on GitHub.
  *
  *   node scripts/test-backup-database.mjs
  */
 import { randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
@@ -16,7 +17,7 @@ import { dirname, join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { missingRows, putBack, readEverything, seal, unseal, verify } from './backup-database.mjs'
+import { buildSql, compare, fill, missingRows, putBack, readEverything, seal, tooOld, unseal, verify } from './backup-database.mjs'
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'backup-database.mjs')
 const own = mkdtempSync(join(tmpdir(), 'backup-test-'))
@@ -33,23 +34,25 @@ function passes(filter, row) {
 }
 
 /** `tables` maps a name to { key: [...], rows: [...] }. `before(req)` runs ahead of each answer. */
-async function database(tables, { before = () => {}, users = [] } = {}) {
+async function database(tables, { before = () => {}, users = [], definitions } = {}) {
   const inserts = []
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://x'), send = (body, status = 200, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...headers }); res.end(typeof body === 'string' ? body : JSON.stringify(body)) }
     let sent = ''
-    req.on('data', d => { sent += d })
+    req.setEncoding('utf8').on('data', d => { sent += d })
     req.on('end', () => {
       if (req.headers.apikey !== 'service') return send({ message: 'no' }, 401)
       const refused = before(req, url)
       if (refused) return send({ message: 'broken' }, refused)
+      if (url.pathname === '/auth/v1/admin/users' && req.method === 'POST') { const { email_confirm, ...u } = JSON.parse(sent); users.push({ ...u, email_confirmed_at: email_confirm ? 'now' : undefined }); return send(u) }
+      if (url.pathname === '/rest/v1/rpc/backup_definitions') return definitions ? send(definitions) : send({ message: 'no such function' }, 404)
       if (url.pathname === '/auth/v1/admin/users') return send({ users: users.slice((url.searchParams.get('page') - 1) * 1000, url.searchParams.get('page') * 1000) })
       if (url.pathname === '/rest/v1/') {
         return send({ definitions: Object.fromEntries(Object.entries(tables).map(([name, { key, rows, columns }]) => [name, { required: key, properties: Object.fromEntries((columns ?? Object.keys(rows[0] ?? { id: 1 })).map(c => [c, { format: 'text', description: key.includes(c) ? 'Note:\nThis is a Primary Key.<pk/>' : undefined }])) }])) })
       }
       const table = tables[url.pathname.slice('/rest/v1/'.length)]
       if (!table) return send({ message: 'not found' }, 404)
-      if (req.method === 'POST') { inserts.push({ prefer: req.headers.prefer, rows: JSON.parse(sent) }); return send('', 201) }
+      if (req.method === 'POST') { const rows = [JSON.parse(sent)].flat(); inserts.push({ prefer: req.headers.prefer, rows }); table.rows.push(...rows); return send('', 201) }
       if (req.method === 'HEAD') { res.writeHead(206, { 'content-range': `0-0/${table.rows.length}` }); return res.end() }
       const by = url.searchParams.get('order').split(',').map(o => o.split('.')[0])
       const sorted = [...table.rows].sort((a, b) => by.reduce((r, c) => r || less(a[c], b[c]), 0)).filter(r => passes(url.searchParams.get('or'), r))
@@ -151,8 +154,8 @@ test('putting back adds only the rows that are gone, in the columns the table ha
 })
 
 /** The script as it is really run. */
-const run = (db, args, env = {}) => new Promise(done => {
-  const child = spawn(process.execPath, [script, ...args], { env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: db.url, SUPABASE_SERVICE_ROLE_KEY: db.key, ...env } })
+const run = (db, args, env = {}, file = script) => new Promise(done => {
+  const child = spawn(process.execPath, [file, ...args], { env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: db.url, SUPABASE_SERVICE_ROLE_KEY: db.key, ...env } })
   let said = ''
   child.stdout.on('data', d => { said += d }); child.stderr.on('data', d => { said += d })
   child.on('close', code => done({ code, said }))
@@ -183,8 +186,9 @@ test('run for real: makes a key once, keeps fourteen, and leaves nothing half ma
   // A table that can't be read means no backup at all, and yesterday's is still there.
   broken = true
   const failed = await run(db, [], env)
-  assert.equal(failed.code, 1); assert.match(failed.said, /No backup was made or changed: .*notes answered 400/)
-  assert.deepEqual(readdirSync(folder).sort(), ['my own notes.txt', made].sort())
+  assert.equal(failed.code, 1); assert.match(failed.said, /No backup was made: .*notes answered 400/)
+  assert.deepEqual(readdirSync(folder).sort(), ['last-run.txt', 'my own notes.txt', made].sort())
+  assert.match(readFileSync(join(folder, 'last-run.txt'), 'utf8'), /No backup was made: /)
   broken = false
 
   for (let day = 1; day <= 15; day++) writeFileSync(join(folder, `socialmate-2025-01-${String(day).padStart(2, '0')}-0900.backup`), 'x')
@@ -202,4 +206,91 @@ test('run for real: makes a key once, keeps fourteen, and leaves nothing half ma
     const r = await run(db, args, { ...env, ...inside })
     assert.equal(r.code, 1); assert.match(r.said, /The project is public/)
   }
+})
+
+test('an empty database gets every account and row back, and any other is left alone', async t => {
+  const definitions = { before: ['one;'], after: ['two;'], views: ['totals'], worked_out: [['posts', 'length']] }
+  const users = [{ id: 'u1', email: 'a@example.com', email_confirmed_at: '2026-01-02T03:04:05Z', user_metadata: { name: "O'Neil" } }, { id: 'u2', phone: '15550100' }, { id: 'u3' }]
+  const source = await database({
+    posts: { key: ['id'], rows: many(1250, i => ({ id: id(i), text: `post ${i}`, tags: ['a', null], length: 6 })) },
+    pairs: { key: ['who', 'what'], rows: [{ who: 'a', what: 'b', n: 1 }] },
+    totals: { key: [], rows: [{ id: 1, posts: 1250 }] },
+  }, { users, definitions })
+  t.after(source.close)
+  const { path, key } = await backUp(source)
+
+  const empty = () => ({ posts: { key: ['id'], rows: [], columns: ['id', 'text', 'tags', 'length'] }, pairs: { key: ['who', 'what'], rows: [], columns: ['who', 'what', 'n'] }, totals: { key: [], rows: [], columns: ['id', 'posts'] } })
+  const tables = empty(), made = [], fresh = await database(tables, { users: made, definitions })
+  t.after(fresh.close)
+  assert.deepEqual(await fill(fresh, path, key), { skipped: 1 }, 'an account with no email or phone can\'t be made again')
+  assert.equal(tables.posts.rows.length, 1250)
+  assert.ok(tables.posts.rows.every(r => !('length' in r)), 'a column the database works out is not put in')
+  assert.equal(tables.totals.rows.length, 0, 'nor is anything put in a view')
+  assert.deepEqual(made.map(u => [u.id, u.email, u.phone, u.user_metadata]).sort(), [['u1', 'a@example.com', undefined, { name: "O'Neil" }], ['u2', undefined, '15550100', undefined]])
+
+  for (const row of tables.posts.rows) row.length = 6
+  assert.deepEqual(await compare(fresh, path, key), { same: 1253, differ: ['auth.users: 1 missing'] })
+  tables.posts.rows.splice(0, 2); tables.posts.rows[0].text = 'edited'; tables.posts.rows.push({ id: 'new' })
+  assert.deepEqual((await compare(fresh, path, key)).differ, ['auth.users: 1 missing', 'posts: 2 missing, 1 changed, 1 extra'])
+
+  const before = fresh.inserts.length
+  await assert.rejects(fill(fresh, path, key), /isn't empty/)
+  const onlyAccounts = await database(empty(), { users: [{ id: 'x', email: 'x@example.com' }], definitions })
+  t.after(onlyAccounts.close)
+  await assert.rejects(fill(onlyAccounts, path, key), /isn't empty \(an account/)
+  assert.equal(fresh.inserts.length + onlyAccounts.inserts.length, before)
+  const without = empty(); delete without.pairs
+  const early = await database(without, { definitions })
+  t.after(early.close)
+  await assert.rejects(fill(early, path, key), /no table called pairs yet/)
+})
+
+test('without the rules, the tables still come out as SQL that runs', () => {
+  const preset = { a: 'gen_random_uuid()', b: 'extensions.uuid_generate_v4()', c: "(now() + '7 days'::interval)", d: "encode(extensions.gen_random_bytes(32), 'hex'::text)", e: 'CURRENT_DATE', f: 0, g: false, h: "It's (new)", i: 'Welcome, {{name}}!', j: '' }
+  const want = ['DEFAULT gen_random_uuid() NOT NULL', 'DEFAULT extensions.uuid_generate_v4()', "DEFAULT (now() + '7 days'::interval)", "DEFAULT encode(extensions.gen_random_bytes(32), 'hex'::text)", 'DEFAULT CURRENT_DATE', 'DEFAULT 0', 'DEFAULT false', "DEFAULT 'It''s (new)'::text", "DEFAULT 'Welcome, {{name}}!'::text", "DEFAULT ''::text"]
+  const layout = { 'Odd "name"': { key: ['a'], required: ['a'], columns: Object.fromEntries(Object.entries(preset).map(([c, d]) => [c, { type: 'text', preset: d }])) } }
+  const { before, after, exact } = buildSql({ layout }, [{ id: 'u1', created_at: '2026-01-02T03:04:05Z' }])
+  assert.equal(before.find(s => s.startsWith('CREATE TABLE')), `CREATE TABLE public."Odd ""name""" (\n${Object.keys(preset).map((c, i) => `  "${c}" text ${want[i]},\n`).join('')}  PRIMARY KEY ("a")\n);`)
+  assert.equal(exact, false)
+  assert.match(after.join(), /UPDATE auth\.users .*\('u1', '2026-01-02T03:04:05Z', NULL\)/s, 'accounts keep the day they were made')
+})
+
+test('two weeks of backups stay, however many there are', () => {
+  const now = Date.parse('2026-12-24T18:00:00Z')
+  const named = (day, time = '0900') => `socialmate-${new Date(now - day * 86_400_000).toISOString().slice(0, 10)}-${time}.backup`
+  const days = n => Array.from({ length: n }, (_, i) => i)
+  assert.deepEqual(tooOld(days(20).map(d => named(d)), now), [14, 15, 16, 17, 18, 19].map(d => named(d)))
+  assert.deepEqual(tooOld(days(14).flatMap(d => [named(d, '0900'), named(d, '1200'), named(d, '1900')]), now), [], 'three a day')
+  assert.deepEqual(tooOld(days(14).map(d => named(d + 300)), now), [], 'a PC that was off for a year keeps its last fourteen')
+  assert.deepEqual(tooOld([...days(14).map(d => named(d)), 'taxes.backup', 'last-run.txt', named(90) + '.txt'], now), [])
+})
+
+test('the daily run: a second copy, a note that it ran, and a word on how it went', async t => {
+  const db = await database({ usage_events: { key: ['id'], rows: [], columns: ['id'] }, posts: { key: ['id'], rows: many(3, i => ({ id: id(i) })) } }, { users: [{ id: 'me', email: 'admin@example.com' }] })
+  t.after(db.close)
+  // As it is set up: a copy of the script outside the project, so a changed checkout can't break it.
+  const home = join(own, 'daily'), copy = join(home, 'backup-database.mjs'), folder = join(home, 'backups'), away = join(home, 'cloud'), key = join(home, 'the.key')
+  mkdirSync(home); copyFileSync(script, copy)
+  const project = join(dirname(script), '..'), env = { BACKUP_FOLDER: folder, BACKUP_KEY: key, ADMIN_EMAIL: 'admin@example.com' }
+  const daily = (to, more = {}) => run(db, ['--project', project, '--copy-to', to], { ...env, ...more }, copy)
+
+  const good = await daily(away)
+  assert.equal(good.code, 0, good.said)
+  const [made] = readdirSync(folder).filter(f => f.endsWith('.backup'))
+  assert.deepEqual(readdirSync(away), [made])
+  assert.ok(readFileSync(join(away, made)).equals(readFileSync(join(folder, made))))
+  assert.deepEqual(db.inserts.map(i => i.rows), [[{ user_id: 'me', event_type: 'job_ran', metadata: { job: 'database-backup', rows: 4 } }]])
+  assert.match(readFileSync(join(folder, 'last-run.txt'), 'utf8'), /Done: 2 tables, 1 accounts, 4 rows[\s\S]*A second copy, the same byte for byte/)
+
+  // The key beside the copy would open it for whoever has the cloud folder.
+  const beside = await daily(home)
+  assert.equal(beside.code, 1); assert.match(beside.said, /Done: [\s\S]*second copy was not: The key is in/)
+  const open = await daily(join(project, 'x'))
+  assert.equal(open.code, 1); assert.match(open.said, /second copy was not: .*The project is public/)
+  const inProject = await daily(away, { BACKUP_FOLDER: join(project, 'x') })
+  assert.equal(inProject.code, 1); assert.match(inProject.said, /The project is public/)
+  assert.equal(existsSync(join(project, 'x')), false)
+
+  const offline = await daily(away, { NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:9', BACKUP_TRIES: '1' })
+  assert.equal(offline.code, 1); assert.match(readFileSync(join(folder, 'last-run.txt'), 'utf8'), /No backup was made: nothing answers at localhost:9/)
 })
