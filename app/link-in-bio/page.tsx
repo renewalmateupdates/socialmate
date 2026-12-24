@@ -1,15 +1,18 @@
 'use client'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
 import {
   Check, CheckCircle2, Download, Globe, Link2, Lock, Mail, Palette,
-  Repeat2, Smartphone, X as CloseIcon, XCircle, DollarSign, BarChart3, User,
+  Repeat2, Smartphone, Upload, X as CloseIcon, DollarSign, BarChart3, User,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
+import type { BioLink } from '@/lib/bio-page'
+import Toast from '@/components/Toast'
+import { uploadMediaFile } from '@/lib/media-upload'
 
 const NON_PLATFORM_LINK_ICONS: Record<string, LucideIcon> = {
   custom: Link2,
@@ -86,23 +89,27 @@ const LINK_TYPES = [
 const PUBLIC_BASE = 'socialmate.studio/l'
 const CUSTOM_DOMAIN_REFERRAL_THRESHOLD = 3
 
-interface BioLink {
-  id: string
-  title: string
-  url: string
-  active: boolean
-  type?: string
+// A profile picture is shown at 80 px, so a phone photo is cut to a 512 px square before it is stored.
+async function squarePicture(file: File): Promise<File> {
+  const image = await createImageBitmap(file)
+  const side = Math.min(image.width, image.height), size = Math.min(512, side)
+  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size })
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, size, size)
+  ctx.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size)
+  const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', 0.88))
+  if (!blob) throw new Error('could not draw the picture')
+  return new File([blob], 'picture.jpg', { type: 'image/jpeg' })
 }
 
-function makeId() {
-  return Math.random().toString(36).slice(2, 9)
-}
+const emptyLink = (): BioLink => ({ id: crypto.randomUUID(), title: '', url: '', active: true, type: 'custom' })
 
 export default function LinkInBio() {
-  const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [recordId, setRecordId] = useState<string | null>(null)
+  // The address the saved page answers on. Empty until the first save, and what every copy, view and QR button uses.
+  const [savedSlug, setSavedSlug] = useState('')
   const [showPreview, setShowPreview] = useState(false)
 
   const [name, setName] = useState('')
@@ -111,9 +118,10 @@ export default function LinkInBio() {
   const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null)
   const [checkingSlug, setCheckingSlug] = useState(false)
   const [avatarUrl, setAvatarUrl] = useState('')
+  const [uploadingPicture, setUploadingPicture] = useState(false)
   const [theme, setTheme] = useState('white')
   const [btnStyle, setBtnStyle] = useState('rounded')
-  const [links, setLinks] = useState<BioLink[]>([{ id: makeId(), title: '', url: '', active: true, type: 'custom' }])
+  const [links, setLinks] = useState<BioLink[]>(() => [emptyLink()])
   const [socials, setSocials] = useState<Record<string, string>>({})
   const [activeTab, setActiveTab] = useState<'links' | 'design' | 'socials' | 'domain' | 'analytics'>('links')
   const [analyticsData, setAnalyticsData] = useState<{ total_clicks: number; by_link: Record<string, number>; by_source?: Array<{ source: string; clicks: number }> } | null>(null)
@@ -126,6 +134,7 @@ export default function LinkInBio() {
 
   const [customDomainUnlocked, setCustomDomainUnlocked] = useState(false)
   const [customDomain, setCustomDomain] = useState('')
+  const [savedDomain, setSavedDomain] = useState('')
   const [savingDomain, setSavingDomain] = useState(false)
   const [payingReferrals, setPayingReferrals] = useState(0)
 
@@ -146,31 +155,38 @@ export default function LinkInBio() {
     }
   }, [])
 
+  // One timer: a second message used to be cleared by the first one's.
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const showToast = (message: string, type: 'success' | 'error') => {
+    clearTimeout(toastTimer.current)
     setToast({ message, type })
-    setTimeout(() => setToast(null), 3000)
+    toastTimer.current = setTimeout(() => setToast(null), type === 'error' ? 6000 : 3000)
+  }
+
+  const uploadPicture = async (file: File | undefined) => {
+    if (!file) return
+    setUploadingPicture(true)
+    const small = await squarePicture(file).catch(() => null)
+    const result = small ? await uploadMediaFile(small) : { ok: false as const, error: 'That file isn’t a picture this browser can open. Try a JPG or PNG.' }
+    setUploadingPicture(false)
+    if (!result.ok) { showToast(result.error, 'error'); return }
+    setAvatarUrl(result.url)
+    showToast('Picture added. Press Save Page to put it on your page.', 'success')
   }
 
   useEffect(() => {
     const load = async () => {
       const { data: { user: authUser } } = await supabase.auth.getUser()
       if (!authUser) { router.push('/login'); return }
-      setUser(authUser)
 
-      const { data: bioData } = await supabase
-        .from('bio_pages').select('*').eq('user_id', authUser.id).maybeSingle()
+      const res = await fetch('/api/bio/page').catch(() => null)
+      const { page: bioData, error: loadError } = await res?.json().catch(() => null) ?? { page: null, error: 'Could not load your page. Refresh to try again.' }
+      if (loadError) showToast(loadError, 'error')
 
       if (bioData) {
-        setRecordId(bioData.id)
-        setName(bioData.name || '')
-        setBio(bioData.bio || '')
-        setSlug(bioData.slug || '')
-        setAvatarUrl(bioData.avatar_url || '')
-        setTheme(bioData.theme || 'white')
-        setBtnStyle(bioData.btn_style || 'rounded')
-        setLinks(bioData.links?.length ? bioData.links : [{ id: makeId(), title: '', url: '', active: true, type: 'custom' }])
-        setSocials(bioData.socials || {})
+        showSaved(bioData)
         setCustomDomain(bioData.custom_domain || '')
+        setSavedDomain(bioData.custom_domain || '')
       } else {
         const defaultSlug = authUser.email?.split('@')[0]?.toLowerCase().replace(/[^a-z0-9]/g, '') || ''
         setSlug(defaultSlug)
@@ -215,15 +231,29 @@ export default function LinkInBio() {
     load()
   }, [router])
 
-  const checkSlug = async (val: string, userId: string) => {
-    if (!val || val.length < 2) { setSlugAvailable(null); return }
+  // The form, set from what the server holds: cleaned addresses, and the link ids clicks are counted by.
+  function showSaved(page: { display_name?: string; bio?: string; slug?: string; avatar_url?: string; theme?: string; btn_style?: string; links?: BioLink[]; socials?: Record<string, string> }) {
+    setSavedSlug(page.slug || '')
+    setName(page.display_name || '')
+    setBio(page.bio || '')
+    setSlug(page.slug || '')
+    setAvatarUrl(page.avatar_url || '')
+    setTheme(page.theme || 'white')
+    setBtnStyle(page.btn_style || 'rounded')
+    setLinks(page.links?.length ? page.links : [emptyLink()])
+    setSocials(page.socials || {})
+  }
+
+  const checkSlug = async (val: string) => {
+    if (val.length < 2) { setSlugAvailable(null); return }
     setCheckingSlug(true)
-    const { data } = await supabase.from('bio_pages').select('id').eq('slug', val).neq('user_id', userId).maybeSingle()
-    setSlugAvailable(!data)
+    const res = await fetch(`/api/bio/page?slug=${encodeURIComponent(val)}`).catch(() => null)
+    const answer = res?.ok ? await res.json().catch(() => null) : null
+    setSlugAvailable(answer ? Boolean(answer.available) : null)
     setCheckingSlug(false)
   }
 
-  const addLink    = () => setLinks(prev => [...prev, { id: makeId(), title: '', url: '', active: true, type: 'custom' }])
+  const addLink    = () => setLinks(prev => [...prev, emptyLink()])
   const removeLink = (id: string) => setLinks(prev => prev.filter(l => l.id !== id))
   const updateLink = (id: string, field: keyof BioLink, value: any) =>
     setLinks(prev => prev.map(l => l.id === id ? { ...l, [field]: value } : l))
@@ -238,48 +268,44 @@ export default function LinkInBio() {
   }
 
   const handleSave = async () => {
-    if (!name.trim()) { showToast('Display name is required', 'error'); return }
-    if (!slug.trim()) { showToast('URL slug is required', 'error'); return }
-    if (slugAvailable === false) { showToast('That URL is already taken', 'error'); return }
     setSaving(true)
-    const payload = {
-      user_id:       user.id,
-      name:          name.trim(),
-      bio:           bio.trim(),
-      slug:          slug.trim().toLowerCase(),
-      avatar_url:    avatarUrl.trim(),
-      theme,
-      btn_style:     btnStyle,
-      links:         links.filter(l => l.title.trim() && l.url.trim()),
-      socials,
-      custom_domain: canUseCustomDomain ? customDomain.trim() : null,
-      updated_at:    new Date().toISOString(),
-    }
-    if (recordId) {
-      const { error } = await supabase.from('bio_pages').update(payload).eq('id', recordId)
-      if (error) { showToast('Failed to save: ' + error.message, 'error'); setSaving(false); return }
-    } else {
-      const { data, error } = await supabase.from('bio_pages').insert(payload).select().single()
-      if (error) { showToast('Failed to save: ' + error.message, 'error'); setSaving(false); return }
-      setRecordId(data.id)
-    }
-    showToast('Bio page saved!', 'success')
+    const res = await fetch('/api/bio/page', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, bio, slug, avatar_url: avatarUrl, theme, btn_style: btnStyle, links, socials }),
+    }).catch(() => null)
+    const answer = await res?.json().catch(() => null)
     setSaving(false)
+    if (!res?.ok || !answer?.page) {
+      if (res?.status === 409) setSlugAvailable(false)
+      showToast(answer?.error || 'Could not save your page. Check your connection and try again.', 'error')
+      return
+    }
+    showSaved(answer.page)
+    setSlugAvailable(null)
+    showToast('Saved. Your page is live.', 'success')
   }
 
   const handleSaveDomain = async () => {
-    if (!canUseCustomDomain) return
     setSavingDomain(true)
-    await supabase.from('bio_pages').update({ custom_domain: customDomain.trim() }).eq('user_id', user.id)
-    showToast('Custom domain saved!', 'success')
+    const res = await fetch('/api/bio/domain', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ domain: customDomain }),
+    }).catch(() => null)
+    const answer = await res?.json().catch(() => null)
     setSavingDomain(false)
+    if (!res?.ok) { showToast(answer?.error || 'Could not save your domain. Check your connection and try again.', 'error'); return }
+    setCustomDomain(answer.domain || '')
+    setSavedDomain(answer.domain || '')
+    showToast(answer.domain ? 'Request sent. We’ll email you the next step.' : 'Domain removed.', 'success')
   }
 
+  // Always our own address: a custom domain only works once it is switched on.
+  const pageUrl = `https://${PUBLIC_BASE}/${savedSlug}`
+
   const copyLink = () => {
-    const url = customDomain && canUseCustomDomain
-      ? `https://${customDomain}`
-      : `https://${PUBLIC_BASE}/${slug}`
-    navigator.clipboard.writeText(url)
+    navigator.clipboard.writeText(pageUrl)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -287,9 +313,6 @@ export default function LinkInBio() {
   const currentTheme    = THEMES.find(t => t.id === theme) || THEMES[0]
   const currentBtnStyle = BTN_STYLES.find(b => b.id === btnStyle) || BTN_STYLES[0]
   const activeLinks     = links.filter(l => l.title.trim() && l.url.trim() && l.active)
-  const publicUrl       = customDomain && canUseCustomDomain
-    ? `https://${customDomain}`
-    : `https://${PUBLIC_BASE}/${slug}`
 
   // Called as a function, not mounted as {renderPreviewPanel()}: a component defined inside
   // another is a new type every render, so React would rebuild the preview each time.
@@ -378,12 +401,12 @@ export default function LinkInBio() {
       </div>
 
       {/* Copy link block */}
-      {slug && (
+      {savedSlug && (
         <div className="bg-black rounded-2xl p-4">
-          <p className="text-xs font-bold text-gray-400 mb-1">Your public URL</p>
-          <p className="text-[11px] text-white font-mono mb-3 break-all opacity-70">
-            {customDomain && canUseCustomDomain ? customDomain : `${PUBLIC_BASE}/${slug}`}
-          </p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Your page is live at</p>
+          <a href={pageUrl} target="_blank" rel="noopener noreferrer" className="block text-[11px] text-white font-mono mb-3 break-all opacity-70 hover:opacity-100 underline underline-offset-2">
+            {PUBLIC_BASE}/{savedSlug}
+          </a>
           <button onClick={copyLink}
             className={`w-full py-2.5 text-xs font-bold rounded-xl transition-all ${
               copied ? 'bg-green-400 text-black' : 'bg-white text-black hover:opacity-80'
@@ -415,11 +438,17 @@ export default function LinkInBio() {
           {/* HEADER */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight">SIGIL</h1>
-              <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">Your free bio page — no Linktree needed</p>
+              <h1 className="text-2xl font-extrabold tracking-tight">Link in Bio</h1>
+              <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">One page with all your links, free, for the link in your profile.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              {slug && (
+              {savedSlug && (
+                <a href={pageUrl} target="_blank" rel="noopener noreferrer"
+                  className="text-xs font-bold px-4 py-2.5 rounded-xl transition-all bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-400 shadow-sm">
+                  View Page
+                </a>
+              )}
+              {savedSlug && (
                 <button onClick={copyLink}
                   className={`text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 ${
                     copied
@@ -471,7 +500,7 @@ export default function LinkInBio() {
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-gray-500 font-semibold">/l/</span>
                       <input type="text" value={slug}
                         onChange={e => { const val = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); setSlug(val); setSlugAvailable(null) }}
-                        onBlur={() => user && checkSlug(slug, user.id)}
+                        onBlur={() => checkSlug(slug)}
                         placeholder="yourname"
                         className={`w-full pl-8 pr-8 py-2.5 text-sm border rounded-xl focus:outline-none transition-all dark:bg-gray-900 dark:text-gray-100 ${
                           slugAvailable === false ? 'border-red-300' : slugAvailable === true ? 'border-green-300' : 'border-gray-200 dark:border-gray-600 focus:border-gray-400'
@@ -493,12 +522,19 @@ export default function LinkInBio() {
                   </p>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-500 dark:text-gray-400 block mb-1.5">
-                    Avatar URL <span className="text-gray-400 dark:text-gray-500 font-normal">(paste any image URL)</span>
+                  <label htmlFor="bio-picture" className="text-xs font-bold text-gray-500 dark:text-gray-400 block mb-1.5">
+                    Picture <span className="text-gray-400 dark:text-gray-500 font-normal">(upload one, or paste an image link)</span>
                   </label>
-                  <input type="url" value={avatarUrl} onChange={e => setAvatarUrl(e.target.value)}
-                    placeholder="https://example.com/photo.jpg"
-                    className="w-full px-3 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-gray-400 dark:bg-gray-900 dark:text-gray-100" />
+                  <div className="flex gap-2">
+                    <label className={`min-h-[44px] flex-shrink-0 inline-flex items-center gap-1.5 px-4 text-xs font-bold border border-gray-200 dark:border-gray-600 rounded-xl transition-all focus-within:ring-2 focus-within:ring-black dark:focus-within:ring-white ${uploadingPicture ? 'opacity-50' : 'cursor-pointer hover:border-gray-400'}`}>
+                      <Upload size={13} strokeWidth={2} />{uploadingPicture ? 'Uploading...' : 'Upload'}
+                      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" disabled={uploadingPicture}
+                        onChange={e => { uploadPicture(e.target.files?.[0]); e.target.value = '' }} />
+                    </label>
+                    <input id="bio-picture" type="url" value={avatarUrl} onChange={e => setAvatarUrl(e.target.value)}
+                      placeholder="https://example.com/photo.jpg"
+                      className="flex-1 min-w-0 px-3 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-gray-400 dark:bg-gray-900 dark:text-gray-100" />
+                  </div>
                 </div>
               </div>
 
@@ -605,13 +641,13 @@ export default function LinkInBio() {
                       <div className="space-y-2">
                         <div className="grid grid-cols-2 gap-2">
                           <button
-                            onClick={() => setLinks(prev => [...prev, { id: makeId(), title: 'Send a Tip 💸', url: `https://socialmate.studio/creator/${creatorHandle}`, active: true, type: 'tip' }])}
+                            onClick={() => setLinks(prev => [...prev, { id: crypto.randomUUID(), title: 'Send a Tip 💸', url: `https://socialmate.studio/creator/${creatorHandle}`, active: true, type: 'tip' }])}
                             className="py-2 border-2 border-dashed border-amber-300 dark:border-amber-700 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-all"
                           >
                             + Tip Jar
                           </button>
                           <button
-                            onClick={() => setLinks(prev => [...prev, { id: makeId(), title: 'Become a Fan 🔁', url: `https://socialmate.studio/creator/${creatorHandle}`, active: true, type: 'subscribe' }])}
+                            onClick={() => setLinks(prev => [...prev, { id: crypto.randomUUID(), title: 'Become a Fan 🔁', url: `https://socialmate.studio/creator/${creatorHandle}`, active: true, type: 'subscribe' }])}
                             className="py-2 border-2 border-dashed border-emerald-300 dark:border-emerald-700 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all"
                           >
                             + Fan Subscribe
@@ -626,7 +662,7 @@ export default function LinkInBio() {
                                 <button
                                   key={post.id}
                                   onClick={() => setLinks(prev => [...prev, {
-                                    id: makeId(),
+                                    id: crypto.randomUUID(),
                                     title: `🔒 ${post.title}`,
                                     url: `https://socialmate.studio/creator/${creatorHandle}#post-${post.id}`,
                                     active: true,
@@ -744,7 +780,7 @@ export default function LinkInBio() {
                         <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide">QR Code</p>
                         <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Share your QR code anywhere to grow your audience</p>
                       </div>
-                      {slug && (
+                      {savedSlug && (
                         <button
                           onClick={() => setShowQr(p => !p)}
                           className="text-xs font-bold px-4 py-2 bg-black text-white rounded-xl hover:opacity-80 transition-all">
@@ -752,14 +788,14 @@ export default function LinkInBio() {
                         </button>
                       )}
                     </div>
-                    {!slug && (
+                    {!savedSlug && (
                       <p className="text-xs text-gray-400 dark:text-gray-500">Save your bio page first to generate a QR code.</p>
                     )}
-                    {slug && showQr && (
+                    {savedSlug && showQr && (
                       <div className="flex flex-col items-center gap-4 pt-2">
                         <div className="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
                           <img
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`https://socialmate.studio/l/${slug}`)}`}
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(pageUrl)}`}
                             alt="QR code for your bio page"
                             width={200}
                             height={200}
@@ -767,9 +803,9 @@ export default function LinkInBio() {
                           />
                         </div>
                         <div className="text-center space-y-1">
-                          <p className="text-xs font-mono text-gray-500 dark:text-gray-400">socialmate.studio/l/{slug}</p>
+                          <p className="text-xs font-mono text-gray-500 dark:text-gray-400">{PUBLIC_BASE}/{savedSlug}</p>
                           <a
-                            href={`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(`https://socialmate.studio/l/${slug}`)}`}
+                            href={`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(pageUrl)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-block text-xs font-bold px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-xl hover:border-gray-400 transition-all">
@@ -891,36 +927,23 @@ export default function LinkInBio() {
                         )}
                       </div>
                       <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-                        Point your domain at SocialMate and your bio page will load at your own URL instead of {PUBLIC_BASE}/{slug || 'yourname'}.
+                        Show your page at your own address, like links.yourbrand.com. We switch each domain on by hand: save yours here, and we&apos;ll email you the one DNS record to add.
                       </p>
                       <div>
-                        <label className="text-xs font-bold text-gray-500 dark:text-gray-400 block mb-1.5">Your Domain</label>
-                        <input type="text" value={customDomain}
+                        <label htmlFor="bio-domain" className="text-xs font-bold text-gray-500 dark:text-gray-400 block mb-1.5">Your Domain</label>
+                        <input id="bio-domain" type="text" inputMode="url" autoCapitalize="none" value={customDomain}
                           onChange={e => setCustomDomain(e.target.value.toLowerCase().replace(/\s/g, ''))}
                           placeholder="links.yourbrand.com"
                           className="w-full px-4 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-black transition-all dark:bg-gray-900 dark:text-gray-100" />
-                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">e.g. links.yourbrand.com or bio.yourname.com</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-gray-800 border border-theme rounded-xl p-4 space-y-2">
-                        <p className="text-xs font-bold text-gray-700 dark:text-gray-300">DNS Setup Instructions</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Add this CNAME record in your domain's DNS settings:</p>
-                        <div className="bg-surface border border-theme-md rounded-lg p-3 font-mono text-xs text-gray-700 dark:text-gray-300 overflow-x-auto">
-                          <div className="grid grid-cols-3 gap-2 mb-1">
-                            <span className="font-bold text-gray-400 dark:text-gray-500">Type</span>
-                            <span className="font-bold text-gray-400 dark:text-gray-500">Name</span>
-                            <span className="font-bold text-gray-400 dark:text-gray-500">Value</span>
-                          </div>
-                          <div className="grid grid-cols-3 gap-2">
-                            <span>CNAME</span>
-                            <span>{customDomain ? customDomain.split('.')[0] : 'links'}</span>
-                            <span>socialmate.studio</span>
-                          </div>
-                        </div>
-                        <p className="text-xs text-gray-400 dark:text-gray-500">DNS changes can take up to 48 hours to propagate.</p>
-                      </div>
-                      <button onClick={handleSaveDomain} disabled={savingDomain || !customDomain.trim()}
+                      {savedDomain && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed bg-gray-50 dark:bg-gray-800 border border-theme rounded-xl p-4">
+                          You asked for <span className="font-bold break-all">{savedDomain}</span>. Until it&apos;s on, your page stays at <span className="break-all">{PUBLIC_BASE}/{savedSlug}</span>.
+                        </p>
+                      )}
+                      <button onClick={handleSaveDomain} disabled={savingDomain || customDomain.trim() === savedDomain}
                         className="px-5 py-2.5 bg-black text-white text-xs font-bold rounded-xl hover:opacity-80 transition-all disabled:opacity-40">
-                        {savingDomain ? 'Saving...' : 'Save Domain'}
+                        {savingDomain ? 'Saving...' : savedDomain && !customDomain.trim() ? 'Remove Domain' : 'Save Domain'}
                       </button>
                     </div>
                   ) : (
@@ -931,7 +954,7 @@ export default function LinkInBio() {
                           <h2 className="text-base font-extrabold">Custom Domain</h2>
                         </div>
                         <p className="text-xs text-gray-400 mb-4 leading-relaxed">
-                          Use your own domain for your SIGIL page — available on Pro and Agency, or unlock it free by referring paying users.
+                          Show your page at your own address. It comes with Pro and Agency, or free once 3 people you refer are paying.
                         </p>
                         <div className="bg-white/10 rounded-xl p-4 mb-4">
                           <div className="flex items-center justify-between mb-2">
@@ -966,7 +989,7 @@ export default function LinkInBio() {
                           {[
                             { step: '1', text: 'Share your referral link from the Referrals tab in Settings' },
                             { step: '2', text: 'When 3 of your referrals upgrade to a paid plan, custom domain unlocks permanently' },
-                            { step: '3', text: 'Come back here, set your domain, and follow the DNS instructions' },
+                            { step: '3', text: 'Come back here, save your domain, and we email you the DNS record to add' },
                           ].map(item => (
                             <div key={item.step} className="flex items-start gap-3">
                               <div className="w-6 h-6 bg-black text-white text-xs font-bold rounded-full flex items-center justify-center flex-shrink-0">
@@ -993,13 +1016,7 @@ export default function LinkInBio() {
         </div>
       </div>
 
-      {toast && (
-        <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }} className={`fixed right-6 z-50 px-5 py-3 rounded-2xl text-sm font-semibold shadow-lg ${
-          toast.type === 'success' ? 'bg-black text-white' : 'bg-red-500 text-white'
-        }`}>
-          {toast.type === 'success' ? <CheckCircle2 size={16} strokeWidth={2} className="inline align-text-bottom mr-1" /> : <XCircle size={16} strokeWidth={2} className="inline align-text-bottom mr-1" />} {toast.message}
-        </div>
-      )}
+      <Toast message={toast?.message ?? ''} type={toast?.type} place="top" />
     </div>
   )
 }

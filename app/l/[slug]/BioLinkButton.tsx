@@ -23,7 +23,7 @@ export default function BioLinkButton({ linkId, userId, href, title, style }: Bi
     <a
       href={href}
       target="_blank"
-      rel="noopener noreferrer"
+      rel="noopener noreferrer nofollow ugc"
       onClick={handleClick}
       style={style}
     >

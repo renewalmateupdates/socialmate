@@ -10,7 +10,7 @@ into nested jsonb (fixed in PR #565), and two more from an apostrophe inside a
 query's columns to the wrong table. Both were mapping bugs a handful of examples
 would have caught, which is why these now exist.
 
-No network and no database — this covers the pure text scanning only.
+No network and no database: this covers the text scanning only.
 """
 import importlib.util
 import os
@@ -105,10 +105,64 @@ def test_clean_col():
     return 'clean_col()', len(cases), failures
 
 
+SCHEMA = {'pages': {'id', 'user_id', 'title', 'body', 'slug', 'tags'}}
+
+# (name, code, columns it must report). A "+" means "required, and never set".
+SAVE_CASES = [
+    ('inline object',            "db.from('pages').insert({ user_id: u, title: t, nope: 1 })", ['nope']),
+    # Dec 24, 2026: the Link in Bio page saved exactly like this, with a column
+    # the table does not have, and the script reported nothing for months.
+    ('a variable',               "const payload = {\n user_id: u, title: t, nope: 1 }\nawait db.from('pages').insert(payload)", ['nope']),
+    ('a typed variable',         "const up: { title?: string; body: string } = { body: b }\nup.nope = 1\nawait db.from('pages').update(up).eq('id', id)", ['nope']),
+    ('filled in later',          "let up: Record<string, unknown>\nif (a) {\n up = { title: t }\n} else {\n up = { nope: 1 }\n}\nawait db.from('pages').update(up)", ['nope']),
+    ('an array of rows',         "db.from('pages').insert([{ user_id: u, title: t, nope: 1 }])", ['nope']),
+    ('rows from a map',          "db.from('pages').insert(xs.map(x => ({ user_id: u, title: x, nope: 1 })))", ['nope']),
+    ('rows from a map body',     "const rows = xs.filter(x => x.ok).map(x => {\n const t = f(x)\n return { user_id: u, title: t, nope: 1 }\n})\nawait db.from('pages').insert(rows)", ['nope']),
+    ('a spread variable',        "const base = { user_id: u, title: t }\nawait db.from('pages').insert({ ...base, nope: 1 })", ['nope']),
+    ('a conditional spread',     "db.from('pages').insert({ user_id: u, title: t, ...(x ? { nope: 1 } : {}) })", ['nope']),
+    ('shorthand keys',           "db.from('pages').insert({ user_id, title, nope })", ['nope']),
+    ('a comment above a key',    "db.from('pages').insert({\n user_id: u,\n // it's the page's name\n title: t,\n})", []),
+    ('a required column left out', "db.from('pages').insert({ user_id: u })", ['+title']),
+    ('an update may leave it out', "db.from('pages').update({ body: b })", []),
+    ('nested keys are not columns', "db.from('pages').insert({ user_id: u, title: t, tags: { nope: 1 } })", []),
+    ('a ternary value',          "db.from('pages').insert({ user_id: u, title: x ? null : t })", []),
+]
+
+
+def test_saves():
+    import tempfile
+    aud.REQUIRED.clear()
+    aud.REQUIRED['pages'] = {'user_id', 'title'}
+    failures = []
+    for name, src, want in SAVE_CASES:
+        fd, path = tempfile.mkstemp(suffix='.ts')
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            fh.write(src + '\n')
+        found, unread = [], []
+        aud.scan_file(path, 'x.ts', SCHEMA, found, {}, unread)
+        os.unlink(path)
+        got = sorted(set(f[3] for f in found))
+        if got != want or unread:
+            failures.append('  %-28s got=%s want=%s unread=%s' % (name, got, want, unread))
+    # What it cannot follow is listed, never passed over in silence, and never
+    # guessed about: the part it can read is still checked.
+    for src, want in [("await db.from('pages').insert(buildRow(x))", []),
+                      ("const { row } = clean(x)\nawait db.from('pages').insert({ user_id: u, ...row, nope: 1 })", ['nope'])]:
+        fd, path = tempfile.mkstemp(suffix='.ts')
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            fh.write(src + '\n')
+        found, unread = [], []
+        aud.scan_file(path, 'x.ts', SCHEMA, found, {}, unread)
+        os.unlink(path)
+        if len(unread) != 1 or [f[3] for f in found] != want:
+            failures.append('  not listed as unread, or guessed about: %r got=%s unread=%s' % (src, found, unread))
+    return 'saves', len(SAVE_CASES) + 2, failures
+
+
 def main():
     total = passed = 0
     all_failures = []
-    for fn in (test_balanced, test_chain_extent_stops_at_statement_end, test_clean_col):
+    for fn in (test_balanced, test_chain_extent_stops_at_statement_end, test_clean_col, test_saves):
         name, count, failures = fn()
         total += count
         passed += count - len(failures)

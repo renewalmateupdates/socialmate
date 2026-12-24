@@ -17,6 +17,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 24, 2026',
+    version: 'Link in Bio works now',
+    changes: [
+      { type: 'Fixed',    text: 'Your Link in Bio page now saves. A bug on our side stopped every page from saving, so if you made one and lost it, we are sorry. It takes about a minute to make again.' },
+      { type: 'New',      text: 'You can upload your picture to your Link in Bio page. It used to need a link to an image that was already online.' },
+      { type: 'Improved', text: 'Link in Bio now fixes addresses as you save them. Type mysite.com, an email address or @yourname, and the button opens the right page.' },
+      { type: 'Improved', text: 'A custom domain for your Link in Bio page is now switched on by hand. Save your domain on the page and we email you the one DNS record to add. It comes with Pro and Agency.' },
+      { type: 'Fixed',    text: 'Sharing your Link in Bio page now shows your own name and picture. The preview used to show SocialMate\'s home page.' },
+    ],
+  },
+  {
     date: 'December 23, 2026',
     version: 'A free clip maker, and your voice on your videos',
     changes: [

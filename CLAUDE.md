@@ -1053,6 +1053,19 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   anywhere else, so a sample at another address showed an overlap the live app
   never had.
 
+**From: December 24, 2026: Link in Bio had never saved a page**
+
+- **A check that skips what it can't read has to say so.** The schema audit
+  read only `.insert({ ... })`, so a payload built in a variable was passed
+  over and every run said "no phantom columns". It follows variables, arrays,
+  `.map()` and spreads now, reports required columns an insert never sets, and
+  prints what it could not follow under NOT READ. Check those by hand.
+- **An empty table is a bug report until one real save has gone through.** To
+  let the database judge a row without keeping it, insert it with a second row
+  whose `id` is null: `null value in column "id"` means the real row passed.
+- **Grep a paid feature's settings for a reader.** A value only its own settings
+  screen reads back is a promise with nothing behind it.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Edit this list in place: remove
@@ -1072,7 +1085,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 23, 2026).** Everything through PR 1024 is merged, the account
+**Pick up here (updated Dec 24, 2026).** Everything through PR 1026 is merged, the account
 rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
 free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
 (Dec 21): fix any leak you find; the ask-first list still holds.
@@ -1119,7 +1132,7 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
 - `last_sign_in_at` and `last_active` don't move when someone returns on a saved
   session. Read `usage_events` before saying a person hasn't been back.
 
-*Not proven with a real run yet:* Telegram finding a channel with a real bot (Dec 23), one Gemini video answer in the AI Video Editor
+*Not proven with a real run yet:* a Link in Bio page saved on the live site (Dec 24), Telegram finding a channel with a real bot (Dec 23), one Gemini video answer in the AI Video Editor
 (#925), browser push on a real browser (#877), a TikTok pack purchase (#854), one
 Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/google`
 (#979), and the 320 px Video Studio header on a real phone.

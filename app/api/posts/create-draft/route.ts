@@ -124,48 +124,21 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Insert draft ────────────────────────────────────────────────────────
-    // Build insert payload; try source_url column non-fatally if it doesn't exist.
-    const basePayload: Record<string, unknown> = {
-      user_id:      user.id,
-      workspace_id: workspaceId,
-      content:      content.trim(),
-      platforms:    resolvedPlatforms,
-      status:       'draft',
-    }
-
-    // Attempt insert with source_url first, fall back without it if column missing
-    let post: { id: string } | null = null
-    let insertError: { message?: string; code?: string } | null = null
-
-    if (sourceUrl) {
-      const { data, error } = await supabase
-        .from('posts')
-        .insert({ ...basePayload, source_url: sourceUrl })
-        .select('id')
-        .single()
-
-      if (error?.code === '42703') {
-        // Column does not exist — retry without it
-        const { data: data2, error: error2 } = await supabase
-          .from('posts')
-          .insert(basePayload)
-          .select('id')
-          .single()
-        post = data2
-        insertError = error2
-      } else {
-        post = data
-        insertError = error
-      }
-    } else {
-      const { data, error } = await supabase
-        .from('posts')
-        .insert(basePayload)
-        .select('id')
-        .single()
-      post = data
-      insertError = error
-    }
+    // The page it came from goes in metadata: posts has no source_url column.
+    // The old fallback waited for 42703, but the API answers PGRST204, so every
+    // draft saved with a source page failed until Dec 24, 2026.
+    const { data: post, error: insertError } = await supabase
+      .from('posts')
+      .insert({
+        user_id:      user.id,
+        workspace_id: workspaceId,
+        content:      content.trim(),
+        platforms:    resolvedPlatforms,
+        status:       'draft',
+        metadata:     { source: 'extension', ...(sourceUrl ? { source_url: String(sourceUrl).slice(0, 2000) } : {}) },
+      })
+      .select('id')
+      .single()
 
     if (insertError || !post) {
       console.error('[create-draft] insert error:', insertError)

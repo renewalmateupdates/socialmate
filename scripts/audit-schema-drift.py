@@ -45,6 +45,10 @@ FILTERS = ('eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike', 'is', 'in',
 # Columns the client synthesises or that are not real columns.
 PSEUDO = {'count', '*'}
 
+# {table: columns that are NOT NULL and have no default}, filled by live_schema().
+# An insert that leaves one out is refused every time (23502).
+REQUIRED = {}
+
 
 def load_env():
     env = {}
@@ -63,6 +67,11 @@ def live_schema(env):
         headers={'apikey': env['SUPABASE_SERVICE_ROLE_KEY'],
                  'Authorization': 'Bearer ' + env['SUPABASE_SERVICE_ROLE_KEY']})
     spec = json.loads(urllib.request.urlopen(req).read().decode())
+    REQUIRED.clear()
+    for t, d in (spec.get('definitions') or {}).items():
+        props = d.get('properties', {})
+        REQUIRED[t] = {c for c in d.get('required', [])
+                       if 'default' not in props.get(c, {}) and c != 'id'}
     return {t: set(d.get('properties', {}).keys())
             for t, d in (spec.get('definitions') or {}).items()}
 
@@ -143,6 +152,35 @@ KEY = re.compile(r'''(?m)^\s{2,}(?:['"])?([A-Za-z_][A-Za-z0-9_]*)(?:['"])?\s*:''
 CHAIN_STEP = re.compile(r'\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(')
 
 
+def blank_comments(body):
+    """`body` with its comments turned into spaces, so every offset still holds.
+
+    A comment above a key ("// a channel id, not a webhook URL") hid that key:
+    the character before it was no longer the comma that ended the last entry.
+    """
+    out, i, n, quote = list(body), 0, len(body), None
+    while i < n:
+        ch = body[i]
+        if quote:
+            if ch == '\\':
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in '"\'`':
+            quote = ch
+        elif ch == '/' and body[i + 1:i + 2] in ('/', '*'):
+            close = body.find('\n' if body[i + 1] == '/' else '*/', i + 2)
+            end = n if close == -1 else close + (0 if body[i + 1] == '/' else 2)
+            for j in range(i, end):
+                if out[j] != '\n':
+                    out[j] = ' '
+            i = end
+            continue
+        i += 1
+    return ''.join(out)
+
+
 def top_level_keys(body):
     """[(offset, key)] for keys at depth 1 of the object literal `body`.
 
@@ -155,7 +193,11 @@ def top_level_keys(body):
     which is one real column, and a flat scan reports it as four phantom ones.
     Same for `data: { href }` on notifications and `metadata: { day, slot }` on
     SOMA posts. Eight of the findings in the first full run were this.
+
+    Shorthand entries (`{ user_id, slug }`) are keys too. They were skipped
+    until Dec 24, 2026.
     """
+    body = blank_comments(body)
     out = []
     depth = 0
     i, n = 0, len(body)
@@ -168,28 +210,175 @@ def top_level_keys(body):
                 continue
             if ch == quote:
                 quote = None
+        elif depth == 1 and _opens_entry(body, i) and (KEY_AT.match(body, i) or SHORT_AT.match(body, i)):
+            # A key is only a key if the nearest non-space character behind it
+            # opened the object or ended the previous entry. Without this,
+            # `paused ? null : x` reads `null:` as a column named "null", and
+            # ternaries inside payloads are common.
+            km = KEY_AT.match(body, i)
+            if km:
+                out.append((km.start(1), km.group(1)))
+                i = km.end()
+            else:
+                km = SHORT_AT.match(body, i)
+                out.append((km.start(1), km.group(1)))
+                i = km.end(1)
+            continue
         elif ch in '"\'`':
             quote = ch
         elif ch in '{[(':
             depth += 1
         elif ch in '}])':
             depth -= 1
-        elif depth == 1:
-            km = KEY_AT.match(body, i)
-            # A key is only a key if the nearest non-space character behind it
-            # opened the object or ended the previous entry. Without this,
-            # `paused ? null : x` reads `null:` as a column named "null", and
-            # ternaries inside payloads are common.
-            if km and _opens_entry(body, i):
-                out.append((km.start(1), km.group(1)))
-                i = km.end()
-                continue
         i += 1
+    return out
+
+
+def spreads(body):
+    """[(offset, text)] for each `...x` or `...(cond && { a: 1 })` at depth 1 of `body`."""
+    body = blank_comments(body)
+    out, depth, i, n, quote = [], 0, 0, len(body), None
+    while i < n:
+        ch = body[i]
+        if quote:
+            if ch == '\\':
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in '"\'`':
+            quote = ch
+        elif depth == 1 and body.startswith('...', i) and _opens_entry(body, i):
+            j, d = i + 3, 0
+            while j < n and not (d == 0 and body[j] in ',}'):
+                d += (body[j] in '{[(') - (body[j] in '}])')
+                j += 1
+            out.append((i + 3, body[i + 3:j]))
+            i = j
+            continue
+        elif ch in '{[(':
+            depth += 1
+        elif ch in '}])':
+            depth -= 1
+        i += 1
+    return out
+
+
+NAME = re.compile(r'^\s*([A-Za-z_$][\w$]*)\s*(?:as\b.*)?$', re.S)
+
+
+def payload_keys(src, body, base, seen=()):
+    """[(index in src, key)] for every key the object `body` (at src[base]) is known to hold.
+
+    Until Dec 24, 2026 a payload with a spread in it was skipped whole, so its
+    plain keys went unchecked too. `...(cond && { a: 1 })` is read for its keys,
+    and `...name` is followed to where `name` was built.
+    """
+    out = [(base + off, key) for off, key in top_level_keys(body)]
+    for off, text in spreads(body):
+        nm = NAME.match(text)
+        if nm:
+            # A name this can't follow is marked, so its fields are never called "left out".
+            out += built_keys(src, nm.group(1), base + off, seen) or [(base + off, '...')]
+            continue
+        i = 0
+        if '{' not in text:
+            out.append((base + off, '...'))
+        while True:   # every object literal inside the condition is one possible set of keys
+            i = text.find('{', i)
+            if i == -1:
+                break
+            end = balanced(text, i)
+            if end is None:
+                break
+            out += payload_keys(src, text[i:end], base + off + i, seen)
+            i = end
+    return out
+
+
+def object_at(src, start, seen=()):
+    """[(index, key)] for the object, or each row's object, in the expression at src[start].
+
+    Handles `{ ... }`, `[{ ... }]`, `xs.map(x => ({ ... }))` and
+    `xs.map(x => { ...; return { ... } })`, with or without a filter in front.
+    """
+    head = src[start:start + 600]
+    m = re.match(r'(?:\[\s*)?\{', head)
+    if m:
+        brace = start + m.end() - 1
+    else:
+        m = re.match(r'[^;{]*?\.map\((?:[^{;]|\{[^}]*\})*?=>\s*(\(\s*)?\{', head)
+        if not m:
+            return []
+        brace = start + m.end() - 1
+        if not m.group(1):            # a function body, so read what it returns
+            stop = balanced(src, brace)
+            ret = re.search(r'\breturn\s*(?:(\{)|([A-Za-z_$][\w$]*))', src[brace:stop] if stop else '')
+            if not ret:
+                return []
+            if ret.group(2):
+                return built_keys(src, ret.group(2), brace + ret.start(), seen)
+            brace += ret.end() - 1
+    end = balanced(src, brace)
+    return payload_keys(src, src[brace:end], brace, seen) if end is not None else []
+
+
+def value_of(src, pos):
+    """Index just past the `=` that gives the variable declared before src[pos] its value, or None.
+
+    Walks over a type written in between (`const x: { a?: string; b: string } = ...`).
+    """
+    depth = 0
+    for i in range(pos, min(len(src), pos + 600)):
+        ch = src[i]
+        if ch in '{[(<':
+            depth += 1
+        elif ch in '}])' or (ch == '>' and src[i - 1] != '='):
+            depth -= 1
+        elif ch == '=' and depth <= 0 and src[i + 1] not in '=>':
+            i += 1
+            while src[i] in ' \t\r\n':
+                i += 1
+            return i
+        elif ch in ';\n' and depth <= 0:
+            return None
+    return None
+
+
+def built_keys(src, name, before, seen=()):
+    """[(index, key)] for the object a variable holds by the time it is saved at src[before].
+
+    `const payload = { ... }` then `.insert(payload)` is how the Link in Bio page
+    saved, and this script never looked: the page wrote a `name` column that the
+    table does not have, so no bio page was ever saved, for anyone, and every run
+    of this script came back clean.
+
+    Reads the nearest declaration above the call, any `name = { ... }` after it,
+    and every `name.column = ...` between the two.
+    """
+    if name in seen:
+        return []
+    decl = None
+    for m in re.finditer(r'(?:const|let|var)\s+' + re.escape(name) + r'\b', src[:before]):
+        decl = m
+    if decl is None:
+        return []
+    out, seen = [], seen + (name,)
+    start = value_of(src, decl.end())
+    if start is not None:
+        out += object_at(src, start, seen)
+    after = src[decl.end():before]
+    for m in re.finditer(r'(?<![\w.$])' + re.escape(name) + r'\s*=\s*(?=[\[{])', after):
+        out += object_at(src, decl.end() + m.end(), seen)
+    for m in re.finditer(r'(?<![\w.$])' + re.escape(name) + r'\.([A-Za-z_]\w*)\s*=(?![=>])', after):
+        out.append((decl.end() + m.start(1), m.group(1)))
     return out
 
 
 # A single `key:` occurrence, anchored where the scanner currently sits.
 KEY_AT = re.compile(r'''\s*(?:['"])?([A-Za-z_][A-Za-z0-9_]*)(?:['"])?\s*:''')
+# `{ user_id, slug }`: a name on its own, ended by a comma or the closing brace.
+SHORT_AT = re.compile(r'''\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?=[,}])''')
 
 
 def _opens_entry(body, i):
@@ -233,7 +422,7 @@ NOT_TABLES = {
 }
 
 
-def scan_file(path, rel, schema, findings, missing_tables):
+def scan_file(path, rel, schema, findings, missing_tables, unread=None):
     try:
         src = open(path, encoding='utf-8').read()
     except Exception:
@@ -267,20 +456,25 @@ def scan_file(path, rel, schema, findings, missing_tables):
                     findings.append((rel, line_of(m.end() + sm.start()), table, c, 'select'))
 
         for verb in ('insert', 'upsert', 'update'):
-            vm = re.search(r'\.' + verb + r'\(\s*\{', chain)
+            vm = re.search(r'\.' + verb + r'\(\s*', chain)
             if not vm:
                 continue
-            brace = chain.index('{', vm.start())
-            end = balanced(chain, brace)
-            if end is None:
-                continue
-            body = chain[brace:end]
-            if '...' in body:
-                continue  # spread: keys are not statically visible
-            for off, c in top_level_keys(body):
+            at = m.end() + vm.end()          # where the payload starts, in src
+            rest = src[at:]
+            nm = re.match(r'([A-Za-z_$][\w$]*)\s*(?:as\b[^,)]*)?[,)]', rest)
+            keys = built_keys(src, nm.group(1), at) if nm else object_at(src, at)
+            partly = any(c == '...' for _, c in keys)
+            keys = [(idx, c) for idx, c in keys if c != '...']
+            if (partly or not keys) and unread is not None:
+                unread.append((rel, line_of(at), table, verb + (', partly read' if keys else '')))
+            if keys and not partly and verb != 'update':
+                have = {c for _, c in keys}
+                for c in sorted(REQUIRED.get(table, set()) - have):
+                    # Named with a "+" so the report can tell "left out" from "does not exist".
+                    findings.append((rel, line_of(at), table, '+' + c, verb))
+            for idx, c in keys:
                 if c not in cols:
-                    findings.append((rel, line_of(m.end() + brace + off),
-                                     table, c, verb))
+                    findings.append((rel, line_of(idx), table, c, verb))
 
         for fm in re.finditer(
                 r"\.(" + '|'.join(FILTERS) + r")\(\s*['\"]([A-Za-z0-9_]+)['\"]", chain):
@@ -300,10 +494,11 @@ def main():
 
     findings = []
     missing_tables = {}
+    unread = []
     n = 0
     for path, rel in iter_files():
         n += 1
-        scan_file(path, rel, schema, findings, missing_tables)
+        scan_file(path, rel, schema, findings, missing_tables, unread)
 
     # De-duplicate: the same bad column on the same line reported once.
     seen, uniq = set(), []
@@ -314,6 +509,14 @@ def main():
         uniq.append(f)
 
     print('scanned %d files' % n)
+
+    # A guard with a blind spot is trusted anyway, so say what was not read.
+    if unread:
+        print('\nNOT READ: %d saves whose fields are built somewhere this script cannot follow.' % len(unread))
+        print('Check these by hand: send the same fields with a user_id that does not exist, and expect 23503.\n')
+        for rel, line, table, verb in sorted(set(unread)):
+            print('  %s:%d  %s [%s]' % (rel, line, table, verb))
+        print()
 
     # Missing tables are reported first and outrank phantom columns: a phantom
     # column breaks one query, a missing table breaks every query in a feature.
@@ -331,7 +534,17 @@ def main():
                 print('      ... and %d more' % (len(sites) - 6))
             print()
 
+    left_out = [f for f in uniq if f[3].startswith('+')]
+    uniq = [f for f in uniq if not f[3].startswith('+')]
+    if left_out:
+        print('\nLEFT OUT: %d inserts that never set a column the table requires (the database refuses them)\n' % len(left_out))
+        for rel, line, table, col, verb in sorted(left_out):
+            print('  %s:%d  %s.%s [%s]' % (rel, line, table, col[1:], verb))
+        print()
+
     if not uniq:
+        if left_out:
+            return 1 if a.strict else 0
         if not missing_tables:
             print('no phantom columns found')
             return 0

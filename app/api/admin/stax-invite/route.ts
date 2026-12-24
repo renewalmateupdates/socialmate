@@ -27,9 +27,12 @@ export async function POST(req: NextRequest) {
     .from('curated_listings')
     .insert({
       name:                   name.trim(),
-      tagline:                tagline?.trim() || null,
-      url:                    url?.trim() || null,
-      applicant_name:         applicant_name?.trim() || null,
+      // The table requires all four. They can fill these in from their portal,
+      // so an invite with only a name and an email goes through.
+      tagline:                tagline?.trim() || '',
+      description:            tagline?.trim() || name.trim(),
+      url:                    url?.trim() || '',
+      applicant_name:         applicant_name?.trim() || name.trim(),
       applicant_email:        applicant_email.trim().toLowerCase(),
       status:                 'approved',
       category:               'other',

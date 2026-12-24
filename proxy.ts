@@ -6,6 +6,7 @@ import { isProtectedPath } from '@/lib/protected-paths'
 import { hasVerifiedFactor, needsSecondFactor } from '@/lib/mfa'
 import { REFERRAL_COOKIE, REFERRAL_COOKIE_MAX_AGE_SECONDS, referralCodeFromUrl } from '@/lib/referral-code'
 import { SETUP_RETURN_COOKIE, setupReturnPath } from '@/lib/setup-state'
+import { customHost } from '@/lib/bio-page'
 
 // Attach the referral capture (?ref=CODE, or the /refer/CODE landing page) to
 // a response. Runs on every route: referral links land on public marketing
@@ -26,6 +27,11 @@ function captureRefCode(request: NextRequest, response: NextResponse): NextRespo
 }
 
 export async function proxy(request: NextRequest) {
+  // Somebody's own domain, pointed at their Link in Bio page. /l/[slug] looks
+  // the domain up; none of our other pages are served on it.
+  const ownDomain = customHost(request.headers.get('host'))
+  if (ownDomain) return NextResponse.rewrite(new URL(`/l/${ownDomain}`, request.url))
+
   const { pathname } = request.nextUrl
   const isProtected = isProtectedPath(pathname)
 
