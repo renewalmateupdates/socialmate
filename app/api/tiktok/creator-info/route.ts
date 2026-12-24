@@ -67,7 +67,7 @@ export async function GET(request: Request) {
   const workspaceId = wsParam === null ? undefined : (wsParam || null)
   const { data: rows, error } = await getSupabaseAdmin()
     .from('connected_accounts')
-    .select('account_name, profile_image_url, platform_user_id, workspace_id')
+    .select('id, account_name, profile_image_url, platform_user_id, workspace_id')
     .eq('user_id', user.id)
     .eq('platform', 'tiktok')
   const account = pickTiktokAccount(rows ?? [], workspaceId)
@@ -82,6 +82,7 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({
       connected: true,
+      account_id:   account.id,
       account_name: account.account_name,
       avatar_url:   account.profile_image_url,
       open_id:      account.platform_user_id,
@@ -119,6 +120,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     connected:    true,
+    account_id:   account.id,
     // TikTok's own nickname is the name the audit expects to see on the screen.
     account_name: info?.creator_nickname || account.account_name,
     avatar_url:   info?.creator_avatar_url || account.profile_image_url,

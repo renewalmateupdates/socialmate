@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
   // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
   const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
 
-  // One owner per X account, and a 45-day pause before a different
+  // One owner per X account, and a wait before a different
   // SocialMate user can pick it up. Reconnecting your own is always allowed.
   const verdict = await checkReconnect('twitter', platform_user_id, user.id)
   if (!verdict.allowed) {

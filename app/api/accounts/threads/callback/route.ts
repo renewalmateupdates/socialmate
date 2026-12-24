@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { checkReconnect, markConnected, refusalQuery } from '@/lib/platform-jail'
 import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
 import { THREADS_GRAPH, THREADS_SCOPES, appUrl } from '@/lib/meta'
@@ -123,6 +124,13 @@ export async function GET(request: NextRequest) {
   const accountName = username ?? (me.name ? String(me.name) : 'Threads account')
   const avatarUrl   = me.threads_profile_picture_url ? String(me.threads_profile_picture_url) : null
 
+  // One SocialMate account per Threads account (lib/platform-jail.ts).
+  const verdict = await checkReconnect('threads', platformUserId, user.id)
+  if (!verdict.allowed) {
+    cookieStore.delete('threads_oauth_state')
+    return NextResponse.redirect(`${base}/accounts?${refusalQuery('threads', verdict)}`)
+  }
+
   const { data: existing, error: existingErr } = await db
     .from('connected_accounts')
     .select('id')
@@ -175,6 +183,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(`${base}/accounts?error=threads_db_error`)
     }
   }
+
+  await markConnected('threads', platformUserId, user.id)
 
   cookieStore.delete('threads_oauth_state')
   return NextResponse.redirect(`${base}/accounts?success=threads_connected`)

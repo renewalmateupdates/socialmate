@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { checkReconnect, markConnected, refusalQuery } from '@/lib/platform-jail'
 import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { checkOAuthState, isRepeatOfFreshConnect } from '@/lib/oauth-state'
 import { FB_GRAPH, INSTAGRAM_SCOPES, appUrl } from '@/lib/meta'
@@ -136,9 +137,17 @@ export async function GET(request: NextRequest) {
 
   let saved = 0
   let refusedByPlan: { limit: number; plan: string } | null = null
+  let refusedByOwner: string | null = null
 
   for (const acc of accounts) {
     const igId = String(acc.id)
+    // One SocialMate account per Instagram account (lib/platform-jail.ts).
+    const verdict = await checkReconnect('instagram', igId, user.id)
+    if (!verdict.allowed) {
+      refusedByOwner = refusalQuery('instagram', verdict)
+      continue
+    }
+
     const { data: existing, error: existingErr } = await db
       .from('connected_accounts')
       .select('id')
@@ -162,7 +171,7 @@ export async function GET(request: NextRequest) {
         .update({ ...row, is_active: true, updated_at: new Date().toISOString() })
         .eq('id', existing.id)
       if (updateErr) console.error('[Instagram OAuth] update failed:', updateErr)
-      else saved++
+      else { saved++; await markConnected('instagram', igId, user.id) }
       continue
     }
 
@@ -185,11 +194,12 @@ export async function GET(request: NextRequest) {
         ...row,
       })
     if (insertErr) console.error('[Instagram OAuth] insert failed:', insertErr)
-    else saved++
+    else { saved++; await markConnected('instagram', igId, user.id) }
   }
 
   cookieStore.delete('instagram_oauth_state')
 
+  if (saved === 0 && refusedByOwner) return NextResponse.redirect(`${base}/accounts?${refusedByOwner}`)
   if (saved === 0 && refusedByPlan) {
     return NextResponse.redirect(
       `${base}/accounts?error=instagram_plan_limit&limit=${refusedByPlan.limit}&plan=${refusedByPlan.plan}`,

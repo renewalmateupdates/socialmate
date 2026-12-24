@@ -161,7 +161,7 @@ function canceller() {
 const firstIndex = (log, pred) => log.findIndex(pred)
 const isDataWrite = (e) => e.mode === 'delete' && e.table !== 'auth.users'
 
-test('an active registry row starts the 45-day pause with no owner', () => {
+test('an active registry row starts the wait with no owner', () => {
   const next = releasedForDeletedOwner(registryActive, NOW)
   assert.equal(next.connected_to_user, null)
   assert.equal(next.status, 'cooling')

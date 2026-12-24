@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
   const { data: { user } } = await getSignedInUser(supabase)
   if (!user) return NextResponse.redirect(`${appUrl}/login`)
 
-  // One owner per Mastodon account, and a 45-day pause before a different
+  // One owner per Mastodon account, and a wait before a different
   // SocialMate user can pick it up. Reconnecting your own is always allowed.
   const verdict = await checkReconnect('mastodon', platform_user_id, user.id)
   if (!verdict.allowed) {

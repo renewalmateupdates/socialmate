@@ -210,6 +210,13 @@ claiming otherwise. Enterprise seats are the single exception.
 - X Booster add-on (one-time purchase, stacks, rolls over): Spark 50/$1.99 · Boost 120/$4.99 · Surge 250/$9.99 · Storm 500/$19.99
 - Tracked by counting published posts with `platforms @> ['twitter']` this calendar month
 
+**One social account, one SocialMate account (Dec 23, 2026):**
+- A social that someone holds can't be connected anywhere else, and after a
+  disconnect a different SocialMate account waits `COOLING_DAYS` (30) for it.
+  Its owner can reconnect at any time. `lib/platform-jail.ts` decides, every
+  connect callback asks it before saving, and `/api/accounts/disconnect` is the
+  one way to disconnect. `scripts/test-one-social-account.mjs` holds all of it.
+
 **YouTube uploads (our limits, not YouTube's):**
 - 3 a day and 30 a month per account owner, every plan (`lib/youtube-limits.ts`),
   counted as `youtube_upload` rows in `usage_events`. Google gives the whole app

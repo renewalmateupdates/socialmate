@@ -38,6 +38,7 @@ import { outputSize } from '@/lib/video/render'
 import { download, finishVideo } from '@/lib/video/finish'
 import type { VoiceClip } from '@/lib/video/voice'
 import { clearHandoff, waitingClip, type ClipHandoff } from '@/lib/clips/handoff'
+import { COOLING_DAYS } from '@/lib/cooling-days'
 import { SlotList, SlotPlanner, formatSlotTime, slotLocalInputValue, slotTimeNextWeek, type TiktokSlot } from './TikTokSlots'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -131,6 +132,8 @@ export interface CreatorLimits {
 }
 
 type CreatorInfo = {
+  /** The connection itself, for disconnecting exactly this one. */
+  account_id?:  string
   connected:    boolean
   account_name?: string
   avatar_url?:  string
@@ -2282,11 +2285,12 @@ export default function TikTokStudioClient({ initialConnected }: {
               : <span className="h-3 w-20 rounded-full bg-panel animate-pulse" aria-label="Checking your TikTok account" />}
             {creator?.connected && <button
               onClick={() => {
-                // One tap used to disconnect at once, from a small link beside
-                // the account name, and a disconnect also starts the 45-day
-                // pause on this TikTok account for other SocialMate accounts.
-                if (!window.confirm('Disconnect this TikTok account from SocialMate? You can reconnect it any time.')) return
-                void fetch('/api/tiktok/disconnect', { method: 'POST' }).then(() => setCreator({ connected: false }))
+                // Only the account shown here. This used to disconnect every
+                // TikTok the person had, client workspaces included.
+                if (!window.confirm(`Disconnect ${creator.account_name ?? 'this TikTok account'} from SocialMate? You can reconnect it any time. A different SocialMate account can't use it for ${COOLING_DAYS} days.`)) return
+                fetch('/api/accounts/disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountId: creator.account_id }) })
+                  .then(r => { if (!r.ok) throw new Error(String(r.status)); setCreator({ connected: false }) })
+                  .catch(() => window.alert('Could not disconnect. Please try again.'))
               }}
               className="hidden sm:inline text-xs text-ink-faint hover:text-ink-muted transition-colors"
             >

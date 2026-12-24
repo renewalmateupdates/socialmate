@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkAccountSlot } from '@/lib/account-limits'
+import { checkReconnect, markConnected, refusalQuery } from '@/lib/platform-jail'
 import { pendingWorkspaceFor } from '@/lib/pending-workspace'
 import { appUrl } from '@/lib/meta'
 import { YOUTUBE_SCOPES } from '@/lib/youtube'
@@ -89,6 +90,13 @@ export async function GET(request: NextRequest) {
   // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
   const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
 
+  // One SocialMate account per channel (lib/platform-jail.ts).
+  const verdict = await checkReconnect('youtube', platform_user_id, user.id)
+  if (!verdict.allowed) {
+    cookieStore.delete('youtube_oauth_state')
+    return NextResponse.redirect(`${base}/accounts?${refusalQuery('youtube', verdict)}`)
+  }
+
   const { data: existing, error: existingError } = await supabase
     .from('connected_accounts')
     .select('id, metadata')
@@ -152,6 +160,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(`${base}/accounts?error=youtube_db_error`)
     }
   }
+
+  await markConnected('youtube', platform_user_id, user.id)
 
   cookieStore.delete('youtube_oauth_state')
   return NextResponse.redirect(`${base}/accounts?success=youtube_connected`)
