@@ -47,8 +47,9 @@ explains why ("THE failure mode of this codebase").
 
 ## Deploy
 
-- **Web:** Vercel builds every push. `main` goes to production at socialmate.studio;
-  other branches get preview URLs.
+- **Web:** Vercel builds every push to `main` and puts it live at socialmate.studio,
+  except one that changed only notes, tests, SQL or workflows. Another branch gets
+  a preview only when its name starts with `preview/`: each build costs money.
 - **Database:** SQL in `supabase/` is run by hand in the Supabase SQL editor. Each
   change's PR or CLAUDE.md entry says which file and in what order.
 - **Background jobs:** Inngest serves functions from `/api/inngest`. After a deploy

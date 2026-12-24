@@ -276,7 +276,9 @@ claiming otherwise. Enterprise seats are the single exception.
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
 
-Deploys: Vercel builds every push to `main` (production) and every branch (preview).
+Deploys: Vercel builds every push to `main` that changed something the site is made of. Another branch
+gets a preview only when its name starts with `preview/` (Dec 24, 2026: each build costs money and reads the
+whole blog from Supabase); check the rest in a local production build. The rules are in `vercel.json`.
 Environment variables live in Vercel and in your local `.env.local`, which is
 gitignored. Never commit or print them.
 
