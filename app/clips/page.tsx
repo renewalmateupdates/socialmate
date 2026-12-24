@@ -8,7 +8,7 @@ import { getSignedInUser } from '@/lib/mfa'
 
 export const metadata: Metadata = {
   title: 'Clips Studio: Make Clips From a Stream, Schedule Twitch and YouTube Posts',
-  description: 'Open a stream or long video, get its best moments as vertical clips with captions, and post them. Catch a live Twitch stream as chat goes off, or schedule a post about a Twitch clip or YouTube video. Free on every plan (posting to X needs Pro).',
+  description: 'Open a stream or long video, get its best moments as vertical clips with captions, and post them. Or type a few lines and get a video. Catch a live Twitch stream as chat goes off, or schedule a post about a Twitch clip or YouTube video. Free on every plan (posting to X needs Pro).',
   openGraph: {
     title: 'SocialMate Clips Studio — Schedule Twitch & YouTube Content',
     description: 'Browse your Twitch clips or YouTube videos and schedule a post about any of them to Bluesky, Discord, Telegram, Mastodon, LinkedIn or X.',

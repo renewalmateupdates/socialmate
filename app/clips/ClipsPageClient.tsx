@@ -5,9 +5,10 @@ import { supabase } from '@/lib/supabase'
 import Image from 'next/image'
 import ClipMaker from '@/components/clips/ClipMaker'
 import CatchLive from '@/components/clips/CatchLive'
-import { CalendarDays, CheckCircle2, Eye, Film, Gamepad2, Inbox, KeyRound, Loader2, PlayCircle, Radio, RefreshCw, Scissors, XCircle } from 'lucide-react'
+import WordsVideo from '@/components/words/WordsVideo'
+import { CalendarDays, CheckCircle2, Eye, Film, Gamepad2, Inbox, KeyRound, Loader2, PlayCircle, Radio, RefreshCw, Scissors, Type, XCircle } from 'lucide-react'
 
-type ActivePlatform = 'maker' | 'live' | 'twitch' | 'youtube'
+type ActivePlatform = 'maker' | 'words' | 'live' | 'twitch' | 'youtube'
 
 interface ClipConnection {
   channel_id: string
@@ -64,8 +65,9 @@ export default function ClipsPage() {
   const router       = useRouter()
   const searchParams = useSearchParams()
 
-  const [activePlatform, setActivePlatform] = useState<ActivePlatform>(() => (searchParams.get('tab') === 'live' ? 'live' : searchParams.get('success') === 'twitch_connected' || searchParams.get('error') ? 'twitch' : 'maker'))
+  const [activePlatform, setActivePlatform] = useState<ActivePlatform>(() => (searchParams.get('tab') === 'live' ? 'live' : searchParams.get('tab') === 'words' ? 'words' : searchParams.get('success') === 'twitch_connected' || searchParams.get('error') ? 'twitch' : 'maker'))
 
+  const [wordsOpened, setWordsOpened] = useState(() => searchParams.get('tab') === 'words')
   // Kept on the page once opened: it stops listening when it goes away.
   const [liveOpened, setLiveOpened] = useState(() => searchParams.get('tab') === 'live')
 
@@ -264,14 +266,14 @@ export default function ClipsPage() {
 
   // unified layout with platform tab switcher
   return (
-    <div className={`${activePlatform === 'maker' || activePlatform === 'live' ? 'max-w-6xl' : 'max-w-5xl'} mx-auto py-8 px-4`}>
+    <div className={`${['maker', 'words', 'live'].includes(activePlatform) ? 'max-w-6xl' : 'max-w-5xl'} mx-auto py-8 px-4`}>
       {toast && <Toast message={toast.message} type={toast.type} />}
 
       {/* Page header */}
       <div className="mb-6">
         <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: 'var(--text)' }}>Clips Studio</h1>
         <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-          Turn a stream or long video into vertical clips, or post a clip you already have
+          Turn a long video, a live stream or just your words into a vertical video
         </p>
       </div>
 
@@ -281,6 +283,11 @@ export default function ClipsPage() {
           onClick={() => setActivePlatform('maker')}
           className={'flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'maker' ? 'bg-amber-500 text-gray-950 border-amber-500 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-amber-400')}>
           <Scissors size={16} strokeWidth={2} /> Clip maker
+        </button>
+        <button
+          onClick={() => { setActivePlatform('words'); setWordsOpened(true) }}
+          className={'flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm font-bold transition-all border ' + (activePlatform === 'words' ? 'bg-amber-500 text-gray-950 border-amber-500 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-amber-400')}>
+          <Type size={16} strokeWidth={2} /> From words
         </button>
         <button
           onClick={() => { setActivePlatform('live'); setLiveOpened(true) }}
@@ -301,6 +308,7 @@ export default function ClipsPage() {
 
       {/* Hidden, not removed: a clip half made survives a look at another tab. */}
       <div className={activePlatform === 'maker' ? '' : 'hidden'}><ClipMaker where="clips" /></div>
+      {wordsOpened && <div className={activePlatform === 'words' ? '' : 'hidden'}><WordsVideo active={activePlatform === 'words'} /></div>}
       {liveOpened && <div className={activePlatform === 'live' ? '' : 'hidden'}><CatchLive connected={!!connection} /></div>}
 
       {/* TWITCH TAB */}

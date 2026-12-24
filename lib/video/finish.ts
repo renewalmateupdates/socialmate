@@ -6,7 +6,7 @@ import { track } from '@/lib/analytics'
 import { RenderStopped, canRender, renderVideo, type RenderJob } from './render'
 
 export async function finishVideo(
-  job: RenderJob, where: 'studio' | 'clip_maker' | 'ai_editor', record?: () => Promise<Blob>,
+  job: RenderJob, where: 'studio' | 'clip_maker' | 'ai_editor' | 'words', record?: () => Promise<Blob>,
 ): Promise<Blob> {
   const began = performance.now()
   const seconds = Math.round(job.segments.reduce((n, s) => n + s.end - s.start, 0))

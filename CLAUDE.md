@@ -369,6 +369,11 @@ Previously tracked issues, all resolved:
   `lib/clips/moments.ts` finds moments from loudness, `public/workers/captions.js`
   makes captions with a pinned Whisper model checked by hash, `look.ts` draws,
   `handoff.ts` carries a finished clip through sign-up into Video Studio.
+- **Words to video** (`/clips?tab=words`): `lib/words/script.ts` splits and times the
+  text (fuzzed: no word may go missing), `draw.ts` draws the three looks, `music.ts`
+  lists the 20 tracks in `public/music`, which we made with
+  `Videos/music-tracks/make_music.py`, so there is nothing to license. `renderVideo`
+  takes no `file` here; everything else is the same engine.
 - **Catch live** (`/clips`): `lib/clips/live.ts` reads up to 10 Twitch chats from an
   open tab and `/api/clips/twitch/capture` asks Twitch for the clip as the person who
   connected it, 100 a day. No server watches anything, which is why it is free.
