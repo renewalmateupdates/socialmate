@@ -432,7 +432,7 @@ async function platform(files) {
         : req.url.includes('/v2/assets/') ? { recipes: [{ status: 'AVAILABLE' }] }
         : req.url.includes('/2/media') ? { data: { id: '5' } }
         : { ok: true, id: 's1', result: { message_id: 7 } }
-      res.writeHead(200, { 'content-type': 'application/json' })
+      res.writeHead(200, { 'content-type': 'application/json', ...(req.url.includes('uploadType=resumable') ? { location: `${base}/youtube-file` } : {}) })
       res.end(JSON.stringify(answer))
     })
   })
@@ -480,6 +480,15 @@ test('every platform gets every byte, from one read of the file', async t => {
   const { publishToDiscord } = load('lib/publish/discord.ts', db)
   await publishToDiscord('u', 'hello', undefined, [url])
   assert.equal(sha(fileIn(p.got.at(-1), bytes.length)), right, 'Discord')
+
+  const { publishToYouTube } = load('lib/publish/youtube.ts', {
+    '@/lib/supabase-admin': dbWith({ connected_accounts: { id: 'a', access_token: 'tok', expires_at: '2099-01-01T00:00:00Z' } }),
+    '@/lib/youtube-limits': { reserveYouTubeUpload: async () => ({ release: async () => {} }) },
+  })
+  await publishToYouTube('u', 'hello', null, undefined, [url])
+  const youtube = p.got.find(g => g.url === '/youtube-file')
+  assert.deepEqual([sha(youtube.body), youtube.length, youtube.type], [right, String(bytes.length), 'video/mp4'], 'YouTube, with its length')
+  assert.deepEqual(p.reads, ['/v.mp4'], 'one read for all seven')
 })
 
 // Storage and Telegram, in a thread of their own so what they hold isn't counted.
