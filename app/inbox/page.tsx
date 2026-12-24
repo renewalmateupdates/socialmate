@@ -192,14 +192,14 @@ export default function InboxPage() {
     <div className="min-h-dvh bg-theme flex">
       <Sidebar />
       <main className="md:ml-56 flex-1 min-w-0 flex flex-col" style={{ minHeight: 0 }}>
-        <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col p-4 md:p-8" style={{ minHeight: 0 }}>
+        <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col p-4 md:p-8 phone-menu-room" style={{ minHeight: 0 }}>
 
           {/* ── HEADER ────────────────────────────────────────────────── */}
           <div className="flex items-start justify-between mb-5">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Inbox className="w-6 h-6" strokeWidth={1.75} />
-                <h1 className="text-2xl font-extrabold tracking-tight">{t('app_notifications.title')}</h1>
+                <h1 className="text-2xl font-extrabold tracking-tight">{t('app_sidebar.inbox')}</h1>
                 {unreadTotal > 0 && (
                   <span className="text-xs font-bold bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 rounded-full">
                     {unreadTotal}
@@ -235,7 +235,9 @@ export default function InboxPage() {
           </div>
 
           {/* ── TWO COLUMN LAYOUT ─────────────────────────────────────── */}
-          <div className="flex gap-4 flex-1 min-h-0">
+          {/* One column on a phone. As a row there, the full-width filter strip left
+              the messages no width at all, so the inbox looked empty (Dec 24, 2026). */}
+          <div className="flex flex-col md:flex-row md:gap-4 flex-1 min-h-0">
 
             {/* ── LEFT: Platform tabs ─────────────────────────────────── */}
             <div className="flex-shrink-0 w-44 hidden md:flex flex-col gap-1">
@@ -286,7 +288,7 @@ export default function InboxPage() {
             </div>
 
             {/* ── LEFT: Mobile tab strip ──────────────────────────────── */}
-            <div className="md:hidden w-full mb-4 overflow-x-auto flex gap-1 pb-1">
+            <div className="md:hidden w-full flex-shrink-0 mb-4 overflow-x-auto flex gap-1 pb-1">
               {PLATFORM_TABS.map(tab => {
                 const meta  = tab !== 'all' ? PLATFORM_META[tab] : null
                 const count = countFor(tab)
@@ -297,7 +299,7 @@ export default function InboxPage() {
                     key={tab}
                     onClick={() => isConnected && switchPlatform(tab)}
                     disabled={tab !== 'all' && !isConnected}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold flex-shrink-0 transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold flex-shrink-0 transition-all ${
                       isActive
                         ? 'bg-black dark:bg-white text-white dark:text-black'
                         : isConnected

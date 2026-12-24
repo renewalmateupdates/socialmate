@@ -25,8 +25,8 @@ new Function('module', 'exports', ts.transpileModule(read('lib/sidebar-guide.ts'
 }).outputText)(mod, mod.exports)
 const { guideWaitsOn } = mod.exports
 
-test('waits where someone connects an account or makes a post', () => {
-  for (const path of ['/tiktok/studio', '/compose', '/accounts', '/accounts/destinations', '/bulk-scheduler']) {
+test('waits where someone connects an account or makes something', () => {
+  for (const path of ['/tiktok/studio', '/compose', '/accounts', '/accounts/destinations', '/bulk-scheduler', '/link-in-bio', '/clips', '/create']) {
     assert.equal(guideWaitsOn(path), true, path)
     assert.ok(existsSync(join(root, 'app', path, 'page.tsx')), `${path} is a real page`)
   }

@@ -118,7 +118,7 @@ export default function AchievementsPage() {
     <div className="min-h-dvh bg-theme flex">
       <Sidebar />
       <main className="md:ml-56 flex-1 overflow-auto">
-        <div className="max-w-3xl mx-auto px-4 py-8">
+        <div className="max-w-3xl mx-auto px-4 py-8 phone-menu-room">
 
           {/* Header */}
           <div className="mb-8">

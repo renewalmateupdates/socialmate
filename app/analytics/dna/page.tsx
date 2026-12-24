@@ -217,7 +217,7 @@ export default function ContentDNAPage() {
       <Sidebar />
 
       <main className="md:ml-56" style={{ flex: 1, overflowY: 'auto' }}>
-        <div style={{ maxWidth: 860, margin: '0 auto', padding: '32px 24px 64px' }}>
+        <div className="pt-8 phone-menu-room" style={{ maxWidth: 860, margin: '0 auto', paddingInline: 24, paddingBottom: 64 }}>
 
           {/* Header */}
           <div style={{ marginBottom: 28 }}>

@@ -199,7 +199,7 @@ export default function ABTestsPage() {
     <div className="min-h-dvh bg-theme flex">
       <Sidebar />
       <div className="md:ml-56 flex-1 flex flex-col overflow-y-auto">
-        <div className="flex-1 p-4 md:p-8">
+        <div className="flex-1 p-4 md:p-8 phone-menu-room">
           <div className="max-w-4xl mx-auto">
 
             <div className="flex items-center justify-between mb-6">

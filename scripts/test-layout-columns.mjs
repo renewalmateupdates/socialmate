@@ -48,6 +48,29 @@ test('every main column beside the sidebar can shrink to the screen', () => {
   assert.deepEqual(offenders, [], 'add min-w-0 to these columns')
 })
 
+test('every page title clears the phone menu button', () => {
+  // Ten pages had their title under it, because their column was padded with p-6
+  // or by an inner box (Dec 24, 2026). app/globals.css makes the room for p-4 and
+  // p-6 columns; any other shape adds phone-menu-room, or its own header (pl-16).
+  const css = readFileSync(join(root, 'app/globals.css'), 'utf8')
+  assert.match(css, /\.md\\:ml-56\.p-4,\s*\.md\\:ml-56\.p-6,\s*\.phone-menu-room \{\s*padding-top: calc\(/)
+  const offenders = []
+  for (const f of walk('app')) {
+    const src = readFileSync(join(root, f), 'utf8')
+    if (!src.includes('<Sidebar') || /phone-menu-room|\bpl-16\b/.test(src)) continue
+    for (const m of src.matchAll(/className="([^"]*\bmd:ml-56\b[^"]*)"/g)) {
+      if (!/\bp-[46]\b|items-center justify-center/.test(m[1])) offenders.push(`${f}: ${m[1]}`)
+    }
+  }
+  assert.deepEqual(offenders, [], 'pad these with p-4 or p-6, or add phone-menu-room')
+})
+
+test('the Inbox is one column on a phone', () => {
+  // As a row, its full-width filter strip left the messages no width at all.
+  const src = readFileSync(join(root, 'app/inbox/page.tsx'), 'utf8')
+  assert.match(src, /<div className="flex flex-col md:flex-row [^"]*">\s*\{\/\* ── LEFT: Platform tabs/)
+})
+
 test('the Queue keeps truncating its Next up previews', () => {
   const src = readFileSync(join(root, 'app/queue/page.tsx'), 'utf8')
   assert.match(src, /md:ml-56 flex-1 min-w-0/)

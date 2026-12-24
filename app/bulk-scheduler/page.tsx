@@ -427,6 +427,16 @@ export default function BulkScheduler() {
   const errorPosts = posts.filter(p => p.status === 'error').length
   const atRowLimit = posts.length >= maxRows
 
+  // Shown until it is dismissed, then never again in this browser.
+  const [showSpamNote, setShowSpamNote] = useState(false)
+  useEffect(() => {
+    try { setShowSpamNote(localStorage.getItem('sm_bulk_note_dismissed') !== '1') } catch { setShowSpamNote(true) }
+  }, [])
+  const dismissSpamNote = () => {
+    setShowSpamNote(false)
+    try { localStorage.setItem('sm_bulk_note_dismissed', '1') } catch {}
+  }
+
   return (
     <div className="min-h-dvh bg-theme flex">
       <Sidebar />
@@ -476,6 +486,19 @@ export default function BulkScheduler() {
               </Link>
             </div>
           </div>
+
+          {showSpamNote && (
+            <div className="mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl px-4 py-3 flex items-start gap-3">
+              <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" strokeWidth={2} />
+              <p className="flex-1 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                <span className="font-bold">Space these out.</span> A lot of posts close together can look like spam, on Mastodon, Bluesky and X most of all. Vary what you say and stay within each platform&apos;s limits. We&apos;re not responsible for account actions taken by third-party platforms.
+              </p>
+              <button type="button" onClick={dismissSpamNote} aria-label="Dismiss"
+                className="w-11 h-11 -my-3 -mr-3 flex items-center justify-center text-amber-500 hover:text-amber-700 dark:hover:text-amber-200 shrink-0">
+                <CloseIcon className="w-4 h-4" strokeWidth={2} />
+              </button>
+            </div>
+          )}
 
           {/* PLAN LIMITS */}
           <div className={`mb-4 rounded-2xl px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border ${

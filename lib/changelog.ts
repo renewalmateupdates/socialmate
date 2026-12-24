@@ -18,8 +18,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: 'December 24, 2026',
-    version: 'Link in Bio works, and Analytics goes back further',
+    version: 'Link in Bio works, and Compose is easier on a phone',
     changes: [
+      { type: 'Fixed',    text: 'Post now is a full-size button on phones again. Once you typed something in Compose, another button squeezed it down to a sliver.' },
+      { type: 'Improved', text: 'Compose now opens on the box to write in, with where it goes right below. There is no more tour in the way.' },
+      { type: 'New',      text: 'Compose now keeps what you were writing if you leave the page, for a day in the same tab. If you still need to connect an account, your post is saved as a draft on the way.' },
+      { type: 'Fixed',    text: 'The Inbox now shows your messages on a phone. The filters above them took up all the room.' },
+      { type: 'Fixed',    text: 'The AI Editor tab in Creator Studio is back on phone screens, and ten page titles no longer hide behind the menu button.' },
       { type: 'Fixed',    text: 'Your Link in Bio page now saves. A bug on our side stopped every page from saving, so if you made one and lost it, we are sorry. It takes about a minute to make again.' },
       { type: 'New',      text: 'You can upload your picture to your Link in Bio page. It used to need a link to an image that was already online.' },
       { type: 'Improved', text: 'Link in Bio now fixes addresses as you save them. Type mysite.com, an email address or @yourname, and the button opens the right page.' },
