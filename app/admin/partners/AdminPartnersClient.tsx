@@ -164,13 +164,13 @@ export default function AdminPartnersClient() {
   const [promoLoading, setPromoLoading]       = useState(false)
   const [allPromosLoading, setAllPromosLoading] = useState(false)
   const [allPromosResult, setAllPromosResult] = useState<string | null>(null)
-  const [authError, setAuthError] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => { fetchAll() }, [])
 
   async function fetchAll() {
     setLoading(true)
-    setAuthError(false)
+    setLoadError(null)
     const [a, p, s, f, l, act] = await Promise.all([
       fetch('/api/partners/stats?admin=true').then(r => r.json()),
       fetch('/api/partners/payout?admin=true').then(r => r.json()),
@@ -179,8 +179,8 @@ export default function AdminPartnersClient() {
       fetch('/api/listings/admin').then(r => r.json()).catch(() => ({ listings: [] })),
       fetch('/api/admin/affiliates/activity').then(r => r.json()).catch(() => ({ activity: [] })),
     ])
-    if (a.forbidden || a.error) {
-      setAuthError(true)
+    if (a.forbidden || a.error || s.error) {
+      setLoadError(a.forbidden ? 'Unauthorized' : a.error ?? s.error)
       setLoading(false)
       return
     }
@@ -393,12 +393,13 @@ export default function AdminPartnersClient() {
     )
   }
 
-  if (authError) {
+  if (loadError) {
+    const expired = loadError === 'Unauthorized'
     return (
       <div style={{ minHeight: '50vh', background: dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', maxWidth: 400, padding: 32 }}>
-          <p style={{ fontSize: 16, fontWeight: 700, color: '#f87171', marginBottom: 8 }}>Session expired</p>
-          <p style={{ fontSize: 13, color: muted, marginBottom: 20 }}>Your admin session timed out. Sign out and sign back in to reload this page.</p>
+          <p style={{ fontSize: 16, fontWeight: 700, color: '#f87171', marginBottom: 8 }}>{expired ? 'Session expired' : 'Not loaded'}</p>
+          <p style={{ fontSize: 13, color: muted, marginBottom: 20 }}>{expired ? 'Your admin session timed out. Sign out and sign back in to reload this page.' : loadError}</p>
           <button
             onClick={() => window.location.reload()}
             style={{ padding: '10px 20px', background: gold, color: '#000', fontWeight: 700, fontSize: 13, borderRadius: 8, border: 'none', cursor: 'pointer' }}

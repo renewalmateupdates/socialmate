@@ -84,6 +84,7 @@ function OnboardingInner() {
       if (!user) { router.push('/partners'); return }
 
       const res = await fetch('/api/partners/stats')
+      if (res.status === 503) { router.push('/partners/dashboard'); return }
       if (!res.ok) { router.push('/partners/access-denied'); return }
       const json = await res.json()
 

@@ -46,6 +46,7 @@ export default function AdminAffiliatesPage() {
   const [affiliates, setAffiliates] = useState<AffiliateRow[]>([])
   const [loading, setLoading] = useState(true)
   const [forbidden, setForbidden] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'pending_review' | 'active' | 'suspended' | 'rejected'>('pending_review')
   const [selected, setSelected] = useState<AffiliateRow | null>(null)
   const [rejectionReason, setRejectionReason] = useState('')
@@ -64,6 +65,7 @@ export default function AdminAffiliatesPage() {
       if (res.status === 403) { setForbidden(true); return }
       const json = await res.json()
       if (json.forbidden) { setForbidden(true); return }
+      setLoadError(res.ok ? null : json.error ?? 'Not loaded. Try again.')
       setAffiliates(json.applications || [])
     } catch {
       console.error('Failed to load affiliates')
@@ -146,6 +148,8 @@ export default function AdminAffiliatesPage() {
 
         {loading ? (
           <div className="text-center py-20 text-gray-400 text-sm">Loading…</div>
+        ) : loadError ? (
+          <div role="alert" className="text-center py-20 text-red-500 text-sm">{loadError}</div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20 text-gray-400 text-sm">
             No {filter === 'pending_review' ? 'pending' : filter} affiliates.
