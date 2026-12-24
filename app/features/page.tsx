@@ -3,7 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import { useI18n } from '@/contexts/I18nContext'
-import { BarChart3, Bot, Building2, CalendarClock, CalendarDays, CheckCircle2, Clock, FileDown, FileText, Flame, FolderOpen, Hash, History, Inbox, Link2, MessagesSquare, Package, PenLine, Radar, Recycle, RefreshCw, Rss, Search, ShieldCheck, Smartphone, Tag, Tags, Telescope, TrendingUp, Users, Wrench, Zap } from 'lucide-react'
+import { BarChart3, Bot, Building2, CalendarClock, CalendarDays, CheckCircle2, Clock, FileDown, FileText, Flame, FolderOpen, Hash, History, Inbox, Link2, MessagesSquare, Package, PenLine, Radar, Recycle, RefreshCw, Rss, Search, ShieldCheck, Smartphone, Tags, Telescope, TrendingUp, Users, Wrench, Zap } from 'lucide-react'
 import PlatformIcon from '@/components/landing/PlatformIcon'
 import { PLAN_ANALYTICS_DAYS } from '@/lib/plan'
 
@@ -278,14 +278,6 @@ const FEATURE_CATEGORIES = [
         proOnly: true,
         what: 'Separate workspaces for each client — fully isolated content, platforms, and settings.',
         how: 'Pro includes 1 and Agency includes 5. Switch between clients from the sidebar.',
-      },
-      {
-        name: 'White Label',
-        icon: Tag,
-        credits: '+$20/mo or +$40/mo add-on',
-        proOnly: true,
-        what: 'Remove all SocialMate branding and replace it with your own logo, colors, and domain.',
-        how: 'White Label Basic ($20/mo): logo + colors + brand name. White Label Pro ($40/mo): everything in Basic plus a custom domain so clients never see SocialMate.',
       },
     ],
   },

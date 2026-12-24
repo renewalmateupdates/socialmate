@@ -130,7 +130,7 @@ test('every page that sells the included edits reads the same number', () => {
 
 test('pricing shows the plans, the AI edits and the questions before the extras, and lost nothing', () => {
   const page = fs.readFileSync('app/pricing/page.tsx', 'utf8')
-  const at = ['PLAN CARDS', 'AI VIDEO EDITS', 'FAQ */', 'EXTRAS.', 'AI CREDIT COSTS', 'CREDIT PACKS */', 'X BOOSTER PACKS', 'TIKTOK PACK', 'WHITE LABEL ADD-ON', 'STUDIO STAX'].map(m => page.indexOf(`{/* ${m}`))
+  const at = ['PLAN CARDS', 'AI VIDEO EDITS', 'FAQ */', 'EXTRAS.', 'AI CREDIT COSTS', 'CREDIT PACKS */', 'X BOOSTER PACKS', 'TIKTOK PACK', 'STUDIO STAX'].map(m => page.indexOf(`{/* ${m}`))
   assert.ok(at.every(i => i > 0), at.join())
   assert.deepEqual(at, [...at].sort((a, b) => a - b))
   assert.match(page, /href="#extras"/)

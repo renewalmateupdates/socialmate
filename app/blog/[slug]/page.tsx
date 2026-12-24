@@ -302,7 +302,6 @@ const INTERNAL_LINKS: [RegExp, string][] = [
   [/\baffiliate program\b/i, '/affiliate'],
   [/\baffiliate commission\b/i, '/affiliate'],
   [/\bStudio Stax\b/i, '/studio-stax'],
-  [/\bwhite label\b/i, '/pricing'],
   [/\bbulk schedul/i, '/features'],
   [/\bevergreen recycl/i, '/features'],
   [/\bRSS import\b/i, '/features'],

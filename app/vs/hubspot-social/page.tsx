@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate serve agency and team use cases at lower cost than HubSpot?',
-    a: 'SocialMate\'s Agency plan ($29/month) includes 5 client workspaces, 15 team seats, 2,000 AI credits/month, and white label options. For agencies managing client social media, SocialMate delivers the core scheduling + AI workflow at $29/month vs HubSpot\'s enterprise-tier pricing. The tradeoff: no CRM or marketing automation. Pure social scheduling.',
+    a: 'SocialMate\'s Agency plan ($29/month) includes 5 client workspaces, 15 team seats, and 2,000 AI credits/month. For agencies managing client social media, SocialMate delivers the core scheduling + AI workflow at $29/month vs HubSpot\'s enterprise-tier pricing. The tradeoff: no CRM or marketing automation. Pure social scheduling.',
   },
   {
     q: 'What social platforms does HubSpot support vs SocialMate?',

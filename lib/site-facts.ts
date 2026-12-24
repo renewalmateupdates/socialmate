@@ -154,10 +154,6 @@ export const STRIPE_PLAN_PRICE_IDS = {
 
 /** Add-ons and one-time packs. Prices in US dollars. */
 export const ADDONS = {
-  whiteLabel: [
-    { name: 'White Label Basic', monthly: 20, what: 'your logo, colors and brand name' },
-    { name: 'White Label Pro', monthly: 40, what: 'everything in Basic plus a custom domain' },
-  ],
   aiCreditPacks: [
     { name: 'Starter', credits: 100, price: 1.99 },
     { name: 'Popular', credits: 300, price: 4.99 },

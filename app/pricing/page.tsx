@@ -23,8 +23,6 @@ const STRIPE_PRO_PRICE_ID               = 'price_1U3jSI7OMwDowUuUm0oMEpiT'
 const STRIPE_AGENCY_PRICE_ID            = 'price_1U3jSJ7OMwDowUuUjK3igDLr'
 const STRIPE_PRO_ANNUAL_PRICE_ID        = 'price_1U3jSJ7OMwDowUuUO3utSP0R'
 const STRIPE_AGENCY_ANNUAL_PRICE_ID     = 'price_1U3jSJ7OMwDowUuUTMLaC9Fu'
-const STRIPE_WHITE_LABEL_BASIC_PRICE_ID = 'price_1TFMHt7OMwDowUuU56Fzw4fE'
-const STRIPE_WHITE_LABEL_PRO_PRICE_ID   = 'price_1TFMIG7OMwDowUuUcjNNGB0Q'
 
 type Interval = 'monthly' | 'annual'
 
@@ -114,7 +112,6 @@ const PLANS = [
       { label: 'Smart Queue',                      note: 'fills your open slots' },
       { label: 'Approvals for your team’s posts'                                },
       { label: 'Custom domain for Link in Bio'                                 },
-      { label: 'White Label add-on available',     note: '+$20/mo or +$40/mo' },
       { label: 'Priority support & early features'                             },
     ],
     cta: 'Start Pro',
@@ -166,7 +163,6 @@ const PLANS = [
       { label: '3-month scheduling window'                                     },
       { label: '6-month analytics history'                                     },
       { label: 'PDF reports to hand a client'                                   },
-      { label: 'White Label add-on available',     note: '+$20/mo or +$40/mo' },
       { label: 'Dedicated support'                                             },
     ],
     cta: 'Start Agency',
@@ -208,37 +204,6 @@ const AI_CREDITS = [
   { feature: 'TikTok AI Hashtags',      cost: '5 credits',  proOnly: false },
 ]
 
-const WHITE_LABEL_TIERS = [
-  {
-    name: 'White Label Basic',
-    price: '$20/mo',
-    priceId: STRIPE_WHITE_LABEL_BASIC_PRICE_ID,
-    tier: 'basic' as const,
-    tagline: 'Sell it as your own tool. Keep 100% of the value.',
-    features: [
-      'Your logo replaces SocialMate everywhere',
-      'Brand colors applied across the full app',
-      'Your agency name in the browser tab, emails, and UI',
-      'Charge clients whatever you want — we never appear',
-    ],
-    highlight: false,
-  },
-  {
-    name: 'White Label Pro',
-    price: '$40/mo',
-    priceId: STRIPE_WHITE_LABEL_PRO_PRICE_ID,
-    tier: 'pro' as const,
-    tagline: 'Your own SaaS product. Zero dev work. Live in hours.',
-    features: [
-      'Everything in Basic',
-      'Custom domain — clients see app.youragency.com',
-      'SocialMate is completely invisible, even in the URL',
-      'Deliver a $99/mo tool. Keep the entire margin.',
-    ],
-    highlight: true,
-  },
-]
-
 const FAQ = [
   {
     q: 'Can I get Pro for just one month?',
@@ -265,10 +230,6 @@ const FAQ = [
     // From lib/site-facts.ts. This said Pinterest and Reddit were "coming very
     // soon" long after both declined SocialMate's applications.
     a: `${LIVE_PLATFORM_NAMES.length}: ${listWords(LIVE_PLATFORM_NAMES)}. ${SENTENCES.freePlatforms} ${SENTENCES.soon}`,
-  },
-  {
-    q: 'Is White Label available on Free?',
-    a: 'No — White Label is an add-on for Pro and Agency subscribers only. Basic ($20/mo) removes branding and adds your logo and colors. Pro ($40/mo) adds a custom domain for full client rebranding.',
   },
 ]
 
@@ -474,30 +435,6 @@ export default function Pricing() {
       else if (data.error) alert(data.error)
     } catch {
       console.error('Pass checkout failed')
-    } finally {
-      setLoading(null)
-    }
-  }
-
-  const handleWhiteLabelCheckout = async (tier: 'basic' | 'pro', planName: string) => {
-    setLoading(planName)
-    try {
-      const res = await fetch('/api/stripe/whitelabel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ tier }),
-      })
-      const data = await res.json()
-      if (data.url) {
-        window.location.href = data.url
-      } else if (data.error === 'Unauthorized') {
-        router.push(`/login?redirect=${encodeURIComponent('/settings/plan')}`)
-      } else if (data.error) {
-        alert(data.error)
-      }
-    } catch {
-      console.error('White label checkout failed')
     } finally {
       setLoading(null)
     }
@@ -770,7 +707,6 @@ export default function Pricing() {
               { label: 'Seat count set to your team',        from: '15' },
               { label: 'Client workspaces set to your book', from: '5' },
               { label: 'Credit allocation set to your usage', from: '2,000 / month' },
-              { label: 'White Label Pro included',           from: '+$40/mo add-on' },
               { label: 'Priority support under 4 hours' },
               { label: '99.9% uptime SLA, contractual' },
               { label: 'Dedicated onboarding' },
@@ -800,7 +736,6 @@ export default function Pricing() {
                   { label: 'Custom credit allocation' },
                   { label: 'Dedicated onboarding' },
                   { label: 'SLA guarantee', note: '99.9% uptime' },
-                  { label: 'White Label Pro included' },
                   { label: 'Priority support', note: '< 4hr response' },
                   { label: 'Custom contract' },
                 ].map((f, i) => (
@@ -876,7 +811,7 @@ export default function Pricing() {
           </div>
         </div>
         <p className="text-center text-xs text-ink-muted mb-8">
-          Need more of something else? <a href="#extras" className="inline-flex min-h-[44px] items-center font-semibold text-amber hover:underline">See packs, White Label and directory listings ↓</a>
+          Need more of something else? <a href="#extras" className="inline-flex min-h-[44px] items-center font-semibold text-amber hover:underline">See packs and directory listings ↓</a>
         </p>
 
         {/* FAQ */}
@@ -1037,50 +972,6 @@ export default function Pricing() {
               className="min-h-[44px] inline-flex items-center text-xs font-bold px-4 rounded-lg bg-raised hover:bg-edge-lit transition-colors text-ink-high">
               Open Video Studio →
             </Link>
-          </div>
-        </div>
-
-        {/* WHITE LABEL ADD-ON */}
-        <div className="bg-panel border border-edge rounded-2xl p-6 mb-8">
-          <div className="mb-5">
-            <div className="flex items-center gap-2 mb-1">
-              <h3 className="text-base font-extrabold">{t('pricing.white_label_headline')}</h3>
-              <span className="text-xs font-bold px-2 py-0.5 bg-raised text-ink-muted rounded-full">Pro & Agency only</span>
-            </div>
-            <p className="text-xs text-ink-muted">Turn SocialMate into your own branded product. Agencies are charging $99–$299/mo for tools built on exactly this. Your clients never know we exist.</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {WHITE_LABEL_TIERS.map(wl => (
-              <div key={wl.name} className={`border-2 rounded-2xl p-5 ${wl.highlight ? 'border-amber' : 'border-edge'}`}>
-                {wl.highlight && (
-                  <span className="text-xs font-bold bg-amber text-void px-2 py-0.5 rounded-full mb-3 inline-block">Best for agencies</span>
-                )}
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <p className="text-sm font-extrabold">{wl.name}</p>
-                    <p className="text-xl font-extrabold mt-0.5">{wl.price}</p>
-                    <p className="text-xs text-ink-muted mt-1 leading-snug max-w-[180px]">{wl.tagline}</p>
-                  </div>
-                  <button
-                    onClick={() => handleWhiteLabelCheckout(wl.tier, wl.name)}
-                    disabled={loading === wl.name}
-                    className={`text-xs font-bold px-4 py-2 rounded-xl transition-all disabled:opacity-60 ${
-                      wl.highlight
-                        ? 'bg-amber text-void hover:bg-amber-bright'
-                        : 'border border-edge text-ink-body hover:border-ink-muted'
-                    }`}>
-                    {loading === wl.name ? 'Loading...' : 'Add to plan →'}
-                  </button>
-                </div>
-                <ul className="space-y-2">
-                  {wl.features.map((f, i) => (
-                    <li key={i} className="flex items-center gap-2 text-xs text-ink-muted">
-                      <span className="text-jade font-bold flex-shrink-0">✓</span>{f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
           </div>
         </div>
 

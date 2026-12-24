@@ -124,7 +124,6 @@ Being honest about limitations matters. Here's what free users don't get:
 - Scheduling more than 2 weeks in advance (Pro gets 4 weeks, Agency gets 12)
 - Client workspaces (Pro gets 1, Agency gets up to 10)
 - More than 2 team seats
-- White label options
 - Posts beyond 100/month
 
 If you need those things, the Pro plan is $8/month and covers most of them. But for individual users, small businesses, and early-stage creators, the free tier covers a lot of ground.
