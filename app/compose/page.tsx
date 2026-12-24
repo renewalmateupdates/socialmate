@@ -1642,8 +1642,11 @@ function ComposeInner() {
         const allFailed  = data.results?.every((r: PublishResult) => !r.success)
         const someFailed = data.results?.some((r: PublishResult) => !r.success)
         if (allFailed) { track('post_failed', { reason: 'all_platforms_failed' }); showToast('Failed to publish to all platforms', 'error') }
-        else if (someFailed) showToast('Published to some platforms — check results below', 'info')
-        else {
+        else if (someFailed) {
+          // Untick the ones that took it, so pressing Post now again can't post it there twice.
+          setSelectedPlatforms(prev => prev.filter(p => data.results.some((r: PublishResult) => r.platform === p && !r.success)))
+          showToast('Published to some platforms. The ones that refused it are still ticked.', 'info')
+        } else {
           showToast('Published successfully! ✓')
           setContent('')
           setCurrentDraftId(null)
@@ -3980,7 +3983,7 @@ function ComposeInner() {
       </div>
 
       {toast && (
-        <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }} className={`fixed right-6 flex items-center gap-3 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg z-50 ${
+        <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }} className={`fixed right-6 max-w-[calc(100vw-3rem)] flex items-center gap-3 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg z-50 ${
           toast.type === 'error' ? 'bg-red-500' :
           toast.type === 'info'  ? 'bg-blue-600' :
           'bg-black'

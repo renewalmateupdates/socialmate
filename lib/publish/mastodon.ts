@@ -1,5 +1,7 @@
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { fetchImage } from './files'
+import { call, send } from './http'
 import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, sleep } from './video'
 
 
@@ -20,7 +22,7 @@ export async function uploadMastodonMedia(
 ): Promise<string> {
   const form = new FormData()
   form.append('file', file, name)
-  const res = await fetch(`https://${instance}/api/v2/media`, {
+  const res = await call('Mastodon', `https://${instance}/api/v2/media`, {
     method:  'POST',
     headers: { Authorization: `Bearer ${token}` },
     body:    form,
@@ -36,7 +38,7 @@ export async function uploadMastodonMedia(
   while (!ready) {
     if (Date.now() + pollMs > deadline) throw new VideoStillProcessing('Mastodon')
     await sleep(pollMs)
-    const check = await fetch(`https://${instance}/api/v1/media/${id}`, { headers: { Authorization: `Bearer ${token}` } })
+    const check = await call('Mastodon', `https://${instance}/api/v1/media/${id}`, { headers: { Authorization: `Bearer ${token}` } })
     if (check.status === 200) ready = true
     // 422 is a failed conversion and 404 a lost upload; anything else
     // (206, a rate limit, a busy server) means ask again.
@@ -104,24 +106,14 @@ export async function publishToMastodon(
     ))
   } else if (mediaUrls && mediaUrls.length > 0) {
     for (const url of mediaUrls.slice(0, 4)) {
-      try {
-        const mediaFetch  = await fetch(url)
-        if (!mediaFetch.ok) throw new Error(`could not read the file (HTTP ${mediaFetch.status})`)
-        const buffer      = await mediaFetch.arrayBuffer()
-        const contentType = mediaFetch.headers.get('content-type') || 'image/jpeg'
-        const ext         = contentType.split('/')[1]?.split(';')[0] || 'jpg'
-
-        mediaIds.push(await uploadMastodonMedia(
-          instance, account.access_token, new Blob([buffer], { type: contentType }), `media.${ext}`, Date.now() + IMAGE_WAIT_MS,
-        ))
-      } catch (err) {
-        if (err instanceof VideoStillProcessing) throw err
-        console.warn('[Mastodon] Failed to upload media:', err)
-      }
+      const image = await fetchImage(url)
+      mediaIds.push(await uploadMastodonMedia(
+        instance, account.access_token, new Blob([image.bytes], { type: image.contentType }), `media.${image.ext}`, Date.now() + IMAGE_WAIT_MS,
+      ))
     }
   }
 
-  const res = await fetch(`https://${instance}/api/v1/statuses`, {
+  const res = await send('Mastodon', `https://${instance}/api/v1/statuses`, {
     method:  'POST',
     headers: {
       Authorization:  `Bearer ${account.access_token}`,

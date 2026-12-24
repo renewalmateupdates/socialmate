@@ -2,6 +2,7 @@ import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { THREADS_GRAPH, metaError } from '@/lib/meta'
 import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } from './video'
+import { call, send } from './http'
 import { RetryablePublishError } from './retry'
 
 /**
@@ -49,7 +50,7 @@ async function freshToken(account: ThreadsAccount): Promise<string> {
   }
   if (expiresAt - Date.now() > REFRESH_WITHIN_MS) return token
 
-  const res = await fetch(`https://graph.threads.net/refresh_access_token?${new URLSearchParams({
+  const res = await call('Threads', `https://graph.threads.net/refresh_access_token?${new URLSearchParams({
     grant_type:   'th_refresh_token',
     access_token: token,
   })}`)
@@ -72,7 +73,7 @@ async function freshToken(account: ThreadsAccount): Promise<string> {
 }
 
 async function createContainer(userId: string, token: string, fields: Record<string, string>): Promise<string> {
-  const res = await fetch(`${THREADS_GRAPH}/${userId}/threads`, {
+  const res = await call('Threads', `${THREADS_GRAPH}/${userId}/threads`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body:    new URLSearchParams({ ...fields, access_token: token }),
@@ -85,7 +86,7 @@ async function createContainer(userId: string, token: string, fields: Record<str
 
 async function waitForContainer(containerId: string, token: string, deadline: number): Promise<boolean> {
   while (Date.now() < deadline) {
-    const res = await fetch(`${THREADS_GRAPH}/${containerId}?${new URLSearchParams({
+    const res = await call('Threads', `${THREADS_GRAPH}/${containerId}?${new URLSearchParams({
       fields:       'status,error_message',
       access_token: token,
     })}`)
@@ -194,7 +195,7 @@ export async function publishContainer(
   wait:          (ms: number) => Promise<void> = sleep,
 ): Promise<string> {
   for (let attempt = 0; ; attempt++) {
-    const pubRes = await fetch(`${THREADS_GRAPH}/${threadsUserId}/threads_publish`, {
+    const pubRes = await send('Threads', `${THREADS_GRAPH}/${threadsUserId}/threads_publish`, {
       method:  'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body:    new URLSearchParams({ creation_id: containerId, access_token: token }),
@@ -207,7 +208,7 @@ export async function publishContainer(
     const err = await metaError(pubRes, 'Threads')
     if (!NOT_READY.test(err.message)) throw err
     if (attempt >= PUBLISH_RETRY_DELAYS_MS.length) {
-      throw new RetryablePublishError(`${err.message} Threads was not ready yet; SocialMate will try again.`)
+      throw new RetryablePublishError(`${err.message} Threads was not ready yet.`)
     }
     console.warn(`[Threads] container ${containerId} not ready, asking again (${attempt + 1})`)
     await wait(PUBLISH_RETRY_DELAYS_MS[attempt])

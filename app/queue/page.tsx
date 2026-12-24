@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { setScheduledTime } from '@/lib/post-schedule'
 import { countWorkspaceDrafts, deletePosts, loadWorkspacePosts, unschedulePosts } from '@/lib/workspace-posts'
+import { reasonLines } from '@/lib/publish/reasons'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import AppPageSkeleton from '@/components/AppPageSkeleton'
@@ -79,6 +80,17 @@ function PartialBreakdown({ post }: { post: any }) {
           </span>
         )
       })}
+    </div>
+  )
+}
+
+/** Why each platform said no. In full: the end of the sentence is what to do about it. */
+function Reasons({ post }: { post: any }) {
+  const lines = reasonLines(post.platform_errors ?? {})
+  if (lines.length === 0) return null
+  return (
+    <div className="mt-2 space-y-1">
+      {lines.map(line => <p key={line} className="text-[11px] leading-snug text-red-600 dark:text-red-400 break-words">{line}</p>)}
     </div>
   )
 }
@@ -469,7 +481,9 @@ function QueueInner() {
       if (!res.ok) {
         showToast(data.error || 'Retry failed', 'error')
       } else {
-        showToast(data.status === 'published' ? 'All platforms published!' : 'Partially retried — check results', 'success')
+        if (data.status === 'published') showToast('It went out everywhere!', 'success')
+        else if (data.status === 'partial') showToast('Some platforms still refused it. The reason is on the post.', 'error')
+        else showToast('It still did not go out. The reason is on the post.', 'error')
         // A retried post can move between the Failed and Partial lists, or leave both.
         const [updated] = data.status === 'published'
           ? [null]
@@ -1309,18 +1323,13 @@ function QueueInner() {
               {!collapsed.failed && (
                 <div className="space-y-3">
                   {failedPosts.map(post => {
-                    const firstError = Object.values((post.platform_errors ?? {}) as Record<string, string>)[0]
                     return (
                       <div key={post.id} className="bg-white dark:bg-gray-900/60 border border-red-200 dark:border-red-900 rounded-xl p-3">
                         <p className="text-xs text-gray-700 dark:text-gray-300 line-clamp-2 mb-2">
                           {post.content || <span className="italic text-gray-300 dark:text-gray-600">No content</span>}
                         </p>
                         <PartialBreakdown post={post} />
-                        {firstError && (
-                          <p className="text-[11px] text-red-600 dark:text-red-400 mt-2 line-clamp-2" title={firstError}>
-                            {firstError}
-                          </p>
-                        )}
+                        <Reasons post={post} />
                         <div className="flex items-center justify-between mt-2">
                           <span className="text-[10px] text-gray-400 dark:text-gray-500">
                             {post.scheduled_at || post.created_at
@@ -1332,7 +1341,7 @@ function QueueInner() {
                               <button
                                 onClick={() => handleRetry(post.id)}
                                 disabled={retrying === post.id}
-                                className="text-[10px] font-bold text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200 transition-colors flex items-center gap-1 disabled:opacity-50 min-h-[32px]">
+                                className="text-xs font-bold text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200 transition-colors flex items-center gap-1 disabled:opacity-50 min-h-[44px] px-1">
                                 {retrying === post.id
                                   ? <><div className="w-2.5 h-2.5 border-2 border-red-400 border-t-transparent rounded-full animate-spin" />Retrying...</>
                                   : 'Retry →'}
@@ -1380,6 +1389,7 @@ function QueueInner() {
                       {post.content || <span className="italic text-gray-300 dark:text-gray-600">No content</span>}
                     </p>
                     <PartialBreakdown post={post} />
+                    <Reasons post={post} />
                     <div className="flex items-center justify-between mt-2">
                       <span className="text-[10px] text-gray-400 dark:text-gray-500">
                         {post.published_at
@@ -1392,7 +1402,7 @@ function QueueInner() {
                         <button
                           onClick={() => handleRetry(post.id)}
                           disabled={retrying === post.id}
-                          className="text-[10px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-200 transition-colors flex items-center gap-1 disabled:opacity-50 min-h-[32px]">
+                          className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-200 transition-colors flex items-center gap-1 disabled:opacity-50 min-h-[44px] px-1">
                           {retrying === post.id
                             ? <><div className="w-2.5 h-2.5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />Retrying...</>
                             : 'Retry failed →'}

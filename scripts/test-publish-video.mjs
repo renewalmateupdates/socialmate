@@ -3,7 +3,7 @@
  * Tests for video posting to X, LinkedIn and Bluesky (lib/publish/video.ts and
  * the three publishers' upload flows), against mocked platform APIs: the
  * request sequence each platform documents, the processing wait and its
- * deadline, and publishToAll sending video posts to platforms at once.
+ * deadline, and publishToAll sending to every platform at once.
  *
  *   node scripts/test-publish-video.mjs
  */
@@ -336,8 +336,9 @@ const discordRows = { post_destinations: { destination_id: '123456789012345678' 
 test('Discord: a video that cannot be read fails the post; too large says what to do', async () => {
   process.env.DISCORD_BOT_TOKEN = 'test-token'
   const { publishToDiscord } = load('lib/publish/discord.ts', { '@/lib/supabase-admin': dbWith(discordRows) })
-  let calls = mockFetch(() => ({ status: 503, body: {} }))
-  await assert.rejects(publishToDiscord('u', 'clip', undefined, ['https://s/v.mp4']), /Could not read the video file for Discord.*503/)
+  // A file of its own: one that was just read is kept for the other platforms.
+  let calls = mockFetch(() => ({ status: 404, body: {} }))
+  await assert.rejects(publishToDiscord('u', 'clip', undefined, ['https://s/gone.mp4']), /The video on this post could not be read \(HTTP 404\)/)
   assert.equal(calls.filter(c => c.url.includes('discord.com')).length, 0)
 
   calls = mockFetch(({ url }) => (url === 'https://s/v.mp4' ? videoBytes : { status: 400, body: { code: 40005, message: 'Request entity too large' } }))
@@ -372,11 +373,13 @@ test('a post with a video goes to its platforms at the same time, results in ord
   assert.equal(results[2].retryable, true)
 })
 
-test('a post without a video still goes one platform at a time', async () => {
+// It went one at a time until Dec 24, 2026, so a platform that hung kept the
+// ones after it from being tried.
+test('so does a post without a video', async () => {
   const log = []
   const { publishToAll } = loadIndex(log)
   const results = await publishToAll('u', ['bluesky', 'linkedin'], 'hi', {}, null, {}, ['https://s/a.png'])
-  assert.deepEqual(log, ['start bluesky', 'end bluesky', 'start linkedin', 'end linkedin'])
+  assert.deepEqual(log.slice(0, 2), ['start bluesky', 'start linkedin'])
   assert.deepEqual(results, [
     { platform: 'bluesky', success: true, postId: 'bluesky-id' },
     { platform: 'linkedin', success: true, postId: 'linkedin-id' },

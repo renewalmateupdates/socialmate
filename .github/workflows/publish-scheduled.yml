@@ -13,8 +13,12 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      # --fail-with-body: an error answer fails the run, so GitHub reports it.
+      # Without it a refused call (a changed secret, the site down) showed as a
+      # green run. Asking again is safe: each post is claimed before it is sent.
       - name: Trigger publish-scheduled cron
         run: |
-          curl -s -X GET \
+          curl --silent --show-error --fail-with-body --max-time 280 \
+            --retry 2 --retry-delay 20 --retry-all-errors \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             https://socialmate.studio/api/cron/publish-scheduled

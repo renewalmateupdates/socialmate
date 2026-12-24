@@ -2704,3 +2704,48 @@ Rules that follow:
 - **A row the browser may write is a request too**, file paths included.
 - **When two things renew the same single-use key, one of them loses.** Look at the row again before
   telling the person it is over.
+
+---
+
+## December 24, 2026: refused posts were announced as published (PR 1034)
+
+- **What people were told.** `/api/posts/publish` answered 200 whatever happened, and the scheduled
+  job turns a 200 into "Post published successfully to" every platform on the post. So a post that
+  Telegram, Bluesky or Discord had refused was announced as live, with no failure notice and no
+  failure email. The route answers 409 now when nothing went out (the job reads that as "settled,
+  add nothing") and writes the notice and the email itself, with each platform's reason
+  (`lib/publish/outcome.ts`). A partial post names who took it and who didn't. The job in
+  `lib/inngest.ts` is unchanged.
+- **No call to a platform had a time limit.** One that hung held the publish until the server
+  stopped it, after some platforms had the post and before its ids were saved, which is why six of
+  our own posts settled hours late. `lib/publish/http.ts` gives every call a limit and each platform
+  50 seconds. All platforms go at the same time, and each id is saved as it lands
+  (`lib/publish/sent-ids.ts`).
+- **No answer is not a no.** When the call that makes a post public gets no answer, the post may be
+  out. That is its own error now ("look at your page first"), and nothing retries it by itself.
+- **Pictures.** Bluesky, X, LinkedIn, Mastodon and Discord skipped a picture they couldn't read or
+  that a platform refused, and posted the words alone. That platform fails with the reason now. A
+  file is read once for all of them (`lib/publish/files.ts`), and a photo over 1.9 MB is made to fit
+  in the browser (`lib/media-upload.ts`), because Bluesky takes 2 MB. X left off stock photos,
+  whose addresses have no file ending.
+- **Telegram** cut text off at 1,024 characters under a file. Longer text follows as its own message
+  now, and the file is taken back if the text is refused. Posts were also sent as HTML, so one with
+  "<3" in it would have been refused.
+- **Retry** takes the post's claim, so two presses send once. The admin rescue tool and the job's
+  own retry use the same function, and the backstop counts what happened instead of "published".
+- **First-post credits** could be granted again by a later post that failed or went out partly.
+- **Compose** unticks the platforms that took a partial Post now.
+- **The screens hid it too.** The Queue cut a reason off after two lines, showed none on a post that
+  went out partly, and called a retry that failed "Partially retried" in green. The Notifications
+  page cut titles on a phone, and the bell in the phone menu opened its list past the edge of the
+  menu, where only the first letters showed. It opens the page now.
+- `.github/workflows/checks.yml` runs types, lint and the tests on every pull request. Until now
+  they ran only when a session remembered to.
+
+Rules that follow:
+- **An answer of 200 is a claim.** Test a hand-off by running both halves together. Each half had
+  tests, and the lie was between them.
+- **A guard against sending twice needs the ids the moment they exist**, not at the end.
+- **"It failed" and "we don't know" are different answers.** Only the first may be retried.
+- **Follow a message to the screen it is read on.** The words were right in the database and cut in
+  half on a phone.

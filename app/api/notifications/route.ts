@@ -40,7 +40,9 @@ export async function GET() {
   const notifications = (data ?? []).map((n: any) => ({
     id:         n.id,
     type:       n.type,
-    message:    n.title ? `${n.title}: ${n.message}` : (n.message ?? ''),
+    // The bell shows these on two lines. A row with no title leads with its message.
+    title:      n.title || n.message || '',
+    message:    n.title ? (n.message || null) : null,
     // Writers standardised on data.href (lib/notify.ts). action_url is the
     // older spelling, still read so notifications written before the switch
     // keep their links.

@@ -1095,6 +1095,15 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A form anyone can send goes through `lib/open-forms.ts`** (emails and rows a day, text escaped)
   and into the list in `scripts/test-ownership-and-forms.mjs`.
 
+**From: December 24, 2026: refused posts were announced as published**
+
+- **An answer of 200 is a claim.** The scheduled job reads any 200 from `/api/posts/publish` as
+  "published everywhere" and tells the person so, and the route gave one to posts every platform had
+  refused. Test a hand-off by running both halves together (`scripts/test-publish-outcome.mjs`).
+- **A sender reaches its platform only through `call` and `send`** (`lib/publish/http.ts`): `send`
+  is the one call that makes the post public, and when it gets no answer it is never repeated by
+  itself. A file it can't use fails that platform with the reason; never post the words alone.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Edit this list in place: remove
@@ -1114,7 +1123,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 24, 2026).** Everything through PR 1033 is merged, the account
+**Pick up here (updated Dec 24, 2026).** Everything through PR 1034 is merged, the account
 rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
 free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
 (Dec 21): fix any leak you find; the ask-first list still holds.
@@ -1180,8 +1189,8 @@ Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/googl
 - **Kick go-live alerts:** off until `KICK_CLIENT_ID` and `KICK_CLIENT_SECRET` are in
   Vercel.
 - **MCP server:** submitted to Claude's directory Dec 18 (`docs/MCP_LISTING.md`).
-- **Creator Hub tips and Twitch alerts** stay unannounced until a streamer has used them
-  for real.
+- **Creator Hub tips** stay unannounced until a streamer has used them for real. Go-live alerts
+  have been; announcing them is Joshua's call.
 - **LinkedIn Company Pages** need `r_organization_social` and `w_organization_social`.
   **The Apple App Store** is deferred.
 - `TESTIMONIALS` in `app/wall-of-love/page.tsx` is waiting for a first testimonial, given

@@ -1,11 +1,11 @@
 export const dynamic = 'force-dynamic'
-// Publishing a post with a video waits on each platform to process it
-// (lib/publish/video.ts). 60 s is the longest any route here sets.
-export const maxDuration = 60
+// The platforms get 50 seconds between them (lib/publish/http.ts), then the result is saved.
+export const maxDuration = 90
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { inngest } from '@/lib/inngest'
 import { retryFailedPlatforms } from '@/lib/publish/retry-failed'
 import { canManagePost } from '@/lib/team-workspaces'
 import { getSignedInUser } from '@/lib/mfa'
@@ -48,7 +48,16 @@ export async function POST(
     if (outcome.reason === 'nothing_to_retry') {
       return NextResponse.json({ error: 'No failed platforms to retry' }, { status: 400 })
     }
+    if (outcome.reason === 'busy') {
+      return NextResponse.json({ error: 'This post is being sent right now. Give it a minute, then refresh.' }, { status: 409 })
+    }
     return NextResponse.json({ error: outcome.message ?? 'Retry failed' }, { status: 500 })
+  }
+
+  // Engagement is read a while later, as for a post that went out the first time.
+  if (outcome.results.some(r => r.success && ['bluesky', 'mastodon'].includes(r.platform))) {
+    await inngest.send({ name: 'post/published', data: { postId: id, userId: post.user_id, platformPostIds: outcome.ids } })
+      .catch(err => console.error('[retry] post/published event failed:', err))
   }
   return NextResponse.json({ status: outcome.status, results: outcome.results })
 }

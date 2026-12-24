@@ -35,7 +35,7 @@ At minimum the app needs the three Supabase variables.
 | What | Command |
 |---|---|
 | Production build | `npm run build`, then `npm start` (needs the Supabase keys in `.env.local`: the blog pages and feed are generated from the database at build time) |
-| Script tests (no network, no keys) | `npm test` |
+| Script tests (no network, no keys) | `npm test` (GitHub runs these, the types and the lint on every pull request: `.github/workflows/checks.yml`) |
 | Audit script's own tests | `python scripts/test-audit-schema-drift.py` |
 | Type check | `npx tsc --noEmit` |
 | Lint (0 errors expected; warnings are backlog) | `npm run lint` |

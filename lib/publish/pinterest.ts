@@ -1,5 +1,6 @@
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { call, send } from './http'
 
 
 const MAX_PINTEREST_DESCRIPTION = PLATFORM_TEXT_LIMITS.pinterest
@@ -66,7 +67,7 @@ export async function publishToPinterest(
   }
 
   // Create a Pin using Pinterest v5 API
-  const res = await fetch('https://api-sandbox.pinterest.com/v5/pins', {
+  const res = await send('Pinterest', 'https://api-sandbox.pinterest.com/v5/pins', {
     method:  'POST',
     headers: {
       Authorization:  `Bearer ${accessToken}`,
@@ -106,7 +107,7 @@ export async function publishToPinterest(
 }
 
 async function refreshPinterestToken(userId: string, refreshToken: string): Promise<string> {
-  const res = await fetch('https://api.pinterest.com/v5/oauth/token', {
+  const res = await call('Pinterest', 'https://api.pinterest.com/v5/oauth/token', {
     method:  'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',

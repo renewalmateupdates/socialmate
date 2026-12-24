@@ -20,6 +20,13 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: 'December 24, 2026',
     version: 'Link in Bio works, and Compose is easier on a phone',
     changes: [
+      { type: 'Fixed',    text: 'A scheduled post that a platform refused is no longer announced as published. The notice, the email and the Queue now name each platform that said no, and why. We are sorry for the ones that got it wrong.' },
+      { type: 'Fixed',    text: 'The bell on a phone now opens your notifications. Its list used to open past the edge of the menu, where you could not read it.' },
+      { type: 'Fixed',    text: 'A long Telegram post with a photo or video now goes out whole. Telegram fits 1,024 characters under a file, so longer text follows it as its own message. It used to be cut off.' },
+      { type: 'Improved', text: 'One slow platform no longer holds up the rest of your post. It goes to all of them at the same time, and each has 50 seconds to answer.' },
+      { type: 'Fixed',    text: 'A picture that can\'t be posted now stops that platform\'s post and tells you why. Some platforms used to get your words without it.' },
+      { type: 'Improved', text: 'Photos over 2 MB are now made smaller as you add them, so they fit every platform. Bluesky refuses anything bigger.' },
+      { type: 'Fixed',    text: 'After a Post now that reached only some platforms, Compose keeps just the others ticked. Pressing it again can\'t post twice.' },
       { type: 'Improved', text: 'Disconnecting TikTok now also asks TikTok to end our access, the way YouTube already worked. Deleting your SocialMate account does the same for both, and removes every file you uploaded.' },
       { type: 'Fixed',    text: 'A scheduled TikTok video no longer fails with "reconnect" when two of yours go out at the same moment. Your connection was fine; both had asked TikTok to renew it at once.' },
       { type: 'Fixed',    text: 'The Android beta page now shows both steps to get the app: join the testers group, then opt in on Google Play. Our email skipped the first one, so its link did not work.' },

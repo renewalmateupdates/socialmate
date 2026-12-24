@@ -17,12 +17,43 @@ export const MEDIA_ALLOWED_TYPES = [
 /** SocialMate's per-file cap, and what the publishers will fetch (lib/publish/video.ts). */
 export const MEDIA_MAX_BYTES = 50 * 1024 * 1024
 
+/** Under Bluesky's 2 MB, the smallest picture limit of the platforms (lib/publish/*). */
+const PICTURE_BYTES = 1_900_000
+
+/**
+ * A photo too big for every platform, redrawn to fit. A phone photo is 2 to 8 MB,
+ * and Bluesky refuses anything over 2. GIFs are left alone, since a redrawn one
+ * stops moving, and so is a file this browser can't draw: it goes up as it is.
+ */
+async function fitForEveryPlatform(file: File): Promise<File> {
+  if (file.size <= PICTURE_BYTES || !/^image\/(jpe?g|png|webp)$/.test(file.type)) return file
+  try {
+    const picture = await createImageBitmap(file)
+    for (const [longest, quality] of [[2560, 0.9], [2048, 0.85], [1600, 0.8]]) {
+      const scale  = Math.min(1, longest / Math.max(picture.width, picture.height))
+      const canvas = Object.assign(document.createElement('canvas'), {
+        width: Math.round(picture.width * scale), height: Math.round(picture.height * scale),
+      })
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(picture, 0, 0, canvas.width, canvas.height)
+      const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', quality))
+      if (blob && blob.size <= PICTURE_BYTES) return new File([blob], `${file.name.replace(/\.\w+$/, '')}.jpg`, { type: 'image/jpeg' })
+    }
+  } catch (err) {
+    console.warn('[upload] picture not resized:', err instanceof Error ? err.message : err)
+  }
+  return file
+}
+
 export type MediaUploadResult =
   | { ok: true; url: string; type: 'image' | 'video' }
   | { ok: false; error: string }
 
 /** Browser only: puts one file in storage and returns its public URL. */
-export async function uploadMediaFile(file: File): Promise<MediaUploadResult> {
+export async function uploadMediaFile(original: File): Promise<MediaUploadResult> {
+  const file = await fitForEveryPlatform(original)
   let res: Response
   try {
     res = await fetch('/api/media/upload-url', {

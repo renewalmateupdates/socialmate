@@ -1,4 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { recordFunnel } from '@/lib/usage'
 
 // Shared between /api/posts/publish (the Inngest/scheduled path) and
 // /api/posts/create (the direct "Post Now" path) — these are two separate
@@ -7,6 +9,25 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 // user who clicked Post Now for an immediate publish (compose's actual Post
 // Now path goes through /api/posts/create) never got the streak update or
 // the first-post credit bonus at all. One function, called from both.
+
+/**
+ * What counts once a post has reached a platform, whichever way it was sent.
+ *
+ * The first-post credits go by "exactly one published post", so they are only
+ * asked about when a post was published everywhere. A second post that failed or
+ * went out partly used to grant them again.
+ */
+export async function countPublished(
+  db: SupabaseClient,
+  post: { user_id: string },
+  outcome: { status: string; ids: Record<string, string> },
+  source?: string,
+): Promise<void> {
+  const platforms = Object.keys(outcome.ids)
+  recordFunnel(db, post.user_id, 'post_published', { platforms: platforms.join(','), count: platforms.length, ...(source && { source }) })
+  if (outcome.status === 'published') await handleFirstPostCredits(post.user_id)
+  await updateStreak(post.user_id)
+}
 
 export async function updateStreak(userId: string) {
   try {

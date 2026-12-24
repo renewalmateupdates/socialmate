@@ -8,7 +8,8 @@ import { notificationsChanged, useUnreadNotifications } from '@/hooks/useUnreadN
 interface Notification {
   id: string
   type: string
-  message: string
+  title: string
+  message: string | null
   action_url: string | null
   read: boolean
   created_at: string
@@ -31,7 +32,12 @@ function typeIcon(type: string): LucideIcon {
   return Bell
 }
 
-export default function NotificationBell() {
+/**
+ * The bell in the sidebar. In the phone menu (`onNavigate` closes it) it opens the
+ * Notifications page: the list used to open past the edge of that menu, where all
+ * but its first few letters were cut off.
+ */
+export default function NotificationBell({ onNavigate }: { onNavigate?: () => void }) {
   const [open, setOpen]                   = useState(false)
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading]             = useState(false)
@@ -116,6 +122,30 @@ export default function NotificationBell() {
     }).then(() => notificationsChanged()).catch(() => {})
   }
 
+  const face = (
+    <>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+      {unread > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center rounded-full text-[10px] font-extrabold text-white px-1" style={{ background: '#ef4444' }}>
+          {unread > 9 ? '9+' : unread}
+        </span>
+      )}
+    </>
+  )
+
+  if (onNavigate) {
+    return (
+      <Link href="/notifications" onClick={onNavigate} aria-label="Notifications"
+        className="relative flex items-center justify-center w-8 h-8 rounded-xl transition-all hover:opacity-80 before:absolute before:-inset-1.5"
+        style={{ color: 'var(--text-muted)' }}>
+        {face}
+      </Link>
+    )
+  }
+
   return (
     <div className="relative">
       <button
@@ -125,15 +155,7 @@ export default function NotificationBell() {
         style={{ color: 'var(--text-muted)' }}
         aria-label="Notifications"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
-        {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center rounded-full text-[10px] font-extrabold text-white px-1" style={{ background: '#ef4444' }}>
-            {unread > 9 ? '9+' : unread}
-          </span>
-        )}
+        {face}
       </button>
 
       {open && (
@@ -187,9 +209,9 @@ export default function NotificationBell() {
                       return <Icon size={16} strokeWidth={1.75} className="shrink-0 mt-0.5" />
                     })()}
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs leading-snug" style={{ color: 'var(--text)', fontWeight: n.read ? 400 : 600 }}>
-                        {n.message}
-                      </p>
+                      {/* The title says what happened: "A scheduled post did not go out". */}
+                      <p className="text-xs leading-snug break-words" style={{ color: 'var(--text)', fontWeight: n.read ? 500 : 700 }}>{n.title}</p>
+                      {n.message && <p className="text-xs leading-snug mt-0.5 break-words" style={{ color: 'var(--text-muted)' }}>{n.message}</p>}
                       <p className="text-[10px] mt-0.5" style={{ color: 'var(--text-faint)' }}>{timeAgo(n.created_at)}</p>
                     </div>
                     {!n.read && (

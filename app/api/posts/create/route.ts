@@ -1,9 +1,9 @@
 import { textTooLongMessage } from '@/lib/post-length'
 import { HASHTAGS_COST } from '@/lib/ai-tool-costs'
 export const dynamic = 'force-dynamic'
-// Publishing a post with a video waits on each platform to process it
-// (lib/publish/video.ts). 60 s is the longest any route here sets.
-export const maxDuration = 60
+// "Post now" gives the platforms 50 seconds between them (lib/publish/http.ts),
+// then saves what came of it.
+export const maxDuration = 90
 import { NextRequest, NextResponse, after } from 'next/server'
 import { dispatchWebhook } from '@/lib/webhooks'
 import { supabaseForRequest } from '@/lib/request-supabase'
@@ -17,7 +17,8 @@ import {
 import { resolveWorkspacePlan } from '@/lib/plan'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { recordFunnel } from '@/lib/usage'
-import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
+import { countPublished } from '@/lib/post-activation'
+import { emailLive, outcomeOf } from '@/lib/publish/outcome'
 import { canCreatePosts, canManagePost, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
 import {
@@ -404,18 +405,8 @@ export async function POST(request: NextRequest) {
       access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, accountIds, postMediaUrls(mediaUrls),
       youtubeMetadata ? { youtubePrivacy: youtubePrivacyOf(youtubeMetadata), youtubeDetails: youtubeDetailsOf(youtubeMetadata) } : {},
     )
-    const allFailed  = results.every(r => !r.success)
-    const someFailed = results.some(r => !r.success)
-    const finalStatus = allFailed ? 'failed' : someFailed ? 'partial' : 'published'
-
-    const platformPostIds: Record<string, string> = {}
-    results.forEach(r => { if (r.success && r.postId) platformPostIds[r.platform] = r.postId })
-
-    // Keep the reason each platform failed. The scheduled path (/api/posts/publish)
-    // always did; this path did not, so an immediate post that failed left a
-    // 'failed' row with no way to learn why.
-    const platformErrors: Record<string, string> = {}
-    results.forEach(r => { if (!r.success && r.error) platformErrors[r.platform] = r.error })
+    const outcome   = outcomeOf(results)
+    const allFailed = outcome.status === 'failed'
 
     // Insert once with the correct status — no update step needed
     const { data: post, error: dbError } = await supabase
@@ -425,12 +416,15 @@ export async function POST(request: NextRequest) {
         workspace_id: resolvedWorkspaceId,
         content,
         platforms,
-        status:       finalStatus,
+        status:       outcome.status,
         published_at: allFailed ? null : new Date().toISOString(),
         destinations: destinations || {},
         tags:         Array.isArray(tags) && tags.length > 0 ? tags : null,
         poll_data:    poll_data || null,
-        platform_errors: Object.keys(platformErrors).length > 0 ? platformErrors : null,
+        // With the row, not in a write after it: these are what keep Retry from
+        // sending to a platform that already has the post.
+        platform_post_ids: allFailed ? null : outcome.ids,
+        platform_errors:   Object.keys(outcome.errors).length > 0 ? outcome.errors : null,
         // Retry sends the saved media. Without it a failed Post now could never
         // go out again: YouTube needs its video, and others lost their picture.
         ...(mediaUrls?.length > 0 && { media_urls: mediaUrls }),
@@ -442,21 +436,10 @@ export async function POST(request: NextRequest) {
     if (dbError || !post) {
       console.error('Post Now insert error:', { message: dbError?.message, code: dbError?.code })
       // Post was published on platforms but couldn't be tracked — still return success
-      return NextResponse.json({ success: !allFailed, results, status: finalStatus })
+      return NextResponse.json({ success: !allFailed, results, status: outcome.status })
     }
 
-    console.log('[publish] Inserted post', post.id, '→', finalStatus)
-
-    // Non-critical: save platform post IDs (column may not exist)
-    if (Object.keys(platformPostIds).length > 0) {
-      getSupabaseAdmin()
-        .from('posts')
-        .update({ platform_post_ids: platformPostIds })
-        .eq('id', post.id)
-        .then(({ error }) => {
-          if (error) console.warn('[publish] platform_post_ids skipped (non-fatal):', error.message)
-        })
-    }
+    console.log('[publish] Inserted post', post.id, '→', outcome.status)
 
     if (draftId && !allFailed) await removeSentDraft(user, draftId)
 
@@ -469,65 +452,23 @@ export async function POST(request: NextRequest) {
       after(() => dispatchWebhook(user.id, webhookEvent, webhookBody).catch(() => {}))
     } catch {}
 
-    // This "Post Now" path is a second, separate implementation of publishing
-    // from /api/posts/publish's — this one is what compose's actual Post Now
-    // button hits, since handlePublish always calls /api/posts/create. The two
-    // had drifted: only /api/posts/publish called handleFirstPostCredits,
-    // updateStreak, and recordFunnel('post_published'), so an immediate publish
-    // from Compose never granted the first-post credit, never updated the
-    // streak, and was never counted in the funnel at all.
     if (!allFailed) {
-      handleFirstPostCredits(user.id)
-      updateStreak(user.id)
-      recordFunnel(getSupabaseAdmin(), user.id, 'post_published', {
-        platforms: platforms.join(','),
-        count: platforms.length,
-      })
-    }
-
-    if (!allFailed && Object.keys(platformPostIds).length > 0) {
-      await inngest.send({
-        name: 'post/published',
-        data: { postId: post.id, userId: user.id, platformPostIds },
-      }).catch(err => console.error('Failed to send post/published event:', err))
-    }
-
-    // Send success email for Post Now (non-fatal)
-    if (!allFailed) {
-      try {
-        const { data: notifSettings } = await getSupabaseAdmin()
-          .from('user_settings')
-          .select('notification_prefs')
-          .eq('user_id', user.id)
-          .single()
-        const prefs = (notifSettings?.notification_prefs ?? {}) as Record<string, boolean>
-        if (prefs.post_published !== false) {
-          const { data: authUser } = await getSupabaseAdmin().auth.admin.getUserById(user.id)
-          if (authUser?.user?.email) {
-            const Resend = (await import('resend')).Resend
-            const resend = new Resend(process.env.RESEND_API_KEY!)
-            const successfulPlatforms = (results as any[])
-              .filter((r: any) => r.success)
-              .map((r: any) => r.platform)
-              .join(', ')
-            const postPreview = (content || '').substring(0, 100) + ((content || '').length > 100 ? '...' : '')
-            await logIfRejected('api/posts/create:439', resend.emails.send({
-              from: 'SocialMate <notifications@socialmate.studio>',
-              replyTo: REPLY_TO,
-              to: authUser.user.email,
-              subject: `Your post is live ✓`,
-              html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;"><div style="background:#f0fdf4;border-left:4px solid #22c55e;padding:16px;border-radius:8px;margin-bottom:20px;"><h2 style="margin:0 0 8px;color:#15803d;font-size:18px;">Your post is live ✓</h2><p style="margin:0;color:#166534;font-size:14px;">Published to: <strong>${successfulPlatforms}</strong></p></div>${postPreview ? `<p style="color:#374151;font-size:14px;background:#f9fafb;padding:12px;border-radius:6px;border:1px solid #e5e7eb;">"${postPreview}"</p>` : ''}<p style="color:#6b7280;font-size:13px;">💡 Tip: Engage with replies in the first 30 minutes — the algorithm rewards early engagement.</p><a href="https://socialmate.studio/drafts" style="display:inline-block;background:#000;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:14px;margin-top:8px;">View in Drafts →</a><p style="color:#9ca3af;font-size:11px;margin-top:20px;">To disable these emails, go to Settings → Notifications.</p></div>`,
-            })).catch(() => {})
-          }
-        }
-      } catch { /* non-fatal */ }
+      const sent = { user_id: user.id, content }
+      await countPublished(getSupabaseAdmin(), sent, outcome)
+      if (outcome.ids.bluesky || outcome.ids.mastodon) {
+        await inngest.send({
+          name: 'post/published',
+          data: { postId: post.id, userId: user.id, platformPostIds: outcome.ids },
+        }).catch(err => console.error('Failed to send post/published event:', err))
+      }
+      await emailLive(getSupabaseAdmin(), sent, outcome)
     }
 
     return NextResponse.json({
       success: !allFailed,
       postId:  post.id,
       results,
-      status:  finalStatus,
+      status:  outcome.status,
     })
 
   } catch (err: any) {

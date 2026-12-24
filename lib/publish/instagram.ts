@@ -1,6 +1,7 @@
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { FB_GRAPH, metaError } from '@/lib/meta'
+import { call, send } from './http'
 import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } from './video'
 
 /**
@@ -43,7 +44,7 @@ function usableToken(account: IgAccount): string {
 }
 
 async function createContainer(igUserId: string, token: string, fields: Record<string, string>): Promise<string> {
-  const res = await fetch(`${FB_GRAPH}/${igUserId}/media`, {
+  const res = await call('Instagram', `${FB_GRAPH}/${igUserId}/media`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body:    new URLSearchParams({ ...fields, access_token: token }),
@@ -58,7 +59,7 @@ async function createContainer(igUserId: string, token: string, fields: Record<s
 async function waitForContainer(containerId: string, token: string, deadline: number): Promise<boolean> {
   while (Date.now() < deadline) {
     const params = new URLSearchParams({ fields: 'status_code,status', access_token: token })
-    const res = await fetch(`${FB_GRAPH}/${containerId}?${params.toString()}`)
+    const res = await call('Instagram', `${FB_GRAPH}/${containerId}?${params.toString()}`)
     if (!res.ok) throw await metaError(res, 'Instagram')
     const body = await res.json().catch(() => ({}))
     const status = String(body.status_code ?? '')
@@ -154,7 +155,7 @@ export async function publishToInstagram(
     if (!ready) throw new Error('Instagram is still processing this photo. Press Retry on the post in a minute.')
   }
 
-  const pubRes = await fetch(`${FB_GRAPH}/${igUserId}/media_publish`, {
+  const pubRes = await send('Instagram', `${FB_GRAPH}/${igUserId}/media_publish`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body:    new URLSearchParams({ creation_id: containerId, access_token: token }),

@@ -1,14 +1,12 @@
 export const dynamic = 'force-dynamic'
-// Publishing a post with a video waits on each platform to process it
-// (lib/publish/video.ts). 60 s is the longest any route here sets.
-export const maxDuration = 60
+// Up to 50 posts, one at a time, each with its platforms' 50 seconds.
+export const maxDuration = 300
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { publishToAll } from '@/lib/publish'
-import { postMediaUrls, publishOptionsFor } from '@/lib/publish/post-inputs'
-import { accountScopeFor } from '@/lib/team-workspaces'
+import { outcomeOf } from '@/lib/publish/outcome'
+import { retryFailedPlatforms } from '@/lib/publish/retry-failed'
 import { getSignedInUser } from '@/lib/mfa'
 
 const ADMIN_EMAIL = 'socialmatehq@gmail.com'
@@ -34,7 +32,7 @@ export async function POST(req: NextRequest) {
 
   const { data: partialPosts, error } = await getSupabaseAdmin()
     .from('posts')
-    .select('id, user_id, content, platforms, destinations, workspace_id, platform_post_ids, scheduled_at, media_urls, metadata, recurrence_parent_id')
+    .select('id, platforms, platform_post_ids')
     .eq('status', 'partial')
     .gte('scheduled_at', sinceDate.toISOString())
     .order('scheduled_at', { ascending: true })
@@ -48,61 +46,17 @@ export async function POST(req: NextRequest) {
   const results: { postId: string; retriedPlatforms: string[]; status: string; errors?: Record<string, string> }[] = []
 
   for (const post of partialPosts) {
-    const succeededPlatforms = Object.keys(post.platform_post_ids ?? {})
-    const failedPlatforms = (post.platforms ?? []).filter((p: string) => !succeededPlatforms.includes(p))
-
-    if (failedPlatforms.length === 0) {
-      // All platforms succeeded — fix the status
-      await getSupabaseAdmin().from('posts').update({ status: 'published' }).eq('id', post.id)
-      results.push({ postId: post.id, retriedPlatforms: [], status: 'status-corrected-to-published' })
+    const retried = (post.platforms ?? []).filter((p: string) => !post.platform_post_ids?.[p])
+    const outcome = await retryFailedPlatforms(getSupabaseAdmin(), post.id)
+    if (!outcome.ok) {
+      results.push({ postId: post.id, retriedPlatforms: [], status: outcome.reason, ...(outcome.message && { errors: { read: outcome.message } }) })
       continue
     }
-
-    // The workspace owner's accounts (see lib/team-workspaces.ts).
-    const { ownerId: accountOwnerId, accountWorkspaceId } =
-      await accountScopeFor(getSupabaseAdmin(), post.workspace_id, post.user_id)
-
-    const publishResults = await publishToAll(
-      accountOwnerId,
-      failedPlatforms,
-      post.content,
-      post.destinations || {},
-      accountWorkspaceId,
-      {},
-      postMediaUrls(post.media_urls),
-      await publishOptionsFor(getSupabaseAdmin(), post, { ownerId: accountOwnerId, accountWorkspaceId }),
-    )
-
-    const newSuccesses: Record<string, string> = {}
-    const errors: Record<string, string> = {}
-    publishResults.forEach(r => {
-      if (r.success && r.postId) newSuccesses[r.platform] = r.postId
-      else errors[r.platform] = r.error || 'unknown error'
-    })
-
-    // Merge new successes into platform_post_ids
-    const mergedIds = { ...(post.platform_post_ids ?? {}), ...newSuccesses }
-    const allNowSucceeded = post.platforms.every((p: string) => mergedIds[p])
-    const newStatus = allNowSucceeded ? 'published' : 'partial'
-
-    await getSupabaseAdmin()
-      .from('posts')
-      .update({
-        platform_post_ids: mergedIds,
-        status: newStatus,
-        ...(allNowSucceeded ? { published_at: new Date().toISOString() } : {}),
-      })
-      .eq('id', post.id)
-
-    results.push({
-      postId: post.id,
-      retriedPlatforms: failedPlatforms,
-      status: newStatus,
-      ...(Object.keys(errors).length > 0 ? { errors } : {}),
-    })
+    const errors = outcomeOf(outcome.results).errors
+    results.push({ postId: post.id, retriedPlatforms: retried, status: outcome.status, ...(Object.keys(errors).length > 0 && { errors }) })
   }
 
-  const fullyPublished = results.filter(r => r.status === 'published' || r.status === 'status-corrected-to-published').length
+  const fullyPublished = results.filter(r => r.status === 'published').length
   const stillPartial   = results.filter(r => r.status === 'partial').length
 
   return NextResponse.json({

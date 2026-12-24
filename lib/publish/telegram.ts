@@ -1,10 +1,35 @@
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { call, send } from './http'
+import { UnconfirmedPublishError } from './retry'
 import { fetchVideo, isVideoUrl } from './video'
 
 
 const MAX_TELEGRAM_LENGTH      = PLATFORM_TEXT_LIMITS.telegram
 const MAX_TELEGRAM_CAPTION_LEN = 1024
+
+/** Telegram's refusal, in words the person can act on. */
+async function telegramProblem(res: Response, chatId: string): Promise<Error> {
+  const err  = await res.json().catch(() => ({}))
+  const said = String(err.description || `HTTP ${res.status}`)
+  console.error('[Telegram] refused:', res.status, said)
+  if (said.includes('chat not found')) {
+    return new Error(`Telegram: Chat not found. Verify the chat ID "${chatId}" is correct and the bot has been added to the chat.`)
+  }
+  if (res.status === 403 || /administrator rights|not enough rights/i.test(said)) {
+    return new Error('Telegram: Bot was kicked from the chat or lacks permission to post. Re-add the bot and grant it admin rights.')
+  }
+  if (res.status === 401) {
+    return new Error('Telegram: Invalid bot token. Please reconnect your Telegram account.')
+  }
+  return new Error(`Telegram post failed: ${said}`)
+}
+
+/** The ids of the messages a send made: one, or one for each file in a group. */
+async function messageIds(res: Response): Promise<number[]> {
+  const { result } = await res.json().catch(() => ({}))
+  return [result ?? []].flat().map((m: { message_id?: unknown }) => Number(m.message_id)).filter(Boolean)
+}
 
 export async function publishToTelegram(
   userId:        string,
@@ -85,10 +110,44 @@ export async function publishToTelegram(
     )
   }
 
-  // If media attached, use sendPhoto / sendVideo / sendMediaGroup
-  if (mediaUrls && mediaUrls.length > 0) {
-    const caption   = content.slice(0, MAX_TELEGRAM_CAPTION_LEN)
+  const chat = chatId
+  const api  = (method: string) => `https://api.telegram.org/bot${botToken}/${method}`
+  const json = (body: unknown): RequestInit => ({
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  })
+  const post = async (method: string, request: RequestInit): Promise<number[]> => {
+    const res = await send('Telegram', api(method), request)
+    if (!res.ok) throw await telegramProblem(res, chat)
+    const ids = await messageIds(res)
+    console.log(`[Telegram] ${method} published ${ids.join(', ')} to chat ${chat}`)
+    return ids
+  }
+  // No parse_mode: what the person typed is what goes out. Sent as HTML until
+  // Dec 24, 2026, so a post with "<3" in it would have been refused.
+  const postText = () => post('sendMessage', json({ chat_id: chat, text: content }))
+  const idOf = (ids: number[]) => String(ids[0] ?? Date.now())
 
+  const files = (mediaUrls ?? []).slice(0, 10)
+  if (files.length === 0) return idOf(await postText())
+
+  // Telegram takes 1,024 characters with a file and 4,096 on their own, so
+  // longer text follows the file as its own message. It used to be cut off.
+  const caption = content.length <= MAX_TELEGRAM_CAPTION_LEN ? content : ''
+  const ids = await postFiles(caption)
+  if (caption === content) return idOf(ids)
+  try {
+    await postText()
+  } catch (err) {
+    if (err instanceof UnconfirmedPublishError) throw err
+    // The file is in the channel without its words. Take it back, so that
+    // pressing Retry doesn't leave two of them.
+    const undone = await call('Telegram', api('deleteMessages'), json({ chat_id: chat, message_ids: ids })).catch(() => null)
+    if (undone?.ok) throw err
+    throw new Error('Telegram took the file but not the text. Delete the file in your channel, then press Retry.')
+  }
+  return idOf(ids)
+
+  async function postFiles(words: string): Promise<number[]> {
     // Telegram fetches a file given by address only up to 20 MB, but takes an
     // upload of up to 50 MB (core.telegram.org/bots/api, "Sending files"). So
     // videos are uploaded, and photos stay by address.
@@ -98,115 +157,36 @@ export async function publishToTelegram(
       return { blob: new Blob([video.bytes], { type: video.contentType }), name: `video.${ext}` }
     }
 
-    if (mediaUrls.length === 1) {
-      // Single media — sendPhoto or sendVideo
-      const url      = mediaUrls[0]
-      let endpoint   = 'sendPhoto'
-      let request: RequestInit = {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ chat_id: chatId, photo: url, caption, parse_mode: 'HTML' }),
-      }
-      if (isVideoUrl(url)) {
-        const { blob, name } = await videoFile(url)
-        const form = new FormData()
-        form.append('chat_id', chatId)
-        form.append('caption', caption)
-        form.append('parse_mode', 'HTML')
-        form.append('supports_streaming', 'true')
-        form.append('video', blob, name)
-        endpoint = 'sendVideo'
-        request  = { method: 'POST', body: form }
-      }
-
-      const res = await fetch(`https://api.telegram.org/bot${botToken}/${endpoint}`, request)
-
-      if (!res.ok) {
-        const err    = await res.json().catch(() => ({}))
-        const detail = err.description || `HTTP ${res.status}`
-        console.error('[Telegram] Media send failed:', err)
-        throw new Error(`Telegram post failed: ${detail}`)
-      }
-
-      const data = await res.json()
-      const messageId = String(data.result?.message_id || Date.now())
-      console.log(`[Telegram] Published media message ${messageId} to chat ${chatId}`)
-      return messageId
-
-    } else {
-      // Multiple media — sendMediaGroup (up to 10). A video goes along as an
-      // upload that the list names with attach://.
-      const items = mediaUrls.slice(0, 10)
+    if (files.length === 1) {
+      if (!isVideoUrl(files[0])) return post('sendPhoto', json({ chat_id: chat, photo: files[0], caption: words }))
+      const { blob, name } = await videoFile(files[0])
       const form = new FormData()
-      const mediaGroup: Record<string, string>[] = []
-      let uploads = 0
-      for (let i = 0; i < items.length; i++) {
-        const video = isVideoUrl(items[i])
-        let media = items[i]
-        if (video) {
-          const { blob, name } = await videoFile(items[i])
-          form.append(`file${i}`, blob, name)
-          media = `attach://file${i}`
-          uploads++
-        }
-        mediaGroup.push({ type: video ? 'video' : 'photo', media, ...(i === 0 ? { caption, parse_mode: 'HTML' } : {}) })
+      form.append('chat_id', chat)
+      form.append('caption', words)
+      form.append('supports_streaming', 'true')
+      form.append('video', blob, name)
+      return post('sendVideo', { method: 'POST', body: form })
+    }
+
+    // Several files: sendMediaGroup (up to 10). A video goes along as an upload
+    // that the list names with attach://.
+    const form = new FormData()
+    const group: Record<string, string>[] = []
+    let uploads = 0
+    for (let i = 0; i < files.length; i++) {
+      const video = isVideoUrl(files[i])
+      let media = files[i]
+      if (video) {
+        const { blob, name } = await videoFile(files[i])
+        form.append(`file${i}`, blob, name)
+        media = `attach://file${i}`
+        uploads++
       }
-      form.append('chat_id', chatId)
-      form.append('media', JSON.stringify(mediaGroup))
-
-      const res = await fetch(
-        `https://api.telegram.org/bot${botToken}/sendMediaGroup`,
-        uploads > 0
-          ? { method: 'POST', body: form }
-          : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, media: mediaGroup }) },
-      )
-
-      if (!res.ok) {
-        const err    = await res.json().catch(() => ({}))
-        const detail = err.description || `HTTP ${res.status}`
-        throw new Error(`Telegram media group failed: ${detail}`)
-      }
-
-      const data      = await res.json()
-      const messageId = String(data.result?.[0]?.message_id || Date.now())
-      console.log(`[Telegram] Published media group, first message ${messageId} to chat ${chatId}`)
-      return messageId
+      group.push({ type: video ? 'video' : 'photo', media, ...(i === 0 && words ? { caption: words } : {}) })
     }
+    if (uploads === 0) return post('sendMediaGroup', json({ chat_id: chat, media: group }))
+    form.append('chat_id', chat)
+    form.append('media', JSON.stringify(group))
+    return post('sendMediaGroup', { method: 'POST', body: form })
   }
-
-  // Text-only post
-  const res = await fetch(
-    `https://api.telegram.org/bot${botToken}/sendMessage`,
-    {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id:    chatId,
-        text:       content,
-        parse_mode: 'HTML',
-      }),
-    }
-  )
-
-  if (!res.ok) {
-    const err    = await res.json().catch(() => ({}))
-    const detail = err.description || `HTTP ${res.status}`
-    console.error('[Telegram] Send failed:', err)
-
-    if (res.status === 400 && err.description?.includes('chat not found')) {
-      throw new Error(`Telegram: Chat not found. Verify the chat ID "${chatId}" is correct and the bot has been added to the chat.`)
-    }
-    if (res.status === 403) {
-      throw new Error('Telegram: Bot was kicked from the chat or lacks permission to post. Re-add the bot and grant it admin rights.')
-    }
-    if (res.status === 401) {
-      throw new Error('Telegram: Invalid bot token. Please reconnect your Telegram account.')
-    }
-    throw new Error(`Telegram post failed: ${detail}`)
-  }
-
-  const data      = await res.json()
-  const messageId = String(data.result.message_id)
-  console.log(`[Telegram] Published message ${messageId} to chat ${chatId}`)
-  return messageId
 }

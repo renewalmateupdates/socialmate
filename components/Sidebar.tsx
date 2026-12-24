@@ -773,7 +773,7 @@ function SidebarContent({
               {/* Header holds the bell and the collapse arrow only. Language
                   moved to the bottom by Sign out, the plan badge into the
                   workspace button (Nov 13, 2026: "the top looks weird"). */}
-              <NotificationBell />
+              <NotificationBell onNavigate={onNavClick} />
               {onToggleDesktop && (
                 <button
                   onClick={onToggleDesktop}
