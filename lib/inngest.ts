@@ -2872,7 +2872,7 @@ export const cleanupStagedTiktokVideos = inngest.createFunction(
     const candidates = await step.run('find-staged-videos', async () => {
       const { data, error } = await getSupabaseAdmin()
         .from('tiktok_posts')
-        .select('id, status, video_storage_path, video_url, scheduled_at, created_at')
+        .select('id, user_id, status, video_storage_path, video_url, scheduled_at, created_at')
         .not('video_storage_path', 'is', null)
         .in('status', ['published', 'in_drafts', 'failed'])
         .order('created_at', { ascending: true })

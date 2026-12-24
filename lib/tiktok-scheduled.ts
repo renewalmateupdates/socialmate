@@ -22,6 +22,8 @@
  * against fake TikTok responses.
  */
 
+import { ownsMediaPath } from '@/lib/media-paths'
+
 export interface ScheduledTiktokPost {
   video_url: string | null
   post_caption: string | null
@@ -193,6 +195,7 @@ export async function sendScheduledTiktok(
  */
 export interface StagedTiktokRow {
   id: string
+  user_id: string
   status: string
   video_storage_path: string | null
   video_url: string | null
@@ -205,7 +208,7 @@ export const STAGED_KEEP_AFTER_FAIL_MS = 7 * 24 * 60 * 60 * 1000
 
 export function stagedFilesToClean(rows: StagedTiktokRow[], now: number = Date.now()): StagedTiktokRow[] {
   return rows.filter(row => {
-    if (!row.video_storage_path) return false
+    if (!ownsMediaPath(row.user_id, row.video_storage_path)) return false
     const sentAt = Date.parse(row.scheduled_at ?? row.created_at)
     if (!Number.isFinite(sentAt)) return false
     if (row.status === 'published' || row.status === 'in_drafts') return now - sentAt > STAGED_KEEP_AFTER_SEND_MS

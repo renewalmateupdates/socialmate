@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { oldestFirst, selectAll } from '@/lib/admin-metrics'
+import { mediaFolders, ownsMediaPath } from '@/lib/media-paths'
+import { ACCESS_COLUMNS, endPlatformAccess, type LeavingAccount } from '@/lib/platform-access'
 import { releaseRegistryForDeletion, restoreRegistryRows } from '@/lib/platform-jail'
 
 /**
@@ -59,8 +61,9 @@ export async function deleteAccount(db: SupabaseClient, input: DeleteAccountInpu
   let subscriptionId: string | null = null
   let affiliateId: string | null = null
   let storagePaths: string[] = []
+  let signIns: LeavingAccount[] = []
   try {
-    const [settings, affiliate, mediaItems, mediaFiles, tiktokVideos] = await Promise.all([
+    const [settings, affiliate, mediaItems, mediaFiles, tiktokVideos, accounts] = await Promise.all([
       db.from('user_settings').select('stripe_subscription_id').eq('user_id', userId).maybeSingle(),
       db.from('affiliate_profiles').select('id').eq('user_id', userId).maybeSingle(),
       selectAll<{ storage_path: string | null }>('media_items', () =>
@@ -69,6 +72,8 @@ export async function deleteAccount(db: SupabaseClient, input: DeleteAccountInpu
         oldestFirst(db.from('media_files').select('id, file_path').eq('user_id', userId))),
       selectAll<{ video_storage_path: string | null }>('tiktok_posts', () =>
         oldestFirst(db.from('tiktok_posts').select('id, video_storage_path').eq('user_id', userId))),
+      selectAll<LeavingAccount>('connected_accounts', () =>
+        oldestFirst(db.from('connected_accounts').select(ACCESS_COLUMNS).eq('user_id', userId))),
     ])
     if (settings.error) throw new Error(`user_settings: ${settings.error.message}`)
     if (affiliate.error) throw new Error(`affiliate_profiles: ${affiliate.error.message}`)
@@ -78,8 +83,9 @@ export async function deleteAccount(db: SupabaseClient, input: DeleteAccountInpu
       ...mediaItems.map(r => r.storage_path),
       ...mediaFiles.map(r => r.file_path),
       ...tiktokVideos.map(r => r.video_storage_path),
-    ].filter((p): p is string => !!p)
+    ].filter(p => ownsMediaPath(userId, p)) as string[]
     storagePaths = Array.from(new Set(paths))
+    signIns = accounts
   } catch (err) {
     return { ok: false, stage: 'read', error: message(err) }
   }
@@ -166,7 +172,22 @@ export async function deleteAccount(db: SupabaseClient, input: DeleteAccountInpu
   await run('feedback', db.from('feedback').delete().eq('user_id', userId))
   await run('profiles', db.from('profiles').delete().eq('id', userId))
 
-  // 6. Files, now that nothing points at them.
+  // 6. SocialMate's access at TikTok and Google, which outlives our copy of it.
+  await Promise.all(signIns.map(account => endPlatformAccess(db, account)))
+
+  // 7. Files, now that nothing points at them. The rows above name only some:
+  //    a picture attached in Compose or a clip exported in the browser has no
+  //    row of its own, so everything in the person's folders goes.
+  for (const folder of mediaFolders(userId)) {
+    for (let page = 0; page < 20; page++) {
+      const { data: files, error } = await db.storage.from('media').list(folder, { limit: STORAGE_BATCH, offset: page * STORAGE_BATCH })
+      if (error) { cleanupErrors.push(`storage list ${folder.split('/')[0] === userId ? 'uploads' : folder.split('/')[0]}: ${error.message}`); break }
+      // A folder inside a folder comes back with no id; nothing we write nests.
+      storagePaths.push(...(files ?? []).filter(f => f.id).map(f => `${folder}/${f.name}`))
+      if ((files ?? []).length < STORAGE_BATCH) break
+    }
+  }
+  storagePaths = Array.from(new Set(storagePaths))
   for (let i = 0; i < storagePaths.length; i += STORAGE_BATCH) {
     const { error } = await db.storage.from('media').remove(storagePaths.slice(i, i + STORAGE_BATCH))
     if (error) cleanupErrors.push(`storage: ${error.message}`)

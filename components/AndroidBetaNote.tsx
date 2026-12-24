@@ -4,13 +4,13 @@ import { X } from 'lucide-react'
 import { useI18n } from '@/contexts/I18nContext'
 import { isAndroidApp } from '@/lib/native-app'
 import { track } from '@/lib/analytics'
+import { ANDROID_TESTERS_GROUP } from '@/lib/android-beta'
 
 // Asks people already using SocialMate in an Android browser to join the Play
 // closed test (a Reddit suggestion, Dec 15, 2026: users who already rely on the
 // web app stay opted in for Play's 14 days; strangers from tester swaps don't).
 // Never shown inside the Android app itself, and gone for good once dismissed
 // or tapped. Free: no email, no request.
-export const ANDROID_TESTERS_GROUP = 'https://groups.google.com/g/socialmate-testers'
 const KEY = 'sm_android_beta_note_done'
 
 export default function AndroidBetaNote({ from }: { from: 'dashboard' | 'studio' }) {

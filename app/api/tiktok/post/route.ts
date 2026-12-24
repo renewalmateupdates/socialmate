@@ -13,6 +13,7 @@ import {
   TIKTOK_PACK, TIKTOK_PACK_PRICE, givePackVideoBack, packOfferMessage, takePackVideo, tiktokAllowance,
 } from '@/lib/tiktok-pack'
 import { getSignedInUser } from '@/lib/mfa'
+import { ownsMediaPath } from '@/lib/media-paths'
 import { isOpenSlot } from '@/lib/tiktok-slots'
 import { recordFunnel } from '@/lib/usage'
 
@@ -67,6 +68,10 @@ export async function POST(request: NextRequest) {
 
   if (!video_url || !video_storage_path) {
     return NextResponse.json({ error: 'video_url and video_storage_path are required' }, { status: 400 })
+  }
+  // This path is deleted later with the server key (cancelling, the cleanup job).
+  if (!ownsMediaPath(user.id, video_storage_path)) {
+    return NextResponse.json({ error: 'That upload is not yours. Add the video again.' }, { status: 400 })
   }
 
   // A slot must still be this creator's and still waiting for its video, and

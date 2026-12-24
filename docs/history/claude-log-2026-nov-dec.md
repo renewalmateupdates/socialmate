@@ -2668,3 +2668,39 @@ Rules that follow:
 Rules that follow:
 - **Don't print another company's price for something we pass on.** It changes without telling us.
   Say what it means for the reader.
+
+---
+
+## December 24, 2026: whose is it, and who may send it
+
+- **Files.** Three places removed a stored file by a path that came from the browser or from a row
+  the browser may write. `ownsMediaPath` (`lib/media-paths.ts`) is asked first now, in the media
+  library, scheduled TikTok videos, the cleanup job and account deletion. All 251 stored paths were
+  already in their owner's folder.
+- **Workspaces and projects.** Every `/api/monetize` route and SOMA's memory check the owner before
+  they read or write (`ownsWorkspace` in `lib/team-workspaces.ts`). Those tables were empty.
+- **Leaving.** Disconnecting TikTok ends our access at TikTok, and deleting an account does that for
+  TikTok and Google and removes everything in the person's folders, files with no row included
+  (`lib/platform-access.ts`). The privacy page had promised the TikTok half since May.
+- **TikTok sign-ins.** TikTok replaces the refresh key at every renewal and drops the old one at
+  once, so two sends together, or one failed save, told a healthy account to reconnect. The loser
+  now looks at the row again, a save is tried three times, and "TikTok didn't answer" is its own
+  message. TikTok's page says tokens live 2 hours since Nov 30; ours still came back with 24 today.
+- **Partners.** Someone who set up payouts through Stripe skipped the step that makes their
+  `affiliates` row, so they would have finished and never earned. One function finishes onboarding
+  now, for the person signed in, and a suspended partner can't switch themselves back on.
+- **Open forms.** The beta list, guide list, enterprise, Studio Stax and feedback forms go through
+  `lib/open-forms.ts`: one email per address, 15 emails and 300 rows a day per form, and what is
+  typed reaches our inbox as text. `/api/partners/apply` was called by nothing and is gone.
+- **The Android beta email skipped the testers group**, which Google Play requires, so its link
+  could not work. The page and the email both show the two steps.
+- Every page now says who may frame it, that a file is only the type it was sent as, and that the
+  microphone is the one device it may ask for (`headers()` in `next.config.ts`).
+- The privacy page and /story say what is true about encryption: Supabase encrypts the disks.
+
+Rules that follow:
+- **An id in a request says which one, never whose.** The service key skips row security, so the
+  route has to ask.
+- **A row the browser may write is a request too**, file paths included.
+- **When two things renew the same single-use key, one of them loses.** Look at the row again before
+  telling the person it is over.

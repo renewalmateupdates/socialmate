@@ -55,6 +55,7 @@ function app(tables, options) {
     new Function('module', 'exports', 'require', 'console', outputText)(mod, mod.exports, id =>
       id === '@/lib/supabase-admin' ? { getSupabaseAdmin: () => db }
         : id === '@/lib/youtube-channel' ? { revokeGoogleToken: async t => { revoked.push(t); return true } }
+        : id === '@/lib/tiktok-auth' ? { revokeTiktokAccess: async a => { revoked.push(`tiktok ${a.platform_user_id}`); return true } }
           : id.startsWith('@/lib/') ? load(`lib/${id.slice(6)}.ts`) : require(id), { ...console, warn() {}, error() {} })
     return (cache[rel] = mod.exports)
   }
@@ -112,13 +113,19 @@ test('disconnecting removes one account, only yours, and says when it failed', a
   assert.equal(broken.tables.platform_account_registry.length, 0, 'no wait starts for an account still connected')
 })
 
-test('YouTube access ends at Google, unless another connection still uses the channel', async () => {
-  const one = app({ connected_accounts: [conn('ann', 'youtube', 'c')] })
-  await one.disconnectAccount(one.db, 'ann', 'ann-youtube-c'); assert.deepEqual(one.revoked, ['r'])
-  const shared = app({ connected_accounts: [conn('ann', 'youtube', 'c'), { ...conn('ann', 'youtube', 'c'), id: 'client-workspace' }] })
-  await shared.disconnectAccount(shared.db, 'ann', 'ann-youtube-c'); assert.deepEqual(shared.revoked, [])
-  const other = app({ connected_accounts: [conn('ann', 'tiktok', 't')] })
-  await other.disconnectAccount(other.db, 'ann', 'ann-tiktok-t'); assert.deepEqual(other.revoked, [])
+test('YouTube and TikTok access ends at the platform, unless another connection still uses the account', async () => {
+  for (const [platform, ended] of [['youtube', 'r'], ['tiktok', 'tiktok c']]) {
+    const id = `ann-${platform}-c`
+    const one = app({ connected_accounts: [conn('ann', platform, 'c'), conn('ben', platform, 'd')] })
+    await one.disconnectAccount(one.db, 'ann', id); assert.deepEqual(one.revoked, [ended], platform)
+    const shared = app({ connected_accounts: [conn('ann', platform, 'c'), { ...conn('ann', platform, 'c'), id: 'client-workspace' }] })
+    await shared.disconnectAccount(shared.db, 'ann', id); assert.deepEqual(shared.revoked, [], platform)
+    const unsure = app({ connected_accounts: [conn('ann', platform, 'c')] }, { fail: { 'delete connected_accounts': true } })
+    assert.equal((await unsure.disconnectAccount(unsure.db, 'ann', id)).ok, false)
+    assert.deepEqual(unsure.revoked, [], `${platform}: still connected here, so it still works there`)
+  }
+  const other = app({ connected_accounts: [conn('ann', 'bluesky', 't')] })
+  await other.disconnectAccount(other.db, 'ann', 'ann-bluesky-t'); assert.deepEqual(other.revoked, [])
 })
 
 test('every connect route asks first and records after, and disconnect has one door', () => {

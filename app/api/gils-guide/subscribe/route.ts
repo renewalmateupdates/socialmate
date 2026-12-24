@@ -1,17 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-import { Resend } from 'resend'
-import { REPLY_TO, logIfRejected } from '@/lib/mail'
-
-function getAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
+import { escapeHtml } from '@/lib/iris-email'
+import { sendMail } from '@/lib/mail'
+import { FORM_FULL, formRoom, typedEmail, typedLine } from '@/lib/open-forms'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
 function generateGuideEmail(name: string | null): string {
-  const greeting = name ? `Hey ${name.split(' ')[0]}` : 'Hey there'
+  const greeting = name ? `Hey ${escapeHtml(name.split(' ')[0])}` : 'Hey there'
   return `
 <!DOCTYPE html>
 <html>
@@ -91,48 +85,40 @@ function generateGuideEmail(name: string | null): string {
   `
 }
 
+/** One email per address, and only a few a day in all (lib/open-forms.ts). */
 export async function POST(req: NextRequest) {
-  try {
-    const { email, name } = await req.json()
+  const body = await req.json().catch(() => null)
+  const email = typedEmail(body?.email)
+  const name = typedLine(body?.name, 80) || null
+  if (!email) return NextResponse.json({ error: 'Valid email required' }, { status: 400 })
 
-    if (!email || !email.includes('@')) {
-      return NextResponse.json({ error: 'Valid email required' }, { status: 400 })
-    }
+  const db = getSupabaseAdmin()
+  const room = await formRoom(db, 'gils_guide_subscribers')
+  if (!room.save) return NextResponse.json({ error: FORM_FULL }, { status: 429 })
 
-    const admin = getAdmin()
-    const cleanEmail = email.toLowerCase().trim()
-    const cleanName = name ? name.trim() : null
-
-    // Upsert — if already exists just resend the email
-    const { error } = await admin
-      .from('gils_guide_subscribers')
-      .upsert(
-        { email: cleanEmail, name: cleanName, download_sent: true },
-        { onConflict: 'email', ignoreDuplicates: false }
-      )
-
-    if (error) {
-      console.error('gils_guide_subscribers upsert error:', error)
-      return NextResponse.json({ error: 'Failed to save subscriber' }, { status: 500 })
-    }
-
-    // Send the guide email via Resend
-    const resend = new Resend(process.env.RESEND_API_KEY)
-    try {
-      await logIfRejected('api/gils-guide/subscribe:122', resend.emails.send({
-        from: 'Joshua @ SocialMate <hello@socialmate.studio>',
-        replyTo: REPLY_TO,
-        to: cleanEmail,
-        subject: "Your copy of Gilgamesh's Guide is here 📖",
-        html: generateGuideEmail(cleanName),
-      }))
-    } catch (emailErr) {
-      // Non-fatal — subscriber is saved, email just didn't send
-      console.error('Resend error for gils-guide:', emailErr)
-    }
-
-    return NextResponse.json({ success: true })
-  } catch {
-    return NextResponse.json({ error: 'Server error' }, { status: 500 })
+  // Only a new row comes back, so an address already here is not mailed again.
+  const { data: added, error } = await db
+    .from('gils_guide_subscribers')
+    .upsert({ email, name, download_sent: room.email }, { onConflict: 'email', ignoreDuplicates: true })
+    .select('email')
+  if (error) {
+    console.error('[gils-guide] save failed:', error.message)
+    return NextResponse.json({ error: 'Failed to save subscriber' }, { status: 500 })
   }
+
+  if (added?.length && room.email) {
+    try {
+      const { error: mailError } = await sendMail({
+        from: 'Joshua @ SocialMate <hello@socialmate.studio>',
+        to: email,
+        subject: "Your copy of Gilgamesh's Guide is here 📖",
+        html: generateGuideEmail(name),
+      })
+      if (mailError) console.error('[gils-guide] email rejected:', mailError.message)
+    } catch (err) {
+      console.error('[gils-guide] email failed:', err instanceof Error ? err.message : err)
+    }
+  }
+
+  return NextResponse.json({ success: true })
 }

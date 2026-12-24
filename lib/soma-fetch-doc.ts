@@ -16,6 +16,7 @@ import https from 'node:https'
 import { isIP } from 'node:net'
 import zlib from 'node:zlib'
 import type { Readable } from 'node:stream'
+import { isBlockedHost } from '@/lib/public-host'
 
 const MAX_BYTES = 2_000_000
 /** The longest master doc SOMA keeps, pasted or fetched. */
@@ -25,21 +26,6 @@ const MAX_REDIRECTS = 3
 const MIN_TEXT_CHARS = 200
 
 export type DocFetchResult = { ok: true; text: string; url: string } | { ok: false; error: string }
-
-/** True for hosts that must never be fetched: this machine, private networks, link-local. */
-export function isBlockedHost(hostname: string): boolean {
-  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '')
-  if (!h || h === 'localhost' || /\.(localhost|local|internal|lan|home|corp)$/.test(h)) return true
-  if (h.includes(':')) return true // IPv6 literals: none of these are public docs
-  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
-  if (!m) return false
-  const [a, b] = [Number(m[1]), Number(m[2])]
-  return a === 0 || a === 10 || a === 127 || a >= 224 ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    (a === 100 && b >= 64 && b <= 127)
-}
 
 /**
  * Validates a link and rewrites the ones whose page is not the document itself:

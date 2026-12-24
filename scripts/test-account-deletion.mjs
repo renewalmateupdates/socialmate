@@ -24,6 +24,7 @@ const ts = require('typescript')
 // Loads lib/*.ts as the app would, resolving '@/lib/x' to the real lib/x.ts.
 // Only the admin client is stubbed: these functions are handed their db.
 const cache = new Map()
+const ended = []
 function load(rel) {
   if (cache.has(rel)) return cache.get(rel).exports
   const source = readFileSync(join(root, rel), 'utf8')
@@ -34,6 +35,8 @@ function load(rel) {
   cache.set(rel, mod)
   const localRequire = (id) => {
     if (id === '@/lib/supabase-admin') return { getSupabaseAdmin: () => { throw new Error('tests pass their own db') } }
+    if (id === '@/lib/youtube-channel') return { revokeGoogleToken: async t => { ended.push(`google ${t}`); return true } }
+    if (id === '@/lib/tiktok-auth') return { revokeTiktokAccess: async a => { ended.push(`tiktok ${a.platform_user_id}`); if (a.platform_user_id === 'tt-down') throw new Error('no answer'); return true } }
     if (id.startsWith('@/lib/')) return load(`lib/${id.slice('@/lib/'.length)}.ts`)
     return require(id)
   }
@@ -51,10 +54,10 @@ const OTHER = 'someone-else'
 
 // An in-memory admin client. Every call lands in `log` in the order it ran,
 // so a test can see what happened before the auth delete and what after.
-function fakeDb(tables, { failAuthDelete = null, failReadOn = null, failRegistryWriteOn = null, failDeleteOn = null } = {}) {
+function fakeDb(tables, { failAuthDelete = null, failReadOn = null, failRegistryWriteOn = null, failDeleteOn = null, files = [] } = {}) {
   const data = structuredClone(tables)
   const log = []
-  const matches = (row, filters) => filters.every(([col, val]) => row[col] === val)
+  const matches = (row, filters) => filters.every(([col, val, not]) => (row[col] === val) !== !!not)
   const db = {
     data,
     log,
@@ -71,7 +74,7 @@ function fakeDb(tables, { failAuthDelete = null, failReadOn = null, failRegistry
           if (failReadOn === table) return { data: null, error: { message: `${table} read failed` } }
           let out = rows.filter(r => matches(r, filters)).map(r => structuredClone(r))
           if (range) out = out.slice(range[0], range[1] + 1)
-          return single ? { data: out[0] ?? null, error: null } : { data: out, error: null }
+          return single ? { data: out[0] ?? null, error: null } : { data: out, count: out.length, error: null }
         }
         if (mode === 'update') {
           if (table === 'platform_account_registry' && filters.some(([c, v]) => c === 'id' && v === failRegistryWriteOn)) {
@@ -87,6 +90,7 @@ function fakeDb(tables, { failAuthDelete = null, failReadOn = null, failRegistry
       const q = {
         select() { return q },
         eq(col, val) { filters.push([col, val]); return q },
+        neq(col, val) { filters.push([col, val, true]); return q },
         order() { return q },
         range(from, to) { range = [from, to]; return q },
         maybeSingle() { single = true; return q },
@@ -110,6 +114,10 @@ function fakeDb(tables, { failAuthDelete = null, failReadOn = null, failRegistry
     storage: {
       from(bucket) {
         return {
+          async list(folder, { limit, offset }) {
+            const inside = files.filter(p => p.startsWith(`${folder}/`)).map(p => p.slice(folder.length + 1)).filter(n => !n.includes('/'))
+            return { data: inside.slice(offset, offset + limit).map(name => ({ id: name, name })), error: null }
+          },
           async remove(paths) {
             log.push({ table: `storage:${bucket}`, mode: 'remove', paths })
             return { data: [], error: null }
@@ -270,4 +278,33 @@ test('a cleanup failure after the auth delete is reported, not returned as a fai
   assert.equal(result.ok, true)
   assert.deepEqual(result.cleanupErrors, ['feedback: feedback delete failed'])
   assert.equal(db.data.profiles.filter(r => r.id === U).length, 0, 'the rest of the cleanup still ran')
+})
+
+test('files with no row of their own go too, and nobody else’s do', async () => {
+  const mine = [`${U}/photo.png`, `${U}/from-compose.png`, `tiktok/${U}/v.webm`, `create-exports/${U}/c.webm`, `white-label/${U}/logo.png`, ...Array.from({ length: 1200 }, (_, i) => `${U}/many-${i}.png`)]
+  const theirs = [`${OTHER}/x.png`, `tiktok/${OTHER}/v.webm`]
+  const tables = account()
+  // The browser writes this row, so its path is only believed inside their own folder.
+  tables.media_items.push({ id: 'm3', user_id: U, storage_path: `${OTHER}/x.png` })
+  const db = fakeDb(tables, { files: [...mine, ...theirs] })
+  const result = await deleteAccount(db, { userId: U, email: null, cancelSubscription: canceller().cancel, now: NOW })
+  assert.deepEqual(result, { ok: true, cleanupErrors: [] })
+  const removed = new Set(db.log.filter(e => e.mode === 'remove').flatMap(e => e.paths))
+  for (const p of mine) assert.ok(removed.has(p), p)
+  for (const p of theirs) assert.ok(!removed.has(p), p)
+})
+
+test('TikTok and Google are told to end access, after the account is gone', async () => {
+  const tables = account()
+  const sign = (id, platform, platform_user_id, user_id = U) => ({ id, user_id, platform, platform_user_id, access_token: `a-${id}`, refresh_token: `r-${id}`, expires_at: null })
+  tables.connected_accounts = [sign('c1', 'tiktok', 'tt-1'), sign('c2', 'youtube', 'yt-1'), sign('c3', 'bluesky', 'b-1'), sign('c4', 'tiktok', 'tt-shared'), sign('c5', 'tiktok', 'tt-shared', OTHER), sign('c6', 'tiktok', 'tt-down')]
+
+  ended.length = 0
+  const kept = await deleteAccount(fakeDb(tables, { failAuthDelete: 'no' }), { userId: U, email: null, cancelSubscription: canceller().cancel, now: NOW })
+  assert.equal(kept.ok, false)
+  assert.deepEqual(ended, [], 'an account that was not deleted keeps working')
+
+  const result = await deleteAccount(fakeDb(tables), { userId: U, email: null, cancelSubscription: canceller().cancel, now: NOW })
+  assert.deepEqual(result, { ok: true, cleanupErrors: [] }, 'a platform that is down never fails the delete')
+  assert.deepEqual([...ended].sort(), ['google r-c2', 'tiktok tt-1', 'tiktok tt-down'])
 })

@@ -3,6 +3,8 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import Stripe from 'stripe'
 import { getSignedInUser } from '@/lib/mfa'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { ownsWorkspace } from '@/lib/team-workspaces'
 
 async function makeClient() {
   const cookieStore = await cookies()
@@ -21,7 +23,9 @@ export async function GET(req: NextRequest) {
   if (!user) return NextResponse.redirect(`${origin}/login?redirect=/monetize/hub`)
 
   const workspaceId = req.nextUrl.searchParams.get('workspace_id')
-  if (!workspaceId) return NextResponse.redirect(`${origin}/monetize/hub?connect=error`)
+  if (!workspaceId || !(await ownsWorkspace(getSupabaseAdmin(), user, workspaceId))) {
+    return NextResponse.redirect(`${origin}/monetize/hub?connect=error`)
+  }
 
   const { data: settings } = await supabase
     .from('creator_monetization')

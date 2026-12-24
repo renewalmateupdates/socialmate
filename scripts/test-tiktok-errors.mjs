@@ -12,23 +12,16 @@
  *   node scripts/test-tiktok-errors.mjs
  */
 import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { loadTs } from './lib/load-ts.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const require = createRequire(join(root, 'package.json'))
-const ts = require('typescript')
 const read = p => readFileSync(join(root, p), 'utf8')
 
-// lib/tiktok-scheduled.ts has no imports.
-const mod = { exports: {} }
-new Function('module', 'exports', 'require', ts.transpileModule(read('lib/tiktok-scheduled.ts'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 },
-}).outputText)(mod, mod.exports, require)
-const { friendlyTiktokError } = mod.exports
+const { friendlyTiktokError } = loadTs(join(root, 'lib/tiktok-scheduled.ts'))
 
 const KNOWN = [
   'privacy_level_option_mismatch',

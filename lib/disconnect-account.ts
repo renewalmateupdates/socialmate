@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { isJailPlatform, startCooling } from '@/lib/platform-jail'
-import { revokeGoogleToken } from '@/lib/youtube-channel'
+import { ACCESS_COLUMNS, endPlatformAccess, type LeavingAccount } from '@/lib/platform-access'
 
 export type DisconnectResult = { ok: true } | { ok: false; status: 403 | 500; error: string }
 
@@ -17,9 +17,9 @@ export type DisconnectResult = { ok: true } | { ok: false; status: 403 | 500; er
 export async function disconnectAccount(supabase: SupabaseClient, userId: string, accountId: string): Promise<DisconnectResult> {
   const { data: account, error: lookupError } = await supabase
     .from('connected_accounts')
-    .select('id, user_id, platform, platform_user_id, access_token, refresh_token')
+    .select(`user_id, ${ACCESS_COLUMNS}`)
     .eq('id', accountId)
-    .maybeSingle()
+    .maybeSingle<LeavingAccount & { user_id: string }>()
   if (lookupError) {
     console.error('[disconnect] lookup failed:', lookupError.message)
     return { ok: false, status: 500, error: 'Could not disconnect this account. Please try again.' }
@@ -29,35 +29,14 @@ export async function disconnectAccount(supabase: SupabaseClient, userId: string
   // A teammate can see it. A delete under their session matched no rows, and the page said "disconnected".
   if (account.user_id !== userId) return { ok: false, status: 403, error: 'Only the person who connected this account can disconnect it.' }
 
-  if (account.platform === 'youtube') await endGoogleAccess(account)
-
   const { error } = await supabase.from('connected_accounts').delete().eq('id', account.id).eq('user_id', userId)
   if (error) {
     console.error(`[disconnect] ${account.platform} delete failed:`, error.message)
     return { ok: false, status: 500, error: 'Could not disconnect this account. Please try again.' }
   }
 
+  // After the delete, so a delete that fails leaves a connection that still works.
+  await endPlatformAccess(getSupabaseAdmin(), account)
   if (account.platform_user_id && isJailPlatform(account.platform)) await startCooling(account.platform, account.platform_user_id, userId)
   return { ok: true }
-}
-
-/**
- * YouTube's policies expect a disconnect to end SocialMate's access in the
- * person's Google Account too. Revoking ends the grant every connection of the
- * same channel shares, so while another one holds this channel, only this copy
- * is deleted. When unsure, don't revoke: a lost revoke leaves access the person
- * can remove in their Google Account; a wrong one breaks someone else's posts.
- */
-async function endGoogleAccess(account: { id: string; platform_user_id: string | null; access_token: string | null; refresh_token: string | null }) {
-  if (account.platform_user_id) {
-    const { count, error } = await getSupabaseAdmin()
-      .from('connected_accounts')
-      .select('id', { count: 'exact', head: true })
-      .eq('platform', 'youtube')
-      .eq('platform_user_id', account.platform_user_id)
-      .neq('id', account.id)
-    if (error) console.warn('[disconnect] shared YouTube channel check failed:', error.message)
-    if (error || (count ?? 0) > 0) return
-  }
-  await revokeGoogleToken(account.refresh_token || account.access_token)
 }

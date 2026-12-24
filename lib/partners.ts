@@ -125,6 +125,29 @@ export async function ensureAffiliateRecord(
   if (insErr) console.warn('[partners] affiliate create failed:', insErr.message)
 }
 
+/**
+ * The last step of onboarding, whichever way the partner gets there: coming back
+ * from Stripe's payout form, or skipping it. Both used to have their own copy,
+ * and the Stripe one never made the `affiliates` row above, so a partner who set
+ * up payouts was the one who never earned (Dec 24, 2026).
+ *
+ * A suspended or rejected partner stays that way. `first` is false on a repeat
+ * (Stripe's return link reloaded), so the welcome goes out once.
+ */
+export async function finishPartnerOnboarding(
+  db: SupabaseClient,
+  profile: { id: string; user_id: string; status: string | null; full_name?: string | null; onboarding_completed?: boolean | null },
+): Promise<{ ok: false } | { ok: true; first: boolean; referralCode: string | null }> {
+  if (profile.status === 'suspended' || profile.status === 'rejected') return { ok: false }
+  const { error } = await db
+    .from('affiliate_profiles')
+    .update({ onboarding_completed: true, status: 'active' })
+    .eq('id', profile.id)
+  if (error) console.warn('[partners] onboarding finish failed:', error.message)
+  await ensureAffiliateRecord(db, { userId: profile.user_id, fullName: profile.full_name })
+  return { ok: true, first: !profile.onboarding_completed, referralCode: await ensureReferralCode(db, profile.user_id) }
+}
+
 // Keep the portal in step with a suspension or reactivation made in
 // /admin/affiliates; the portal login and payout requests check this status.
 export async function syncPartnerProfileStatus(

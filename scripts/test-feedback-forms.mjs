@@ -16,13 +16,14 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { loadTs } from './lib/load-ts.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(root, 'package.json'))
 const ts = require('typescript')
 const read = p => readFileSync(join(root, p), 'utf8')
 
-function loadFeedbackRoute({ user = null, insertError = null, admin = null, rows = [] } = {}) {
+function loadFeedbackRoute({ user = null, insertError = null, admin = null, rows = [], today = 0 } = {}) {
   const saved = []
   const sent = []
   const stubs = {
@@ -37,7 +38,7 @@ function loadFeedbackRoute({ user = null, insertError = null, admin = null, rows
     '@/lib/admin-auth': { requireAdmin: async () => admin },
     '@/lib/supabase-admin': {
       getSupabaseAdmin: () => ({ from: () => ({
-        select: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }) }),
+        select: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }), gte: async () => ({ count: today, error: null }) }),
         update: change => ({ eq: (_c, id) => ({ is: (column, value) => ({ select: async () => {
           const hit = rows.filter(r => r.id === id && r[column] === value)
           hit.forEach(r => Object.assign(r, change))
@@ -47,6 +48,9 @@ function loadFeedbackRoute({ user = null, insertError = null, admin = null, rows
     },
     '@/lib/mail': { REPLY_TO: 'reply@example.com', logIfRejected: async (_label, p) => p },
     '@/lib/mfa': { getSignedInUser: async () => ({ data: { user } }) },
+    // The real ones: how the form counts its day, and how text goes into an email.
+    '@/lib/open-forms': loadTs(join(root, 'lib/open-forms.ts')),
+    '@/lib/iris-email': loadTs(join(root, 'lib/iris-email.ts')),
   }
   const { outputText } = ts.transpileModule(read('app/api/feedback/route.ts'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
@@ -81,6 +85,16 @@ test('what a visitor types reaches the admin email as text, not markup', async (
   await route.post({ type: 'general', message: '<a href="https://example.com">reset your password</a>' })
   assert.ok(!route.sent[0].html.includes('<a href="https://example.com"'))
   assert.match(route.sent[0].html, /&lt;a href=&quot;https:\/\/example\.com&quot;&gt;/)
+})
+
+test('past the day’s emails a message is still saved, and past the day’s rows it is refused', async () => {
+  const { FORM_EMAILS_PER_DAY, FORM_ROWS_PER_DAY } = loadTs(join(root, 'lib/open-forms.ts'))
+  const busy = loadFeedbackRoute({ today: FORM_EMAILS_PER_DAY })
+  assert.equal((await busy.post({ type: 'bug', message: 'x' })).status, 200)
+  assert.deepEqual([busy.saved.length, busy.sent.length], [1, 0])
+  const full = loadFeedbackRoute({ today: FORM_ROWS_PER_DAY })
+  assert.equal((await full.post({ type: 'bug', message: 'x' })).status, 429)
+  assert.deepEqual([full.saved.length, full.sent.length], [0, 0])
 })
 
 test('a failed save answers with an error and sends nothing', async () => {

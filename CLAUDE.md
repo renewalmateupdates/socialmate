@@ -1086,6 +1086,15 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   `posts.metadata.accounts` (`lib/post-accounts.ts`) and `tiktok_posts.tiktok_account_open_id`.
   Fill in a missing choice when the post is saved: a default read at send time changes.
 
+**From: December 24, 2026: whose is it, and who may send it**
+
+- **An id in a request says which one, never whose.** The service key skips row security, so a
+  route asks `ownsWorkspace` (`lib/team-workspaces.ts`) before it reads or writes by a workspace
+  id, and `ownsMediaPath` (`lib/media-paths.ts`) before it touches a stored file by its path. A
+  path in a row the browser may write counts as a request.
+- **A form anyone can send goes through `lib/open-forms.ts`** (emails and rows a day, text escaped)
+  and into the list in `scripts/test-ownership-and-forms.mjs`.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Edit this list in place: remove
@@ -1105,7 +1114,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 24, 2026).** Everything through PR 1031 is merged, the account
+**Pick up here (updated Dec 24, 2026).** Everything through PR 1033 is merged, the account
 rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
 free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
 (Dec 21): fix any leak you find; the ask-first list still holds.

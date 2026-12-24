@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
+import { escapeHtml } from '@/lib/iris-email'
+import { FORM_FULL, formRoom, typed, typedEmail, typedLine, typedUrl } from '@/lib/open-forms'
 import { LISTING_QUERY_STATUSES, isPublicListing } from '@/lib/studio-stax'
 import { listAllAuthUsers } from '@/lib/admin-metrics'
 
@@ -15,14 +17,28 @@ function getAdminSupabase() {
 // POST — submit a listing application
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json()
-    const { applicant_name, applicant_email, name, tagline, description, url, logo_url, category, mission_statement, why_apply } = body
+    const body = await req.json().catch(() => ({}))
+    const applicant_name    = typedLine(body.applicant_name)
+    const name              = typedLine(body.name)
+    const tagline           = typedLine(body.tagline, 300)
+    const category          = typedLine(body.category, 80)
+    const description       = typed(body.description, 5000)
+    const mission_statement = typed(body.mission_statement, 5000)
+    const why_apply         = typed(body.why_apply, 5000)
 
-    if (!applicant_name || !applicant_email || !name || !tagline || !description || !url || !category) {
+    if (!applicant_name || !body.applicant_email || !name || !tagline || !description || !body.url || !category) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
+    const applicant_email = typedEmail(body.applicant_email)
+    if (!applicant_email) return NextResponse.json({ error: 'That email address does not look right.' }, { status: 400 })
+    const url = typedUrl(body.url)
+    if (!url) return NextResponse.json({ error: 'The link must be a full web address, starting with https://' }, { status: 400 })
+    const logo_url = body.logo_url ? typedUrl(body.logo_url) : null
+    if (body.logo_url && !logo_url) return NextResponse.json({ error: 'The logo link must be a full web address, starting with https://' }, { status: 400 })
 
     const db = getAdminSupabase()
+    const room = await formRoom(db, 'curated_listings')
+    if (!room.save) return NextResponse.json({ error: FORM_FULL }, { status: 429 })
     const { data: newListing, error } = await db.from('curated_listings').insert({
       applicant_name,
       applicant_email,
@@ -30,7 +46,7 @@ export async function POST(req: NextRequest) {
       tagline,
       description,
       url,
-      logo_url: logo_url || null,
+      logo_url,
       category,
       mission_statement: mission_statement || null,
       why_apply: why_apply || null,
@@ -70,9 +86,10 @@ export async function POST(req: NextRequest) {
 
     // Notify Joshua via email — fire and forget
     const resend = new Resend(process.env.RESEND_API_KEY)
-    const missionExcerpt = mission_statement ? mission_statement.slice(0, 200) + (mission_statement.length > 200 ? '…' : '') : null
-    const whyExcerpt = why_apply ? why_apply.slice(0, 200) + (why_apply.length > 200 ? '…' : '') : null
-    logIfRejected('api/listings:75', resend.emails.send({
+    const excerpt = (text: string) => text ? escapeHtml(text.slice(0, 200)) + (text.length > 200 ? '…' : '') : null
+    const missionExcerpt = excerpt(mission_statement)
+    const whyExcerpt = excerpt(why_apply)
+    if (room.email) logIfRejected('api/listings:75', resend.emails.send({
       from: 'SocialMate <noreply@socialmate.studio>',
       replyTo: REPLY_TO,
       to: adminEmail,
@@ -90,23 +107,23 @@ export async function POST(req: NextRequest) {
         <table style="width:100%;border-collapse:collapse;font-size:14px;">
           <tr>
             <td style="padding:8px 12px 8px 0;color:#9ca3af;font-weight:600;white-space:nowrap;vertical-align:top;">Tool</td>
-            <td style="padding:8px 0;color:#f3f4f6;font-weight:700;">${name}</td>
+            <td style="padding:8px 0;color:#f3f4f6;font-weight:700;">${escapeHtml(name)}</td>
           </tr>
           <tr>
             <td style="padding:8px 12px 8px 0;color:#9ca3af;font-weight:600;vertical-align:top;">Tagline</td>
-            <td style="padding:8px 0;color:#d1d5db;">${tagline}</td>
+            <td style="padding:8px 0;color:#d1d5db;">${escapeHtml(tagline)}</td>
           </tr>
           <tr>
             <td style="padding:8px 12px 8px 0;color:#9ca3af;font-weight:600;vertical-align:top;">URL</td>
-            <td style="padding:8px 0;"><a href="${url}" style="color:#60a5fa;">${url}</a></td>
+            <td style="padding:8px 0;"><a href="${escapeHtml(url)}" style="color:#60a5fa;">${escapeHtml(url)}</a></td>
           </tr>
           <tr>
             <td style="padding:8px 12px 8px 0;color:#9ca3af;font-weight:600;vertical-align:top;">Applicant</td>
-            <td style="padding:8px 0;color:#d1d5db;">${applicant_name} &lt;${applicant_email}&gt;</td>
+            <td style="padding:8px 0;color:#d1d5db;">${escapeHtml(applicant_name)} &lt;${escapeHtml(applicant_email)}&gt;</td>
           </tr>
           <tr>
             <td style="padding:8px 12px 8px 0;color:#9ca3af;font-weight:600;vertical-align:top;">Category</td>
-            <td style="padding:8px 0;color:#d1d5db;">${category}</td>
+            <td style="padding:8px 0;color:#d1d5db;">${escapeHtml(category)}</td>
           </tr>
           ${missionExcerpt ? `<tr>
             <td style="padding:8px 12px 8px 0;color:#9ca3af;font-weight:600;vertical-align:top;">Mission</td>

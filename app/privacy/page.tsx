@@ -31,7 +31,7 @@ export default function PrivacyPolicy() {
           <img src="/logo.png" alt="SocialMate" className="w-24 h-24 rounded-3xl" />
         </div>
         <h1 className="text-4xl font-extrabold tracking-tight mb-2 text-gray-900 dark:text-gray-100">Privacy Policy</h1>
-        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 23, 2026 · Gilgamesh Enterprise LLC</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 24, 2026 · Gilgamesh Enterprise LLC</p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mb-12">Your privacy matters to us. This policy explains what data we collect, why we collect it, and how we protect it.</p>
 
         <div className="space-y-10 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
@@ -166,7 +166,7 @@ export default function PrivacyPolicy() {
                   <li><code className="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">video.upload</code> — to upload video file data to TikTok's servers in preparation for publishing. The video data originates from files you upload to SocialMate for scheduling.</li>
                   <li><code className="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">video.publish</code> — to publish the uploaded video to your TikTok account at the time you scheduled, with the caption and settings you specified.</li>
                 </ul>
-                <p className="mt-2">We do not read, analyze, store, or share your TikTok video content, view counts, follower data, comments, inbox, or any account data beyond what is listed above. Your TikTok OAuth tokens are stored encrypted and used solely to fulfill your scheduled posts. Tokens are immediately revoked and deleted when you disconnect TikTok or delete your SocialMate account. <a href="https://www.tiktok.com/legal/page/global/privacy-policy/en" target="_blank" rel="noopener noreferrer" className="underline">TikTok Privacy Policy</a></p>
+                <p className="mt-2">We do not read, analyze, store, or share your TikTok video content, view counts, follower data, comments, inbox, or any account data beyond what is listed above. Your TikTok sign-in tokens are encrypted on disk and used only to post the videos you ask us to. When you disconnect TikTok or delete your SocialMate account, we delete them and ask TikTok to end our access, unless another SocialMate account is still connected to the same TikTok. You can also remove SocialMate in TikTok&apos;s own settings at any time. <a href="https://www.tiktok.com/legal/page/global/privacy-policy/en" target="_blank" rel="noopener noreferrer" className="underline">TikTok Privacy Policy</a></p>
               </li>
               <li>
                 <span className="font-semibold">Meta (Instagram, Facebook and Threads)</span> — SocialMate is registered on Meta's developer platform as <span className="font-semibold">"SocialMate"</span>. When you connect, we request only these permissions:
@@ -218,7 +218,7 @@ export default function PrivacyPolicy() {
             <p>Your data is stored on Supabase's infrastructure, hosted on AWS in the United States. We implement the following security measures:</p>
             <ul className="list-disc pl-5 space-y-1 mt-2">
               <li>Row Level Security (RLS) on all database tables — users can only access their own data</li>
-              <li>OAuth tokens for connected platforms are stored encrypted at rest</li>
+              <li>Everything in the database, sign-in tokens for connected platforms included, is encrypted on disk (AES-256, by Supabase)</li>
               <li>Passwords are hashed using bcrypt via Supabase Auth and are never stored in plain text</li>
               <li>All data in transit is encrypted via TLS 1.2 or higher</li>
               <li>Stripe handles all payment card data — we never receive or store card numbers</li>

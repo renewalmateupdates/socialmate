@@ -1,54 +1,60 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { cookies } from 'next/headers'
+import { createServerClient } from '@supabase/ssr'
 import Stripe from 'stripe'
+import { sendPartnerWelcome } from '@/lib/emails/partner-welcome'
+import { getSignedInUser } from '@/lib/mfa'
+import { finishPartnerOnboarding } from '@/lib/partners'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
-
-function getAdminSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
-
-function getStripe() {
-  return new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' as any })
-}
-
+/**
+ * Where Stripe's payout form sends a partner back, in the browser they left
+ * from. The partner is whoever is signed in: this used to finish onboarding for
+ * the id in the link, for anyone who opened it (Dec 24, 2026). The id is still
+ * in the link of forms opened before that, and is ignored.
+ */
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url)
-  const affiliateId = searchParams.get('affiliate_id')
-  if (!affiliateId) return NextResponse.redirect(new URL('/partners/onboarding', req.url))
+  const to = (path: string) => NextResponse.redirect(new URL(path, req.url))
 
-  const db = getAdminSupabase()
+  const cookieStore = await cookies()
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { cookies: { getAll: () => cookieStore.getAll(), setAll: all => all.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) } },
+  )
+  const { data: { user } } = await getSignedInUser(supabase)
+  if (!user) return to('/login?redirect=/partners/onboarding')
 
-  const { data: profile } = await db
+  const db = getSupabaseAdmin()
+  const { data: profile, error } = await db
     .from('affiliate_profiles')
-    .select('stripe_account_id')
-    .eq('id', affiliateId)
+    .select('*')
+    .eq('user_id', user.id)
     .maybeSingle()
+  if (error) console.warn('[partners/stripe-return] profile lookup failed:', error.message)
+  if (!profile) return to('/partners/onboarding')
 
-  if (profile?.stripe_account_id) {
+  const done = await finishPartnerOnboarding(db, profile)
+  if (!done.ok) return to('/partners')
+  if (done.first) await sendPartnerWelcome(user.email, done.referralCode)
+
+  if (profile.stripe_account_id) {
     try {
-      const stripe = getStripe()
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' as any })
       const account = await stripe.accounts.retrieve(profile.stripe_account_id)
-      const status = account.charges_enabled ? 'active' : 'pending'
-
-      await db
+      // Only `transfers` is asked for (see payout_setup). charges_enabled follows
+      // card payments, so it would say "pending" for good.
+      const ready = account.details_submitted && account.capabilities?.transfers === 'active'
+      const { error: statusError } = await db
         .from('affiliate_profiles')
-        .update({ stripe_account_status: status })
-        .eq('id', affiliateId)
-    } catch (e) {
-      console.error('Stripe retrieve error:', e)
+        .update({ stripe_account_status: ready ? 'active' : 'pending' })
+        .eq('id', profile.id)
+      if (statusError) console.warn('[partners/stripe-return] status save failed:', statusError.message)
+    } catch (err) {
+      console.error('[partners/stripe-return] Stripe lookup failed:', err instanceof Error ? err.message : err)
     }
   }
 
-  // Complete onboarding
-  await db
-    .from('affiliate_profiles')
-    .update({ onboarding_completed: true, status: 'active' })
-    .eq('id', affiliateId)
-
-  return NextResponse.redirect(new URL('/partners/dashboard', req.url))
+  return to('/partners/dashboard')
 }

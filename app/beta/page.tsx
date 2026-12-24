@@ -4,6 +4,7 @@ import PublicNav from '@/components/PublicNav'
 import PublicFooter from '@/components/PublicFooter'
 import Link from 'next/link'
 import { PartyPopper, Smartphone } from 'lucide-react'
+import { ANDROID_TESTERS_GROUP, PLAY_STORE_OPT_IN } from '@/lib/android-beta'
 
 const TESTER_GOAL = 12
 
@@ -61,9 +62,9 @@ export default function BetaPage() {
         {/* How it works */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
           {[
-            { n: '1', title: 'Enter your email', desc: 'We send you the Google Play opt-in link instantly.' },
-            { n: '2', title: 'Opt in on Google Play', desc: 'Takes 30 seconds. Just tap the link and accept.' },
-            { n: '3', title: 'App ships to production', desc: 'Every tester gets us one step closer to public launch.' },
+            { n: '1', title: 'Join the testers group', desc: 'A free Google Group. Google Play only lets its members in.' },
+            { n: '2', title: 'Opt in on Google Play', desc: 'Same Google account, one tap on Become a tester.' },
+            { n: '3', title: 'Keep the app installed', desc: 'Google wants 14 days of testing before it lets us go public.' },
           ].map(step => (
             <div key={step.n} className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
               <div className="w-7 h-7 bg-amber-400 text-black rounded-full flex items-center justify-center text-xs font-extrabold mb-3">{step.n}</div>
@@ -78,29 +79,33 @@ export default function BetaPage() {
           {done ? (
             <div className="text-center py-4">
               <PartyPopper className="w-11 h-11 mx-auto mb-4 text-amber-400" strokeWidth={1.5} />
-              <h2 className="text-xl font-extrabold mb-2">Check your inbox!</h2>
+              <h2 className="text-xl font-extrabold mb-2">You&apos;re on the list</h2>
               <p className="text-gray-400 text-sm mb-4">
-                We just sent the Google Play opt-in link to <span className="text-white font-semibold">{email}</span>.
+                Two steps left, and you can do both now. Use the same Google account for each.
               </p>
               <div className="bg-amber-400/10 border border-amber-400/20 rounded-2xl p-4 text-left mb-4">
-                <p className="text-xs font-bold text-amber-400 mb-1">What to do next:</p>
-                <ol className="text-xs text-gray-300 space-y-1 list-decimal list-inside">
-                  <li>Open the email from SocialMate</li>
-                  <li>Click the Google Play opt-in link</li>
-                  <li>Sign in with your Google account and accept</li>
-                  <li>The app will appear in your Play Store within a few hours</li>
-                </ol>
+                <a href={ANDROID_TESTERS_GROUP} target="_blank" rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center justify-center rounded-xl bg-amber-400 px-4 mb-2 text-sm font-extrabold text-black">
+                  1. Join the testers group →
+                </a>
+                <a href={PLAY_STORE_OPT_IN} target="_blank" rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center justify-center rounded-xl bg-amber-400 px-4 mb-3 text-sm font-extrabold text-black">
+                  2. Become a tester on Google Play →
+                </a>
+                <p className="text-xs text-gray-300 leading-relaxed">
+                  If step 2 says the app isn&apos;t available, give the group a few minutes and open it again. SocialMate shows up in your Play Store within a few hours.
+                </p>
               </div>
               <p className="text-xs text-gray-500">
-                Didn't get it? Check spam, or{' '}
-                <button onClick={() => { setDone(false); setEmail('') }} className="text-amber-400 underline">try again</button>.
+                New here? We also emailed both links to <span className="text-gray-300">{email}</span>. Wrong address?{' '}
+                <button onClick={() => { setDone(false); setEmail('') }} className="text-amber-400 underline">Change it</button>.
               </p>
             </div>
           ) : (
             <>
               <h2 className="text-xl font-extrabold mb-1">Join the Android beta</h2>
               <p className="text-gray-400 text-sm mb-5">
-                You'll get the Google Play opt-in link immediately. No spam, ever.
+                You&apos;ll see both links right away, and we email you a copy. The bonus credits go to this address.
               </p>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <input
@@ -117,8 +122,8 @@ export default function BetaPage() {
                   disabled={loading || !email.trim()}
                   className="w-full py-3.5 bg-amber-400 hover:bg-amber-500 disabled:opacity-50 text-black text-sm font-extrabold rounded-2xl transition-all flex items-center justify-center gap-2">
                   {loading
-                    ? <><div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />Sending link...</>
-                    : 'Send me the opt-in link →'}
+                    ? <><div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />One moment...</>
+                    : 'Show me the links →'}
                 </button>
               </form>
             </>

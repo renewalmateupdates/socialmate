@@ -20,6 +20,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: 'December 24, 2026',
     version: 'Link in Bio works, and Compose is easier on a phone',
     changes: [
+      { type: 'Improved', text: 'Disconnecting TikTok now also asks TikTok to end our access, the way YouTube already worked. Deleting your SocialMate account does the same for both, and removes every file you uploaded.' },
+      { type: 'Fixed',    text: 'A scheduled TikTok video no longer fails with "reconnect" when two of yours go out at the same moment. Your connection was fine; both had asked TikTok to renew it at once.' },
+      { type: 'Fixed',    text: 'The Android beta page now shows both steps to get the app: join the testers group, then opt in on Google Play. Our email skipped the first one, so its link did not work.' },
       { type: 'Improved', text: 'Smart Queue now works in your own time zone and never puts two posts at the same time. It used Eastern time for everyone. A draft that can\'t go out yet stays a draft, and it tells you why.' },
       { type: 'Fixed',    text: 'Do Not Disturb in Settings now holds back push notifications during the hours you set. They still show under the bell.' },
       { type: 'New',      text: 'Video Studio can now post to any TikTok account you have connected. With more than one, pick it at the top of the post form.' },
