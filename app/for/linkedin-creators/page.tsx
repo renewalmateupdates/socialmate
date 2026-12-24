@@ -182,9 +182,9 @@ const PRICING = [
 
 const COMPARISON = [
   { tool: 'Hootsuite',        price: '$99/mo',  linkedin: '✓', free: '✗', ai: 'Add-on'   },
-  { tool: 'Buffer',           price: '$18/mo',  linkedin: '✓', free: '3 channels', ai: 'Limited'  },
-  { tool: 'Later',            price: '$25/mo',  linkedin: '✓', free: 'Limited', ai: 'Limited'  },
-  { tool: 'Publer',           price: 'From $5/mo', linkedin: '✓', free: '3 accounts', ai: 'Limited'  },
+  { tool: 'Buffer',           price: '$18/mo',  linkedin: '✓', free: '✓', ai: 'Limited'  },
+  { tool: 'Later',            price: '$25/mo',  linkedin: '✓', free: '✓', ai: 'Limited'  },
+  { tool: 'Publer',           price: 'From $5/mo', linkedin: '✓', free: '✓', ai: 'Limited'  },
   { tool: 'SocialMate',       price: '$0–$8/mo',linkedin: '✓', free: '✓', ai: '15+ tools', highlight: true },
 ]
 
