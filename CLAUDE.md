@@ -253,12 +253,13 @@ claiming otherwise. Enterprise seats are the single exception.
 - **Feature flags table** in Supabase — admin-only write, for kill switches.
 - **Inngest cron `'0 6 * * *'`** — evergreen recycling runs daily.
 - **Enki's Inngest jobs are not registered** (wound down Oct 2026; see the note in `app/api/inngest/route.ts`). Don't re-register them in SocialMate.
-- **Our own posted videos are deleted after three days** (`lib/own-videos.ts`, a step of the
-  daily `cleanup-staged-tiktok-videos` job): Supabase's free plan holds 1 GB of files. A
-  customer's file is never deleted for room. One file can be in several posts, so a job
-  that deletes one asks `filesStillNeeded` (`lib/media-in-use.ts`) first. After scheduling a
-  batch of ours, run `node scripts/store-own-videos-once.mjs` (it only looks; `--yes` does it):
-  a third of what we stored was a second copy of the same video.
+- **Our own videos leave storage from a list someone has read, never by themselves.**
+  Supabase's free plan holds 1 GB of files, and most of it was ours. `node
+  scripts/own-videos.mjs` only looks, and writes two plans: the ones posted over three days
+  ago, and second copies of the same video. `--do PLAN` does one, once Joshua has said yes
+  to that list, and `--undo PLAN` puts it back. A customer's file is never deleted for
+  room. One file can be in several posts, so a job that deletes one asks `filesStillNeeded`
+  (`lib/media-in-use.ts`) first.
 - If a feature could have API costs, gate it like AI credits. Build for free-tier sustainability first.
 
 ---
