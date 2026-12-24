@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 import { FlipCard } from '@/components/pricing/FlipCard'
 import { track, trackOnce } from '@/lib/analytics'
 import { CreditCard, Flame, Gift, Heart, Lock, RotateCcw, Tornado, Waves, X as CloseIcon, Zap } from 'lucide-react'
-import { PLAN_X_POSTS } from '@/lib/plan'
+import { PLAN_VIDEO_EDITS, PLAN_X_POSTS } from '@/lib/plan'
 import { localeToBCP47 } from '@/lib/i18n'
 import { BLACK_FRIDAY, BLACK_FRIDAY_PRICES, COUPON_LENGTH, blackFridayEndLabel, isBlackFridayLive } from '@/lib/promos'
 import { LIVE_PLATFORM_NAMES, SENTENCES, listWords } from '@/lib/site-facts'
@@ -101,6 +101,7 @@ const PLANS = [
     features: [
       { label: 'Everything in Free'                                             },
       { label: 'X / Twitter posting',              note: `${PLAN_X_POSTS.pro} posts / month` },
+      { label: `${PLAN_VIDEO_EDITS.pro} AI video edits / month`, note: 'cuts, captions, clip titles' },
       { label: '5 connected accounts per platform'                             },
       { label: '5 team seats'                                                  },
       { label: '1 client workspace'                                            },
@@ -125,6 +126,7 @@ const PLANS = [
     // reason to upgrade. This list never mentioned it (Nov 21, 2026).
     unlocks: [
       { label: `X / Twitter posting, ${PLAN_X_POSTS.pro} posts / month`, from: 'none' },
+      { label: `${PLAN_VIDEO_EDITS.pro} AI video edits / month`, from: 'none' },
       { label: '5 connected accounts per platform', from: '1' },
       { label: '1,000 posts / month',               from: '250' },
       { label: '500 AI credits / month',            from: '50' },
@@ -841,48 +843,59 @@ export default function Pricing() {
           <Link href="/terms#refund-policy" className="underline underline-offset-2 hover:text-ink-muted">{t('pricing.refund_policy')}</Link>
         </p>
 
-        {/* WHITE LABEL ADD-ON */}
-        <div className="bg-panel border border-edge rounded-2xl p-6 mb-8">
-          <div className="mb-5">
-            <div className="flex items-center gap-2 mb-1">
-              <h3 className="text-base font-extrabold">{t('pricing.white_label_headline')}</h3>
-              <span className="text-xs font-bold px-2 py-0.5 bg-raised text-ink-muted rounded-full">Pro & Agency only</span>
+        {/* AI VIDEO EDITS (lib/video-edit.ts). The one add-on shown up here: Pro
+            and Agency include some, and anyone can buy more. */}
+        <div className="bg-panel border border-edge rounded-2xl p-6 mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="min-w-0">
+              <h3 className="text-base font-extrabold mb-1">AI video edits</h3>
+              <p className="text-xs text-ink-muted max-w-xl leading-relaxed">
+                Give the AI a video up to {VIDEO_EDIT_MAX_SECONDS / 60} minutes. It suggests cuts for dead air and slow parts, and writes the captions and a
+                post caption. In the clip maker, it ranks your clips and titles them. You check everything before it goes out. Each go uses one edit.
+              </p>
             </div>
-            <p className="text-xs text-ink-muted">Turn SocialMate into your own branded product. Agencies are charging $99–$299/mo for tools built on exactly this. Your clients never know we exist.</p>
+            <Link
+              href="/create?tab=ai"
+              className="min-h-[44px] inline-flex items-center justify-center flex-shrink-0 text-xs font-bold px-4 rounded-lg bg-raised hover:bg-edge-lit transition-colors text-ink-high">
+              Open the AI Editor →
+            </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {WHITE_LABEL_TIERS.map(wl => (
-              <div key={wl.name} className={`border-2 rounded-2xl p-5 ${wl.highlight ? 'border-amber' : 'border-edge'}`}>
-                {wl.highlight && (
-                  <span className="text-xs font-bold bg-amber text-void px-2 py-0.5 rounded-full mb-3 inline-block">Best for agencies</span>
-                )}
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <p className="text-sm font-extrabold">{wl.name}</p>
-                    <p className="text-xl font-extrabold mt-0.5">{wl.price}</p>
-                    <p className="text-xs text-ink-muted mt-1 leading-snug max-w-[180px]">{wl.tagline}</p>
-                  </div>
-                  <button
-                    onClick={() => handleWhiteLabelCheckout(wl.tier, wl.name)}
-                    disabled={loading === wl.name}
-                    className={`text-xs font-bold px-4 py-2 rounded-xl transition-all disabled:opacity-60 ${
-                      wl.highlight
-                        ? 'bg-amber text-void hover:bg-amber-bright'
-                        : 'border border-edge text-ink-body hover:border-ink-muted'
-                    }`}>
-                    {loading === wl.name ? 'Loading...' : 'Add to plan →'}
-                  </button>
-                </div>
-                <ul className="space-y-2">
-                  {wl.features.map((f, i) => (
-                    <li key={i} className="flex items-center gap-2 text-xs text-ink-muted">
-                      <span className="text-jade font-bold flex-shrink-0">✓</span>{f}
-                    </li>
-                  ))}
-                </ul>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+            {[
+              { title: 'With Pro or Agency', price: 'Included', note: `${PLAN_VIDEO_EDITS.pro} AI edits a month`, best: true },
+              { title: 'Add-on, any plan', price: `${VIDEO_EDIT_PRICE}/mo`, note: `${VIDEO_EDIT_PLAN.editsPerMonth} AI edits a month, cancel anytime` },
+              { title: 'Just a few', price: `${VIDEO_EDIT_PACK_PRICE} once`, note: `${VIDEO_EDIT_PACK.edits} AI edits that never expire` },
+            ].map(o => (
+              <div key={o.title} className={`rounded-xl p-4 border ${o.best ? 'border-amber bg-amber/5' : 'border-edge bg-raised'}`}>
+                <p className="text-xs font-semibold text-ink-muted">{o.title}</p>
+                <p className="text-xl font-extrabold text-ink-high mt-0.5">{o.price}</p>
+                <p className="text-xs text-ink-body mt-1">{o.note}</p>
               </div>
             ))}
           </div>
+        </div>
+        <p className="text-center text-xs text-ink-muted mb-8">
+          Need more of something else? <a href="#extras" className="inline-flex min-h-[44px] items-center font-semibold text-amber hover:underline">See packs, White Label and directory listings ↓</a>
+        </p>
+
+        {/* FAQ */}
+        <div className="bg-panel border border-edge rounded-2xl p-6 mb-14">
+          <h3 className="text-base font-extrabold mb-6">{t('pricing.faq_headline')}</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {FAQ.map((item, i) => (
+              <div key={i}>
+                <p className="text-xs font-extrabold mb-1.5">{item.q}</p>
+                <p className="text-xs text-ink-muted leading-relaxed">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* EXTRAS. Everything else we sell, under the plans and the questions
+            (Joshua's pick, Dec 23, 2026: Pro, Agency and AI edits first). */}
+        <div id="extras" className="scroll-mt-24 text-center mb-6">
+          <h2 className="text-2xl font-extrabold tracking-tight mb-2">Extras, if you need them</h2>
+          <p className="text-sm text-ink-muted max-w-xl mx-auto">You don&apos;t need any of these to start. They&apos;re here for when you want more of one thing.</p>
         </div>
 
         {/* AI CREDIT COSTS */}
@@ -901,14 +914,14 @@ export default function Pricing() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {AI_CREDITS.map((item, i) => (
-              <div key={i} className="flex items-center justify-between bg-raised rounded-xl px-3 py-2.5">
-                <span className="text-xs text-ink-body font-semibold">
+              <div key={i} className="flex flex-wrap items-center justify-between gap-x-3 bg-raised rounded-xl px-3 py-2.5">
+                <span className="min-w-0 text-xs text-ink-body font-semibold">
                   {item.feature}
                   {item.proOnly && (
                     <span className="ml-1.5 text-xs font-bold text-violet bg-violet/10 bg-violet/10 px-1.5 py-0.5 rounded-full">Pro+</span>
                   )}
                 </span>
-                <span className="text-xs font-extrabold text-ink-high ml-3 flex-shrink-0">{item.cost}</span>
+                <span className="text-xs font-extrabold text-ink-high flex-shrink-0">{item.cost}</span>
               </div>
             ))}
           </div>
@@ -1026,26 +1039,47 @@ export default function Pricing() {
           </div>
         </div>
 
-        {/* AI VIDEO EDITOR (lib/video-edit.ts). A paid add-on on any plan. */}
-        <div className="bg-panel border border-edge rounded-2xl p-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="min-w-0">
+        {/* WHITE LABEL ADD-ON */}
+        <div className="bg-panel border border-edge rounded-2xl p-6 mb-8">
+          <div className="mb-5">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="text-base font-extrabold">AI Video Editor</h3>
-              <span className="text-xs font-bold bg-raised text-ink-body px-2 py-0.5 rounded-full">Add-on, any plan</span>
+              <h3 className="text-base font-extrabold">{t('pricing.white_label_headline')}</h3>
+              <span className="text-xs font-bold px-2 py-0.5 bg-raised text-ink-muted rounded-full">Pro & Agency only</span>
             </div>
-            <p className="text-xs text-ink-muted max-w-xl leading-relaxed">
-              Upload a video up to {VIDEO_EDIT_MAX_SECONDS / 60} minutes. The AI suggests cuts for dead air and slow parts, writes the captions
-              and a post caption. You check every cut, export in your browser, and schedule it. {VIDEO_EDIT_PLAN.editsPerMonth} AI edits a month,
-              cancel anytime. Need a few more? {VIDEO_EDIT_PACK.edits} edits for {VIDEO_EDIT_PACK_PRICE}, one-time, never expire.
-            </p>
+            <p className="text-xs text-ink-muted">Turn SocialMate into your own branded product. Agencies are charging $99–$299/mo for tools built on exactly this. Your clients never know we exist.</p>
           </div>
-          <div className="flex items-center gap-4 flex-shrink-0">
-            <p className="text-xl font-extrabold">{VIDEO_EDIT_PRICE}<span className="text-xs text-ink-muted font-semibold">/mo</span></p>
-            <Link
-              href="/create?tab=ai"
-              className="min-h-[44px] inline-flex items-center text-xs font-bold px-4 rounded-lg bg-raised hover:bg-edge-lit transition-colors text-ink-high">
-              Open the AI Editor →
-            </Link>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {WHITE_LABEL_TIERS.map(wl => (
+              <div key={wl.name} className={`border-2 rounded-2xl p-5 ${wl.highlight ? 'border-amber' : 'border-edge'}`}>
+                {wl.highlight && (
+                  <span className="text-xs font-bold bg-amber text-void px-2 py-0.5 rounded-full mb-3 inline-block">Best for agencies</span>
+                )}
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <p className="text-sm font-extrabold">{wl.name}</p>
+                    <p className="text-xl font-extrabold mt-0.5">{wl.price}</p>
+                    <p className="text-xs text-ink-muted mt-1 leading-snug max-w-[180px]">{wl.tagline}</p>
+                  </div>
+                  <button
+                    onClick={() => handleWhiteLabelCheckout(wl.tier, wl.name)}
+                    disabled={loading === wl.name}
+                    className={`text-xs font-bold px-4 py-2 rounded-xl transition-all disabled:opacity-60 ${
+                      wl.highlight
+                        ? 'bg-amber text-void hover:bg-amber-bright'
+                        : 'border border-edge text-ink-body hover:border-ink-muted'
+                    }`}>
+                    {loading === wl.name ? 'Loading...' : 'Add to plan →'}
+                  </button>
+                </div>
+                <ul className="space-y-2">
+                  {wl.features.map((f, i) => (
+                    <li key={i} className="flex items-center gap-2 text-xs text-ink-muted">
+                      <span className="text-jade font-bold flex-shrink-0">✓</span>{f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -1120,19 +1154,6 @@ export default function Pricing() {
               className="flex-shrink-0 text-sm font-bold px-5 py-2.5 rounded-xl bg-raised hover:bg-raised text-ink-high transition-colors text-center">
               Apply to be listed →
             </Link>
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="bg-panel border border-edge rounded-2xl p-6">
-          <h3 className="text-base font-extrabold mb-6">{t('pricing.faq_headline')}</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {FAQ.map((item, i) => (
-              <div key={i}>
-                <p className="text-xs font-extrabold mb-1.5">{item.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{item.a}</p>
-              </div>
-            ))}
           </div>
         </div>
 

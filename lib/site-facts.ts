@@ -29,6 +29,7 @@ import {
   scheduleWindowPhrase,
   PLAN_SEATS,
   PLAN_TIKTOK_VIDEOS,
+  PLAN_VIDEO_EDITS,
   PLAN_X_POSTS,
   type PlanTier,
 } from './plan'
@@ -77,6 +78,8 @@ export interface PlanFacts {
   annual: number
   postsPerMonth: number
   aiCreditsPerMonth: number
+  /** AI video edits included a month (lib/video-edit.ts). */
+  aiVideoEditsPerMonth: number
   seats: number
   clientWorkspaces: number
   accountsPerPlatform: number
@@ -93,6 +96,7 @@ function plan(id: PlanTier, name: string): PlanFacts {
     annual: id === 'free' ? 0 : PLAN_PRICES[id].annual,
     postsPerMonth: PLAN_POST_LIMITS[id],
     aiCreditsPerMonth: PLAN_AI_CREDITS[id],
+    aiVideoEditsPerMonth: PLAN_VIDEO_EDITS[id],
     seats: PLAN_SEATS[id],
     clientWorkspaces: PLAN_CLIENT_WORKSPACES[id],
     accountsPerPlatform: PLAN_ACCOUNTS_PER_PLATFORM[id],
@@ -417,7 +421,7 @@ export function planLine(tier: PlanTier): string {
   const workspaces = p.clientWorkspaces === 0
     ? 'no client workspaces'
     : `${p.clientWorkspaces} client workspace${p.clientWorkspaces === 1 ? '' : 's'}`
-  return `${p.name} (${price}): ${p.postsPerMonth.toLocaleString('en-US')} posts a month, ${p.aiCreditsPerMonth.toLocaleString('en-US')} AI credits a month, ${p.seats} seats, ${p.accountsPerPlatform} account${p.accountsPerPlatform === 1 ? '' : 's'} per platform, ${workspaces}`
+  return `${p.name} (${price}): ${p.postsPerMonth.toLocaleString('en-US')} posts a month, ${p.aiCreditsPerMonth.toLocaleString('en-US')} AI credits a month, ${p.aiVideoEditsPerMonth ? `${p.aiVideoEditsPerMonth} AI video edits a month, ` : ''}${p.seats} seats, ${p.accountsPerPlatform} account${p.accountsPerPlatform === 1 ? '' : 's'} per platform, ${workspaces}`
 }
 
 export const SENTENCES = {

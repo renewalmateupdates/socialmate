@@ -738,7 +738,7 @@ function SettingsInner() {
                 <UpgradeNudge
                   variant="banner"
                   title="You're on the Free plan"
-                  description="50 credits · 2 seats · no X posting. Pro unlocks 500 credits, 150 tweets/month, and 5 seats."
+                  description="50 credits · 2 seats · no X posting. Pro unlocks 500 credits, 10 AI video edits and 150 tweets a month, and 5 seats."
                   cta="Upgrade to Pro — $8/mo"
                   href="/pricing"
                 />

@@ -9,6 +9,7 @@ import { FINAL_SALE_CHECKOUT_TEXT } from '@/lib/refund-policy'
 import {
   VIDEO_EDIT_PACK, VIDEO_EDIT_PACK_PRICE, VIDEO_EDIT_PACK_TYPE, VIDEO_EDIT_PLAN, VIDEO_EDIT_PRICE, VIDEO_EDIT_SUB_TYPE,
 } from '@/lib/video-edit'
+import { PLAN_PRICES, PLAN_VIDEO_EDITS } from '@/lib/plan'
 import { editorCustomer, editorStatus } from '@/lib/video-edit-server'
 
 // The AI Video Editor add-on (lib/video-edit.ts): where the creator stands,
@@ -27,6 +28,7 @@ async function signedInUser() {
 }
 
 const OFFER = {
+  pro:       { edits: PLAN_VIDEO_EDITS.pro, price: `$${PLAN_PRICES.pro.monthly}` },
   monthly:   { edits: VIDEO_EDIT_PLAN.editsPerMonth, price: VIDEO_EDIT_PRICE },
   pack:      { edits: VIDEO_EDIT_PACK.edits, price: VIDEO_EDIT_PACK_PRICE },
 }

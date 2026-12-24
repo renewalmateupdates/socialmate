@@ -1,7 +1,8 @@
 'use client'
 // The paid step: an AI listens to the moments found and ranks them, with a
-// title, a caption and hashtags for each. Uses one edit from the AI Video
-// Editor add-on. Everything else in the clip maker is free without it.
+// title, a caption and hashtags for each. Uses one AI edit: Pro and Agency come
+// with some, and the add-on and top-ups sell more (lib/video-edit.ts).
+// Everything else in the clip maker is free without it.
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Loader2, Sparkles } from 'lucide-react'
@@ -9,12 +10,16 @@ import { track } from '@/lib/analytics'
 import { PICKS_CLIP_S, PICKS_MAX_CLIPS, type Pick } from '@/lib/clips/picks'
 import { packSound } from '@/lib/clips/listen'
 import type { Moment } from '@/lib/clips/moments'
+import { refillDay } from '@/lib/video-edit'
 
 interface Status {
   allowed: boolean
+  planEdits: number
+  planLeft: number
+  planRefills: string
   monthLeft: number
   packLeft: number
-  offer: { monthly: { edits: number; price: string }; pack: { edits: number; price: string } }
+  offer: { pro: { edits: number; price: string }; monthly: { edits: number; price: string }; pack: { edits: number; price: string } }
 }
 
 export default function AiPicks({ file, moments, onPicks }: { file: File; moments: Moment[]; onPicks: (picks: (Pick & { id: string })[]) => void }) {
@@ -59,7 +64,8 @@ export default function AiPicks({ file, moments, onPicks }: { file: File; moment
   }
 
   if (!status) return null
-  const left = status.monthLeft + status.packLeft
+  const left = status.planLeft + status.monthLeft + status.packLeft
+  const more = `${status.offer.monthly.price} a month for ${status.offer.monthly.edits}, or ${status.offer.pack.edits} for ${status.offer.pack.price} once`
   return (
     <section className="rounded-2xl border border-edge bg-panel p-4">
       <h3 className="flex items-center gap-2 text-sm font-bold text-ink-high"><Sparkles size={15} className="text-amber" /> AI picks</h3>
@@ -78,8 +84,13 @@ export default function AiPicks({ file, moments, onPicks }: { file: File; moment
         </>
       ) : (
         <p className="mt-3 text-xs leading-relaxed text-ink-body">
-          Uses the AI Video Editor add-on: {status.offer.monthly.price} a month for {status.offer.monthly.edits} AI edits, or {status.offer.pack.edits} for {status.offer.pack.price} once. Everything else here is free.{' '}
-          <Link href="/create?editor=open" className="inline-flex min-h-[44px] items-center font-bold text-amber underline underline-offset-4">See the add-on</Link>
+          {status.planEdits > 0
+            ? <>You used the {status.planEdits} AI edits your plan includes this month. They refill {refillDay(status.planRefills, true)}. Need more now? {more}.</>
+            : <>Each go uses one AI edit. {status.offer.pro.edits} a month come with Pro, {status.offer.pro.price} a month. Or buy only the edits: {more}. Everything else here is free.</>}{' '}
+          <span className="flex flex-wrap gap-x-5">
+            {!(status.planEdits > 0) && <Link href="/pricing" className="inline-flex min-h-[44px] items-center font-bold text-amber underline underline-offset-4">See Pro</Link>}
+            <Link href="/create?tab=ai" className="inline-flex min-h-[44px] items-center font-bold text-amber underline underline-offset-4">Get AI edits</Link>
+          </span>
         </p>
       )}
       {done > 0 && !busy && <p role="status" className="mt-2 text-xs text-jade">Ranked {done} {done === 1 ? 'clip' : 'clips'}. The best is first.</p>}

@@ -2,6 +2,8 @@
  * The AI Video Editor add-on (Dec 10, 2026). Joshua: an add-on, priced so
  * "someone can abuse it and i still profit from it".
  *
+ * - Pro and Agency include 10 AI edits a month (PLAN_VIDEO_EDITS, Dec 23). They
+ *   refill on the 1st, UTC, and are used before anything bought.
  * - $5 a month adds 40 AI edits a month, on any plan.
  * - A top-up adds 20 more for $1.99, one-time; top-ups stack and never expire.
  * - An "edit" is one analysis: Gemini watches the video and suggests the cuts,
@@ -39,23 +41,42 @@ export const VIDEO_EDIT_MAX_SECONDS = 180
 export const VIDEO_EDIT_MAX_BYTES = 50 * 1024 * 1024
 export const VIDEO_EDIT_TYPES = ['video/mp4', 'video/quicktime']
 
-export type EditSource = 'month' | 'pack'
+/** 'plan' came with Pro or Agency, 'month' is the $5 add-on, 'pack' is a top-up. */
+export type EditSource = 'plan' | 'month' | 'pack'
 
 export type EditAllowance = {
   /** Whether one more analysis may run, and what it uses. */
   allowed:   boolean
   source:    EditSource | null
+  planLeft:  number
   monthLeft: number
   packLeft:  number
 }
 
-/** Where one more analysis comes from: the month's edits first, then top-ups. */
-export function editAllowance(subscribed: boolean, usedThisPeriod: number, packsBought: number, packUsed: number): EditAllowance {
-  const monthLeft = subscribed ? Math.max(0, VIDEO_EDIT_PLAN.editsPerMonth - Math.max(0, usedThisPeriod)) : 0
-  const packLeft  = Math.max(0, packsBought * VIDEO_EDIT_PACK.edits - Math.max(0, packUsed))
-  if (monthLeft > 0) return { allowed: true, source: 'month', monthLeft, packLeft }
-  if (packLeft > 0)  return { allowed: true, source: 'pack', monthLeft, packLeft }
-  return { allowed: false, source: null, monthLeft, packLeft }
+/**
+ * Where one more analysis comes from: the plan's edits first, then the add-on's
+ * (both start over each month), then top-ups, which keep.
+ */
+export function editAllowance(has: {
+  planEdits: number; planUsed: number; subscribed: boolean; monthUsed: number; packsBought: number; packUsed: number
+}): EditAllowance {
+  const left = (total: number, used: number) => Math.max(0, total - Math.max(0, used))
+  const planLeft  = left(has.planEdits, has.planUsed)
+  const monthLeft = has.subscribed ? left(VIDEO_EDIT_PLAN.editsPerMonth, has.monthUsed) : 0
+  const packLeft  = left(has.packsBought * VIDEO_EDIT_PACK.edits, has.packUsed)
+  const source: EditSource | null = planLeft > 0 ? 'plan' : monthLeft > 0 ? 'month' : packLeft > 0 ? 'pack' : null
+  return { allowed: source !== null, source, planLeft, monthLeft, packLeft }
+}
+
+/** The plan's edits run from the 1st of the month to the next 1st, UTC. */
+export function planEditMonth(now: Date = new Date()): { start: Date; end: Date } {
+  const y = now.getUTCFullYear(), m = now.getUTCMonth()
+  return { start: new Date(Date.UTC(y, m, 1)), end: new Date(Date.UTC(y, m + 1, 1)) }
+}
+
+/** "Jan 1", the day edits refill. The plan's day is a UTC date, so it is read as one. */
+export function refillDay(iso: string, utc = false): string {
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(utc && { timeZone: 'UTC' }) })
 }
 
 export type Segment = { start: number; end: number; reason?: string }

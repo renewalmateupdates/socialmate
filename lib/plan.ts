@@ -135,6 +135,16 @@ export const PLAN_X_POSTS: Record<PlanTier, number> = {
   agency: 400,
 }
 
+// AI edits a month that come with the plan (lib/video-edit.ts): the AI Video
+// Editor and the clip maker's AI picks spend the same ones. Joshua's pick, Dec
+// 23, 2026. Each costs us about 5 cents, so 10 is about 50 cents of an $8 plan.
+// They belong to the person who pays, not to each team seat.
+export const PLAN_VIDEO_EDITS: Record<PlanTier, number> = {
+  free:   0,
+  pro:    10,
+  agency: 10,
+}
+
 // What each paid plan costs, in whole US dollars. The Stripe price IDs that
 // charge these amounts are in lib/site-facts.ts (STRIPE_PLAN_PRICE_IDS).
 export const PLAN_PRICES: Record<Exclude<PlanTier, 'free'>, { monthly: number; annual: number }> = {
