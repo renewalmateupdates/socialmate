@@ -16,6 +16,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { dueBetween, readSchedule, startTimedJobs } from '../server/timed-jobs.mjs'
 import { MAX_BODY_BYTES, refuseLargeBody } from '../server/body-limit.mjs'
+import { insideProject, readSettings, settingLine, splitSettings } from '../server/check/settings.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = p => readFileSync(join(root, p), 'utf8').replace(/\r\n/g, '\n')
@@ -169,6 +170,34 @@ test('the machine is the size the free plan covers', () => {
   const finish = Number(/kill_timeout = (\d+)/.exec(fly)[1])
   assert.ok(finish > Number(/maxDuration = (\d+)/.exec(read('app/api/posts/publish/route.ts'))[1]))
   assert.ok(finish * 1000 > Number(/FINISH_MS = ([\d_]+)/.exec(read('server/start.mjs'))[1].replace(/_/g, '')))
+})
+
+test('the settings come across whole, and the empty ones are named', () => {
+  const settings = readSettings('\uFEFF# exported\r\nVERCEL_ENV="production"\r\nNX_DAEMON=""\r\nCRON_SECRET="abc123\\n"\r\nNEXT_PUBLIC_APP_URL="https://socialmate.studio"\r\nLOCKED=""\r\nWITH_HASH="a#b c"\r\nexport QUOTE="it\'s"\r\nSUPABASE_SERVICE_ROLE_KEY=ey.a-b_c\r\nBOTH="x\'\\"y"\r\nLINES="one\\ntwo"\r\n')
+  assert.equal(settings.has('VERCEL_ENV') || settings.has('NX_DAEMON'), false, "the old host's own")
+  assert.equal(settings.get('CRON_SECRET'), 'abc123', 'without the stray line break')
+  const { run, build, empty, byHand } = splitSettings(settings)
+  assert.deepEqual(run, ['CRON_SECRET=abc123', 'NEXT_PUBLIC_APP_URL=https://socialmate.studio', "WITH_HASH='a#b c'", 'QUOTE="it\'s"', 'SUPABASE_SERVICE_ROLE_KEY=ey.a-b_c'])
+  assert.deepEqual(build, ['NEXT_PUBLIC_APP_URL=https://socialmate.studio', 'SUPABASE_SERVICE_ROLE_KEY=ey.a-b_c'], 'no other key goes to a build')
+  assert.deepEqual(empty, ['LOCKED'])
+  assert.deepEqual(byHand, ['BOTH', 'LINES'])
+  // Whatever it writes, reading it back gives the same value.
+  for (const value of ['plain', 'a=b==', '$HOME', 'has space', 'q?x=1&y=2', '#start', '`tick`', "it's", 'back\\slash', '"quoted"']) assert.equal(readSettings(settingLine('A', value)).get('A'), value, value)
+  assert.equal(insideProject(join(root, 'vercel.env')), true)
+  assert.equal(insideProject(join(root, '..', 'elsewhere', 'vercel.env')), false)
+})
+
+test('the deploy step is off until it is switched on, and starts one machine', () => {
+  const deploy = read('.github/workflows/deploy-off-vercel.yml')
+  assert.match(deploy, /^    if: vars\.DEPLOY_TO_FLY == '1'$/m)
+  assert.match(deploy, /branches: \[main\]/)
+  assert.doesNotMatch(deploy, /pull_request/, 'a branch from a stranger must never see the token')
+  assert.match(deploy, /flyctl deploy --image "\$IMAGE" --ha=false/, "two machines go past what the free plan covers")
+  assert.match(deploy, /registry\.fly\.io\/socialmate-studio:\$\{\{ github\.sha \}\}/)
+  // Somebody else's step is pinned to the exact copy that was read.
+  for (const [, who, ref] of deploy.matchAll(/uses: ([^@\s]+)@(\S+)/g)) if (!who.startsWith('actions/')) assert.match(ref, /^[0-9a-f]{40}$/, who)
+  assert.doesNotMatch(deploy, /echo[^\n]*(secrets\.|FLY_API_TOKEN|BUILD_ENV)/)
+  assert.match(read('fly.toml'), /^app = "socialmate-studio"$/m)
 })
 
 test('on Vercel nothing changes', () => {

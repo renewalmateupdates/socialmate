@@ -49,6 +49,8 @@ explains why ("THE failure mode of this codebase").
 
 - **Web:** Vercel builds every push. `main` goes to production at socialmate.studio;
   other branches get preview URLs.
+- **Off Vercel:** the same site as one small container, ready but not switched on:
+  [`docs/RUN_ANYWHERE.md`](docs/RUN_ANYWHERE.md).
 - **Database:** SQL in `supabase/` is run by hand in the Supabase SQL editor. Each
   change's PR or CLAUDE.md entry says which file and in what order.
 - **Background jobs:** Inngest serves functions from `/api/inngest`. After a deploy

@@ -277,6 +277,9 @@ claiming otherwise. Enterprise seats are the single exception.
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
 
 Deploys: Vercel builds every push to `main` (production) and every branch (preview).
+SocialMate also runs off Vercel, as one 512 MB container that fits Fly.io's free $5 a month:
+`docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`, `fly.toml` or
+`proxy.ts` runs the container on GitHub.
 Environment variables live in Vercel and in your local `.env.local`, which is
 gitignored. Never commit or print them.
 
