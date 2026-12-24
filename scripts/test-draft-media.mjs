@@ -30,7 +30,7 @@ test('Compose sends what a reopened post already had, not only new uploads', () 
   const src = read('app/compose/page.tsx')
   assert.match(src, /const attachedMediaUrls = Array\.from\(new Set\(\[\s*\.\.\.\(draftMediaUrls \?\? \[\]\)/)
   assert.doesNotMatch(src, /uploadedMediaUrls/)
-  assert.match(src, /handleSaveDraft[\s\S]{0,1200}mediaUrls: attachedMediaUrls/)
+  assert.match(src, /const saveDraft = async[\s\S]{0,900}mediaUrls: attachedMediaUrls/)
 })
 
 test('the draft route saves media on a plain draft and leaves it alone when none is sent', () => {

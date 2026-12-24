@@ -1073,6 +1073,12 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   built. `scripts/test-plan-promises.mjs` compares the sales pages with the code;
   a new tool or plan limit goes in `AI_TOOLS` or `lib/plan.ts` first.
 
+**From: December 24, 2026: "Post now" was 30 px wide on every phone**
+
+- **Look at a screen after someone has used it, not only when it opens.** A button that
+  appeared after the first letter squeezed "Post now" for eight months, and every check
+  had looked at the empty page. Nothing joins the row that holds the main button.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Edit this list in place: remove

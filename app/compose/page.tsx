@@ -9,7 +9,6 @@ import { useWorkspace, PLAN_CONFIG } from '@/contexts/WorkspaceContext'
 import { scheduleHorizonFrom, scheduleWindowPhrase } from '@/lib/plan'
 import UpgradeNudge from '@/components/UpgradeNudge'
 import PostImageExporter from '@/components/PostImageExporter'
-import PageTour from '@/components/PageTour'
 import { useI18n } from '@/contexts/I18nContext'
 import UnsplashCredit from '@/components/UnsplashCredit'
 import { track, trackOnce } from '@/lib/analytics'
@@ -19,6 +18,7 @@ import { AlertTriangle, BadgePercent, Ban, BarChart3, Bookmark, BookOpen, Buildi
 import type { LucideIcon } from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
 import ComposeTabs from '@/components/ComposeTabs'
+import { forgetPost, keepPost, keptPost } from '@/lib/compose-keep'
 import { HASHTAGS_COST, REPURPOSE_COST } from '@/lib/ai-tool-costs'
 import { loadWorkspacePosts } from '@/lib/workspace-posts'
 import { readToolDraft, TOOL_LABELS } from '@/lib/tool-draft'
@@ -244,8 +244,14 @@ function ComposeInner() {
   // only applies where the owner can open /approvals (a paid feature).
   const [approvalRequired, setApprovalRequired] = useState(false)
   const [canPost, setCanPost] = useState(true)
-  const [showPostingDisclaimer, setShowPostingDisclaimer] = useState(false)
-  // The template strip, folded on phones (it sat above the box to write in).
+  // Words this tab was still holding from an earlier visit (lib/compose-keep.ts),
+  // and whose they are. templateText is what a template put in the box, which is
+  // not something the person wrote.
+  const [restored, setRestored] = useState(false)
+  const keepOwner = useRef<{ userId: string; workspaceId: string | null } | null>(null)
+  const templateText = useRef('')
+  const hadWords = useRef(false)
+  // The template strip, folded until someone wants it.
   const [templatesOpen, setTemplatesOpen] = useState(false)
   // Starts empty and is filled from the user's real connections once they load.
   // This used to default to ['discord'] for everybody. Measured 2026-09-01: all
@@ -426,7 +432,7 @@ function ComposeInner() {
   const [savingTemplate, setSavingTemplate] = useState(false)
   const [templateSaveMsg, setTemplateSaveMsg] = useState<{ text: string; ok: boolean } | null>(null)
 
-  // The one-sentence starter, shown above an empty box to someone who has never
+  // The one-sentence starter, shown under an empty box to someone who has never
   // made a post. Measured 2026-10-16: since Sep 24, 17 outside users opened
   // Compose and 6 have any post row; all 3 who used this helper (in onboarding
   // or on the Accounts card) saved a post. The bracketed STARTER_TEMPLATES still
@@ -471,13 +477,6 @@ function ComposeInner() {
   }, [content])
 
   const showStarter = starterEligible && !starterDismissed && !threadMode && !abMode && !content.trim()
-
-  // Show posting disclaimer once per session
-  useEffect(() => {
-    if (!sessionStorage.getItem('sm_posting_disclaimer_dismissed')) {
-      setShowPostingDisclaimer(true)
-    }
-  }, [])
 
   // This month's post quota. Non-fatal: a failure just means no banner.
   useEffect(() => {
@@ -621,6 +620,22 @@ function ComposeInner() {
         if (!draftId) setSelectedPlatforms(defaultSelection)
       }
 
+      // Words left here earlier in this tab. Saved as a draft on the way to
+      // Accounts, they open once more as that draft; unsaved, they go back in
+      // the box. Only on a plain visit: a link that names a post wins.
+      const owner = { userId: data.user.id, workspaceId: wsId }
+      const held = keptPost(owner)
+      const plainVisit = !['draft', 'id', 'template', 'starterTemplate', 'content', 'media', 'from'].some(k => searchParams.get(k))
+      if (held?.draftId && (plainVisit || held.draftId === draftId)) {
+        forgetPost()
+        if (plainVisit) { router.replace(`/compose?draft=${held.draftId}`); return }
+      } else if (held && plainVisit) {
+        setContent(prev => (prev.trim() ? prev : held.text))
+        if (held.media.length > 0) setDraftMediaUrls(prev => prev ?? held.media)
+        setRestored(true)
+      }
+      keepOwner.current = owner
+
       // Load draft/post if editing (?draft=id or ?id=id from calendar retry)
       if (draftId && ownDraftRes) {
         const { data: ownDraft, error: draftErr } = ownDraftRes
@@ -705,6 +720,7 @@ function ComposeInner() {
     } else if (starterTemplateId) {
       const starter = STARTER_TEMPLATES.find(t => t.id === starterTemplateId)
       if (starter) {
+        templateText.current = starter.content
         setContent(starter.content)
         const validPlatforms = starter.platforms.filter(p =>
           PLATFORMS.some(pl => pl.id === p && pl.live)
@@ -720,6 +736,7 @@ function ComposeInner() {
           .eq('id', templateId)
           .single()
         if (data) {
+          templateText.current = data.content
           setContent(data.content)
           if (data.platforms && data.platforms.length > 0) {
             const validPlatforms = data.platforms.filter((p: string) =>
@@ -751,6 +768,7 @@ function ComposeInner() {
   const livePlatforms = PLATFORMS.filter(p =>
     p.live && (!(p.id in REVIEW_GATED) || REVIEW_GATED[p.id] || connectedPlatforms.has(p.id))
   )
+  const comingSoon = COMING_SOON_PLATFORMS.filter(p => !livePlatforms.some(l => l.id === p.id))
   // Only Bluesky, Mastodon, and X have a real reply-chain concept this app can
   // use for Thread Mode -- Discord/Telegram messages aren't threaded the same
   // way and LinkedIn UGC posts can't reply to each other. Restricting the
@@ -824,11 +842,6 @@ function ComposeInner() {
   const missingDestinations = selectedPlatforms
     .filter(p => DESTINATION_PLATFORMS.includes(p))
     .filter(p => !selectedDestinations[p] && (!destinations[p] || destinations[p].length === 0))
-
-  const dismissDisclaimer = () => {
-    sessionStorage.setItem('sm_posting_disclaimer_dismissed', '1')
-    setShowPostingDisclaimer(false)
-  }
 
   const loadHashtagCollections = async () => {
     if (hashtagsLoaded) return
@@ -1691,10 +1704,7 @@ function ComposeInner() {
     }
   }
 
-  const handleSaveDraft = async () => {
-    if (!content.trim()) return
-    // A file still uploading has no address yet, so the draft would be saved without it.
-    if (mediaStillUploading) { showToast('Your file is still uploading. Save again when it finishes.', 'info'); return }
+  const saveDraft = async (quiet = false): Promise<string | null> => {
     setSaving(true)
     try {
       const res = await fetch('/api/posts/draft', {
@@ -1714,14 +1724,38 @@ function ComposeInner() {
         }),
       })
       const data = await res.json()
-      if (!res.ok) { showApiError({ error: 'Failed to save draft', ...data }); return }
+      if (!res.ok) {
+        if (!quiet) showApiError({ error: 'Failed to save draft', ...data })
+        return null
+      }
       setCurrentDraftId(data.postId)
-      showToast('Saved to drafts ✓')
+      setRestored(false)
+      forgetPost()
+      if (!quiet) showToast('Saved to drafts ✓')
+      return data.postId as string
     } catch {
-      showToast('Network error. Please try again.', 'error')
+      if (!quiet) showToast('Network error. Please try again.', 'error')
+      return null
     } finally {
       setSaving(false)
     }
+  }
+
+  const handleSaveDraft = async () => {
+    if (!content.trim()) return
+    // A file still uploading has no address yet, so the draft would be saved without it.
+    if (mediaStillUploading) { showToast('Your file is still uploading. Save again when it finishes.', 'info'); return }
+    await saveDraft()
+  }
+
+  // Off to Accounts with a post already written: save it as a draft first.
+  // Accounts offers that draft once something is connected, and coming straight
+  // back here opens it. If the save fails the words are still held in this tab.
+  const goConnect = async () => {
+    if (mediaStillUploading) { showToast('Your file is still uploading. Try again when it finishes.', 'info'); return }
+    const draftId = content.trim() && canPost ? await saveDraft(true) : null
+    if (draftId && keepOwner.current) keepPost(keepOwner.current, { text: '', draftId })
+    router.push('/accounts')
   }
 
   const handleMediaSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1829,6 +1863,24 @@ function ComposeInner() {
 
   const mediaStillUploading = mediaItems.some(m => m.uploading)
 
+  // Hold unsaved words in this tab, so leaving Compose doesn't lose them. Only a
+  // new post: a draft has its saved copy, and a template's own text is not theirs.
+  const attachedKey = attachedMediaUrls.join('\n')
+  useEffect(() => {
+    if (loading || !keepOwner.current || currentDraftId || threadMode) return
+    if (content.trim()) {
+      if (content === templateText.current) return
+      hadWords.current = true
+      keepPost(keepOwner.current, { text: content, media: attachedKey ? attachedKey.split('\n') : [] })
+    } else if (hadWords.current) {
+      forgetPost()
+    }
+  }, [content, attachedKey, currentDraftId, threadMode, loading])
+
+  // Nothing connected that takes a post from here, and nothing ticked: the next
+  // step is connecting, so the main button says so once there is something to post.
+  const connectFirst = selectedPlatforms.length === 0 && selectableConnected.length === 0
+
   // X, LinkedIn and Bluesky process a video before it shows, and a publish
   // only waits so long (lib/publish/video.ts). Say so before they post, so a
   // Retry button on one of them later isn't a surprise.
@@ -1911,14 +1963,6 @@ function ComposeInner() {
   return (
     <div className="min-h-dvh bg-theme flex">
       <Sidebar />
-      <PageTour
-        tourId="compose_v1"
-        steps={[
-          { target: 'compose-platforms', title: 'Write once, post everywhere', body: 'Select your platforms below — toggle each one to include or exclude it from this post.' },
-          { target: 'compose-ai-tools',  title: 'AI tools at your fingertips', body: 'Generate captions, rewrite your post, find hashtags, and more — one click each.' },
-          { target: 'compose-schedule',  title: 'Schedule for later or post now', body: 'Pick a date and time to schedule, or leave it blank to publish instantly.' },
-        ]}
-      />
       {/* overflow-x-clip, not overflow-y-auto. This box never scrolls (the window
           does), but overflow-y-auto still made it the scroll container for every
           sticky inside, so the Post bar and the live preview never stuck at any
@@ -1985,28 +2029,6 @@ function ComposeInner() {
             <div className="mb-4 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 flex items-center justify-between">
               <p className="text-xs font-semibold text-blue-700 flex items-center gap-1.5"><ClipboardList className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} /> {templateBanner}</p>
               <button onClick={() => setTemplateBanner(null)} className="text-xs text-blue-400 hover:text-blue-700 ml-4 font-bold w-8 h-8 flex items-center justify-center rounded-lg hover:bg-blue-100 transition-colors flex-shrink-0"><CloseIcon className="w-3.5 h-3.5" strokeWidth={2} /></button>
-            </div>
-          )}
-
-          {showPostingDisclaimer && (
-            <div className="mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl px-4 py-3 flex items-start gap-3">
-              <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" strokeWidth={2} />
-              <div className="flex-1">
-                <p className="text-xs font-bold text-amber-800 dark:text-amber-300">Heads up on automated posting</p>
-                {/* On a phone the full note took a third of the first screen, above
-                    the box to write in, every session. One line there, the rest
-                    one tap away; unchanged on larger screens. */}
-                <p className="hidden sm:block text-xs text-amber-700 dark:text-amber-400 mt-0.5 leading-relaxed">
-                  Scheduled and bulk posting can trigger spam detection on some platforms — especially Mastodon, Bluesky, and X. Space out your posts, vary your content, and stay within each platform&apos;s rate limits. We&apos;re not responsible for account actions taken by third-party platforms.
-                </p>
-                <details className="sm:hidden text-xs text-amber-700 dark:text-amber-400 mt-0.5 leading-relaxed">
-                  <summary className="cursor-pointer">Space out scheduled posts so platforms don&apos;t flag them as spam. <span className="font-bold underline">More</span></summary>
-                  <p className="mt-1">
-                    Scheduled and bulk posting can trigger spam detection on some platforms — especially Mastodon, Bluesky, and X. Vary your content, and stay within each platform&apos;s rate limits. We&apos;re not responsible for account actions taken by third-party platforms.
-                  </p>
-                </details>
-              </div>
-              <button onClick={dismissDisclaimer} className="text-amber-400 hover:text-amber-600 text-lg leading-none shrink-0">×</button>
             </div>
           )}
 
@@ -2091,345 +2113,6 @@ function ComposeInner() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">
-
-              {/* PLATFORM SELECTOR */}
-              <div id="compose-platforms" className="bg-surface border border-theme rounded-2xl p-4">
-                <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">{t('app_compose.platforms')}</p>
-                {/* Nothing connected. Say so before they write a post that cannot
-                    go anywhere, rather than after it fails. Five of the six
-                    external accounts that ever created a post had nothing
-                    connected when they wrote it. */}
-                {!loading && connectedPlatforms.size === 0 && (
-                  <div className="mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3">
-                    <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Connect an account first</p>
-                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
-                      You have no accounts connected yet, so this post has nowhere to publish.
-                      You can still save it as a draft.
-                    </p>
-                    <Link href="/accounts"
-                      className="inline-flex items-center gap-1.5 mt-2.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
-                      Connect an account →
-                    </Link>
-                  </div>
-                )}
-                {!loading && connectedPlatforms.size > 0 && selectableConnected.length === 0 && (
-                  <div className="mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3">
-                    <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
-                      {connectedPlatforms.has('tiktok') ? 'TikTok takes video, not text' : 'X needs Pro or a Booster pack'}
-                    </p>
-                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
-                      {connectedPlatforms.has('tiktok')
-                        ? 'Post to TikTok from Video Studio. To send text posts from here, connect Bluesky, Discord, LinkedIn or Mastodon. You can still save this as a draft.'
-                        : 'X charges per post, so posting there takes Pro or an X Booster pack. Connect Bluesky, Discord, LinkedIn or Mastodon to post for free. You can still save this as a draft.'}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mt-2.5">
-                      {connectedPlatforms.has('tiktok') && (
-                        <Link href="/tiktok/studio"
-                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
-                          Open Video Studio →
-                        </Link>
-                      )}
-                      {!connectedPlatforms.has('tiktok') && (
-                        <Link href={X_BOOSTER_HREF}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
-                          Get a pack →
-                        </Link>
-                      )}
-                      <Link href="/accounts"
-                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors">
-                        Connect another platform →
-                      </Link>
-                    </div>
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  {(threadMode ? threadPlatformChoices : livePlatforms).map(p => {
-                    // A locked X already ticked (a draft, saved defaults) stays
-                    // a button, so it can be unticked.
-                    if (p.id === 'twitter' && !xAllowed && !selectedPlatforms.includes('twitter')) {
-                      return (
-                        <Link key={p.id} href="/pricing"
-                          title="X/Twitter requires Pro — $8/month or grab an X Booster pack"
-                          className="flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-dashed border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 hover:border-amber-300 hover:text-amber-500 transition-all">
-                          <PlatformGlyph id={p.id} size={14} />{p.name}
-                          <span className="text-[10px] font-extrabold text-amber-500 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded-full ml-0.5">Pro</span>
-                        </Link>
-                      )
-                    }
-                    return (
-                      <button key={p.id} onClick={() => togglePlatform(p.id)}
-                        className={`flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all border ${
-                          selectedPlatforms.includes(p.id)
-                            ? 'bg-black text-white border-black'
-                            : 'bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:border-gray-400'
-                        }`}>
-                        <PlatformGlyph id={p.id} size={14} />{p.name}
-                        {connectedPlatforms.has(p.id) && (
-                          <span title={`${p.name} is connected`}
-                            className="w-1.5 h-1.5 rounded-full bg-emerald-400 ml-0.5 flex-shrink-0" />
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-                {/* Multi-account selectors — shown when a selected platform has 2+ accounts */}
-                {selectedPlatforms.some(pid => (connectedAccounts[pid]?.length ?? 0) > 1) && (
-                  <div className="mt-3 space-y-2">
-                    {selectedPlatforms
-                      .filter(pid => (connectedAccounts[pid]?.length ?? 0) > 1)
-                      .map(pid => {
-                        const accounts = connectedAccounts[pid]
-                        const platformInfo = PLATFORMS.find(p => p.id === pid)
-                        return (
-                          <div key={pid} className="flex items-center gap-2">
-                            <span className="text-xs text-gray-500 dark:text-gray-400 w-20 flex-shrink-0 flex items-center gap-1">
-                              {platformInfo && <PlatformGlyph id={platformInfo.id} size={12} />} {platformInfo?.name}
-                            </span>
-                            <select
-                              value={selectedAccountIds[pid] || ''}
-                              onChange={e => setSelectedAccountIds(prev => ({ ...prev, [pid]: e.target.value }))}
-                              style={{ fontSize: '16px' }}
-                              className="flex-1 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1.5 text-gray-800 dark:text-gray-200 focus:outline-none focus:border-blue-400 transition-colors"
-                            >
-                              {accounts.map((acc: ConnectedAccount) => (
-                                <option key={acc.id} value={acc.id}>
-                                  @{acc.account_name || acc.platform_user_id}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        )
-                      })}
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <Link href="/tiktok/studio" title="TikTok takes video — post it from Video Studio"
-                    className="flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-dashed border-pink-200 dark:border-pink-900 text-pink-500 dark:text-pink-400 hover:border-pink-400 transition-all">
-                    <PlatformGlyph id="tiktok" size={14} className="text-pink-500 dark:text-pink-400" /><span>TikTok</span>
-                    {connectedPlatforms.has('tiktok') && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
-                    )}
-                    <span className="text-[10px] font-extrabold ml-0.5">Studio →</span>
-                  </Link>
-                  {COMING_SOON_PLATFORMS.filter(p => !livePlatforms.some(l => l.id === p.id)).map(p => (
-                    <div key={p.id} title={`${p.name} — coming soon`}
-                      className="flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-dashed border-gray-200 dark:border-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed select-none">
-                      <PlatformGlyph id={p.id} size={14} className="text-gray-300 dark:text-gray-600" /><span>{p.name}</span>
-                      <span className="text-xs font-normal text-gray-300 dark:text-gray-600 ml-0.5">· Soon</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {selectedPlatforms.length === 0 && (
-                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
-                  <p className="text-xs font-semibold text-amber-700">{t('app_compose.no_platform_selected')}</p>
-                </div>
-              )}
-
-              {/* X / TWITTER QUOTA WARNINGS */}
-              {selectedPlatforms.includes('twitter') && twitterQuota && (() => {
-                const { used, limit, boosterBalance } = twitterQuota
-                if (!xAllowed) {
-                  return (
-                    <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-red-200 dark:border-red-800">
-                      <Ban className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
-                      <span className="flex-1">{X_NEEDS_PRO_OR_BOOSTER} <Link href={X_BOOSTER_HREF} className="underline font-semibold">Get a pack →</Link> or untick X.</span>
-                    </div>
-                  )
-                }
-                if (limit === 0) {
-                  return (
-                    <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-amber-200 dark:border-amber-800">
-                      <Zap className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
-                      <span>Each X post uses one X Booster post ({boosterBalance} left)</span>
-                    </div>
-                  )
-                }
-                if (used >= limit && boosterBalance === 0) {
-                  return (
-                    <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-red-200 dark:border-red-800">
-                      <Ban className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
-                      <span className="flex-1">X quota reached ({used}/{limit}) — <Link href="/settings?tab=Plan#x-booster" className="underline font-semibold">Buy X Booster →</Link></span>
-                    </div>
-                  )
-                }
-                if (used >= limit && boosterBalance > 0) {
-                  return (
-                    <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-amber-200 dark:border-amber-800">
-                      <Zap className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
-                      <span>Monthly quota reached — using booster balance ({boosterBalance} post{boosterBalance !== 1 ? 's' : ''} remaining)</span>
-                    </div>
-                  )
-                }
-                if (used >= Math.floor(limit * 0.8)) {
-                  return (
-                    <div className="text-xs text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-yellow-200 dark:border-yellow-800">
-                      <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
-                      <span>X quota at {used}/{limit} — running low</span>
-                    </div>
-                  )
-                }
-                return null
-              })()}
-
-              {/* UNCONNECTED PLATFORM WARNINGS. Schedule and Post refuse while
-                  any show, and a press on either scrolls here. Accounts opens
-                  in a new tab so the post being written isn't lost; coming back
-                  reads the connections again. */}
-              {unconnectedSelected.length > 0 && (
-                <div ref={connectWarningRef}
-                  className={`space-y-1.5 rounded-lg transition-shadow ${flashConnectWarning ? 'ring-2 ring-red-400 ring-offset-2 ring-offset-transparent' : ''}`}>
-                  {unconnectedSelected.map(id => {
-                    const name = platformDisplayName(id)
-                    return (
-                      <div key={id} className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 px-3 py-1.5 rounded-lg flex items-center gap-x-3 gap-y-1 flex-wrap border border-red-200 dark:border-red-800">
-                        <span className="flex items-center gap-2 flex-1 min-w-0">
-                          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
-                          <span>{t('app_compose.not_connected_warning', { platform: name })}</span>
-                        </span>
-                        <a href="/accounts" target="_blank" rel="noopener"
-                          className="inline-flex items-center min-h-[44px] sm:min-h-0 underline font-semibold hover:opacity-80">
-                          {t('app_compose.connect_in_accounts')}
-                        </a>
-                        <button type="button" onClick={() => togglePlatform(id)}
-                          className="inline-flex items-center min-h-[44px] sm:min-h-0 font-semibold hover:opacity-80">
-                          {t('app_compose.untick_platform', { platform: name })}
-                        </button>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-
-              {/* DESTINATION SELECTOR */}
-              {selectedPlatforms.some(p => DESTINATION_PLATFORMS.includes(p)) && (
-                <div className="bg-surface border border-theme rounded-2xl p-4">
-                  <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">Post Destinations</p>
-                  <div className="space-y-3">
-                    {selectedPlatforms
-                      .filter(p => DESTINATION_PLATFORMS.includes(p))
-                      .map(platformId => {
-                        const platform = PLATFORMS.find(p => p.id === platformId)!
-                        const platformDests = destinations[platformId] || []
-                        return (
-                          <div key={platformId}>
-                            <div className="flex items-center gap-2 mb-1.5">
-                              <PlatformGlyph id={platform.id} size={14} />
-                              <span className="text-xs font-bold text-gray-700">{platform.name}</span>
-                            </div>
-                            {platformDests.length === 0 ? (
-                              <div className="flex items-center justify-between bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
-                                <p className="text-xs text-amber-700 font-semibold">
-                                  No {platform.name} destinations configured
-                                </p>
-                                <Link href="/accounts/destinations"
-                                  className="text-xs font-bold text-black ml-3 underline hover:opacity-70 flex-shrink-0">
-                                  Add one →
-                                </Link>
-                              </div>
-                            ) : (
-                              <select
-                                value={selectedDestinations[platformId] || ''}
-                                onChange={e => setSelectedDestinations(prev => ({
-                                  ...prev,
-                                  [platformId]: e.target.value,
-                                }))}
-                                style={{ fontSize: '16px' }}
-                                className="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:border-gray-400 bg-white dark:bg-gray-900 font-semibold">
-                                {platformDests.map(d => (
-                                  <option key={d.id} value={d.id}>{d.label}</option>
-                                ))}
-                              </select>
-                            )}
-                          </div>
-                        )
-                      })}
-                  </div>
-                </div>
-              )}
-
-              {selectedPlatforms.includes('instagram') && attachedCount === 0 && (
-                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
-                  <p className="text-xs font-semibold text-amber-700">
-                    Instagram needs a photo (JPG) or a video. Add one, or the other platforms will post and Instagram will be skipped.
-                  </p>
-                </div>
-              )}
-
-              {selectedPlatforms.includes('youtube') && !hasVideo && (
-                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
-                  <p className="text-xs font-semibold text-amber-700">
-                    YouTube needs a video (MP4 or MOV, up to 50 MB). Add one, or untick YouTube.
-                  </p>
-                </div>
-              )}
-
-              {selectedPlatforms.includes('youtube') && (
-                <YouTubeVisibility
-                  value={youtubePrivacy}
-                  onChange={setYoutubePrivacy}
-                  channelName={(connectedAccounts['youtube']?.length ?? 0) === 1 ? connectedAccounts['youtube'][0].account_name : null}
-                  content={content}
-                  title={youtubeTitleText}
-                  onTitleChange={setYoutubeTitleText}
-                  madeForKids={youtubeMadeForKids}
-                  onMadeForKidsChange={setYoutubeMadeForKids}
-                />
-              )}
-
-              {missingDestinations.length > 0 && (
-                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 flex items-center justify-between">
-                  <p className="text-xs font-semibold text-amber-700">
-                    {missingDestinations.map(p => PLATFORMS.find(pl => pl.id === p)?.name).join(' and ')} need{missingDestinations.length === 1 ? 's' : ''} a destination before you can post.
-                  </p>
-                  <Link href="/accounts/destinations"
-                    className="text-xs font-bold text-black ml-3 underline hover:opacity-70 flex-shrink-0">
-                    Set up →
-                  </Link>
-                </div>
-              )}
-
-              {/* STARTER TEMPLATES QUICK STRIP — only shown when textarea is empty */}
-              {!content && !searchParams.get('draft') && !searchParams.get('id') && !searchParams.get('starterTemplate') && !searchParams.get('template') && (
-                <div className="bg-surface border border-theme rounded-2xl p-4">
-                  {/* Fifteen buttons stacked seven rows deep on a phone, above the
-                      box to write in. Folded there, open on larger screens. */}
-                  <button
-                    type="button"
-                    onClick={() => setTemplatesOpen(o => !o)}
-                    aria-expanded={templatesOpen}
-                    className="md:hidden w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                    {t('app_compose.template')}
-                    <span className="normal-case font-semibold">{templatesOpen ? 'Hide' : 'Start from one'}</span>
-                  </button>
-                  <p className="hidden md:block text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">{t('app_compose.template')}</p>
-                  <div className={`${templatesOpen ? 'flex mt-2' : 'hidden'} md:flex flex-wrap gap-2`}>
-                    {[
-                      { id: 'starter-1',  label: 'Product Launch',         icon: Rocket },
-                      { id: 'starter-2',  label: 'Tips & Tricks',          icon: Lightbulb },
-                      { id: 'starter-3',  label: 'Engagement Hook',        icon: HelpCircle },
-                      { id: 'starter-4',  label: 'Behind the Scenes',      icon: Eye },
-                      { id: 'starter-5',  label: 'Weekly Roundup',         icon: Newspaper },
-                      { id: 'starter-6',  label: 'Milestone Announcement', icon: PartyPopper },
-                      { id: 'starter-7',  label: 'Hot Take',               icon: Flame },
-                      { id: 'starter-8',  label: 'Storytime',              icon: BookOpen },
-                      { id: 'starter-9',  label: 'Value Drop',             icon: Bookmark },
-                      { id: 'starter-10', label: 'Question / Poll',        icon: BarChart3 },
-                      { id: 'starter-11', label: 'Behind the Numbers',     icon: TrendingUp },
-                      { id: 'starter-12', label: 'Day in My Life',         icon: CalendarDays },
-                      { id: 'starter-13', label: 'Lesson Learned',         icon: Lightbulb },
-                      { id: 'starter-14', label: 'Appreciation Post',      icon: HeartHandshake },
-                      { id: 'starter-15', label: 'Promotion / Offer',      icon: BadgePercent },
-                    ].map(t => (
-                      <Link key={t.id} href={`?starterTemplate=${t.id}`}
-                        className="text-xs font-semibold px-3 py-2.5 min-h-[44px] inline-flex items-center gap-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-gray-400 hover:bg-white dark:hover:bg-gray-700 transition-all">
-                        <t.icon size={13} strokeWidth={2} /> {t.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* TEXT AREA / THREAD BUILDER */}
               <div className="bg-surface border border-theme rounded-2xl p-4">
@@ -2576,24 +2259,19 @@ function ComposeInner() {
                         <span className="text-xs text-gray-400 dark:text-gray-500">· publishes first</span>
                       </div>
                     )}
-                    {showStarter && (
-                      <div>
-                        <StarterDraftBuilder
-                          where="compose"
-                          tone="compose"
-                          heading="Not sure what to write first?"
-                          buttonLabel="Write my post"
-                          onBuild={({ draft }) => { setContent(draft); setScoreResult(null); setStarterDismissed(true) }}
-                        />
+                    {restored && content.trim() && (
+                      <p className="flex items-center justify-between gap-3 text-xs text-gray-500 dark:text-gray-400">
+                        Picked up where you left off.
                         <button
                           type="button"
-                          onClick={() => setStarterDismissed(true)}
-                          className="mt-1 px-1 min-h-[44px] text-xs font-semibold text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
-                          Start from scratch
+                          onClick={() => { setContent(''); setDraftMediaUrls(null); setRestored(false) }}
+                          className="min-h-[44px] px-2 font-bold text-gray-600 dark:text-gray-300 underline underline-offset-2 hover:opacity-70">
+                          Start over
                         </button>
-                      </div>
+                      </p>
                     )}
                     <textarea
+                      id="compose-box"
                       value={content}
                       onChange={e => { setContent(e.target.value); setScoreResult(null) }}
                       placeholder="What do you want to post? Write your content here, or use an AI tool to generate it..."
@@ -2778,8 +2456,26 @@ function ComposeInner() {
                         Uploading...
                       </span>
                     )}
+                    {!threadMode && !abMode && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAiMenuOpen(true)
+                          requestAnimationFrame(() => document.getElementById('compose-ai-tools')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+                        }}
+                        className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 min-h-[44px] border border-gray-200 dark:border-gray-700 rounded-xl hover:border-gray-400 dark:hover:border-gray-500 transition-all">
+                        <Sparkles size={13} strokeWidth={2} className="text-amber-500" /> Write with AI
+                      </button>
+                    )}
+                    {content.trim().length > 0 && (
+                      <PostImageExporter
+                        content={content}
+                        platform={selectedPlatforms[0]}
+                        buttonClassName="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 min-h-[44px] border border-gray-200 dark:border-gray-700 rounded-xl hover:border-gray-400 dark:hover:border-gray-500 transition-all disabled:opacity-40"
+                      />
+                    )}
                     <span className="text-xs text-gray-400 dark:text-gray-500">
-                      Images: JPEG, PNG, GIF, WebP · Video (MP4 or MOV, up to 50 MB): X, LinkedIn, Bluesky, Discord, Telegram, Mastodon, YouTube. Discord takes up to 20 MB unless the server is boosted.
+                      JPEG, PNG, GIF or WebP, or a video (MP4 or MOV, up to 50 MB).{selectedPlatforms.includes('discord') ? ' Discord takes 20 MB unless the server is boosted.' : ''}
                     </span>
                   </div>
 
@@ -2972,6 +2668,21 @@ function ComposeInner() {
                 )}
               </div>
 
+              {/* Under the box, not above it: the first key pressed in the box hides
+                  this, and the box must not move while someone is typing. */}
+              {showStarter && (
+                <StarterDraftBuilder
+                  where="compose"
+                  tone="compose"
+                  heading="Not sure what to write first?"
+                  buttonLabel="Write my post"
+                  onBuild={({ draft }) => {
+                    setContent(draft); setScoreResult(null); setStarterDismissed(true)
+                    document.getElementById('compose-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                  }}
+                />
+              )}
+
               {/* Hashtag collections and the brand voice badge: Full mode */}
               {fullView && (<>
               {/* HASHTAG COLLECTIONS */}
@@ -3108,6 +2819,340 @@ function ComposeInner() {
               </div>
 
               </>)}
+
+              {/* STARTER TEMPLATES QUICK STRIP — only shown when textarea is empty */}
+              {!content && !searchParams.get('draft') && !searchParams.get('id') && !searchParams.get('starterTemplate') && !searchParams.get('template') && (
+                <div className="bg-surface border border-theme rounded-2xl p-4">
+                  {/* Fifteen buttons, folded until someone wants one. */}
+                  <button
+                    type="button"
+                    onClick={() => setTemplatesOpen(o => !o)}
+                    aria-expanded={templatesOpen}
+                    className="w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                    {t('app_compose.template')}
+                    <span className="normal-case font-semibold">{templatesOpen ? 'Hide' : 'Start from one'}</span>
+                  </button>
+                  <div className={`${templatesOpen ? 'flex mt-2' : 'hidden'} flex-wrap gap-2`}>
+                    {[
+                      { id: 'starter-1',  label: 'Product Launch',         icon: Rocket },
+                      { id: 'starter-2',  label: 'Tips & Tricks',          icon: Lightbulb },
+                      { id: 'starter-3',  label: 'Engagement Hook',        icon: HelpCircle },
+                      { id: 'starter-4',  label: 'Behind the Scenes',      icon: Eye },
+                      { id: 'starter-5',  label: 'Weekly Roundup',         icon: Newspaper },
+                      { id: 'starter-6',  label: 'Milestone Announcement', icon: PartyPopper },
+                      { id: 'starter-7',  label: 'Hot Take',               icon: Flame },
+                      { id: 'starter-8',  label: 'Storytime',              icon: BookOpen },
+                      { id: 'starter-9',  label: 'Value Drop',             icon: Bookmark },
+                      { id: 'starter-10', label: 'Question / Poll',        icon: BarChart3 },
+                      { id: 'starter-11', label: 'Behind the Numbers',     icon: TrendingUp },
+                      { id: 'starter-12', label: 'Day in My Life',         icon: CalendarDays },
+                      { id: 'starter-13', label: 'Lesson Learned',         icon: Lightbulb },
+                      { id: 'starter-14', label: 'Appreciation Post',      icon: HeartHandshake },
+                      { id: 'starter-15', label: 'Promotion / Offer',      icon: BadgePercent },
+                    ].map(t => (
+                      <Link key={t.id} href={`?starterTemplate=${t.id}`}
+                        className="text-xs font-semibold px-3 py-2.5 min-h-[44px] inline-flex items-center gap-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-gray-400 hover:bg-white dark:hover:bg-gray-700 transition-all">
+                        <t.icon size={13} strokeWidth={2} /> {t.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* PLATFORM SELECTOR */}
+              <div id="compose-platforms" className="bg-surface border border-theme rounded-2xl p-4">
+                <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">{t('app_compose.platforms')}</p>
+                {/* Nothing connected. Say so while they write, not after a post
+                    fails: five of the six external accounts that ever created a
+                    post had nothing connected when they wrote it. Connecting saves
+                    the post first (goConnect). */}
+                {!loading && connectedPlatforms.size === 0 && (
+                  <div className="mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3">
+                    <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Nothing is connected yet</p>
+                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+                      {content.trim()
+                        ? 'Connect the account this goes to. We save your post as a draft first, so it is waiting for you.'
+                        : 'Write your post, then connect the account it goes to. We save what you wrote on the way.'}
+                    </p>
+                    <button type="button" onClick={goConnect} disabled={saving}
+                      className="inline-flex items-center gap-1.5 mt-2.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors disabled:opacity-60">
+                      {saving ? 'Saving your post...' : 'Connect an account →'}
+                    </button>
+                  </div>
+                )}
+                {!loading && connectedPlatforms.size > 0 && selectableConnected.length === 0 && (
+                  <div className="mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3">
+                    <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                      {connectedPlatforms.has('tiktok') ? 'TikTok takes video, not text' : 'X needs Pro or a Booster pack'}
+                    </p>
+                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+                      {connectedPlatforms.has('tiktok')
+                        ? 'Post to TikTok from Video Studio. To send text posts from here, connect Bluesky, Discord, LinkedIn or Mastodon. You can still save this as a draft.'
+                        : 'X charges per post, so posting there takes Pro or an X Booster pack. Connect Bluesky, Discord, LinkedIn or Mastodon to post for free. You can still save this as a draft.'}
+                    </p>
+                    <div className="flex flex-wrap gap-2 mt-2.5">
+                      {connectedPlatforms.has('tiktok') && (
+                        <Link href="/tiktok/studio"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
+                          Open Video Studio →
+                        </Link>
+                      )}
+                      {!connectedPlatforms.has('tiktok') && (
+                        <Link href={X_BOOSTER_HREF}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
+                          Get a pack →
+                        </Link>
+                      )}
+                      <button type="button" onClick={goConnect} disabled={saving}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors disabled:opacity-60">
+                        {saving ? 'Saving your post...' : 'Connect another platform →'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  {(threadMode ? threadPlatformChoices : livePlatforms).map(p => {
+                    // A locked X already ticked (a draft, saved defaults) stays
+                    // a button, so it can be unticked.
+                    if (p.id === 'twitter' && !xAllowed && !selectedPlatforms.includes('twitter')) {
+                      return (
+                        <Link key={p.id} href="/pricing"
+                          title="X/Twitter requires Pro — $8/month or grab an X Booster pack"
+                          className="flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-dashed border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 hover:border-amber-300 hover:text-amber-500 transition-all">
+                          <PlatformGlyph id={p.id} size={14} />{p.name}
+                          <span className="text-[10px] font-extrabold text-amber-500 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded-full ml-0.5">Pro</span>
+                        </Link>
+                      )
+                    }
+                    return (
+                      <button key={p.id} onClick={() => togglePlatform(p.id)}
+                        className={`flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all border ${
+                          selectedPlatforms.includes(p.id)
+                            ? 'bg-black text-white border-black'
+                            : 'bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:border-gray-400'
+                        }`}>
+                        <PlatformGlyph id={p.id} size={14} />{p.name}
+                        {connectedPlatforms.has(p.id) && (
+                          <span title={`${p.name} is connected`}
+                            className="w-1.5 h-1.5 rounded-full bg-emerald-400 ml-0.5 flex-shrink-0" />
+                        )}
+                      </button>
+                    )
+                  })}
+                  {!threadMode && (
+                    <Link href="/tiktok/studio" title="TikTok takes video — post it from Video Studio"
+                      className="flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-dashed border-pink-200 dark:border-pink-900 text-pink-500 dark:text-pink-400 hover:border-pink-400 transition-all">
+                      <PlatformGlyph id="tiktok" size={14} className="text-pink-500 dark:text-pink-400" /><span>TikTok</span>
+                      {connectedPlatforms.has('tiktok') && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
+                      )}
+                      <span className="text-[10px] font-extrabold ml-0.5">Studio →</span>
+                    </Link>
+                  )}
+                </div>
+                {/* Multi-account selectors — shown when a selected platform has 2+ accounts */}
+                {selectedPlatforms.some(pid => (connectedAccounts[pid]?.length ?? 0) > 1) && (
+                  <div className="mt-3 space-y-2">
+                    {selectedPlatforms
+                      .filter(pid => (connectedAccounts[pid]?.length ?? 0) > 1)
+                      .map(pid => {
+                        const accounts = connectedAccounts[pid]
+                        const platformInfo = PLATFORMS.find(p => p.id === pid)
+                        return (
+                          <div key={pid} className="flex items-center gap-2">
+                            <span className="text-xs text-gray-500 dark:text-gray-400 w-20 flex-shrink-0 flex items-center gap-1">
+                              {platformInfo && <PlatformGlyph id={platformInfo.id} size={12} />} {platformInfo?.name}
+                            </span>
+                            <select
+                              value={selectedAccountIds[pid] || ''}
+                              onChange={e => setSelectedAccountIds(prev => ({ ...prev, [pid]: e.target.value }))}
+                              style={{ fontSize: '16px' }}
+                              className="flex-1 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1.5 text-gray-800 dark:text-gray-200 focus:outline-none focus:border-blue-400 transition-colors"
+                            >
+                              {accounts.map((acc: ConnectedAccount) => (
+                                <option key={acc.id} value={acc.id}>
+                                  @{acc.account_name || acc.platform_user_id}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )
+                      })}
+                  </div>
+                )}
+                {comingSoon.length > 0 && (
+                  <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">Coming soon: {comingSoon.map(p => p.name).join(', ')}.</p>
+                )}
+              </div>
+
+              {selectedPlatforms.length === 0 && selectableConnected.length > 0 && (
+                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+                  <p className="text-xs font-semibold text-amber-700">{t('app_compose.no_platform_selected')}</p>
+                </div>
+              )}
+
+              {/* X / TWITTER QUOTA WARNINGS */}
+              {selectedPlatforms.includes('twitter') && twitterQuota && (() => {
+                const { used, limit, boosterBalance } = twitterQuota
+                if (!xAllowed) {
+                  return (
+                    <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-red-200 dark:border-red-800">
+                      <Ban className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+                      <span className="flex-1">{X_NEEDS_PRO_OR_BOOSTER} <Link href={X_BOOSTER_HREF} className="underline font-semibold">Get a pack →</Link> or untick X.</span>
+                    </div>
+                  )
+                }
+                if (limit === 0) {
+                  return (
+                    <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-amber-200 dark:border-amber-800">
+                      <Zap className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+                      <span>Each X post uses one X Booster post ({boosterBalance} left)</span>
+                    </div>
+                  )
+                }
+                if (used >= limit && boosterBalance === 0) {
+                  return (
+                    <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-red-200 dark:border-red-800">
+                      <Ban className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+                      <span className="flex-1">X quota reached ({used}/{limit}) — <Link href="/settings?tab=Plan#x-booster" className="underline font-semibold">Buy X Booster →</Link></span>
+                    </div>
+                  )
+                }
+                if (used >= limit && boosterBalance > 0) {
+                  return (
+                    <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-amber-200 dark:border-amber-800">
+                      <Zap className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+                      <span>Monthly quota reached — using booster balance ({boosterBalance} post{boosterBalance !== 1 ? 's' : ''} remaining)</span>
+                    </div>
+                  )
+                }
+                if (used >= Math.floor(limit * 0.8)) {
+                  return (
+                    <div className="text-xs text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 px-3 py-2.5 rounded-lg flex items-center gap-2 border border-yellow-200 dark:border-yellow-800">
+                      <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+                      <span>X quota at {used}/{limit} — running low</span>
+                    </div>
+                  )
+                }
+                return null
+              })()}
+
+              {/* UNCONNECTED PLATFORM WARNINGS. Schedule and Post refuse while
+                  any show, and a press on either scrolls here. Accounts opens
+                  in a new tab so the post being written isn't lost; coming back
+                  reads the connections again. */}
+              {unconnectedSelected.length > 0 && (
+                <div ref={connectWarningRef}
+                  className={`space-y-1.5 rounded-lg transition-shadow ${flashConnectWarning ? 'ring-2 ring-red-400 ring-offset-2 ring-offset-transparent' : ''}`}>
+                  {unconnectedSelected.map(id => {
+                    const name = platformDisplayName(id)
+                    return (
+                      <div key={id} className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 px-3 py-1.5 rounded-lg flex items-center gap-x-3 gap-y-1 flex-wrap border border-red-200 dark:border-red-800">
+                        <span className="flex items-center gap-2 flex-1 min-w-0">
+                          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+                          <span>{t('app_compose.not_connected_warning', { platform: name })}</span>
+                        </span>
+                        <a href="/accounts" target="_blank" rel="noopener"
+                          className="inline-flex items-center min-h-[44px] sm:min-h-0 underline font-semibold hover:opacity-80">
+                          {t('app_compose.connect_in_accounts')}
+                        </a>
+                        <button type="button" onClick={() => togglePlatform(id)}
+                          className="inline-flex items-center min-h-[44px] sm:min-h-0 font-semibold hover:opacity-80">
+                          {t('app_compose.untick_platform', { platform: name })}
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* DESTINATION SELECTOR */}
+              {selectedPlatforms.some(p => DESTINATION_PLATFORMS.includes(p)) && (
+                <div className="bg-surface border border-theme rounded-2xl p-4">
+                  <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">Post Destinations</p>
+                  <div className="space-y-3">
+                    {selectedPlatforms
+                      .filter(p => DESTINATION_PLATFORMS.includes(p))
+                      .map(platformId => {
+                        const platform = PLATFORMS.find(p => p.id === platformId)!
+                        const platformDests = destinations[platformId] || []
+                        return (
+                          <div key={platformId}>
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <PlatformGlyph id={platform.id} size={14} />
+                              <span className="text-xs font-bold text-gray-700">{platform.name}</span>
+                            </div>
+                            {platformDests.length === 0 ? (
+                              <div className="flex items-center justify-between bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+                                <p className="text-xs text-amber-700 font-semibold">
+                                  No {platform.name} destinations configured
+                                </p>
+                                <Link href="/accounts/destinations"
+                                  className="text-xs font-bold text-black ml-3 underline hover:opacity-70 flex-shrink-0">
+                                  Add one →
+                                </Link>
+                              </div>
+                            ) : (
+                              <select
+                                value={selectedDestinations[platformId] || ''}
+                                onChange={e => setSelectedDestinations(prev => ({
+                                  ...prev,
+                                  [platformId]: e.target.value,
+                                }))}
+                                style={{ fontSize: '16px' }}
+                                className="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:border-gray-400 bg-white dark:bg-gray-900 font-semibold">
+                                {platformDests.map(d => (
+                                  <option key={d.id} value={d.id}>{d.label}</option>
+                                ))}
+                              </select>
+                            )}
+                          </div>
+                        )
+                      })}
+                  </div>
+                </div>
+              )}
+
+              {selectedPlatforms.includes('instagram') && attachedCount === 0 && (
+                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+                  <p className="text-xs font-semibold text-amber-700">
+                    Instagram needs a photo (JPG) or a video. Add one, or the other platforms will post and Instagram will be skipped.
+                  </p>
+                </div>
+              )}
+
+              {selectedPlatforms.includes('youtube') && !hasVideo && (
+                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+                  <p className="text-xs font-semibold text-amber-700">
+                    YouTube needs a video (MP4 or MOV, up to 50 MB). Add one, or untick YouTube.
+                  </p>
+                </div>
+              )}
+
+              {selectedPlatforms.includes('youtube') && (
+                <YouTubeVisibility
+                  value={youtubePrivacy}
+                  onChange={setYoutubePrivacy}
+                  channelName={(connectedAccounts['youtube']?.length ?? 0) === 1 ? connectedAccounts['youtube'][0].account_name : null}
+                  content={content}
+                  title={youtubeTitleText}
+                  onTitleChange={setYoutubeTitleText}
+                  madeForKids={youtubeMadeForKids}
+                  onMadeForKidsChange={setYoutubeMadeForKids}
+                />
+              )}
+
+              {missingDestinations.length > 0 && (
+                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 flex items-center justify-between">
+                  <p className="text-xs font-semibold text-amber-700">
+                    {missingDestinations.map(p => PLATFORMS.find(pl => pl.id === p)?.name).join(' and ')} need{missingDestinations.length === 1 ? 's' : ''} a destination before you can post.
+                  </p>
+                  <Link href="/accounts/destinations"
+                    className="text-xs font-bold text-black ml-3 underline hover:opacity-70 flex-shrink-0">
+                    Set up →
+                  </Link>
+                </div>
+              )}
 
               {/* AI TOOLS: one "Write with AI" menu. It used to be a grid of
                   eight buttons always on screen; now it opens on demand, and
@@ -3440,7 +3485,7 @@ function ComposeInner() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                   <div>
                     <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide">Post Score <span className="ml-1 text-[10px] bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded font-bold">Pro+</span></p>
-                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">AI predicts how your post will perform before you publish</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">AI grades your draft before it goes out</p>
                   </div>
                   {plan === 'free' ? (
                     // Outlined, not filled. It was the boldest button on the
@@ -3509,7 +3554,7 @@ function ComposeInner() {
 
                 {!scoreResult && !scoreError && (
                   <div className="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 text-center">
-                    <p className="text-xs text-gray-400 dark:text-gray-500">Write your post and hit Score Post to get an AI prediction of how it will perform.</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500">Write your post, then press Score Post for a grade and what to improve.</p>
                   </div>
                 )}
               </div>
@@ -3700,7 +3745,10 @@ function ComposeInner() {
                   poll, tags, hashtags, AI tools, Post Score, schedule), a long
                   scroll from the editor. Two people who connected LinkedIn wrote a
                   post, had it ticked, left Compose without pressing Post, and one
-                  went straight to /pricing (Oct 6 and 9, 2026). */}
+                  went straight to /pricing (Oct 6 and 9, 2026).
+                  Nothing that shows up after typing goes in this row. "Save as
+                  image" did from April to Dec 24, 2026, and left "Post now" 30 px
+                  wide on every phone. */}
               <div className="sticky bottom-0 z-10 bg-theme border-t border-theme-md pt-3 pb-4 -mx-1 px-1"
                 style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
                 {threadMode ? (
@@ -3714,7 +3762,7 @@ function ComposeInner() {
                         selectedPlatforms.length === 0 ||
                         mediaStillUploading
                       }
-                      className="flex-1 bg-indigo-600 text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                      className="flex-1 min-w-0 px-2 bg-indigo-600 text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                       {publishing
                         ? 'Posting thread...'
                         : `Post Thread Now (${threadParts.filter(p => p.trim()).length} part${threadParts.filter(p => p.trim()).length !== 1 ? 's' : ''})`}
@@ -3734,7 +3782,7 @@ function ComposeInner() {
                         missingDestinations.length > 0 ||
                         mediaStillUploading
                       }
-                      className="flex-1 bg-violet-600 text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                      className="flex-1 min-w-0 px-2 bg-violet-600 text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                       {abPublishing ? 'Scheduling A/B test...' : 'Schedule A/B Test'}
                     </button>
                     <button
@@ -3763,19 +3811,25 @@ function ComposeInner() {
                             missingDestinations.length > 0 ||
                             mediaStillUploading
                           }
-                          className="flex-1 bg-blue-600 text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                          className="flex-1 min-w-0 px-2 bg-blue-600 text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                           {publishing ? 'Submitting...'
                             : unconnectedSelected.length > 0
                               ? t('app_compose.connect_to_post', { platforms: listPlatformNames(unconnectedSelected) })
                               : 'Submit for approval'}
                         </button>
                         <button onClick={handleSaveDraft} disabled={saving || !content.trim()}
-                          className="px-5 py-3 border border-gray-200 dark:border-gray-700 text-sm font-bold text-gray-600 dark:text-gray-300 rounded-xl hover:border-gray-400 transition-all disabled:opacity-40">
+                          className="flex-shrink-0 whitespace-nowrap px-4 sm:px-5 py-3 border border-gray-200 dark:border-gray-700 text-sm font-bold text-gray-600 dark:text-gray-300 rounded-xl hover:border-gray-400 transition-all disabled:opacity-40">
                           {saving ? t('app_compose.publishing') : t('app_compose.save_draft')}
                         </button>
                       </>
                     ) : (
                       <>
+                        {connectFirst && content.trim() ? (
+                        <button type="button" onClick={goConnect} disabled={saving}
+                          className="flex-1 min-w-0 px-2 bg-black text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40">
+                          {saving ? 'Saving your post...' : 'Connect an account'}
+                        </button>
+                        ) : (
                         <button
                           onClick={handlePublish}
                           disabled={
@@ -3787,15 +3841,16 @@ function ComposeInner() {
                             missingDestinations.length > 0 ||
                             mediaStillUploading
                           }
-                          className="flex-1 bg-black text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                          className="flex-1 min-w-0 px-2 bg-black text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                           {publishing
                             ? (scheduleDate ? t('app_compose.publishing') : t('app_compose.publishing'))
                             : unconnectedSelected.length > 0
                               ? t(scheduleDate ? 'app_compose.connect_to_schedule' : 'app_compose.connect_to_post', { platforms: listPlatformNames(unconnectedSelected) })
                               : (scheduleDate ? t('app_compose.schedule') : t('app_compose.schedule_now'))}
                         </button>
+                        )}
                         <button onClick={handleSaveDraft} disabled={saving || !content.trim()}
-                          className="px-5 py-3 border border-gray-200 dark:border-gray-700 text-sm font-bold text-gray-600 dark:text-gray-300 rounded-xl hover:border-gray-400 transition-all disabled:opacity-40">
+                          className="flex-shrink-0 whitespace-nowrap px-4 sm:px-5 py-3 border border-gray-200 dark:border-gray-700 text-sm font-bold text-gray-600 dark:text-gray-300 rounded-xl hover:border-gray-400 transition-all disabled:opacity-40">
                           {saving ? t('app_compose.publishing') : t('app_compose.save_draft')}
                         </button>
                       </>
@@ -3804,15 +3859,10 @@ function ComposeInner() {
                       type="button"
                       onClick={() => setShowPlatformPreview(true)}
                       disabled={!content.trim() && threadParts.every(p => !p.trim())}
-                      className="px-5 py-3 border border-gray-200 dark:border-gray-700 text-sm font-bold text-gray-600 dark:text-gray-300 rounded-xl hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-500 dark:hover:text-indigo-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
-                      <Eye className="w-3.5 h-3.5" strokeWidth={2} /> Preview
+                      aria-label="Preview"
+                      className="px-3 sm:px-5 py-3 min-w-[44px] min-h-[44px] justify-center flex-shrink-0 border border-gray-200 dark:border-gray-700 text-sm font-bold text-gray-600 dark:text-gray-300 rounded-xl hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-500 dark:hover:text-indigo-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+                      <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" strokeWidth={2} /> <span className="hidden sm:inline">Preview</span>
                     </button>
-                    {content.trim().length > 0 && (
-                      <PostImageExporter
-                        content={content}
-                        platform={selectedPlatforms[0]}
-                      />
-                    )}
                   </div>
                 )}
               </div>
@@ -3827,8 +3877,10 @@ function ComposeInner() {
                   <p className="text-xs font-bold uppercase tracking-wide text-gray-400 mb-3">Quick Start</p>
                   <div className="space-y-2">
                     {[
-                      { text: 'Connect a social account', href: '/accounts' },
                       { text: 'Write your post or use an AI tool', href: null },
+                      connectedPlatforms.size === 0
+                        ? { text: 'Connect a social account', href: '/accounts' }
+                        : { text: 'Check where it goes', href: null },
                       { text: 'Post now or schedule it', href: null },
                     ].map((step, i) => (
                       step.href

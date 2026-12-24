@@ -737,41 +737,41 @@ export default function CreatePageClient() {
       <div className="md:ml-56 flex-1 flex flex-col min-h-screen overflow-hidden">
 
         {/* Header */}
-        <header className="sticky top-0 z-20 flex items-center justify-between px-5 py-3 border-b border-gray-800 bg-gray-950/95 backdrop-blur-md">
-          <div className="flex items-center gap-4">
-            <h1 className="text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
-              <Sparkles className="text-amber-400 w-5 h-5" strokeWidth={1.75} />
-              Creator Studio
-            </h1>
-            <div className="flex items-center gap-1 bg-gray-900 border border-gray-800 rounded-xl p-1">
-              <button
-                onClick={() => switchTab('video')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                  !aiOpen && activeTab === 'video' ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
-                }`}
-              >
-                <Film size={14} strokeWidth={2} /> Video Editor
-              </button>
-              <button
-                onClick={() => switchTab('image')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                  !aiOpen && activeTab === 'image' ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
-                }`}
-              >
-                <ImageIcon size={14} strokeWidth={2} /> Image Editor
-              </button>
-              <button
-                onClick={() => setAiOpen(true)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                  aiOpen ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
-                }`}
-              >
-                <Sparkles size={14} strokeWidth={2} /> AI Editor
-              </button>
-            </div>
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-3 pl-16 pr-4 md:px-5 py-3 border-b border-gray-800 bg-gray-950/95 backdrop-blur-md">
+          <h1 className="text-lg font-extrabold tracking-tight text-white flex items-center gap-2 min-h-[44px]">
+            <Sparkles className="text-amber-400 w-5 h-5" strokeWidth={1.75} />
+            Creator Studio
+          </h1>
+          {/* On a phone the three tabs take the next row. Beside the title, the AI
+              Editor tab ran off the edge of the screen (Dec 24, 2026). */}
+          <div className="order-last -ml-12 basis-[calc(100%+3rem)] md:order-none md:ml-0 md:basis-auto flex items-center gap-1 bg-gray-900 border border-gray-800 rounded-xl p-1">
+            <button
+              onClick={() => switchTab('video')}
+              className={`flex-1 md:flex-initial min-h-[44px] md:min-h-0 whitespace-nowrap flex items-center justify-center gap-1.5 md:gap-2 px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all ${
+                !aiOpen && activeTab === 'video' ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
+              }`}
+            >
+              <Film size={14} strokeWidth={2} /> Video Editor
+            </button>
+            <button
+              onClick={() => switchTab('image')}
+              className={`flex-1 md:flex-initial min-h-[44px] md:min-h-0 whitespace-nowrap flex items-center justify-center gap-1.5 md:gap-2 px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all ${
+                !aiOpen && activeTab === 'image' ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
+              }`}
+            >
+              <ImageIcon size={14} strokeWidth={2} /> Image Editor
+            </button>
+            <button
+              onClick={() => setAiOpen(true)}
+              className={`flex-1 md:flex-initial min-h-[44px] md:min-h-0 whitespace-nowrap flex items-center justify-center gap-1.5 md:gap-2 px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all ${
+                aiOpen ? 'bg-amber-500 text-gray-950' : 'text-gray-400 hover:text-gray-200'
+              }`}
+            >
+              <Sparkles size={14} strokeWidth={2} /> AI Editor
+            </button>
           </div>
-          <Link href="/dashboard" className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-200 transition-colors">
-            ← Back to Dashboard
+          <Link href="/dashboard" className="ml-auto min-h-[44px] flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-200 transition-colors">
+            ← <span className="hidden md:inline">Back to </span>Dashboard
           </Link>
         </header>
 

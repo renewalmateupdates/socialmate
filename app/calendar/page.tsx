@@ -6,7 +6,6 @@ import Link from 'next/link'
 import Sidebar from '@/components/Sidebar'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
 import { useI18n } from '@/contexts/I18nContext'
-import PageTour from '@/components/PageTour'
 import {
   DndContext,
   DragEndEvent,
@@ -706,13 +705,6 @@ export default function CalendarPage() {
   return (
     <div className="min-h-dvh bg-theme flex">
       <Sidebar />
-      <PageTour
-        tourId="calendar_v1"
-        steps={[
-          { target: 'calendar-header', title: 'Your content calendar', body: 'All your scheduled posts at a glance — month by month. Blue = scheduled, green = published, red = failed.' },
-          { target: 'calendar-grid',   title: 'Click any post to manage it', body: 'Click a day to see its posts. From there you can edit, reschedule, or retry failed platforms.' },
-        ]}
-      />
       <div className="md:ml-56 flex-1 min-w-0 p-4 md:p-8">
         <div className="max-w-5xl mx-auto">
           <ScheduleTabs active="calendar" />

@@ -2560,3 +2560,29 @@ Rules that follow:
 - **A comment in the code is not a fix.** `app/api/ai/route.ts` had said since the summer that
   image generation didn't exist while /pricing sold it.
 
+
+---
+
+## December 24, 2026: "Post now" was 30 px wide on every phone
+
+- In 60 days, 55 outside people opened Compose, 48 left it at least once without sending and
+  22 sent from anywhere; 38 of the 48 had an empty box and 34 had nothing connected to post to.
+- "Save as image" (April 26) joined the bottom bar once something was typed. At 320 to 430 px it
+  left "Post now" 30 px wide. Of the 14 people who had made something and not sent it in 30
+  days, 13 were on phones. That is a likely cause, not a proven one: compare `compose_left`
+  and posts by device before and after.
+- The box to write in began 960 px down a phone, under a dimmed three-step tour whose card
+  scrolled away while the dimming stayed. The box is first now, the first-post helper is under
+  it, and `components/PageTour.tsx` is gone. The note about spam is on Bulk, where it applies.
+- `lib/compose-keep.ts` holds unsaved words in the tab for a day. "Connect an account" saves
+  them as a draft first, which Accounts already offers once something is connected.
+- Measured at 375 px, 52 pages: ten titles were under the menu button, the Inbox's messages had
+  no width at all, and Creator Studio's paid AI Editor tab was off the screen. All fixed, and
+  `scripts/test-layout-columns.mjs` holds the first two.
+
+Rules that follow:
+- **Look at a screen after someone has used it, not only when it opens.** The bar was right
+  until the first letter was typed, and every check had looked at the empty page.
+- **Nothing joins a row that holds the main button.** Put what appears later somewhere else.
+- **What a page asks for first goes first.** A tour that explains where things are is a sign
+  they are in the wrong place.

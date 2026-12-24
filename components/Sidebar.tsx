@@ -1485,8 +1485,8 @@ export default function Sidebar() {
 
       {/* Mobile drawer — slides in from left */}
       <div
-        className={`md:hidden fixed top-0 left-0 z-50 h-full w-full max-w-[85vw] sm:max-w-xs overflow-y-auto transition-transform duration-300 ease-in-out shadow-2xl ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`md:hidden fixed top-0 left-0 z-50 h-full w-full max-w-[85vw] sm:max-w-xs overflow-y-auto transition-transform duration-300 ease-in-out ${
+          mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
