@@ -182,9 +182,9 @@ const PRICING = [
 
 const COMPARISON = [
   { tool: 'Hootsuite',        price: '$99/mo',  linkedin: '✓', free: '✗', ai: 'Add-on'   },
-  { tool: 'Buffer',           price: '$18/mo',  linkedin: '✓', free: '✗', ai: 'Limited'  },
-  { tool: 'Later',            price: '$25/mo',  linkedin: '✗', free: '✗', ai: 'Limited'  },
-  { tool: 'Publer',           price: '$12/mo',  linkedin: '✓', free: '✗', ai: 'Limited'  },
+  { tool: 'Buffer',           price: '$18/mo',  linkedin: '✓', free: '✓', ai: 'Limited'  },
+  { tool: 'Later',            price: '$25/mo',  linkedin: '✓', free: '✓', ai: 'Limited'  },
+  { tool: 'Publer',           price: 'From $5/mo', linkedin: '✓', free: '✓', ai: 'Limited'  },
   { tool: 'SocialMate',       price: '$0–$8/mo',linkedin: '✓', free: '✓', ai: '15+ tools', highlight: true },
 ]
 
@@ -351,7 +351,7 @@ export default function LinkedInCreatorsPage() {
                   <th className="text-left py-3 pr-4 text-ink-body font-semibold">{t('for_linkedin.comparison_col_tool')}</th>
                   <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_linkedin.comparison_col_price')}</th>
                   <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_linkedin.comparison_col_linkedin')}</th>
-                  <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_linkedin.comparison_col_platforms')}</th>
+                  <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_small_biz.pricing_comparison_col_free')}</th>
                   <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_linkedin.comparison_col_ai')}</th>
                 </tr>
               </thead>

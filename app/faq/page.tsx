@@ -161,7 +161,7 @@ const sections = [
       },
       {
         q: 'Are there annual plan discounts?',
-        a: 'Yes. Pro Annual is $80/year (save ~8% vs monthly). Agency Annual is $290/year. Both include the same features as the monthly equivalents. You can switch from monthly to annual in Settings → Plan.',
+        a: 'Yes. Pro Annual is $80/year and Agency Annual is $290/year. That is two months free, about 17% less than paying monthly. Both include the same features as the monthly equivalents. You can switch from monthly to annual in Settings → Plan.',
       },
       {
         q: 'What\'s SM-Give?',

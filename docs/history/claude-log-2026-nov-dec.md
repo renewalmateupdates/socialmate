@@ -6,6 +6,27 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 24, 2026: "5x cheaper" was still counted from $5
+
+- **13 comparison pages, the FAQ, the agencies page and a stored post** did math from the
+  old $5 and $20 prices. The August sweep changed the prices and left the ratios beside
+  them. All of them overstated the saving; the agencies page's search description still
+  sold the $29 plan at $20. Each now comes from the price its own page quotes.
+  `scripts/test-price-math.mjs` holds it: the next price change fails the tests until the
+  ratios move too. It catches 21 of the old lines when run on the old pages.
+- **What we said about others was wrong too.** Three tables said Buffer or Publer has no
+  free plan, one said Later can't post to LinkedIn, and HubSpot's $800 plan was called
+  Starter (it is Professional). Our two Later pages disagreed about its free plan (5 posts
+  and 30 posts); Later gives no number, so the pages say that. The other comparison pages'
+  competitor facts have not been re-read since they were written.
+- **Three stored posts still sold BDAY31**, which ended December 15. They open with a line
+  that says so.
+- **Eight languages still sold Pro at $5 and Agency at $20**, on about a hundred lines: the
+  audience pages, the agencies page, the home comparison, Partners, About and the Pro button
+  in SOMA. Someone reading in Spanish was shown one price and charged another.
+  `scripts/test-locale-prices.mjs` lets a translated line name only the prices its English
+  line names, however the language writes them. Two guides had the same leftovers.
+
 ## December 23, 2026: setup asks what they want to say, and a missed job emails
 
 Both came from Reddit comments that were right.

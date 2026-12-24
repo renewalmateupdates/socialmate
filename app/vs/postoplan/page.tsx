@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: 'What does SocialMate have that Postoplan does not?',
-    a: "SocialMate adds Discord and Telegram scheduling (Postoplan can't reach community platforms), 15+ AI tools (Postoplan has zero AI writing), SOMA autonomous content generation, 8 AI agents that run on autopilot, evergreen recycling, RSS import, and a link-in-bio page (SIGIL). On pricing, SocialMate Pro at $8/month does more than Postoplan's paid plans at nearly 4x the price.",
+    a: "SocialMate adds Discord and Telegram scheduling (Postoplan can't reach community platforms), 15+ AI tools (Postoplan has zero AI writing), SOMA autonomous content generation, 8 AI agents that run on autopilot, evergreen recycling, RSS import, and a link-in-bio page (SIGIL). On pricing, SocialMate Pro at $8/month does more than Postoplan's paid plans at more than twice the price.",
   },
   {
     q: 'Does Postoplan have a free plan?',

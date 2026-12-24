@@ -1104,6 +1104,12 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   is the one call that makes the post public, and when it gets no answer it is never repeated by
   itself. A file it can't use fails that platform with the reason; never post the words alone.
 
+**From: December 24, 2026: "5x cheaper" was still counted from $5**
+
+- **A ratio is a price, and so is a translation.** "5x cheaper" outlived the August price change on 13
+  comparison pages, and eight languages still sold Pro at $5. `scripts/test-price-math.mjs` works each
+  ratio out again; `scripts/test-locale-prices.mjs` holds every translated price to the English one.
+
 ## Pending / In Progress
 
 > **One "Pick up here", replaced, never stacked.** Edit this list in place: remove
@@ -1123,7 +1129,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 24, 2026).** Everything through PR 1034 is merged, the account
+**Pick up here (updated Dec 24, 2026).** Everything through PR 1035 is merged, the account
 rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
 free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
 (Dec 21): fix any leak you find; the ask-first list still holds.

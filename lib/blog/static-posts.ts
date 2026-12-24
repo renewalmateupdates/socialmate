@@ -3594,15 +3594,15 @@ That's it. Most creators don't need team collaboration features, approval workfl
 
 ## Real Prices for 2026
 
-**SocialMate** — Free (Bluesky, Mastodon, Discord, Telegram, LinkedIn) | Paid plans for advanced features
+**SocialMate** — Free on 7 platforms (X needs Pro) | $8/month for Pro
 
 **Buffer** — Free for 3 channels, 10 posts/channel | $6/month/channel for Essentials
 
-**Later** — Free for 1 profile/platform, 30 posts/month | $25/month for Starter
+**Later** — Free plan with limited scheduling | $25/month for Starter
 
 **SocialPilot** — $30/month for Essential (8 platforms)
 
-**Hootsuite** — $99/month Professional (no free plan)
+**Hootsuite** — $99/month Essentials (no free plan)
 
 **Sprout Social** — $249/month Standard per user (no free plan)
 
@@ -3617,7 +3617,7 @@ For a solo creator wanting 5 platforms:
 | SocialMate (free) | $0 |
 | Buffer (3 channels paid) | ~$215 |
 | SocialPilot Essential | ~$360 |
-| Hootsuite Professional | ~$1,188 |
+| Hootsuite Essentials | ~$1,188 |
 | Sprout Social Standard | ~$2,988 |
 
 The difference between SocialMate's free tier and Sprout Social is nearly $3,000 per year. For most creators, that's real money.
