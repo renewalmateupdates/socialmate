@@ -351,7 +351,7 @@ export default function LinkedInCreatorsPage() {
                   <th className="text-left py-3 pr-4 text-ink-body font-semibold">{t('for_linkedin.comparison_col_tool')}</th>
                   <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_linkedin.comparison_col_price')}</th>
                   <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_linkedin.comparison_col_linkedin')}</th>
-                  <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_linkedin.comparison_col_platforms')}</th>
+                  <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_small_biz.pricing_comparison_col_free')}</th>
                   <th className="text-center py-3 px-3 text-ink-body font-semibold">{t('for_linkedin.comparison_col_ai')}</th>
                 </tr>
               </thead>
