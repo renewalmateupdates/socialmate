@@ -7,6 +7,7 @@ import { createNotification } from '@/lib/notify'
 import type { PublishResult } from '@/lib/publish'
 import { reasonLines } from './reasons'
 import { repairSentPost, sentPlatformIds } from './repair-sent'
+import { nextTurnLines, scheduleNextTurn, type NextTurn, type SendEvent } from './series'
 
 /**
  * What a publish came to, and telling the person (Dec 24, 2026).
@@ -67,10 +68,20 @@ export async function noteNotEverywhere(db: SupabaseClient, post: Told, { ids, e
 
 const NO_REASON = 'Something went wrong on our side while this post was going out. Look at your pages first. If it isn\'t there, press Retry in the Queue.'
 
-/** Tells the author a scheduled post went nowhere. `notice: false` when the caller writes its own. */
-export async function tellFailed(db: SupabaseClient, post: Told, errors: Record<string, string>, { notice = true } = {}): Promise<void> {
+type FailedOptions = {
+  /** False when the caller writes its own notice. */
+  notice?: boolean
+  /** What became of the next turn, for a post that repeats. */
+  next?: NextTurn | null
+}
+
+/** Tells the author a scheduled post went nowhere. */
+export async function tellFailed(
+  db: SupabaseClient, post: Told, errors: Record<string, string>, { notice = true, next }: FailedOptions = {},
+): Promise<void> {
   const lines = reasonLines(errors)
   if (lines.length === 0) lines.push(NO_REASON)
+  lines.push(...nextTurnLines(next))
   if (notice) {
     await createNotification(db, {
       userId: post.user_id, type: 'post_failed', title: 'A scheduled post did not go out', message: lines.join(' '), href: '/queue',
@@ -82,14 +93,15 @@ export async function tellFailed(db: SupabaseClient, post: Told, errors: Record<
 /**
  * Ends a scheduled post whose publish never gave an answer. One that reached a
  * platform is recorded as sent, not failed: its ids are on the row. A post
- * something else has already settled is left alone.
+ * something else has already settled is left alone. One that repeats gets its
+ * next turn, queued through `send`.
  */
 export async function failPost(
-  db: SupabaseClient, postId: string, opts: { notice?: boolean } = {},
+  db: SupabaseClient, postId: string, send: SendEvent, opts: { notice?: boolean } = {},
 ): Promise<'failed' | 'published' | 'partial' | 'left'> {
   const { data: post, error } = await db
     .from('posts')
-    .select('id, user_id, content, platforms, platform_post_ids, platform_errors, status')
+    .select('id, user_id, workspace_id, content, platforms, destinations, media_urls, platform_post_ids, platform_errors, status, scheduled_at, metadata, is_recurring, recurrence_rule, recurrence_end_date, recurrence_parent_id')
     .eq('id', postId)
     .maybeSingle()
   if (error) throw new Error(`Could not read post ${postId}: ${error.message}`)
@@ -109,7 +121,7 @@ export async function failPost(
     .select('id')
   if (writeError) throw new Error(`Could not mark post ${postId} failed: ${writeError.message}`)
   if (!rows?.length) return 'left'
-  await tellFailed(db, post, post.platform_errors ?? {}, opts)
+  await tellFailed(db, post, post.platform_errors ?? {}, { ...opts, next: await scheduleNextTurn(db, post, send) })
   return 'failed'
 }
 

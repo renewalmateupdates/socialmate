@@ -6,6 +6,42 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 24, 2026: the FAQ sent 39 questions and no answers
+
+- **/faq and /support** added an answer to the page only when its question was pressed, so the
+  HTML that search engines and AI assistants read had the questions alone. ChatGPT is the
+  largest known source of signups. The answers are always in the page now, hidden until
+  opened, and /faq gives them as FAQPage data as the comparison pages do.
+  `scripts/test-faq-answers.mjs` renders the closed accordion and looks for the answer.
+- **The free plan post** said 100 posts a month and up to 10 client workspaces on Agency
+  (250 and 5).
+- **SM-Give:** four stored posts still promised 75% of merch (25% of profit since December
+  14), and ten comparison tables said 2% of revenue is "donated". The 2% is recorded for the
+  fund when a payment clears; nothing has been paid out yet, so the pages say "2% of
+  subscriptions" and "set aside". Still open for Joshua: support donations are 10% in the
+  Terms, 50% on /give and 100% in the FAQ and in the webhook.
+
+## December 24, 2026: "5x cheaper" was still counted from $5
+
+- **13 comparison pages, the FAQ, the agencies page and a stored post** did math from the
+  old $5 and $20 prices. The August sweep changed the prices and left the ratios beside
+  them. All of them overstated the saving; the agencies page's search description still
+  sold the $29 plan at $20. Each now comes from the price its own page quotes.
+  `scripts/test-price-math.mjs` holds it: the next price change fails the tests until the
+  ratios move too. It catches 21 of the old lines when run on the old pages.
+- **What we said about others was wrong too.** Three tables said Buffer or Publer has no
+  free plan, one said Later can't post to LinkedIn, and HubSpot's $800 plan was called
+  Starter (it is Professional). Our two Later pages disagreed about its free plan (5 posts
+  and 30 posts); Later gives no number, so the pages say that. The other comparison pages'
+  competitor facts have not been re-read since they were written.
+- **Three stored posts still sold BDAY31**, which ended December 15. They open with a line
+  that says so.
+- **Eight languages still sold Pro at $5 and Agency at $20**, on about a hundred lines: the
+  audience pages, the agencies page, the home comparison, Partners, About and the Pro button
+  in SOMA. Someone reading in Spanish was shown one price and charged another.
+  `scripts/test-locale-prices.mjs` lets a translated line name only the prices its English
+  line names, however the language writes them. Two guides had the same leftovers.
+
 ## December 23, 2026: setup asks what they want to say, and a missed job emails
 
 Both came from Reddit comments that were right.
@@ -2749,3 +2785,22 @@ Rules that follow:
 - **"It failed" and "we don't know" are different answers.** Only the first may be retried.
 - **Follow a message to the screen it is read on.** The words were right in the database and cut in
   half on a phone.
+
+## December 24, 2026: one refused turn ended a repeating post for good
+
+Found while reading the scheduled job for the audit. It adds a repeating post's next turn only
+after a turn goes out, so a turn every platform refused, or one the backup sent, was the last one.
+Production held one repeating post from a customer: daily until December 31, refused on its first
+day (December 14), and never tried again. Its author was told it had been published (PR 1034).
+
+- **`lib/publish/series.ts`** schedules the next turn. The publish route calls it for a refused turn
+  and for one the backup sent (`backup: true`); `failPost` calls it for a turn that never answered.
+  The job (`lib/inngest.ts`) is unchanged and still adds its own after a turn that went out.
+- Missed turns are not made up for: the next one is always still to come, and never past the end date.
+- After three turns in a row that went nowhere, the series stops and the notice says so. A login that
+  expired would otherwise mean a failure email every day for good.
+- `scripts/test-publish-outcome.mjs` runs the job and the route together, and holds the two steppers
+  (`computeNextOccurrence` in the job, `nextOccurrence` here) to the same dates.
+
+**Rule:** a chain that is only continued on success ends on its first failure. Continue it where the
+turn is settled, whatever came of it.

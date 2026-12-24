@@ -20,7 +20,7 @@ const COMPARISON = [
   { feature: 'Bulk scheduling',              competitor: '✅ (paid)',                  socialmate: '✅ Free'                  },
   { feature: 'RSS / blog import',             competitor: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',           competitor: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'White label',                   competitor: '✅ (enterprise pricing)',     socialmate: '✅ $29–$40/month'        },
+  { feature: 'White label',                   competitor: '✅ (enterprise pricing)',     socialmate: '✅ $20 or $40/month'      },
   { feature: 'Link in bio',                   competitor: '❌',                          socialmate: '✅ Built in free'         },
   { feature: 'Analytics',                     competitor: '✅ Paid',                    socialmate: '✅ Free: Bluesky and Mastodon likes'  },
   { feature: 'Team collaboration',            competitor: '$79+/month',                 socialmate: 'Free (2 seats)'          },
@@ -162,8 +162,8 @@ export default function VsPromoRepublicPage() {
               },
               {
                 n: '2',
-                title: '10x cheaper at the Pro tier',
-                desc: 'PromoRepublic starts at $49/month — nearly $600/year. SocialMate Pro is $8/month — $60/year for 8 platforms including TikTok and LinkedIn. That\'s a $540/year saving for more platform coverage. Agency plan is $29/month with client workspaces and white label.',
+                title: 'A sixth of the price at the Pro tier',
+                desc: 'PromoRepublic starts at $49/month — nearly $600/year. SocialMate Pro is $8/month, or $96 a year ($80 billed yearly), for 8 platforms including TikTok and LinkedIn. That\'s about $490 less a year, with more platforms. Agency plan is $29/month with client workspaces and white label.',
               },
               {
                 n: '3',

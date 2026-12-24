@@ -48,9 +48,9 @@ const COMPARISONS = [
     slug:        'later',
     name:        'Later',
     icon:       Camera,
-    headline:    "Later's free plan is Instagram-only",
-    angle:       'Later was built for Instagram and TikTok. If you post on Bluesky, Discord, Telegram, or Mastodon — Later is useless.',
-    tag:         'Instagram-only focus',
+    headline:    "Later's paid plans start at $25 a month",
+    angle:       'Later was built for Instagram and TikTok. It does not post to Bluesky, Discord, Telegram, or Mastodon.',
+    tag:         'Visual platforms focus',
     tagColor:    'bg-raised text-ink-muted',
   },
   {

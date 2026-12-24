@@ -23,7 +23,7 @@ const COMPARISON = [
   { feature: 'Bluesky / Mastodon',     eclincher: '❌',                     socialmate: '✅'                       },
   { feature: 'Discord / Telegram',     eclincher: '❌',                     socialmate: '✅'                       },
   { feature: 'Client workspaces',      eclincher: 'Agency plan ($425/mo)', socialmate: 'Pro+: from $8/mo'        },
-  { feature: 'White label',            eclincher: 'Agency plan only',       socialmate: '$29/mo add-on'           },
+  { feature: 'White label',            eclincher: 'Agency plan only',       socialmate: '$20/mo add-on'           },
 ]
 
 const FAQ = [

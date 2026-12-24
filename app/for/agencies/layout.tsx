@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Social Media Management for Agencies — SocialMate',
-  description: 'Manage every client from one dashboard. White label the entire platform as your own brand. SocialMate Agency plan: 2,000 AI credits, 15 seats, 5 client workspaces — $20/month.',
+  description: 'Manage every client from one dashboard. White label the entire platform as your own brand. SocialMate Agency plan: 2,000 AI credits, 15 seats, 5 client workspaces — $29/month.',
   openGraph: {
     title: 'Social Media Management for Agencies — SocialMate',
-    description: 'Stop paying $299/month for agency tools. SocialMate gives you white label, client workspaces, team seats, and 2,000 AI credits for $20/month.',
+    description: 'Stop paying $299/month for agency tools. SocialMate gives you white label, client workspaces, team seats, and 2,000 AI credits for $29/month.',
     url: 'https://socialmate.studio/for/agencies',
     images: [{ url: 'https://socialmate.studio/og-image.png', width: 1270, height: 760, alt: 'SocialMate for Agencies' }],
   },

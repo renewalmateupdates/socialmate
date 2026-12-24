@@ -121,11 +121,11 @@ There is no credit card required. There is no trial period. The features above a
 
 Being honest about limitations matters. Here's what free users don't get:
 
-- Scheduling more than 2 weeks in advance (Pro gets 4 weeks, Agency gets 12)
-- Client workspaces (Pro gets 1, Agency gets up to 10)
+- Scheduling more than 2 weeks in advance (Pro gets a month, Agency gets 3)
+- Client workspaces (Pro gets 1, Agency gets 5)
 - More than 2 team seats
 - White label options
-- Posts beyond 100/month
+- Posts beyond 250 a month
 
 If you need those things, the Pro plan is $8/month and covers most of them. But for individual users, small businesses, and early-stage creators, the free tier covers a lot of ground.
 
@@ -3594,15 +3594,15 @@ That's it. Most creators don't need team collaboration features, approval workfl
 
 ## Real Prices for 2026
 
-**SocialMate** — Free (Bluesky, Mastodon, Discord, Telegram, LinkedIn) | Paid plans for advanced features
+**SocialMate** — Free on 7 platforms (X needs Pro) | $8/month for Pro
 
 **Buffer** — Free for 3 channels, 10 posts/channel | $6/month/channel for Essentials
 
-**Later** — Free for 1 profile/platform, 30 posts/month | $25/month for Starter
+**Later** — Free plan with limited scheduling | $25/month for Starter
 
 **SocialPilot** — $30/month for Essential (8 platforms)
 
-**Hootsuite** — $99/month Professional (no free plan)
+**Hootsuite** — $99/month Essentials (no free plan)
 
 **Sprout Social** — $249/month Standard per user (no free plan)
 
@@ -3617,7 +3617,7 @@ For a solo creator wanting 5 platforms:
 | SocialMate (free) | $0 |
 | Buffer (3 channels paid) | ~$215 |
 | SocialPilot Essential | ~$360 |
-| Hootsuite Professional | ~$1,188 |
+| Hootsuite Essentials | ~$1,188 |
 | Sprout Social Standard | ~$2,988 |
 
 The difference between SocialMate's free tier and Sprout Social is nearly $3,000 per year. For most creators, that's real money.

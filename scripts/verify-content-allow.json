@@ -71,8 +71,6 @@
     { "rule": "mailbox", "file": "lib/internal-accounts.ts", "contains": "googlereview@socialmate.studio", "reason": "A reviewer login listed so it is left out of metrics. Never shown as a contact address." },
 
     { "rule": "plan-limit", "file": "app/vs/crowdfire/page.tsx", "contains": "10 posts/month hard cap", "reason": "Crowdfire's free plan, in its column." },
-    { "rule": "plan-limit", "file": "app/vs/later-free/page.tsx", "contains": "5 posts/month isn", "reason": "Later's free plan." },
-    { "rule": "plan-limit", "file": "app/vs/later/page.tsx", "contains": "30 posts", "reason": "Later's free plan." },
     { "rule": "plan-limit", "file": "app/vs/metricool/page.tsx", "contains": "50 post/month cap on free plan", "reason": "Metricool's free plan, in its column." },
     { "rule": "plan-limit", "file": "app/vs/pallyy/page.tsx", "contains": "15 posts/month hard cap", "reason": "Pallyy's free plan, in its column." },
     { "rule": "plan-limit", "file": "app/vs/postplanner/page.tsx", "contains": "10 posts/month cap", "reason": "Post Planner's free plan, in its column." },

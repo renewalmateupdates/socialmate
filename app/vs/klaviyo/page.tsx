@@ -146,7 +146,7 @@ export default function VsKlaviyoPage() {
               },
               {
                 n: '2',
-                title: 'SocialMate is 9x cheaper than Klaviyo at the entry level',
+                title: 'SocialMate Pro costs less than a fifth of Klaviyo\'s entry price',
                 desc: "Klaviyo's starting plan is $45/month for 500 contacts. SocialMate's Pro plan is $8/month for 1,000 posts/month across 8 platforms. If budget is a concern, the math is clear.",
               },
               {

@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'Later Free Plan vs SocialMate: 5 Posts vs 250 a Month',
-  description: "Later's free plan limits you to 1 social set and 5 posts/month. SocialMate's free plan covers 7 platforms (X needs Pro) with 50 AI credits and no social set limit.",
+  description: "Later's free plan has limited scheduling and gives no number. SocialMate's free plan covers 7 platforms (X needs Pro) with 250 posts and 50 AI credits a month.",
   openGraph: {
     title:       'SocialMate vs Later Free Plan (2026)',
-    description: "Later free plan: 1 social set, 5 posts. SocialMate free plan: 7 platforms, 50 credits, no set limit.",
+    description: "Later free plan: limited scheduling. SocialMate free plan: 7 platforms, 250 posts and 50 AI credits a month.",
     url:         'https://socialmate.studio/vs/later-free',
     images:      OG_IMAGES,
   },

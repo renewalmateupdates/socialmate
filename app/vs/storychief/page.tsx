@@ -26,7 +26,7 @@ const COMPARISON = [
   { feature: 'Team collaboration',            storychief: '✅ (paid, $99+)',            socialmate: 'Free (2 seats)'          },
   { feature: 'Client workspaces',             storychief: '✅ ($99+)',                  socialmate: '✅ Agency $29/month'     },
   { feature: 'Creator Monetization Hub',      storychief: '❌',                         socialmate: '✅ Tip jar + fan subs'   },
-  { feature: 'SM-Give charity program',       storychief: '❌',                         socialmate: '✅ 2% of revenue donated' },
+  { feature: 'SM-Give charity program',       storychief: '❌',                         socialmate: '✅ 2% of subscriptions' },
 ]
 
 const FAQ = [

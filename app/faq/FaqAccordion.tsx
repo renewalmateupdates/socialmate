@@ -28,11 +28,11 @@ function FaqItem({ faq }: { faq: Faq }) {
           <ChevronIcon open={open} />
         </span>
       </button>
-      {open && (
-        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-          <p className="text-gray-400 text-sm leading-relaxed">{faq.a}</p>
-        </div>
-      )}
+      {/* Always in the page, only hidden: search engines and AI assistants read the
+          HTML, and an answer added on a press was never there for them to read. */}
+      <div hidden={!open} className="px-5 pb-5 sm:px-6 sm:pb-6">
+        <p className="text-gray-400 text-sm leading-relaxed">{faq.a}</p>
+      </div>
     </div>
   )
 }
@@ -61,13 +61,11 @@ export default function FaqAccordion({ sections }: { sections: Section[] }) {
               <ChevronIcon open={!!openSections[section.title]} />
             </span>
           </button>
-          {openSections[section.title] && (
-            <div className="space-y-3">
-              {section.faqs.map(faq => (
-                <FaqItem key={faq.q} faq={faq} />
-              ))}
-            </div>
-          )}
+          <div hidden={!openSections[section.title]} className="space-y-3">
+            {section.faqs.map(faq => (
+              <FaqItem key={faq.q} faq={faq} />
+            ))}
+          </div>
         </div>
       ))}
     </div>

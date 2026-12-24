@@ -908,7 +908,7 @@ export default function StartingABusinessGuidePage() {
                   That is a power structure. And like every power structure, it can be disrupted.
                 </p>
                 <p className="mb-4 leading-relaxed text-gray-300">
-                  SocialMate gives you what Buffer charges $99/month for, for $5. Or free.
+                  SocialMate gives you a scheduler with AI writing tools for $8 a month. Or free.
                   These guides give you what $500 courses charge for — free. That&apos;s not a
                   marketing strategy. That&apos;s a value system.
                 </p>
