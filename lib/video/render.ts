@@ -20,7 +20,8 @@ export function loadMediabunny(): Promise<Mb> {
 }
 
 export interface RenderJob {
-  file: Blob
+  /** Left out when there is no source video: every frame is drawn from nothing (lib/words). `src` is then empty. */
+  file?: Blob
   /** The parts to keep, in order, in seconds of the source. */
   segments: Segment[]
   width: number
@@ -71,8 +72,8 @@ export async function canRender(width = 1080, height = 1920): Promise<boolean> {
 }
 
 /** The whole file's sound, for a kind neither way in lib/video/sound.ts reads. */
-async function decodeWhole(file: Blob): Promise<AudioBuffer | null> {
-  if (file.size > 300 * 1024 * 1024) return null
+async function decodeWhole(file: Blob | undefined): Promise<AudioBuffer | null> {
+  if (!file || file.size > 300 * 1024 * 1024) return null
   const ctx = new AudioContext()
   try { return await ctx.decodeAudioData(await file.arrayBuffer()) }
   catch { return null }
@@ -90,18 +91,18 @@ export async function renderVideo(job: RenderJob): Promise<Blob> {
   const total = totalSeconds(job.segments)
   if (!(total > 0)) throw new Error('There is nothing to export.')
 
-  const input = new mb.Input({ source: new mb.BlobSource(job.file), formats: mb.ALL_FORMATS })
+  const input = job.file ? new mb.Input({ source: new mb.BlobSource(job.file), formats: mb.ALL_FORMATS }) : null
   let output: InstanceType<Mb['Output']> | null = null
   try {
-    const video = await input.getPrimaryVideoTrack()
-    if (!video) throw new Error('That file has no video in it.')
-    if (!(await video.canDecode())) throw new Error('This browser can’t read that video’s format. Try Chrome or Edge, or save it as an MP4.')
+    const video = input ? await input.getPrimaryVideoTrack() : null
+    if (input && !video) throw new Error('That file has no video in it.')
+    if (video && !(await video.canDecode())) throw new Error('This browser can’t read that video’s format. Try Chrome or Edge, or save it as an MP4.')
 
-    const sw = await video.getDisplayWidth(), sh = await video.getDisplayHeight()
+    const sw = video ? await video.getDisplayWidth() : job.width, sh = video ? await video.getDisplayHeight() : job.height
     // A 4K source is read at 1080p size: the finished frame is no bigger.
     const shrink = Math.min(1, 2160 / Math.max(sw, sh))
     const srcW = Math.round(sw * shrink), srcH = Math.round(sh * shrink)
-    const metrics = await video.computeFrameRateMetrics().catch(() => null)
+    const metrics = video ? await video.computeFrameRateMetrics().catch(() => null) : null
     const native = metrics?.bestGuessFrameRate ?? 30
     const fps = native > 45 ? 60 : native > 27 ? 30 : Math.max(12, Math.round(native))
 
@@ -117,7 +118,7 @@ export async function renderVideo(job: RenderJob): Promise<Blob> {
 
     // ── Sound ──
     const voices = job.voices ?? []
-    const track = job.volume > 0 ? await input.getPrimaryAudioTrack() : null
+    const track = input && job.volume > 0 ? await input.getPrimaryAudioTrack() : null
     const byPiece = track ? await canReadSound(track) : false
     const whole = track && !byPiece ? await decodeWhole(job.file) : null
     if (track && !byPiece && !whole) throw new Error('This browser can’t read that video’s sound. Try Chrome or Edge.')
@@ -139,8 +140,21 @@ export async function renderVideo(job: RenderJob): Promise<Blob> {
     const tell = () => job.onProgress?.(Math.min(1, videoDone * 0.92 + soundDone * 0.08))
 
     const pictures = async () => {
-      const sink = new mb.CanvasSink(video, { width: srcW, height: srcH, fit: 'fill', poolSize: 2 })
       const frames = Math.max(1, Math.round(total * fps))
+      if (!video) {
+        const nothing: Source = { image: canvas, w: 0, h: 0 }
+        for (let i = 0; i < frames; i++) {
+          stopped()
+          job.draw(ctx, nothing, i / fps, i / fps)
+          await picture.add(i / fps, 1 / fps)
+          videoDone = (i + 1) / frames
+          // Lets the page draw its progress and hear Stop.
+          if (i % 10 === 9) { tell(); await new Promise(r => setTimeout(r, 0)) }
+        }
+        picture.close()
+        return
+      }
+      const sink = new mb.CanvasSink(video, { width: srcW, height: srcH, fit: 'fill', poolSize: 2 })
       const times: number[] = []
       let before = 0, seg = 0
       for (let i = 0; i < frames; i++) {
@@ -223,6 +237,6 @@ export async function renderVideo(job: RenderJob): Promise<Blob> {
     if (output && output.state !== 'finalized' && output.state !== 'canceled') await output.cancel().catch(() => {})
     throw e
   } finally {
-    input.dispose()
+    input?.dispose()
   }
 }

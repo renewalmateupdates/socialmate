@@ -1,12 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { COOLING_DAYS } from '@/lib/cooling-days'
 
 /**
- * The 45-day reconnect pause on connected platform accounts.
+ * A social account belongs to one SocialMate account at a time, and waits
+ * COOLING_DAYS after a disconnect before a different one can connect it.
  *
- * It exists for one abuse case: a single X, TikTok, Bluesky, Mastodon,
- * Telegram or Discord account being handed from one SocialMate user to
- * another, each picking up a fresh quota with it. It was never meant to stop
+ * It exists for one abuse case: a single account being handed from one
+ * SocialMate user to another, each picking up a fresh quota with it. It was never meant to stop
  * anyone reconnecting their own account, and our own messages tell people to
  * do exactly that when a token expires or a connection breaks.
  *
@@ -16,16 +17,28 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
  * anyone who disconnected and reconnected their own TikTok, Bluesky, Mastodon,
  * Telegram or Discord was refused for six weeks. Every registry read and write
  * goes through this file now, so the six copies cannot drift apart again.
+ *
+ * Since Dec 23, 2026 every platform is covered (LinkedIn, YouTube and Meta's
+ * three never were), and connected_accounts decides who holds an account now.
+ * The registry only knows about disconnects: rows stuck on "active" after one,
+ * because the Accounts page deleted the connection itself, refused those
+ * accounts for good.
  */
 
-export const COOLING_DAYS = 45
+export { COOLING_DAYS }
 
-export type JailPlatform = 'twitter' | 'tiktok' | 'bluesky' | 'mastodon' | 'telegram' | 'discord'
+const JAIL_PLATFORMS = ['twitter', 'tiktok', 'bluesky', 'mastodon', 'telegram', 'discord', 'linkedin', 'youtube', 'instagram', 'facebook', 'threads'] as const
+export type JailPlatform = (typeof JAIL_PLATFORMS)[number]
+export const isJailPlatform = (p: string): p is JailPlatform => (JAIL_PLATFORMS as readonly string[]).includes(p)
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const coolingEnd = (from: Date) => new Date(from.getTime() + COOLING_DAYS * DAY_MS)
 
 export interface RegistryRecord {
   status: string | null
   connected_to_user: string | null
   cooling_until: string | null
+  updated_at?: string | null
 }
 
 export type ReconnectVerdict =
@@ -35,43 +48,60 @@ export type ReconnectVerdict =
 
 /**
  * Whether `userId` may connect the platform account this registry row is for.
+ * `heldByAnother`: a different SocialMate account has it connected right now.
  * Pure, so the decision can be tested without a database.
  */
 export function reconnectVerdict(
   record: RegistryRecord | null,
   userId: string,
   now: Date = new Date(),
+  heldByAnother = false,
 ): ReconnectVerdict {
+  if (heldByAnother) return { allowed: false, reason: 'already_connected' }
   if (!record) return { allowed: true }
   // The owner coming back is never the abuse case, whatever the status says.
   if (record.connected_to_user === userId) return { allowed: true }
-  if (record.status === 'active') return { allowed: false, reason: 'already_connected' }
-  if (record.status === 'cooling' && record.cooling_until) {
-    const until = new Date(record.cooling_until)
-    if (until > now) return { allowed: false, reason: 'in_cooldown', until: until.toISOString() }
-  }
-  return { allowed: true }
+  // "active" with nobody holding it: a disconnect that never reached the
+  // registry. The wait runs from the last time the row changed.
+  const until = record.status === 'active' && record.updated_at ? coolingEnd(new Date(record.updated_at))
+    : record.status === 'cooling' && record.cooling_until ? new Date(record.cooling_until)
+    : null
+  return until && until > now ? { allowed: false, reason: 'in_cooldown', until: until.toISOString() } : { allowed: true }
 }
 
 /**
- * Reads the registry row and decides. A failed read lets the connect through,
- * as it always has: refusing every connect because the registry could not be
- * read would lock everyone out at once, which is worse than the abuse case.
+ * Reads who holds the account and its registry row, and decides. A failed read
+ * lets the connect through, as it always has: refusing every connect because
+ * neither could be read would lock everyone out at once, which is worse than
+ * the abuse case.
  */
 export async function checkReconnect(
   platform: JailPlatform,
   platformAccountId: string,
   userId: string,
 ): Promise<ReconnectVerdict> {
-  const { data, error } = await getSupabaseAdmin()
-    .from('platform_account_registry')
-    .select('status, connected_to_user, cooling_until')
-    .eq('platform', platform)
-    .eq('platform_account_id', platformAccountId)
-    .maybeSingle()
-  if (error) console.warn(`[platform-jail] ${platform} registry read failed, allowing:`, error.message)
-  return reconnectVerdict((data as RegistryRecord | null) ?? null, userId)
+  const db = getSupabaseAdmin()
+  const [registry, holders] = await Promise.all([
+    db.from('platform_account_registry')
+      .select('status, connected_to_user, cooling_until, updated_at')
+      .eq('platform', platform)
+      .eq('platform_account_id', platformAccountId)
+      .maybeSingle(),
+    db.from('connected_accounts')
+      .select('id')
+      .eq('platform', platform)
+      .eq('platform_user_id', platformAccountId)
+      .neq('user_id', userId)
+      .limit(1),
+  ])
+  if (registry.error) console.warn(`[platform-jail] ${platform} registry read failed, allowing:`, registry.error.message)
+  if (holders.error) console.warn(`[platform-jail] ${platform} holder read failed, allowing:`, holders.error.message)
+  return reconnectVerdict((registry.data as RegistryRecord | null) ?? null, userId, new Date(), (holders.data?.length ?? 0) > 0)
 }
+
+/** The `?error=` a callback sends back for a refusal (lib/connect-errors.ts says it in words). */
+export const refusalQuery = (platform: JailPlatform, verdict: Extract<ReconnectVerdict, { allowed: false }>) =>
+  verdict.reason === 'already_connected' ? `error=${platform}_already_connected` : `error=${platform}_in_cooldown&until=${encodeURIComponent(verdict.until)}`
 
 /** Records that `userId` now holds this platform account. */
 export async function markConnected(
@@ -97,26 +127,32 @@ export async function markConnected(
 }
 
 /**
- * Starts the pause after a disconnect. The owner is deliberately kept: it is
+ * Starts the wait after a disconnect. The owner is deliberately kept: it is
  * what lets reconnectVerdict tell the owner coming back apart from someone
- * else picking the account up.
+ * else picking the account up. An upsert, because an account connected before
+ * its platform was covered has no row yet.
  */
 export async function startCooling(
   platform: JailPlatform,
   platformAccountId: string,
+  userId: string,
   now: Date = new Date(),
 ): Promise<void> {
-  const until = new Date(now.getTime() + COOLING_DAYS * 24 * 60 * 60 * 1000)
+  const until = coolingEnd(now)
   const { error } = await getSupabaseAdmin()
     .from('platform_account_registry')
-    .update({
-      status: 'cooling',
-      disconnected_at: now.toISOString(),
-      cooling_until: until.toISOString(),
-      updated_at: now.toISOString(),
-    })
-    .eq('platform', platform)
-    .eq('platform_account_id', platformAccountId)
+    .upsert(
+      {
+        platform,
+        platform_account_id: platformAccountId,
+        connected_to_user: userId,
+        status: 'cooling',
+        disconnected_at: now.toISOString(),
+        cooling_until: until.toISOString(),
+        updated_at: now.toISOString(),
+      },
+      { onConflict: 'platform,platform_account_id' },
+    )
   if (error) console.warn(`[platform-jail] ${platform} cooling write failed:`, error.message)
 }
 
@@ -133,7 +169,7 @@ export interface RegistryRow extends RegistryRecord {
  * The owner has to go. connected_to_user references auth.users with no ON
  * DELETE rule, so while a row names the account, the account cannot be
  * deleted (lib/account-deletion.ts has the story). An active row then starts
- * the same 45-day pause a disconnect does: with the owner gone, nobody is
+ * the same wait a disconnect does: with the owner gone, nobody is
  * "the owner coming back", and deleting an account and signing up again is
  * the hand-over this pause exists to slow down. A row that is already cooling
  * or released keeps its status and dates. Pure, so it can be tested.
@@ -148,7 +184,7 @@ export function releasedForDeletedOwner(
       connected_to_user: null,
       status: 'cooling',
       disconnected_at: stamp,
-      cooling_until: new Date(now.getTime() + COOLING_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+      cooling_until: coolingEnd(now).toISOString(),
       updated_at: stamp,
     }
   }

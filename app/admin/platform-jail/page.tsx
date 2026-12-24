@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { Globe, Lock, LockOpen } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 import PageHeader from '@/components/admin/PageHeader'
+import { COOLING_DAYS } from '@/lib/cooling-days'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
   if (!hasPlatformIcon(id)) return <Globe size={size} className={className} strokeWidth={1.75} />
@@ -116,7 +117,7 @@ export default function AdminPlatformJailPage() {
     <div>
       <div>
 
-        <PageHeader sub="Accounts in 45-day reconnection cooldown. Release early only for verified legitimate cases." />
+        <PageHeader sub={`Disconnected accounts waiting ${COOLING_DAYS} days before a different SocialMate account can connect them. Release early only for a real case.`} />
 
         {/* Platform filter */}
         {!loading && !error && accounts.length > 0 && (

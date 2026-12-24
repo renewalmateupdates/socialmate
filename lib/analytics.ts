@@ -107,6 +107,7 @@ export const FUNNEL_EVENTS = [
   'clip_captions_made',    // { where, model: quick | careful, seconds, took_s, words }
   'clip_captions_failed',  // { where, detail }
   'clip_saved',            // { where, count, layout, captions, title, images }
+  'words_video_made',      // { to: save | post, look, seconds, music, photos } words turned into a video
   'clip_to_post',          // { where, to: studio | compose } a finished clip was carried into the product
   'clip_ai_picks',            // { ok, count?, reason? } the paid ranking, titles and captions
   // Catch live: watching Twitch chats and clipping when one goes off.

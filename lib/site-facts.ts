@@ -368,6 +368,7 @@ export const FEATURES: FeatureFacts[] = [
   { name: 'RSS import', what: 'Turn items from an RSS or Atom feed into drafts', status: 'live', href: '/rss-import', minPlan: 'free' },
   { name: 'Smart Queue', what: 'Fills open slots with your drafts at suggested times', status: 'live', href: '/queue', minPlan: 'pro' },
   { name: 'Media library', what: 'Upload images and videos once and reuse them', status: 'live', href: '/media', minPlan: 'free' },
+  { name: 'Words to video', what: 'Type a few lines and get a vertical video: bold words on color, words over your own photos, or Tomo saying them, with 20 music tracks SocialMate made or your own; made in the browser with no upload and no watermark, then posted from Video Studio', status: 'live', href: '/clips?tab=words', minPlan: 'free' },
   { name: 'Clip maker', what: 'Open a stream, podcast or long video and get its best moments as vertical clips with word by word captions, made in the browser with no upload and no watermark; free with an account', status: 'live', href: '/clips', minPlan: 'free' },
   { name: 'Catch live', what: 'Watch up to 10 Twitch chats from an open browser tab and make a Twitch clip, on your own account, the moment one goes off (up to 100 clips a day); or only mark the moments and add them to a recording afterwards', status: 'live', href: '/clips', minPlan: 'free' },
   { name: 'Clips', what: 'Browse your Twitch clips and YouTube videos and schedule a post about one', status: 'live', href: '/clips', minPlan: 'free' },

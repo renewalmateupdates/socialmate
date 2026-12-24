@@ -133,7 +133,7 @@ export async function GET(request: NextRequest) {
 
   const platformUserId = open_id as string
 
-  // One owner per TikTok account, and a 45-day pause before a different
+  // One owner per TikTok account, and a wait before a different
   // SocialMate user can pick it up. Reconnecting your own is always allowed.
   const verdict = await checkReconnect('tiktok', platformUserId, user.id)
   if (!verdict.allowed) {

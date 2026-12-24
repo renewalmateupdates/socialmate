@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
   const session = await sessionRes.json()
   const { accessJwt, refreshJwt, did, handle: resolvedHandle } = session
 
-  // One owner per Bluesky account, and a 45-day pause before a different SocialMate
+  // One owner per Bluesky account, and a wait before a different SocialMate
   // user can pick it up. Reconnecting your own is always allowed.
   const verdict = await checkReconnect('bluesky', did, user.id)
   if (!verdict.allowed) {

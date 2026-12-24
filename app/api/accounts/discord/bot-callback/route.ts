@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
   const metadata   = guildId ? { guild_id: guildId, guild_name: guildName } : {}
   const platformAccountId = guildId ?? discordUser.id
 
-  // One owner per Discord account, and a 45-day pause before a different
+  // One owner per Discord account, and a wait before a different
   // SocialMate user can pick it up. Reconnecting your own is always allowed.
   const verdict = await checkReconnect('discord', platformAccountId, user.id)
   if (!verdict.allowed) {
