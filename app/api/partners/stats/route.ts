@@ -173,15 +173,12 @@ export async function GET(req: NextRequest) {
   }))
 
   // Conversions. Every payment a partner earns on is a row in
-  // affiliate_conversions keyed by their affiliates id (lib/partner-commission.ts);
-  // older rows may be keyed by the profile id. Referred sign-ups that haven't
-  // paid yet come from referral_conversions. This used to read only the
-  // profile-id rows, so a partner never saw a single real sale.
-  const conversionOwnerIds = [profile.id, affiliateRow?.id].filter(Boolean) as string[]
+  // affiliate_conversions keyed by their profile id (lib/partner-commission.ts).
+  // Referred sign-ups that haven't paid yet come from referral_conversions.
   const [{ data: codeConversions }, { data: linkConversions }] = await Promise.all([
     db.from('affiliate_conversions')
       .select('*')
-      .in('affiliate_id', conversionOwnerIds)
+      .eq('affiliate_id', profile.id)
       .order('converted_at', { ascending: false })
       .limit(50),
     db.from('referral_conversions')

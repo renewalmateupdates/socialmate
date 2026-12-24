@@ -31,16 +31,16 @@ export async function getAffiliateAvailableBalanceCents(
   db: SupabaseClient,
   userId: string,
 ): Promise<number> {
-  const { data, error } = await db
-    .from('affiliates')
-    .select('id, unpaid_earnings')
-    .eq('user_id', userId)
-    .maybeSingle()
-  if (error) {
-    console.warn('[affiliate-balance] balance read failed:', error.message)
+  const [{ data, error }, { data: profile, error: profileError }] = await Promise.all([
+    db.from('affiliates').select('unpaid_earnings').eq('user_id', userId).maybeSingle(),
+    // What is still held is in the ledger, which is keyed by the portal profile.
+    db.from('affiliate_profiles').select('id').eq('user_id', userId).maybeSingle(),
+  ])
+  if (error || profileError) {
+    console.warn('[affiliate-balance] balance read failed:', (error ?? profileError)?.message)
     return 0
   }
-  if (!data) return 0
+  if (!data || !profile) return 0
   const unpaidCents = Math.round((data.unpaid_earnings ?? 0) * 100)
 
   const holdStart = new Date(Date.now() - PAYOUT_HOLD_DAYS * 86_400_000).toISOString()
@@ -49,7 +49,7 @@ export async function getAffiliateAvailableBalanceCents(
     const recent = await selectAll<{ commission_cents: number | null }>('affiliate_conversions', () =>
       oldestFirst(db.from('affiliate_conversions')
         .select('commission_cents')
-        .eq('affiliate_id', data.id)
+        .eq('affiliate_id', profile.id)
         .gte('converted_at', holdStart)))
     heldCents = recent.reduce((sum, r) => sum + (r.commission_cents ?? 0), 0)
   } catch (e) {

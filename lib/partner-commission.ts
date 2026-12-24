@@ -115,11 +115,26 @@ export async function creditPartnerCommission(
   const commissionCents = Math.floor(Math.max(0, params.amountCents) * rate)
   if (commissionCents <= 0) return { ...none, becamePaying }
 
+  // The ledger is keyed by the partner's portal profile, as payouts and codes are.
+  // Until Dec 24, 2026 this wrote the `affiliates` id and left out two columns the
+  // table requires, so the database refused every row and no partner could earn.
+  const { data: profile, error: profErr } = await db
+    .from('affiliate_profiles')
+    .select('id')
+    .eq('user_id', partnerUserId)
+    .maybeSingle()
+  if (!profile) {
+    console.error('[commission] NOT RECORDED, the partner has no portal profile:', profErr?.message ?? params.sourceId)
+    return { ...none, becamePaying }
+  }
+
   const now = new Date()
   const { error: insErr } = await db.from('affiliate_conversions').insert({
-    affiliate_id:      affiliate.id,
+    affiliate_id:      profile.id,
+    event_type:        params.kind === 'credit_pack' ? 'credit_pack' : becamePaying ? 'subscription' : 'renewal',
     amount_cents:      params.amountCents,
     commission_cents:  commissionCents,
+    commission_rate:   rate,
     status:            'holding',
     converted_at:      now.toISOString(),
     conversion_type:   params.kind === 'subscription' ? 'subscription_payment' : 'credit_pack',
@@ -127,7 +142,7 @@ export async function creditPartnerCommission(
   })
   if (insErr) {
     // No ledger row means no balance change: never pay what isn't recorded.
-    console.warn('[commission] conversion insert failed:', insErr.message)
+    console.error('[commission] NOT RECORDED, conversion insert failed:', insErr.message)
     return { ...none, becamePaying }
   }
 
