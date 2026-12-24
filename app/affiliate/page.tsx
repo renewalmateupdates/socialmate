@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { countReferrals } from '@/lib/referral-stats'
 import {
   CheckCircle2, Clock, CreditCard, DollarSign, Link2, PenLine, Plus,
   Receipt, Repeat2, Target, Users, Video, XCircle, Zap,
@@ -32,9 +33,6 @@ type Conversion = {
   status: string
   total_earned: number | null
   converted_at: string | null
-  payout_amount?: number | null
-  payout_status?: string | null
-  payout_date?: string | null
 }
 
 type AffiliateData = {
@@ -140,7 +138,7 @@ export default function AffiliatePage() {
       // Load referral conversions
       const { data: convRows } = await supabase
         .from('referral_conversions')
-        .select('id, status, total_earned, monthly_commission, converted_at')
+        .select('id, status, total_earned, converted_at')
         .eq('affiliate_user_id', user.id)
         .order('converted_at', { ascending: false })
 
@@ -148,16 +146,13 @@ export default function AffiliatePage() {
       setConversions(rows)
 
       // Compute stats
-      const paying       = rows.filter(c => c.status === 'eligible' || c.status === 'paid').length
-      const credits      = rows.reduce((s, c) => s + (c.total_earned ?? 0), 0)
-      const totalEarned  = rows.reduce((s, c) => s + (c.payout_amount ?? 0), 0)
-      const pending      = rows.filter(c => c.payout_status === 'pending').reduce((s, c) => s + (c.payout_amount ?? 0), 0)
+      const { total, paying, credits } = countReferrals(rows)
       setStats({
-        totalReferrals:  rows.length,
+        totalReferrals:  total,
         payingReferrals: paying,
         creditsEarned:   credits,
-        totalEarnings:   totalEarned,
-        pendingPayout:   pending,
+        totalEarnings:   0,
+        pendingPayout:   0,
       })
 
       // Build sparkline — count sign-ups per month for last 6 months
@@ -175,7 +170,11 @@ export default function AffiliatePage() {
       const res = await fetch('/api/affiliate/stats')
       if (res.ok) {
         const json = await res.json()
-        if (json.affiliate) setAffiliateData(json.affiliate)
+        if (json.affiliate) {
+          setAffiliateData(json.affiliate)
+          // A partner's money comes from the commission ledger, already worked out.
+          setStats(s => ({ ...s, totalEarnings: json.affiliate.total_earnings_cents / 100, pendingPayout: json.affiliate.held_cents / 100 }))
+        }
       }
 
       setLoading(false)
@@ -293,7 +292,7 @@ export default function AffiliatePage() {
               <DollarSign className="opacity-70" size={18} strokeWidth={1.75} aria-hidden />
               <div className="text-3xl font-extrabold text-green-600 dark:text-green-400 leading-none tabular-nums">
                 {stats.totalEarnings > 0
-                  ? `$${stats.totalEarnings.toFixed(0)}`
+                  ? `$${stats.totalEarnings.toFixed(2)}`
                   : stats.creditsEarned > 0
                   ? `${stats.creditsEarned}`
                   : '—'}
@@ -313,7 +312,7 @@ export default function AffiliatePage() {
             <div className="bg-surface border border-theme rounded-2xl p-4 flex flex-col justify-between gap-1">
               <Clock className="opacity-70" size={18} strokeWidth={1.75} aria-hidden />
               <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 leading-none tabular-nums">
-                {stats.pendingPayout > 0 ? `$${stats.pendingPayout.toFixed(0)}` : '—'}
+                {stats.pendingPayout > 0 ? `$${stats.pendingPayout.toFixed(2)}` : '—'}
               </div>
               <div>
                 <div className="text-xs font-semibold text-gray-500 dark:text-gray-400">Pending Payout</div>
@@ -412,9 +411,8 @@ export default function AffiliatePage() {
                   <tbody>
                     {conversions.map(c => {
                       const date   = c.converted_at ? new Date(c.converted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
-                      const amount = c.payout_amount != null ? `$${c.payout_amount.toFixed(2)}` : c.total_earned != null ? `${c.total_earned} cr` : '—'
-                      const rawStatus = c.payout_status ?? c.status ?? 'pending'
-                      const status = rawStatus === 'eligible' ? 'pending' : rawStatus
+                      const amount = c.total_earned ? `$${Number(c.total_earned).toFixed(2)}` : '—'
+                      const status = !c.status || c.status === 'eligible' ? 'pending' : c.status
                       const statusLabel: React.ReactNode = status === 'paid' ? '✓ Paid' : status === 'pending' ? <><Clock size={11} strokeWidth={2} className="inline align-text-bottom mr-1" />Pending</> : status
                       const statusStyle =
                         status === 'paid'

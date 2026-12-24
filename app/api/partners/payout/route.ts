@@ -6,7 +6,7 @@ import { cookies } from 'next/headers'
 import { Resend } from 'resend'
 import { payoutConfirmationEmail, payoutApprovedEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
-import { getAffiliateAvailableBalanceCents, deductAffiliateEarnings } from '@/lib/affiliate-balance'
+import { MIN_PAYOUT_CENTS, OPEN_PAYOUTS, partnerMoney, rowIdFor } from '@/lib/affiliate-balance'
 import { getSignedInUser } from '@/lib/mfa'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
@@ -107,34 +107,38 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Active affiliate account required' }, { status: 403 })
   }
 
-  // The real balance -- see lib/affiliate-balance.ts. profile.available_balance_cents
-  // is never written to by the Stripe webhook.
-  const availableBalanceCents = await getAffiliateAvailableBalanceCents(db, user.id)
+  const alreadyAsked = () => NextResponse.json({ error: 'You already have a pending payout request' }, { status: 409 })
+  const cannotTell = (why: string) => {
+    console.error('[partners/payout] nothing requested:', why)
+    return NextResponse.json({ error: "We couldn't check your balance just now. Nothing was requested. Try again in a minute." }, { status: 503 })
+  }
 
-  if (availableBalanceCents < 2500) {
+  const { data: before, error: beforeErr } = await db
+    .from('affiliate_payouts')
+    .select('id, status')
+    .eq('affiliate_id', profile.id)
+  if (beforeErr) return cannotTell(beforeErr.message)
+  if ((before ?? []).some(p => OPEN_PAYOUTS.includes(p.status))) return alreadyAsked()
+
+  let amount: number
+  try {
+    amount = (await partnerMoney(db, [profile.id]))(profile.id).availableCents
+  } catch (err) {
+    return cannotTell(err instanceof Error ? err.message : String(err))
+  }
+  if (amount < MIN_PAYOUT_CENTS) {
     return NextResponse.json(
-      { error: `Minimum payout is $25.00. You have ${(availableBalanceCents / 100).toFixed(2)} available.` },
+      { error: `Minimum payout is $${(MIN_PAYOUT_CENTS / 100).toFixed(2)}. You have $${(amount / 100).toFixed(2)} available.` },
       { status: 400 }
     )
   }
 
-  // Check no pending request already exists
-  const { data: pending } = await db
-    .from('affiliate_payouts')
-    .select('id')
-    .eq('affiliate_id', profile.id)
-    .in('status', ['requested', 'approved', 'processing'])
-    .maybeSingle()
-
-  if (pending) {
-    return NextResponse.json({ error: 'You already have a pending payout request' }, { status: 409 })
-  }
-
-  const amount = availableBalanceCents
-
+  // The row is what takes the money off the balance. Its id comes from the payouts
+  // before it, so two requests sent at once ask for the same row and one is refused.
   const { data: payout, error } = await db
     .from('affiliate_payouts')
     .insert({
+      id: rowIdFor(`payout ${[profile.id, ...(before ?? []).map(p => p.id).sort()].join(' ')}`),
       affiliate_id: profile.id,
       amount_cents: amount,
       status: 'requested',
@@ -143,6 +147,7 @@ export async function POST(req: NextRequest) {
     .select('id')
     .single()
 
+  if (error?.code === '23505') return alreadyAsked()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   // Send confirmation email
@@ -199,34 +204,33 @@ export async function PATCH(req: NextRequest) {
 
   if (!payout) return NextResponse.json({ error: 'Payout not found' }, { status: 404 })
 
-  if (action === 'approve') {
-    // Mark approved + spend the payout amount off the real balance (see
-    // lib/affiliate-balance.ts -- affiliate_profiles.available_balance_cents
-    // was never the real balance to begin with).
-    await db
+  // The amount came off the balance when it was asked for (lib/affiliate-balance.ts),
+  // so answering a request only changes its status, and only while it is still waiting:
+  // a second press, or a second tab, changes nothing and sends nothing.
+  const answer = async (change: Record<string, string | undefined>): Promise<NextResponse | null> => {
+    const { data: changed, error } = await db
       .from('affiliate_payouts')
-      .update({
-        status: 'approved',
-        approved_at: new Date().toISOString(),
-        approved_by: user.email,
-      })
+      .update(change)
       .eq('id', id)
+      .eq('status', 'requested')
+      .select('id')
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return changed?.length ? null : NextResponse.json({ error: 'This request was already answered.' }, { status: 409 })
+  }
 
-    const payoutUserId = (payout.affiliate_profiles as any).user_id
-    await deductAffiliateEarnings(db, payoutUserId, payout.amount_cents)
-
-    const { data: prof } = await db
-      .from('affiliate_profiles')
-      .select('paid_out_cents')
-      .eq('id', payout.affiliate_id)
-      .single()
-
-    if (prof) {
-      await db
-        .from('affiliate_profiles')
-        .update({ paid_out_cents: (prof.paid_out_cents ?? 0) + payout.amount_cents })
-        .eq('id', payout.affiliate_id)
+  if (action === 'approve') {
+    let balanceCents: number
+    try {
+      balanceCents = (await partnerMoney(db, [payout.affiliate_id]))(payout.affiliate_id).balanceCents
+    } catch (err) {
+      console.error('[partners/payout] not approved, the balance could not be read:', err)
+      return NextResponse.json({ error: "Couldn't check the partner's balance. Nothing was approved. Try again in a minute." }, { status: 503 })
     }
+    if (balanceCents < 0 || payout.amount_cents <= 0) {
+      return NextResponse.json({ error: 'This is more than the partner has earned past the 60-day hold. Nothing was approved.' }, { status: 409 })
+    }
+    const refused = await answer({ status: 'approved', approved_at: new Date().toISOString(), approved_by: user.email })
+    if (refused) return refused
 
     // Email affiliate
     const affiliateEmail = (payout.affiliate_profiles as any).email
@@ -241,10 +245,8 @@ export async function PATCH(req: NextRequest) {
     }
 
   } else if (action === 'reject') {
-    await db
-      .from('affiliate_payouts')
-      .update({ status: 'rejected', rejected_at: new Date().toISOString() })
-      .eq('id', id)
+    const refused = await answer({ status: 'rejected', rejected_at: new Date().toISOString() })
+    if (refused) return refused
   }
 
   return NextResponse.json({ success: true })

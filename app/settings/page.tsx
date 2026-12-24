@@ -7,6 +7,7 @@ import Sidebar from '@/components/Sidebar'
 import AppPageSkeleton from '@/components/AppPageSkeleton'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
 import { PLAN_AI_CREDITS } from '@/lib/plan'
+import { countReferrals } from '@/lib/referral-stats'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import UpgradeNudge from '@/components/UpgradeNudge'
 import { useI18n } from '@/contexts/I18nContext'
@@ -301,9 +302,8 @@ function SettingsInner() {
         .eq('affiliate_user_id', userId)
         .order('converted_at', { ascending: false })
       if (!error && data) {
-        const paying      = data.filter((r: any) => r.status === 'eligible' || r.status === 'paid')
-        const totalCredits = data.reduce((sum: number, r: any) => sum + (r.total_earned ?? 0), 0)
-        setReferralStats({ totalReferrals: data.length, payingReferrals: paying.length, creditsEarned: totalCredits })
+        const { total, paying, credits } = countReferrals(data)
+        setReferralStats({ totalReferrals: total, payingReferrals: paying, creditsEarned: credits })
         setReferralHistory(data.slice(0, 10))
       }
       setReferralLoading(false)
@@ -1064,7 +1064,7 @@ function SettingsInner() {
                             </div>
                             {entry.total_earned > 0 && (
                               <span className="text-xs font-bold text-green-600 bg-green-50 px-3 py-1.5 rounded-xl">
-                                ${entry.total_earned.toFixed(2)} earned
+                                ${Number(entry.total_earned).toFixed(2)} earned
                               </span>
                             )}
                           </div>

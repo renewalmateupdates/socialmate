@@ -1,11 +1,12 @@
 /**
  * A small in-memory stand-in for the Supabase client, for tests that run a route
  * or a helper. Holds real filters, so a query that forgets one finds the row it
- * should not have. `fail` names calls that answer with an error, as 'update posts'.
+ * should not have. `fail` names calls that answer with an error, as 'update posts',
+ * and `unique` the columns a table holds only once, as { posts: ['id'] }.
  * Every call lands in `log` in order; `files` is what each storage bucket holds, and
  * `users` maps a user id to an email address.
  */
-export function fakeDb(tables = {}, { fail = {}, files = {}, users = {} } = {}) {
+export function fakeDb(tables = {}, { fail = {}, files = {}, users = {}, unique = {} } = {}) {
   const log = []
   const from = table => {
     const where = []
@@ -17,7 +18,13 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {} } = {}) 
       const rows = (tables[table] ??= [])
       if (op === 'delete') { const gone = rows.filter(hit); tables[table] = rows.filter(r => !hit(r)); return { data: wantsRows ? gone : null, error: null } }
       if (op === 'update') { const hits = rows.filter(hit); hits.forEach(r => Object.assign(r, row)); return { data: wantsRows ? hits.map(r => ({ ...r })) : null, error: null } }
-      if (op === 'insert') { const made = [row].flat().map((r, i) => ({ id: `${table}-${rows.length + i + 1}`, created_at: new Date().toISOString(), ...r })); rows.push(...made); return { data: made, error: null } }
+      if (op === 'insert') {
+        const made = [row].flat().map((r, i) => ({ id: `${table}-${rows.length + i + 1}`, created_at: new Date().toISOString(), ...r }))
+        const twice = (unique[table] ?? []).find(k => made.some((m, i) => m[k] != null && [...rows, ...made.slice(0, i)].some(r => r[k] === m[k])))
+        if (twice) return { data: null, count: null, error: { code: '23505', message: `duplicate key value violates unique constraint (${table}.${twice})` } }
+        rows.push(...made)
+        return { data: made, error: null }
+      }
       if (op === 'upsert') {
         const keys = (opts.onConflict ?? 'id').split(','), old = rows.find(r => keys.every(k => r[k] === row[k]))
         if (old && opts.ignoreDuplicates) return { data: [], error: null }

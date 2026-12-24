@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { partnerFigures } from '@/lib/affiliate-balance'
 import { partnerTier } from '@/lib/partner-rate'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -48,12 +49,24 @@ export async function GET(req: NextRequest) {
     if (user.email !== ADMIN_EMAIL_ADDR) {
       return NextResponse.json({ forbidden: true }, { status: 403 })
     }
-    const { data: applications } = await adminSupabase
-      .from('affiliates')
-      .select('*')
-      .order('applied_at', { ascending: false })
-
-    return NextResponse.json({ applications: applications ?? [] })
+    const [{ data: applications }, { data: profiles }] = await Promise.all([
+      adminSupabase.from('affiliates').select('*').order('applied_at', { ascending: false }),
+      adminSupabase.from('affiliate_profiles').select('id, user_id'),
+    ])
+    const profileOf = new Map((profiles ?? []).map(p => [p.user_id, p.id as string]))
+    const partners = (applications ?? []).map(a => ({ id: profileOf.get(a.user_id) ?? null, user_id: a.user_id as string | null }))
+    try {
+      const figures = await partnerFigures(adminSupabase, partners)
+      return NextResponse.json({
+        applications: (applications ?? []).map((a, i) => {
+          const f = figures(partners[i])
+          return { ...a, active_referral_count: f.active_referral_count, commission_rate: f.commission_rate, total_earnings: f.total_earnings_cents / 100 }
+        }),
+      })
+    } catch (err) {
+      console.error('[affiliate/stats] list not shown:', err instanceof Error ? err.message : err)
+      return NextResponse.json({ error: "Couldn't load the partners' figures. Try again in a minute." }, { status: 503 })
+    }
   }
 
   // User view — own record
@@ -79,12 +92,23 @@ export async function GET(req: NextRequest) {
     .eq('affiliate_user_id', user.id)
     .order('converted_at', { ascending: false })
 
-  const activeCount: number = affiliate.active_referral_count ?? 0
-  const { rate: commissionRate, label: commissionLabel, nextTier } =
-    partnerTier(activeCount, affiliate.commission_rate)
+  const { data: profile } = await adminSupabase
+    .from('affiliate_profiles')
+    .select('id')
+    .eq('user_id', user.id)
+    .maybeSingle()
+  const me = { id: (profile?.id as string | undefined) ?? null, user_id: user.id }
+  let figures: ReturnType<Awaited<ReturnType<typeof partnerFigures>>>
+  try {
+    figures = (await partnerFigures(adminSupabase, [me]))(me)
+  } catch (err) {
+    console.error('[affiliate/stats] not shown:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: "Couldn't load your figures just now. Try again in a minute." }, { status: 503 })
+  }
+  const { label: commissionLabel, nextTier } = partnerTier(figures.active_referral_count, figures.commission_rate)
 
   return NextResponse.json({
-    affiliate: { ...affiliate, commission_rate: commissionRate },
+    affiliate: { ...affiliate, ...figures },
     referral_code: settings?.referral_code ?? null,
     conversions: conversions ?? [],
     commission_label: commissionLabel,

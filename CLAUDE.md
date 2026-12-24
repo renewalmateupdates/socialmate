@@ -207,6 +207,11 @@ claiming otherwise. Enterprise seats are the single exception.
 - Milestone: 100+ active recurring payments → jumps to 40% forever
 - Flat 10% on Starter + Popular credit packs
 - Flat 15% on Pro + Max credit packs
+- **What a partner is owed is worked out, never stored** (Dec 24, 2026): `affiliate_conversions`
+  holds one row per Stripe payment, its id made from the payment, and `affiliate_payouts` one per
+  request. `lib/affiliate-balance.ts` is the one place that adds them up; never add a balance column.
+  The webhook tells Stripe 200 even when a commission can't be saved, so `partner-commission-check`
+  (Inngest, 09:45 UTC) records what it missed and emails only then.
 
 **X/Twitter quota enforcement:**
 - Free: 0 tweets/month (X charges for every post) | Pro: 150/month | Agency: 400/month. A Free account posts to X only with X Booster posts (Dec 4, 2026; `lib/x-posting.ts`)

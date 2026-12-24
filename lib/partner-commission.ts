@@ -1,5 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { partnerRate } from '@/lib/partner-rate'
+import { COUNTED_COMMISSIONS, payingReferrals, rowIdFor } from '@/lib/affiliate-balance'
+import { BASE_RATE, partnerRate } from '@/lib/partner-rate'
+import { PAYING_STATUSES } from '@/lib/referral-stats'
+import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 
 // Partner commission and referral attribution, called from the Stripe webhook
 // and the checkout route.
@@ -41,20 +44,30 @@ function payingStatus(lockExpiresAt: string | null | undefined): 'eligible' | 'l
   return lockExpiresAt && new Date(lockExpiresAt) <= new Date() ? 'eligible' : 'locked'
 }
 
-const PAYING = new Set(['locked', 'eligible', 'paid'])
+/** The ledger row for a Stripe payment always has this id, so one payment can only ever have one row. */
+export const ledgerRowId = (sourceId: string) => rowIdFor(`partner commission ${sourceId}`)
 
 export interface CommissionResult {
   // The referred customer just made their first subscription payment
   // (not paying before this one): referral credits key off this.
   becamePaying: boolean
   commissionCents: number
+  /** Why nothing was recorded though it may be owed. The daily check tries again (lib/partner-commission-check.ts). */
+  problem?: string
 }
 
-// Credit a partner for one payment. `sourceId` is the Stripe invoice id
-// (subscriptions) or Checkout Session id (credit packs) and makes this
-// idempotent: Stripe redelivers webhooks, and a payment is only ever credited
-// once. `partnerUserId` overrides the referral lookup (a legacy partner promo
-// code on a credit pack names its partner directly).
+/**
+ * Credit a partner for one payment. `sourceId` is the Stripe invoice id
+ * (subscriptions) or Checkout Session id (credit packs). `partnerUserId`
+ * overrides the referral lookup (a legacy partner promo code on a credit pack
+ * names its partner directly), and `paidAt` starts the hold when a payment is
+ * recorded late.
+ *
+ * The ledger row is the whole recording: the balance is worked out from the
+ * ledger (lib/affiliate-balance.ts), so nothing has to be added up afterwards.
+ * Everything else here can run again for the same payment without changing the
+ * result, which is what makes a delivery that stopped halfway safe to repeat.
+ */
 export async function creditPartnerCommission(
   db: SupabaseClient,
   params: {
@@ -64,109 +77,121 @@ export async function creditPartnerCommission(
     kind: 'subscription' | 'credit_pack'
     rate?: number
     partnerUserId?: string | null
+    paidAt?: Date
   },
 ): Promise<CommissionResult> {
-  const none: CommissionResult = { becamePaying: false, commissionCents: 0 }
-
-  const { data: already, error: dupErr } = await db
-    .from('affiliate_conversions')
-    .select('id')
-    .eq('stripe_session_id', params.sourceId)
-    .limit(1)
-  if (dupErr) {
-    console.warn('[commission] duplicate check failed:', dupErr.message)
-    return none
+  let becamePaying = false
+  const nothing = (): CommissionResult => ({ becamePaying, commissionCents: 0 })
+  const failed = (what: string, why: string): CommissionResult => {
+    console.error(`[commission] NOT RECORDED, ${what}: ${why} (${params.sourceId})`)
+    return { ...nothing(), problem: `${what}: ${why}` }
   }
-  if ((already ?? []).length > 0) return none
+  const id = ledgerRowId(params.sourceId)
 
-  const { data: referral, error: refErr } = await db
-    .from('referral_conversions')
-    .select('id, affiliate_user_id, status, total_earned, lock_expires_at')
-    .eq('referred_user_id', params.buyerUserId)
-    .maybeSingle()
-  if (refErr) console.warn('[commission] referral lookup failed:', refErr.message)
+  const [{ data: before, error: beforeErr }, { data: referral, error: refErr }] = await Promise.all([
+    db.from('affiliate_conversions').select('id, event_type').eq('referred_user_id', params.buyerUserId),
+    db.from('referral_conversions')
+      .select('id, affiliate_user_id, status, lock_expires_at')
+      .eq('referred_user_id', params.buyerUserId)
+      .maybeSingle(),
+  ])
+  if (beforeErr) return failed('ledger read', beforeErr.message)
+  if (refErr) return failed('referral read', refErr.message)
+  const known = (before ?? []).some(row => row.id === id)
 
   // Referral status tracks whether the referred customer pays, for every
   // referrer: partners and ordinary users alike (the latter earn referral
-  // credits, not commission). Only subscriptions make someone "paying".
-  let becamePaying = false
-  if (referral && params.kind === 'subscription') {
-    const wasPaying = PAYING.has(referral.status ?? '')
+  // credits, not commission). Only subscriptions make someone "paying", and a
+  // payment already in the ledger says nothing new: they may have left since.
+  if (referral && params.kind === 'subscription' && !known) {
     const status = payingStatus(referral.lock_expires_at)
-    becamePaying = !wasPaying
     if (status !== referral.status) {
-      const { error } = await db.from('referral_conversions').update({ status }).eq('id', referral.id)
+      // Only while it still says what was just read, so that of two deliveries
+      // at once exactly one makes the change and counts the new customer.
+      const change = db.from('referral_conversions').update({ status }).eq('id', referral.id)
+      const { data: changed, error } = await (referral.status === null ? change.is('status', null) : change.eq('status', referral.status)).select('id')
       if (error) console.warn('[commission] referral status update failed:', error.message)
+      becamePaying = !PAYING_STATUSES.includes(referral.status ?? '') && Boolean(changed?.length)
     }
   }
 
   const partnerUserId = params.partnerUserId ?? referral?.affiliate_user_id
-  if (!partnerUserId || partnerUserId === params.buyerUserId) return { ...none, becamePaying }
+  if (!partnerUserId || partnerUserId === params.buyerUserId) return nothing()
 
-  const { data: affiliate, error: affErr } = await db
-    .from('affiliates')
-    .select('id, status, unpaid_earnings, total_earnings, active_referral_count, commission_rate')
-    .eq('user_id', partnerUserId)
-    .maybeSingle()
-  if (affErr) console.warn('[commission] partner lookup failed:', affErr.message)
-  if (!affiliate || affiliate.status !== 'active') return { ...none, becamePaying }
+  const [{ data: affiliate, error: affErr }, { data: profile, error: profErr }] = await Promise.all([
+    db.from('affiliates').select('status, commission_rate').eq('user_id', partnerUserId).maybeSingle(),
+    // The ledger is keyed by the partner's portal profile, as payouts and codes are.
+    db.from('affiliate_profiles').select('id').eq('user_id', partnerUserId).maybeSingle(),
+  ])
+  if (affErr) return failed('partner read', affErr.message)
+  if (affiliate?.status !== 'active') return nothing()
+  if (!profile) return failed('partner profile read', profErr?.message ?? 'they have no portal profile')
 
-  const rate = params.rate ?? partnerRate(affiliate.active_referral_count ?? 0, affiliate.commission_rate)
-  const commissionCents = Math.floor(Math.max(0, params.amountCents) * rate)
-  if (commissionCents <= 0) return { ...none, becamePaying }
+  let commissionCents = 0
+  if (!known) {
+    let paying: number
+    try {
+      paying = (await payingReferrals(db, [partnerUserId]))(partnerUserId)
+    } catch (err) {
+      return failed('referral count', err instanceof Error ? err.message : String(err))
+    }
+    // Asked of the ledger too, because a delivery that stopped halfway has already
+    // marked them as paying. The payment that brings the 100th referral still earns
+    // 30%, and the next one earns 40%.
+    const first = becamePaying || !(before ?? []).some(row => row.event_type !== 'credit_pack')
+    const rate = params.rate ?? partnerRate(paying - (first ? 1 : 0), affiliate.commission_rate)
+    commissionCents = Math.floor(Math.max(0, params.amountCents) * rate)
+    if (commissionCents <= 0) return nothing()
 
-  // The ledger is keyed by the partner's portal profile, as payouts and codes are.
-  // Until Dec 24, 2026 this wrote the `affiliates` id and left out two columns the
-  // table requires, so the database refused every row and no partner could earn.
-  const { data: profile, error: profErr } = await db
-    .from('affiliate_profiles')
-    .select('id')
-    .eq('user_id', partnerUserId)
-    .maybeSingle()
-  if (!profile) {
-    console.error('[commission] NOT RECORDED, the partner has no portal profile:', profErr?.message ?? params.sourceId)
-    return { ...none, becamePaying }
+    const { error: insErr } = await db.from('affiliate_conversions').insert({
+      id,
+      affiliate_id:      profile.id,
+      referred_user_id:  params.buyerUserId,
+      event_type:        params.kind === 'credit_pack' ? 'credit_pack' : first ? 'subscription' : 'renewal',
+      amount_cents:      params.amountCents,
+      commission_cents:  commissionCents,
+      commission_rate:   rate,
+      status:            'holding',
+      converted_at:      (params.paidAt ?? new Date()).toISOString(),
+      conversion_type:   params.kind === 'subscription' ? 'subscription_payment' : 'credit_pack',
+      stripe_session_id: params.sourceId,
+    })
+    // 23505: another delivery of this same payment got here first, and its row counts.
+    if (insErr && insErr.code !== '23505') return failed('ledger write', insErr.message)
+    if (insErr) commissionCents = 0
   }
 
-  const now = new Date()
-  const { error: insErr } = await db.from('affiliate_conversions').insert({
-    affiliate_id:      profile.id,
-    event_type:        params.kind === 'credit_pack' ? 'credit_pack' : becamePaying ? 'subscription' : 'renewal',
-    amount_cents:      params.amountCents,
-    commission_cents:  commissionCents,
-    commission_rate:   rate,
-    status:            'holding',
-    converted_at:      now.toISOString(),
-    conversion_type:   params.kind === 'subscription' ? 'subscription_payment' : 'credit_pack',
-    stripe_session_id: params.sourceId,
-  })
-  if (insErr) {
-    // No ledger row means no balance change: never pay what isn't recorded.
-    console.error('[commission] NOT RECORDED, conversion insert failed:', insErr.message)
-    return { ...none, becamePaying }
-  }
-
-  const dollars = commissionCents / 100
-  // A referral counts toward the 40% tier from their first subscription payment.
-  const activeCount = (affiliate.active_referral_count ?? 0) + (becamePaying ? 1 : 0)
-  const { error: updErr } = await db.from('affiliates').update({
-    unpaid_earnings:       parseFloat(((affiliate.unpaid_earnings ?? 0) + dollars).toFixed(2)),
-    total_earnings:        parseFloat(((affiliate.total_earnings  ?? 0) + dollars).toFixed(2)),
-    active_referral_count: activeCount,
-    // Never lowered: once this reaches 0.40 it stays (lib/partner-rate.ts).
-    commission_rate:       partnerRate(activeCount, affiliate.commission_rate),
-  }).eq('id', affiliate.id)
-  if (updErr) console.warn('[commission] balance update failed:', updErr.message)
-
-  if (referral && referral.affiliate_user_id === partnerUserId) {
-    const { error } = await db.from('referral_conversions').update({
-      total_earned: parseFloat(((referral.total_earned ?? 0) + dollars).toFixed(2)),
-      ...(params.kind === 'subscription' ? { monthly_commission: dollars } : {}),
-    }).eq('id', referral.id)
-    if (error) console.warn('[commission] referral earnings update failed:', error.message)
-  }
-
+  await refreshCopies(db, { partnerUserId, profileId: profile.id, buyerUserId: params.buyerUserId, referralId: referral && referral.affiliate_user_id === partnerUserId ? referral.id : null })
   return { becamePaying, commissionCents }
+}
+
+/**
+ * The two numbers other screens keep a copy of, counted again from the rows. No
+ * money depends on them, so a failure is only logged: the next payment, or the
+ * same one delivered again, puts them right.
+ */
+async function refreshCopies(db: SupabaseClient, who: { partnerUserId: string; profileId: string; buyerUserId: string; referralId: string | null }): Promise<void> {
+  try {
+    const paying = (await payingReferrals(db, [who.partnerUserId]))(who.partnerUserId)
+    const rate = partnerRate(paying)
+    const { error } = await db.from('affiliates')
+      // 40% is written once and never lowered here ("40% forever", lib/partner-rate.ts).
+      .update({ active_referral_count: paying, ...(rate > BASE_RATE ? { commission_rate: rate } : {}) })
+      .eq('user_id', who.partnerUserId)
+    if (error) throw new Error(`affiliates: ${error.message}`)
+
+    if (who.referralId) {
+      const rows = await selectAll<{ commission_cents: number }>('affiliate_conversions', () =>
+        oldestFirst(db.from('affiliate_conversions').select('id, commission_cents')
+          .eq('affiliate_id', who.profileId).eq('referred_user_id', who.buyerUserId).in('status', COUNTED_COMMISSIONS)))
+      const { error: refErr } = await db.from('referral_conversions')
+        .update({ total_earned: rows.reduce((sum, r) => sum + r.commission_cents, 0) / 100 })
+        .eq('id', who.referralId)
+      if (refErr) throw new Error(`referral_conversions: ${refErr.message}`)
+    }
+  } catch (err) {
+    console.warn('[commission] recorded, but a copy on another table is behind:', err instanceof Error ? err.message : err)
+  }
 }
 
 // A partner's code at checkout makes the buyer that partner's referral, so the
@@ -189,7 +214,7 @@ export async function recordCodeReferral(
 
   const { data: existing, error: exErr } = await db
     .from('referral_conversions')
-    .select('id, affiliate_user_id, total_earned')
+    .select('id, affiliate_user_id')
     .eq('referred_user_id', params.buyerUserId)
     .maybeSingle()
   if (exErr) {
@@ -213,11 +238,19 @@ export async function recordCodeReferral(
   }
 
   if (existing.affiliate_user_id === affiliate.user_id) return
-  if ((existing.total_earned ?? 0) > 0) return
+  const { data: earned, error: earnedErr } = await db
+    .from('affiliate_conversions')
+    .select('id')
+    .eq('referred_user_id', params.buyerUserId)
+    .limit(1)
+  if (earnedErr) console.warn('[code referral] ledger read failed:', earnedErr.message)
+  if (earnedErr || earned?.length) return
 
   const { error } = await db.from('referral_conversions').update({
     affiliate_user_id: affiliate.user_id,
     referral_code:     params.code,
+    // This partner's from today: nothing paid before now is theirs.
+    converted_at:      new Date().toISOString(),
     lock_expires_at:   lockExpiresAt,
   }).eq('id', existing.id)
   if (error) console.warn('[code referral] reassign failed:', error.message)

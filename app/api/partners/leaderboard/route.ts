@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
-import { partnerFigures } from '@/lib/partner-rate'
+import { partnerFigures } from '@/lib/affiliate-balance'
 import { getSignedInUser } from '@/lib/mfa'
 
 function getAdminSupabase() {
@@ -40,10 +40,8 @@ export async function GET(_req: NextRequest) {
 
   const db = getAdminSupabase()
 
-  // Who opted in comes from affiliate_profiles; what they earned and how many
-  // referrals they have come from `affiliates`, the row the webhook credits.
-  // The profile's earnings and count columns are never written, so ranking by
-  // them listed every partner at $0.
+  // The profile's own earnings and count columns are never written, so ranking by
+  // them listed every partner at $0. The figures are worked out instead.
   const [{ data: entries, error: entriesErr }, { data: myProfile }] = await Promise.all([
     db
       .from('affiliate_profiles')
@@ -58,17 +56,16 @@ export async function GET(_req: NextRequest) {
   ])
   if (entriesErr) console.warn('[partners/leaderboard] profiles read failed:', entriesErr.message)
 
-  const userIds = (entries ?? []).map(e => e.user_id).filter(Boolean)
-  const { data: rows, error: rowsErr } = userIds.length
-    ? await db.from('affiliates')
-        .select('user_id, total_earnings, unpaid_earnings, active_referral_count, commission_rate')
-        .in('user_id', userIds)
-    : { data: [], error: null }
-  if (rowsErr) console.warn('[partners/leaderboard] affiliates read failed:', rowsErr.message)
-  const figuresByUser = new Map((rows ?? []).map(r => [r.user_id, partnerFigures(r)]))
+  let figures: Awaited<ReturnType<typeof partnerFigures>>
+  try {
+    figures = await partnerFigures(db, entries ?? [])
+  } catch (err) {
+    console.error('[partners/leaderboard] not shown:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: "Couldn't load the leaderboard just now." }, { status: 503 })
+  }
 
   const leaderboard = (entries ?? [])
-    .map(e => ({ e, f: figuresByUser.get(e.user_id) ?? partnerFigures(null) }))
+    .map(e => ({ e, f: figures(e) }))
     .sort((a, b) => b.f.total_earnings_cents - a.f.total_earnings_cents)
     .slice(0, 10)
     .map(({ e, f }, i) => ({

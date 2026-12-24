@@ -278,22 +278,24 @@ export default function AdminPartnersClient() {
 
   async function approvePayout(id: string) {
     setActionLoading(true)
-    await fetch('/api/partners/payout', {
+    const res = await fetch('/api/partners/payout', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, action: 'approve' }),
     })
+    if (!res.ok) alert((await res.json().catch(() => null))?.error ?? 'Not approved. Try again.')
     await fetchAll()
     setActionLoading(false)
   }
 
   async function rejectPayout(id: string) {
     setActionLoading(true)
-    await fetch('/api/partners/payout', {
+    const res = await fetch('/api/partners/payout', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, action: 'reject' }),
     })
+    if (!res.ok) alert((await res.json().catch(() => null))?.error ?? 'Not rejected. Try again.')
     await fetchAll()
     setActionLoading(false)
   }

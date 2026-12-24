@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import { supabase } from '@/lib/supabase'
+import { PAYING_STATUSES, countReferrals } from '@/lib/referral-stats'
 import { Check, Crown, Gem, Gift, Rocket, Star, DollarSign } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -80,9 +81,8 @@ export default function ReferralPage() {
         .order('converted_at', { ascending: false })
 
       if (conversions) {
-        const paying       = conversions.filter(r => r.status === 'eligible' || r.status === 'paid')
-        const totalCredits = conversions.reduce((sum, r) => sum + (r.total_earned ?? 0), 0)
-        setStats({ total: conversions.length, paying: paying.length, credits: totalCredits })
+        const { total, paying, credits } = countReferrals(conversions)
+        setStats({ total, paying, credits })
         setHistory(conversions.slice(0, 5))
       }
 
@@ -232,14 +232,14 @@ export default function ReferralPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-                      entry.status === 'eligible' || entry.status === 'paid'
+                      PAYING_STATUSES.includes(entry.status)
                         ? 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                         : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
                     }`}>
                       {entry.status ?? 'pending'}
                     </span>
                     {entry.total_earned > 0 && (
-                      <span className="text-xs font-extrabold text-green-600">+{entry.total_earned} cr</span>
+                      <span className="text-xs font-extrabold text-green-600">+${Number(entry.total_earned).toFixed(2)}</span>
                     )}
                   </div>
                 </div>

@@ -106,7 +106,9 @@ interface AffiliateProfile {
   total_earnings_cents: number
   available_balance_cents: number
   paid_out_cents: number
+  held_cents: number
   lifetime_earnings_cents: number
+  yearly_earnings_cents: number
   w9_required: boolean
   w9_submitted: boolean
   w9_withholding_started_at: string | null
@@ -349,6 +351,7 @@ export default function PartnersDashboardPage() {
 
   const [data, setData]             = useState<DashboardData | null>(null)
   const [loading, setLoading]       = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [userEmail, setUserEmail]   = useState<string | undefined>()
   const [copied, setCopied]         = useState<string | null>(null)
   const [payoutLoading, setPayoutLoading] = useState(false)
@@ -375,6 +378,8 @@ export default function PartnersDashboardPage() {
       setUserEmail(user.email ?? undefined)
 
       const res = await fetch('/api/partners/stats')
+      // The figures couldn't be read: say so, never show $0 or the login page.
+      if (res.status === 503) { setLoadFailed(true); setLoading(false); return }
       if (!res.ok) { router.push('/partners'); return }
       const json = await res.json()
 
@@ -490,13 +495,21 @@ export default function PartnersDashboardPage() {
     )
   }
 
+  if (loadFailed) {
+    return (
+      <div style={{ minHeight: '100vh', background: dark, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center' }}>
+        <p role="alert" style={{ margin: 0, fontSize: 15, color: '#f1f1f1' }}>We couldn&apos;t load your figures just now. Nothing you earned is lost.</p>
+        <button onClick={() => window.location.reload()} style={{ minHeight: 44, padding: '0 24px', borderRadius: 12, border: 'none', background: gold, color: '#111', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}>Try again</button>
+      </div>
+    )
+  }
+
   if (!data) return null
 
   const { profile, referral_link, promo_codes, conversions, payouts, commission_label, next_tier, notifications } = data
   const tierProgress    = next_tier ? Math.min((profile.active_referral_count / 100) * 100, 100) : 100
   const canRequestPayout = profile.available_balance_cents >= 2500
   const unread          = notifications?.filter(n => !n.read_at) ?? []
-  const pendingCents    = Math.max(0, profile.total_earnings_cents - profile.available_balance_cents - profile.paid_out_cents)
 
   const seenMilestones = typeof window !== 'undefined'
     ? new Set<string>(JSON.parse(localStorage.getItem(`affiliate_milestones_${profile.id}`) ?? '[]'))
@@ -615,10 +628,10 @@ export default function PartnersDashboardPage() {
         {/* ── Stats cards ── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 28 }}>
           {[
-            { label: 'Pending',          value: cents(pendingCents),                      sub: '60-day hold',             icon: Clock,        accent: gold },
+            { label: 'Pending',          value: cents(profile.held_cents),                      sub: '60-day hold',             icon: Clock,        accent: gold },
             { label: 'Available',        value: cents(profile.available_balance_cents),   sub: 'Ready to cash out',       icon: CheckCircle2, accent: green },
             { label: 'Paid Out',         value: cents(profile.paid_out_cents),            sub: 'Total disbursed',         icon: CreditCard,   accent: '#60a5fa' },
-            { label: `${new Date().getFullYear()} Earnings`, value: cents(profile.lifetime_earnings_cents), sub: 'W-9 required at $600', icon: CalendarDays, accent: '#e879f9' },
+            { label: `${new Date().getFullYear()} Earnings`, value: cents(profile.yearly_earnings_cents), sub: 'W-9 required at $600', icon: CalendarDays, accent: '#e879f9' },
             { label: 'Active Referrals', value: String(profile.active_referral_count),   sub: `${commission_label}/renewal`, icon: Users, accent: purple },
           ].map(stat => (
             <div key={stat.label} className="stat-card" style={{

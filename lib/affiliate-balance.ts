@@ -1,78 +1,122 @@
+import { createHash } from 'crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { oldestFirst, selectAll } from '@/lib/admin-metrics'
+import { oldestFirst, selectAll } from '@/lib/supabase-paging'
+import { partnerRate } from '@/lib/partner-rate'
+import { PAYING_STATUSES } from '@/lib/referral-stats'
 
-// The real, currently-earned-but-unpaid commission balance lives on
-// affiliates.unpaid_earnings (a dollar amount) for this user's row in the
-// `affiliates` table -- NOT affiliate_profiles.available_balance_cents.
-//
-// Two separate tables exist for what's meant to be the same partner:
-// `affiliates` is where the Stripe webhook actually posts commission on every
-// conversion (processAffiliateCommission, the coupon-subscription path), and
-// `affiliate_profiles` is the Partners onboarding/payout-request table (TOS,
-// Stripe Connect setup, promo codes). available_balance_cents was never once
-// written to by the webhook -- an affiliate could earn real, correct
-// commission in affiliates.unpaid_earnings and their Partners balance would
-// stay at whatever it started (effectively $0), so they could never reach
-// the $25 minimum to request a payout for money they had actually earned.
-//
-// Fixed by reading/writing the real balance through these two helpers rather
-// than through affiliate_profiles at all, joined by the one thing both
-// tables actually share: user_id.
-// Commissions are held 60 days (the refund and chargeback window) before they
-// can be cashed out, as /affiliates promises. Until Nov 10, 2026 nothing held
-// them: a commission earned today counted toward the $25 payout at once, and
-// the dashboard's "Pending · 60-day hold" tile was always $0.
+/**
+ * What a partner has earned, what is still held, and what they can cash out.
+ *
+ * Worked out every time from the two tables that record it, and kept nowhere else:
+ *
+ *   affiliate_conversions  one row for each payment a partner earned on
+ *   affiliate_payouts      one row for each payout asked for
+ *
+ * So saving a commission is one write, and asking for a payout is one write. A
+ * balance in a column of its own needs a second write after each, and a failure
+ * between the two leaves the two numbers disagreeing for good. It was kept that
+ * way until Dec 24, 2026 (`affiliates.unpaid_earnings`, `total_earnings`, and the
+ * cents columns on `affiliate_profiles`). Nothing reads or writes those now.
+ */
+
+/** New commission waits out the refund and chargeback window, as /affiliates promises. */
 export const PAYOUT_HOLD_DAYS = 60
+export const MIN_PAYOUT_CENTS = 2500
 
-// Unpaid earnings minus what was earned in the last PAYOUT_HOLD_DAYS. Returns 0
-// when either read fails: if we can't tell what is still held, nothing is
-// payable yet.
-export async function getAffiliateAvailableBalanceCents(
-  db: SupabaseClient,
-  userId: string,
-): Promise<number> {
-  const [{ data, error }, { data: profile, error: profileError }] = await Promise.all([
-    db.from('affiliates').select('unpaid_earnings').eq('user_id', userId).maybeSingle(),
-    // What is still held is in the ledger, which is keyed by the portal profile.
-    db.from('affiliate_profiles').select('id').eq('user_id', userId).maybeSingle(),
-  ])
-  if (error || profileError) {
-    console.warn('[affiliate-balance] balance read failed:', (error ?? profileError)?.message)
-    return 0
-  }
-  if (!data || !profile) return 0
-  const unpaidCents = Math.round((data.unpaid_earnings ?? 0) * 100)
+/** A reversed or forfeited commission is neither owed nor earned. */
+export const COUNTED_COMMISSIONS = ['pending', 'holding', 'available', 'paid']
+export const OPEN_PAYOUTS = ['requested', 'approved', 'processing']
 
-  const holdStart = new Date(Date.now() - PAYOUT_HOLD_DAYS * 86_400_000).toISOString()
-  let heldCents = 0
-  try {
-    const recent = await selectAll<{ commission_cents: number | null }>('affiliate_conversions', () =>
-      oldestFirst(db.from('affiliate_conversions')
-        .select('commission_cents')
-        .eq('affiliate_id', profile.id)
-        .gte('converted_at', holdStart)))
-    heldCents = recent.reduce((sum, r) => sum + (r.commission_cents ?? 0), 0)
-  } catch (e) {
-    console.warn('[affiliate-balance] hold read failed:', e instanceof Error ? e.message : e)
-    return 0
-  }
-  return Math.max(0, unpaidCents - heldCents)
+/**
+ * A row id worked out from what the row is for. The id is the table's primary key,
+ * so Postgres itself refuses a second row for the same thing, even when two
+ * requests arrive at the same moment.
+ */
+export function rowIdFor(what: string): string {
+  const h = createHash('sha256').update(what).digest('hex')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`
 }
 
-// Spends amountCents off the real balance -- called when a payout is
-// approved. Floors at zero so a race with a fresh conversion never goes
-// negative.
-export async function deductAffiliateEarnings(
-  db: SupabaseClient,
-  userId: string,
-  amountCents: number,
-): Promise<void> {
-  const { data } = await db
-    .from('affiliates')
-    .select('unpaid_earnings')
-    .eq('user_id', userId)
-    .maybeSingle()
-  const current = data?.unpaid_earnings ?? 0
-  const next = Math.max(0, parseFloat((current - amountCents / 100).toFixed(2)))
-  await db.from('affiliates').update({ unpaid_earnings: next }).eq('user_id', userId)
+export interface PartnerMoney {
+  earnedCents: number
+  thisYearCents: number
+  heldCents: number
+  requestedCents: number
+  /** Approved, on its way or paid. */
+  paidOutCents: number
+  /** Past the hold, less every payout asked for or made. Below zero when more was asked for than earned. */
+  balanceCents: number
+  availableCents: number
+}
+
+/**
+ * The money of these partners (portal profile ids), or of every partner. Throws
+ * when a read fails: not knowing must never look like $0.
+ */
+export async function partnerMoney(db: SupabaseClient, profileIds?: string[]): Promise<(profileId: string | null) => PartnerMoney> {
+  const [commissions, payouts] = await Promise.all([
+    selectAll<{ affiliate_id: string; commission_cents: number; converted_at: string }>('affiliate_conversions', () => {
+      const q = db.from('affiliate_conversions').select('id, affiliate_id, commission_cents, converted_at').in('status', COUNTED_COMMISSIONS)
+      return oldestFirst(profileIds ? q.in('affiliate_id', profileIds) : q)
+    }),
+    selectAll<{ affiliate_id: string; amount_cents: number; status: string }>('affiliate_payouts', () => {
+      const q = db.from('affiliate_payouts').select('id, affiliate_id, amount_cents, status').in('status', [...OPEN_PAYOUTS, 'paid'])
+      return oldestFirst(profileIds ? q.in('affiliate_id', profileIds) : q)
+    }),
+  ])
+
+  const holdStart = Date.now() - PAYOUT_HOLD_DAYS * 86_400_000
+  const yearStart = Date.UTC(new Date().getUTCFullYear(), 0, 1)
+  return profileId => {
+    const m = { earnedCents: 0, thisYearCents: 0, heldCents: 0, requestedCents: 0, paidOutCents: 0 }
+    for (const c of commissions) {
+      if (c.affiliate_id !== profileId) continue
+      const at = Date.parse(c.converted_at)
+      m.earnedCents += c.commission_cents
+      if (at >= yearStart) m.thisYearCents += c.commission_cents
+      // Held unless it is surely past the hold, so a date that can't be read stays held.
+      if (!(at < holdStart)) m.heldCents += c.commission_cents
+    }
+    for (const p of payouts) {
+      if (p.affiliate_id !== profileId) continue
+      const cents = Math.max(0, p.amount_cents)
+      if (p.status === 'requested') m.requestedCents += cents
+      else m.paidOutCents += cents
+    }
+    const balanceCents = m.earnedCents - m.heldCents - m.requestedCents - m.paidOutCents
+    return { ...m, balanceCents, availableCents: Math.max(0, balanceCents) }
+  }
+}
+
+/** How many people each of these accounts referred who pay now. Throws when the read fails. */
+export async function payingReferrals(db: SupabaseClient, userIds: string[]): Promise<(userId: string | null) => number> {
+  const rows = userIds.length ? await selectAll<{ affiliate_user_id: string }>('referral_conversions', () =>
+    oldestFirst(db.from('referral_conversions').select('id, affiliate_user_id').in('affiliate_user_id', userIds).in('status', PAYING_STATUSES))) : []
+  return userId => rows.filter(r => r.affiliate_user_id === userId).length
+}
+
+/** Every figure the partner screens show. Throws when a read fails, like the two it is made of. */
+export async function partnerFigures(db: SupabaseClient, partners: { id: string | null; user_id: string | null }[]) {
+  const users = Array.from(new Set(partners.map(p => p.user_id).filter(Boolean))) as string[]
+  const [money, paying, rates] = await Promise.all([
+    partnerMoney(db, partners.map(p => p.id).filter(Boolean) as string[]),
+    payingReferrals(db, users),
+    users.length ? selectAll<{ user_id: string; commission_rate: number | null }>('affiliates', () =>
+      oldestFirst(db.from('affiliates').select('id, user_id, commission_rate').in('user_id', users))) : [],
+  ])
+  const storedRate = new Map(rates.map(r => [r.user_id, r.commission_rate]))
+  return ({ id, user_id }: { id: string | null; user_id: string | null }) => {
+    const m = money(id)
+    const active_referral_count = paying(user_id)
+    return {
+      active_referral_count,
+      commission_rate:         partnerRate(active_referral_count, storedRate.get(user_id ?? '')),
+      total_earnings_cents:    m.earnedCents,
+      lifetime_earnings_cents: m.earnedCents,
+      yearly_earnings_cents:   m.thisYearCents,
+      held_cents:              m.heldCents,
+      available_balance_cents: m.availableCents,
+      paid_out_cents:          m.paidOutCents,
+    }
+  }
 }
