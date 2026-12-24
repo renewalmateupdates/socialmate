@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import ThreadSplitter from './ThreadSplitter'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -11,10 +12,10 @@ const URL = 'https://socialmate.studio/tools/thread-splitter'
 export const metadata: Metadata = {
   title: 'Free Thread Splitter for X, Bluesky and Mastodon',
   description:
-    'Paste long text and get a numbered thread that fits X, Bluesky or Mastodon, counted the way each platform counts. Free, no signup.',
+    'Paste long text and get a numbered thread that fits X, Bluesky or Mastodon, counted the way each platform counts. Free with an account.',
   openGraph: {
     title: 'Free Thread Splitter for X, Bluesky and Mastodon',
-    description: 'Turn long text into a numbered thread that fits, counted the way each platform counts. Free, no signup.',
+    description: 'Turn long text into a numbered thread that fits, counted the way each platform counts. Free with an account.',
     url: URL,
     images: OG_IMAGES,
   },
@@ -66,7 +67,7 @@ export default function ThreadSplitterPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Thread splitter</Display>
           <Body size="lg" className="mt-4">
             Paste anything long. Get a numbered thread that fits X, Bluesky or Mastodon, counted the way each
@@ -74,7 +75,9 @@ export default function ThreadSplitterPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <ThreadSplitter />
+          <ToolGate href="/tools/thread-splitter">
+            <ThreadSplitter />
+          </ToolGate>
         </div>
       </Section>
 

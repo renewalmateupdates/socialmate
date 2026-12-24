@@ -3,7 +3,7 @@ import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import { useI18n } from '@/contexts/I18nContext'
 import { Coffee, Crown, Download, Heart } from 'lucide-react'
-import { track } from '@/lib/analytics'
+import PdfLink from '@/components/PdfLink'
 import { ALL_PDFS, PDFS } from '@/lib/guide-pdfs'
 
 const GUIDES = [
@@ -337,7 +337,6 @@ const GUIDES = [
 
 export default function GuidesHubPage() {
   const { t } = useI18n()
-  const downloaded = (pdf: string) => () => track('guide_pdf_downloaded', { from: 'hub', pdf })
   return (
     <PublicLayout>
       <main className="min-h-screen bg-void text-white">
@@ -486,15 +485,15 @@ export default function GuidesHubPage() {
               <div className="min-w-0 text-center sm:text-left">
                 <h3 className="mb-2 text-xl font-black text-white">{PDFS.complete.name}</h3>
                 <p className="mb-6 text-sm leading-relaxed text-gray-400">{PDFS.complete.pitch}</p>
-                <a
-                  href={PDFS.complete.file}
-                  download
-                  onClick={downloaded(PDFS.complete.key)}
+                <PdfLink
+                  file={PDFS.complete.file}
+                  pdf={PDFS.complete.key}
+                  from="hub"
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 text-sm font-bold text-black transition-colors hover:bg-amber-400"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   {t('guides_landing.pdfs_download')} <span className="font-semibold text-black/60">({PDFS.complete.size})</span>
-                </a>
+                </PdfLink>
               </div>
             </div>
             <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -512,15 +511,15 @@ export default function GuidesHubPage() {
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold leading-snug text-white">{pdf.name}</h3>
                     <p className="mt-1 text-sm leading-relaxed text-gray-400">{pdf.pitch}</p>
-                    <a
-                      href={pdf.file}
-                      download
-                      onClick={downloaded(pdf.key)}
+                    <PdfLink
+                      file={pdf.file}
+                      pdf={pdf.key}
+                      from="hub"
                       className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 text-sm font-bold text-amber-400 transition-colors hover:bg-amber-500/25"
                     >
                       <Download className="h-4 w-4" aria-hidden="true" />
                       {t('guides_landing.pdfs_download')} <span className="font-semibold text-amber-400/70">({pdf.size})</span>
-                    </a>
+                    </PdfLink>
                   </div>
                 </li>
               ))}

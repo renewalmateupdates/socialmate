@@ -11,6 +11,7 @@ import {
   referrerHost,
   type Attribution,
 } from '@/lib/attribution'
+import { beforeSetup } from '@/lib/account-first'
 import { inngest } from '@/lib/inngest'
 import { REFERRAL_COOKIE, referralCodeCandidates } from '@/lib/referral-code'
 import { NEWSLETTER_NO_COOKIE, isFirstSignIn, safeRedirectPath } from '@/lib/new-account'
@@ -102,7 +103,7 @@ export async function finishLinkSignIn(args: {
   admin: SupabaseClient
   cookieStore: SignInCookies
   user: User
-  /** The link's ?redirect=, used for a returning person when it is a path here. */
+  /** The link's ?redirect=, used when it is a path here; for a new account, only back to a tool or guide. */
   redirect: string | null
   /** next/server's after(). A parameter so tests can see what it is given. */
   later: (task: () => Promise<void>) => void
@@ -133,9 +134,11 @@ export async function finishLinkSignIn(args: {
   // the signup source: nothing the next page reads.
   later(() => recordSignIn(admin, user, { isNewAccount, attribution, refCode }))
 
-  // Onboarding comes first for anyone who hasn't finished it.
-  if (!profileResult.data?.onboarding_completed) return '/onboarding'
-  return safeRedirectPath(args.redirect) ?? '/dashboard'
+  // Onboarding comes first for anyone who hasn't finished it, unless they signed
+  // up from a free tool or a guide: those go straight back (lib/account-first.ts).
+  const back = safeRedirectPath(args.redirect)
+  if (!profileResult.data?.onboarding_completed) return beforeSetup(back) ?? '/onboarding'
+  return back ?? '/dashboard'
 }
 
 /**

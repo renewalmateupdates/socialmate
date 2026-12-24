@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import BlueskyDomain from './BlueskyDomain'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -11,7 +12,7 @@ const URL = 'https://socialmate.studio/tools/bluesky-custom-domain'
 export const metadata: Metadata = {
   title: 'Bluesky Custom Domain Handle: Get the DNS Record and Check It',
   description:
-    'Use your own domain as your Bluesky handle. Get the exact _atproto TXT record for your account, then check whether it is live before you press verify. Free, no signup.',
+    'Use your own domain as your Bluesky handle. Get the exact _atproto TXT record for your account, then check whether it is live before you press verify. Free with an account.',
   openGraph: {
     title: 'Bluesky Custom Domain Helper',
     description: 'The exact DNS record for your Bluesky handle, and a check that it is live. Free.',
@@ -70,7 +71,7 @@ export default function BlueskyCustomDomainPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Bluesky custom domain helper</Display>
           <Body size="lg" className="mt-4">
             Turn yourname.bsky.social into yourname.com. Get the exact DNS record for your account, then check that
@@ -78,7 +79,9 @@ export default function BlueskyCustomDomainPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <BlueskyDomain />
+          <ToolGate href="/tools/bluesky-custom-domain">
+            <BlueskyDomain />
+          </ToolGate>
         </div>
       </Section>
 

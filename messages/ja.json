@@ -2563,7 +2563,7 @@
     "footer_copy": "© Gilgamesh Enterprise LLC——Joshua Bostic著。すべてのガイドは永久無料。",
     "pdfs_badge": "無料PDF",
     "pdfs_title": "オフラインでも、無料で",
-    "pdfs_desc": "全ガイドを1つのPDFに。ワークシート、2027年コンテンツプランナー、4つのキットも。登録もメールアドレスも不要です。",
+    "pdfs_desc": "全ガイドを1つのPDFに。ワークシート、2027年コンテンツプランナー、4つのキットも。無料アカウントでダウンロードできます。",
     "pdfs_download": "PDFをダウンロード",
     "pdfs_note": "PDFは英語版です。ご自身で使う分は何部でも印刷できます。",
     "pdfs_jump": "無料PDF：全ガイド、2027年プランナー、4つのキット"
@@ -2656,7 +2656,7 @@
         "bulk": "1か月分の投稿を一度にアップロード",
         "schedule": "スケジュール全体",
         "tiktok": "Video Studio",
-        "tools": "無料ツール（アカウント不要）",
+        "tools": "無料ツール",
         "pricing": "料金"
       }
     },

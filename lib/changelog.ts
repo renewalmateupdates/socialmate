@@ -20,7 +20,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: 'December 23, 2026',
     version: 'A free clip maker, and your voice on your videos',
     changes: [
-      { type: 'New',      text: 'The new clip maker finds the best moments in a stream, podcast or long video and turns them into vertical clips. It is free, has no watermark, and works in your browser, so nothing is uploaded. Open Clips, or use it without an account at socialmate.studio/tools/clip-maker.' },
+      { type: 'New',      text: 'The new clip maker finds the best moments in a stream, podcast or long video and turns them into vertical clips. It is free, has no watermark, and works in your browser, so nothing is uploaded. Open Clips to use it.' },
       { type: 'New',      text: 'Clips can have word by word captions, made on your own device for free. Fix any word, and choose the style, color, size and height.' },
       { type: 'New',      text: 'Catch live clips a Twitch stream for you. Add up to 10 channels, keep the tab open, and when a chat goes off it makes a clip on your own Twitch account. You can also only mark the moments and add them to your recording afterwards.' },
       { type: 'New',      text: 'AI picks can rank your clips and write a title, a caption and hashtags for each. It uses one AI edit from the AI Video Editor add-on.' },
@@ -34,6 +34,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { type: 'Fixed',    text: 'Connecting Telegram on a phone keeps its place if the page reloads while you are in the Telegram app.' },
       { type: 'Improved', text: 'Setting up SocialMate now asks what you want to say, and what you type is your first post, word for word. If you are stuck, one press still writes one for you.' },
       { type: 'Fixed',    text: 'Marking all notifications read now clears every one of them, older ones included. The badge could stay up over a list that said you were all caught up.' },
+      { type: 'Improved', text: 'The clip maker, the free tools and the guide PDFs now need a free account. They are still free on every plan, and signing up takes you straight back to what you opened. Every guide is still open to read.' },
     ],
   },
   {

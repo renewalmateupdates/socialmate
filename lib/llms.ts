@@ -162,7 +162,7 @@ function pagesSection(): string[] {
 function toolsSection(): string[] {
   const tools = routesUnder('/tools')
   return [
-    '## Free tools (no account needed)',
+    '## Free tools (free, with an account)',
     '',
     link('/tools', 'All free tools'),
     ...tools.map(p => link(p, titleCase(p.split('/').pop()!), TOOL_NOTES[p])),
@@ -196,7 +196,7 @@ function guidesSection(): string[] {
     '## Guides (free, long-form)',
     '',
     link('/guides', 'All guides'),
-    link('/guides#downloads', 'Free PDF downloads', `${listWords(ALL_PDFS.map(p => p.name))}; no sign-up`),
+    link('/guides#downloads', 'Free PDF downloads', `${listWords(ALL_PDFS.map(p => p.name))}; free with an account`),
     ...routesUnder('/guides').map(p => {
       const slug = p.split('/').pop()!
       return link(p, GUIDE_TITLES[slug] ?? titleCase(slug))

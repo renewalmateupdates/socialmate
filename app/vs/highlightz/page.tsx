@@ -46,18 +46,18 @@ export default function VsHighlightzPage() {
         'You want paid clipping campaigns. Highlightz runs them and SocialMate does not.',
       ]}
       weWin={[
-        { title: 'Free where it counts', desc: 'Finding moments, captions, vertical layouts and exports cost nothing and need no account. They run in your browser, so there is no bill to pass on.' },
+        { title: 'Free where it counts', desc: 'Finding moments, captions, vertical layouts and exports cost nothing. They run in your browser, so there is no bill to pass on.' },
         { title: 'Your own recordings', desc: 'Open a file straight from OBS, a podcast or any long video, several GB included. It never leaves your computer.' },
         { title: 'Chat and sound together', desc: 'Leave Catch live open while you stream and it notes when chat went off. Open your recording afterwards and add those moments to the ones found by sound.' },
         { title: 'TikTok today', desc: 'Carry a clip into Video Studio, record your voice over it if you like, and send one upload to TikTok and YouTube Shorts, now or on a schedule.' },
       ]}
       faq={[
         { q: 'How much does Highlightz cost?', a: 'On Dec 23, 2026 its site listed Free, Pro at $15 a month and Studio at $100 a year, and said that from Dec 26 the free plan ends, the smallest plan becomes $5 a month, Pro becomes $25 a month and Studio $250 a year. People who subscribed earlier keep their price.' },
-        { q: 'Is there a free alternative to Highlightz?', a: 'SocialMate\'s clip maker is free with no watermark and no account. It finds moments in a recording, makes them vertical and captions them. With a free account, Catch live also makes Twitch clips while a tab is open.' },
+        { q: 'Is there a free alternative to Highlightz?', a: 'SocialMate\'s clip maker is free with an account and has no watermark. It finds moments in a recording, makes them vertical and captions them. With a free account, Catch live also makes Twitch clips while a tab is open.' },
         { q: 'Can SocialMate clip a stream while I sleep?', a: 'Only if your computer stays on with the tab open. If you need clipping with everything switched off, Highlightz does that and SocialMate does not.' },
         { q: 'Does Catch live post clips by itself?', a: `No. It makes the clip on your own Twitch account, up to ${LIVE_CLIPS_A_DAY} a day, and you choose what gets posted.` },
       ]}
-      closing={{ title: 'Try it on your last stream.', body: `Open a recording at socialmate.studio/tools/clip-maker. No account, no watermark. Posting is free too: ${SM.freePosts} posts a month on 7 platforms.` }}
+      closing={{ title: 'Try it on your last stream.', body: `Open a recording at socialmate.studio/tools/clip-maker. Free with an account, no watermark. Posting is free too: ${SM.freePosts} posts a month on 7 platforms.` }}
     />
   )
 }

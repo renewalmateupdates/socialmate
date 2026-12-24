@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import DiscordTimestamp from './DiscordTimestampLoader'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -11,7 +12,7 @@ const URL = 'https://socialmate.studio/tools/discord-timestamp'
 export const metadata: Metadata = {
   title: 'Discord Timestamp Generator: Show Times in Every Time Zone',
   description:
-    'Make Discord timestamp codes like <t:1760486400:F> that show in each reader’s own time zone, with a live preview of every format. Free, no signup.',
+    'Make Discord timestamp codes like <t:1760486400:F> that show in each reader’s own time zone, with a live preview of every format. Free with an account.',
   openGraph: {
     title: 'Discord Timestamp Generator',
     description: 'Discord timestamp codes that show in each reader’s own time zone, with a preview of every format. Free.',
@@ -66,7 +67,7 @@ export default function DiscordTimestampPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Discord timestamp generator</Display>
           <Body size="lg" className="mt-4">
             Pick a time and copy a code. Discord shows it in every reader’s own time zone, so an event at 8pm
@@ -74,7 +75,9 @@ export default function DiscordTimestampPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <DiscordTimestamp />
+          <ToolGate href="/tools/discord-timestamp">
+            <DiscordTimestamp />
+          </ToolGate>
         </div>
       </Section>
 

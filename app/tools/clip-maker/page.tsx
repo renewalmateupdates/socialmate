@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import ClipMaker from '@/components/clips/ClipMaker'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -12,10 +13,10 @@ const URL = 'https://socialmate.studio/tools/clip-maker'
 export const metadata: Metadata = {
   title: 'Free Clip Maker: Turn a Stream or Podcast Into Vertical Clips',
   description:
-    'Open a stream, podcast or long video and get its best moments as vertical clips with word by word captions. Free, no signup, no watermark, nothing uploaded.',
+    'Open a stream, podcast or long video and get its best moments as vertical clips with word by word captions. Free with an account, no watermark, nothing uploaded.',
   openGraph: {
     title: 'Free Clip Maker for Streams, Podcasts and Long Videos',
-    description: 'Finds the best moments, makes them vertical, adds captions. Runs in your browser: no upload, no watermark, no signup.',
+    description: 'Finds the best moments, makes them vertical, adds captions. Runs in your browser: no upload, no watermark. Free with an account.',
     url: URL,
     images: OG_IMAGES,
   },
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: 'Is my video uploaded?',
-    a: 'No. Your browser opens the file where it is, finds the moments, adds the captions and makes the clips. That is why a recording of several GB is fine and nothing waits in a queue. A clip only leaves your device if you press Post, and then only once you are signed in and post it.',
+    a: 'No. Your browser opens the file where it is, finds the moments, adds the captions and makes the clips. That is why a recording of several GB is fine and nothing waits in a queue. A clip only leaves your device if you press Post and then post it.',
   },
   {
     q: 'How does it find the best moments?',
@@ -40,6 +41,10 @@ const FAQ = [
     a: 'There is no watermark and you can save as many clips as you make. They come out as MP4, 1080 by 1920.',
   },
   {
+    q: 'Do I need an account?',
+    a: 'Yes, a free one. It takes about a minute with an email or Google, there is no card, and you land in the clip maker right after.',
+  },
+  {
     q: 'What files and browsers does it work with?',
     a: 'MP4, MOV, MKV, WebM and TS recordings, so files straight from OBS work. Chrome or Edge on a computer is the smoothest. A two hour recording takes about a minute to go through on a laptop.',
   },
@@ -49,11 +54,11 @@ const FAQ = [
   },
   {
     q: 'Can it clip a stream while it is live?',
-    a: 'Yes, with a free account. Catch live reads the Twitch chats you choose and makes a clip on your own Twitch account when one goes off. It works while its tab is open.',
+    a: 'Yes, from Clips in the app. Catch live reads the Twitch chats you choose and makes a clip on your own Twitch account when one goes off. It works while its tab is open.',
   },
   {
     q: 'What costs money?',
-    a: `One optional step, for people with an account: AI picks. An AI listens to your moments, ranks them, and writes a title, a caption and hashtags for each. It uses one AI edit from the AI Video Editor add-on, ${VIDEO_EDIT_PRICE} a month for ${VIDEO_EDIT_PLAN.editsPerMonth} or ${VIDEO_EDIT_PACK_PRICE} once for ${VIDEO_EDIT_PACK.edits}. Everything else on this page is free.`,
+    a: `One optional step in the app: AI picks. An AI listens to your moments, ranks them, and writes a title, a caption and hashtags for each. It uses one AI edit from the AI Video Editor add-on, ${VIDEO_EDIT_PRICE} a month for ${VIDEO_EDIT_PLAN.editsPerMonth} or ${VIDEO_EDIT_PACK_PRICE} once for ${VIDEO_EDIT_PACK.edits}. Everything else on this page is free.`,
   },
 ]
 
@@ -90,7 +95,7 @@ export default function ClipMakerPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup · no watermark</Eyebrow>
+          <Eyebrow tone="amber">Free with an account · no watermark</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Turn a long video into clips</Display>
           <Body size="lg" className="mt-4">
             Open a stream, podcast or any long recording. It finds the best moments, makes them vertical and captions them
@@ -98,7 +103,9 @@ export default function ClipMakerPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <ClipMaker where="tool" />
+          <ToolGate href="/tools/clip-maker" title="Make a free account to open your video" note="It takes about a minute and there’s no card. Then the clip maker opens, and your video still never leaves your device.">
+            <ClipMaker where="tool" />
+          </ToolGate>
         </div>
       </Section>
 

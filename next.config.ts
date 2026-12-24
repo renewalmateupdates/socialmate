@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { blogRedirectRules } from "./lib/blog/redirects";
+import { pdfGateRules } from "./lib/account-first";
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -34,6 +35,9 @@ const nextConfig: NextConfig = {
         destination: 'https://socialmate.studio/:path',
         permanent: true,
       },
+      // The guide PDFs need a free account. Decided at the edge, so an old link
+      // to a PDF costs no function run (lib/account-first.ts).
+      ...pdfGateRules(process.env.NEXT_PUBLIC_SUPABASE_URL),
       // The merch page sold an old Printify catalog through its own checkout.
       // Merch lives in the Gilgamesh shop on Shopify now, so send it there.
       {

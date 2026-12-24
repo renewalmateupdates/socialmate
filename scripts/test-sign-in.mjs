@@ -412,6 +412,10 @@ test('a new account that finishes a link goes to onboarding with its source, and
 
 test('a returning person who finished onboarding goes where the link said, if it is a path here', async () => {
   const user = linkUser({ minutes: 60 * 24 * 30 })
+  // Signed up from a free tool or a guide: back to it, setup waits (lib/account-first.ts).
+  for (const back of ['/clips', '/tools/quote-card', '/guides#downloads']) assert.equal((await finish({ user, onboarded: false, redirect: back })).next, back)
+  for (const other of ['/compose', '//evil.example', '/dashboard']) assert.equal((await finish({ user, onboarded: false, redirect: other })).next, '/onboarding')
+
   let r = await finish({ user, onboarded: true, redirect: '/tiktok/studio' })
   assert.equal(r.next, '/tiktok/studio')
   assert.ok(!r.events.some(e => e.startsWith('set ')), 'no first sign-in cookies for a returning account')
@@ -514,7 +518,8 @@ test('wiring: the callback waits for the exchange and the shared finish, then re
   // With the service role: before the 2FA code, the person's own session reads nothing (lib/mfa.ts).
   assert.match(fn, /await Promise\.all\(\[\s*ensurePersonalWorkspace\(admin, user\.id\),\s*admin\.from\('profiles'\)/)
   assert.match(fn, /later\(\(\) => recordSignIn\(admin, user, \{ isNewAccount, attribution, refCode \}\)\)/)
-  assert.match(fn, /return safeRedirectPath\(args\.redirect\) \?\? '\/dashboard'/)
+  assert.match(fn, /const back = safeRedirectPath\(args\.redirect\)/)
+  assert.match(fn, /return back \?\? '\/dashboard'/)
 })
 
 test("an email link keeps where the person was headed, from the template's redirect_to", () => {

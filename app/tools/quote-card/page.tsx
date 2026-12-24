@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import MoreTools from '../MoreTools'
+import ToolGate from '@/components/tools/ToolGate'
 import { Section, Eyebrow, Display, Body, Button } from '@/components/instrument/primitives'
 import QuoteCard from './QuoteCard'
 import { OG_IMAGES } from '@/lib/og-image'
@@ -11,7 +12,7 @@ const URL = 'https://socialmate.studio/tools/quote-card'
 export const metadata: Metadata = {
   title: 'Free Quote Card Maker for X, LinkedIn, Bluesky and More',
   description:
-    'Turn a quote into an image card sized for X, LinkedIn, Bluesky, Discord, YouTube, TikTok and more. Three styles. Free, no signup, made in your browser.',
+    'Turn a quote into an image card sized for X, LinkedIn, Bluesky, Discord, YouTube, TikTok and more. Three styles. Free with an account, made in your browser.',
   openGraph: {
     title: 'Free Quote Card Maker',
     description: 'A quote, your name, three clean styles, every platform size. Free, made in your browser.',
@@ -66,7 +67,7 @@ export default function QuoteCardPage() {
       <Section width="wide">
         <Link href="/tools" className="text-small text-ink-muted transition-colors hover:text-ink-high">Free tools</Link>
         <div className="mt-6 max-w-2xl">
-          <Eyebrow tone="amber">Free tool · no signup</Eyebrow>
+          <Eyebrow tone="amber">Free with an account</Eyebrow>
           <Display as="h1" size="lg" className="mt-4">Quote card maker</Display>
           <Body size="lg" className="mt-4">
             Type a quote, add a name if you like, pick a style and a size. Download a PNG made for X, LinkedIn,
@@ -74,7 +75,9 @@ export default function QuoteCardPage() {
           </Body>
         </div>
         <div className="mt-10">
-          <QuoteCard />
+          <ToolGate href="/tools/quote-card">
+            <QuoteCard />
+          </ToolGate>
         </div>
       </Section>
 

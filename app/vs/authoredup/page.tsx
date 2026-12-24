@@ -29,7 +29,7 @@ export default function VsAuthoredUpPage() {
         { feature: 'How you schedule',        them: 'Chrome extension',                              us: 'The web app, in any browser' },
         { feature: 'LinkedIn analytics',      them: '✅',                                             us: '❌ Not yet' },
         { feature: 'AI writing',              them: 'Coauthor (closed beta)',                        us: `15+ AI writing tools; ${SM.freeCredits} credits/month free` },
-        { feature: 'Free LinkedIn formatter', them: 'Inside the paid editor',                        us: '✅ No signup needed' },
+        { feature: 'Free LinkedIn formatter', them: 'Inside the paid editor',                        us: '✅ On every plan' },
       ]}
       theyWin={[
         'LinkedIn is your main channel and you want its analytics and post previews in one editor.',
@@ -39,12 +39,12 @@ export default function VsAuthoredUpPage() {
       weWin={[
         { title: 'More than LinkedIn', desc: 'Schedule the same post to LinkedIn, X, Bluesky, Mastodon, Discord and Telegram at once, plus video to TikTok (from Video Studio) and YouTube.' },
         { title: 'No extension needed', desc: 'SocialMate schedules from the web app in any browser, so posts go out whether or not your computer is on.' },
-        { title: 'Free formatter, free plan', desc: `Bold, italics and bullets that survive LinkedIn's paste come from a free tool with no signup, and the free plan schedules ${SM.freePosts} posts a month.` },
+        { title: 'Free formatter, free plan', desc: `Bold, italics and bullets that survive LinkedIn's paste come from a free tool, and the free plan schedules ${SM.freePosts} posts a month.` },
       ]}
       faq={[
         { q: 'How much does AuthoredUp cost?', a: 'Individual is $19.95 a month for one profile ($16.63 a month billed yearly). Business is $14.95 per profile per month with a 3-profile minimum ($12.46 billed yearly).' },
         { q: 'Can SocialMate schedule LinkedIn posts?', a: 'Yes, to personal profiles, from the web app. Company pages are not available yet.' },
-        { q: 'Is there a free LinkedIn text formatter?', a: 'Yes. SocialMate\'s LinkedIn formatter at socialmate.studio/tools/linkedin-formatter is free with no signup.' },
+        { q: 'Is there a free LinkedIn text formatter?', a: 'Yes. SocialMate\'s LinkedIn formatter at socialmate.studio/tools/linkedin-formatter is free with an account.' },
       ]}
       closing={{ title: 'Your LinkedIn post, everywhere.', body: `Write it once and post it to 8 platforms (X needs Pro). ${SM.freePosts} posts a month free.` }}
     />

@@ -70,6 +70,15 @@ function AuthAside({ note }: { note?: ReactNode }) {
   )
 }
 
+/**
+ * Tomo, small, over the sign-up headline: the same face that walks people
+ * through setup next. Loaded with the page, never lazily, so nothing moves.
+ */
+export function AuthMascot() {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/tomo/happy.svg" width={64} height={64} alt="" aria-hidden="true" className="mb-3 h-16 w-16 select-none" draggable={false} />
+}
+
 export default function AuthShell({
   children,
   headline,
@@ -77,6 +86,7 @@ export default function AuthShell({
   altHref,
   altLabel,
   asideNote,
+  mascot = false,
 }: {
   children: ReactNode
   headline: string
@@ -86,6 +96,8 @@ export default function AuthShell({
   altLabel?: string
   /** Replaces the aside's closing line. Signup uses it for what you actually get. */
   asideNote?: ReactNode
+  /** Show Tomo over the headline. */
+  mascot?: boolean
 }) {
   return (
     <div className="dark grid min-h-dvh bg-void font-body text-ink-body lg:grid-cols-[1fr_minmax(0,45%)]">
@@ -109,6 +121,7 @@ export default function AuthShell({
 
         <main className="flex flex-1 items-center justify-center px-gutter py-10">
           <div className="w-full max-w-sm">
+            {mascot && <AuthMascot />}
             <h1 className="font-display text-display-md text-balance text-ink-high">{headline}</h1>
             {sub && <p className="mt-3 text-body text-ink-muted">{sub}</p>}
             <div className="mt-9">{children}</div>

@@ -358,7 +358,13 @@ Previously tracked issues, all resolved:
 - **One engine:** `lib/video/` (scene, mix, render, finish) draws and exports for
   Video Studio, the AI Video Editor and the clip maker. The preview and the file
   call the same draw function; never add a second renderer.
-- **Clip maker** (`/clips`, and `/tools/clip-maker` without an account):
+- **An account first** (Joshua, Dec 23): the clip maker, the free tools and the guide
+  PDFs need a free account; their pages and every guide stay open to read. The rules are
+  in `lib/account-first.ts`, the card is `components/tools/ToolGate.tsx`, and signing up
+  from one goes back to it before setup. A new tool page goes inside `<ToolGate>`.
+- **No "Made with SocialMate" on any video.** TikTok's content sharing guidelines ban an
+  app's name, logo or watermark on what it shares there.
+- **Clip maker** (`/clips`; `/tools/clip-maker` is its public page):
   `lib/clips/moments.ts` finds moments from loudness, `public/workers/captions.js`
   makes captions with a pinned Whisper model checked by hash, `look.ts` draws,
   `handoff.ts` carries a finished clip through sign-up into Video Studio.

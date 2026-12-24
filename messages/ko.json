@@ -2563,7 +2563,7 @@
     "footer_copy": "© Gilgamesh Enterprise LLC——Joshua Bostic 작성. 모든 가이드는 영구 무료.",
     "pdfs_badge": "무료 PDF",
     "pdfs_title": "오프라인으로, 무료로",
-    "pdfs_desc": "모든 가이드를 PDF 하나로. 워크시트, 2027 콘텐츠 플래너, 키트 4종도 함께. 가입도 이메일도 필요 없습니다.",
+    "pdfs_desc": "모든 가이드를 PDF 하나로. 워크시트, 2027 콘텐츠 플래너, 키트 4종도 함께. 무료 계정으로 받을 수 있습니다.",
     "pdfs_download": "PDF 다운로드",
     "pdfs_note": "PDF는 영어로 되어 있습니다. 개인 용도라면 필요한 만큼 인쇄하세요.",
     "pdfs_jump": "무료 PDF: 모든 가이드, 2027 플래너, 키트 4종"
@@ -2656,7 +2656,7 @@
         "bulk": "한 번의 업로드로 한 달 치 게시물",
         "schedule": "전체 일정",
         "tiktok": "Video Studio",
-        "tools": "무료 도구, 계정 필요 없음",
+        "tools": "무료 도구",
         "pricing": "요금"
       }
     },

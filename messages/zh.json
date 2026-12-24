@@ -2563,7 +2563,7 @@
     "footer_copy": "© Gilgamesh Enterprise LLC——由 Joshua Bostic 撰写。所有指南永久免费。",
     "pdfs_badge": "免费 PDF",
     "pdfs_title": "离线阅读，免费",
-    "pdfs_desc": "全部指南合成一个 PDF，另有练习表、2027 内容规划手册和四套工具包。无需注册，无需邮箱。",
+    "pdfs_desc": "全部指南合成一个 PDF，另有练习表、2027 内容规划手册和四套工具包。注册免费账号即可下载。",
     "pdfs_download": "下载 PDF",
     "pdfs_note": "PDF 为英文版。供个人使用可随意打印。",
     "pdfs_jump": "免费 PDF：全部指南、2027 规划手册和四套工具包"
@@ -2656,7 +2656,7 @@
         "bulk": "一次上传一个月的帖子",
         "schedule": "你的全部日程",
         "tiktok": "Video Studio",
-        "tools": "免费工具，无需账号",
+        "tools": "免费工具",
         "pricing": "价格"
       }
     },
