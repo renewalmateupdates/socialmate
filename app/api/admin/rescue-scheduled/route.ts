@@ -46,6 +46,8 @@ export async function POST(req: NextRequest) {
         headers: { 'Content-Type': 'application/json', 'x-internal-key': process.env.CRON_SECRET || '' },
         body: JSON.stringify({ postId: post.id }),
       })
+      // Our own key was refused, which says nothing about any post: force none of them.
+      if (res.status === 401) return NextResponse.json({ error: 'The publish route refused our key. Check CRON_SECRET.', results }, { status: 500 })
       const data = await res.json().catch(() => ({}))
       if (data.status === 'partial' || data.status === 'retrying') {
         results.push({ postId: post.id, status: data.status })

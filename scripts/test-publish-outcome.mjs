@@ -38,7 +38,7 @@ const POST = {
 }
 
 /** One account's world: its rows, what the platforms answer, and what came of it. */
-function world({ post = {}, prefs = {}, platforms = {}, fail } = {}) {
+function world({ post = {}, prefs = {}, platforms = {}, fail, refuseKey = false } = {}) {
   const db = fakeDb({
     posts: [{ ...POST, ...post }],
     notifications: [],
@@ -71,6 +71,10 @@ function world({ post = {}, prefs = {}, platforms = {}, fail } = {}) {
     '@/lib/team-workspaces': { accountScopeFor: async (_db, _ws, id) => ({ ownerId: id, accountWorkspaceId: null }), realWorkspaceId: v => v ?? null },
     '@/lib/x-booster': { takeBoosterPost: async () => true, giveBoosterPostBack: async () => {} },
     '@/lib/push': { sendPushNotification: async () => {} },
+    // For the admin's rescue button.
+    'next/headers': { cookies: async () => ({ getAll: () => [] }) },
+    '@supabase/ssr': { createServerClient: () => db },
+    '@/lib/mfa': { getSignedInUser: async () => ({ data: { user: { email: 'socialmatehq@gmail.com' } } }) },
   }
   const load = file => loadWith(file, stubs, quiet)
   const route = load('app/api/posts/publish/route.ts')
@@ -79,7 +83,7 @@ function world({ post = {}, prefs = {}, platforms = {}, fail } = {}) {
   globalThis.fetch = async (url, init = {}) => {
     url = String(url)
     const request = { json: async () => JSON.parse(init.body), headers: { get: k => init.headers?.[k] ?? null } }
-    if (url === 'https://app.test/api/posts/publish') return route.POST(request)
+    if (url === 'https://app.test/api/posts/publish') return refuseKey ? reply({ error: 'Unauthorized' }, 401) : route.POST(request)
     if (url === 'https://app.test/api/posts/fail') return failRoute.POST(request)
     calls.push({ url, body: init.body, method: init.method ?? 'GET' })
     for (const [part, answer] of Object.entries(platforms)) if (url.includes(part)) return answer(init, url)
@@ -92,6 +96,7 @@ function world({ post = {}, prefs = {}, platforms = {}, fail } = {}) {
     notices: () => db.tables.notifications,
     publish: (key = 'secret') => route.POST({ headers: { get: k => (k === 'x-internal-key' ? key : null) }, json: async () => ({ postId: 'p1' }) }),
     send: async e => { events.push(e) },
+    backup: (auth = 'Bearer secret') => load('app/api/cron/publish-scheduled/route.ts').GET({ headers: { get: k => (k === 'authorization' ? auth : null) } }),
     /** The scheduled job, start to end, as Inngest runs it. */
     runJob: () => load('lib/inngest.ts').publishScheduledPost.run({
       event: { data: { postId: 'p1', scheduledAt: PAST } },
@@ -520,6 +525,41 @@ test('only the job and its two backups can send a scheduled post', async () => {
     const call = src.slice(src.indexOf('/api/posts/publish`')).slice(0, 260)
     assert.match(call, /'x-internal-key': process\.env\.CRON_SECRET/, file)
   }
+})
+
+test('a refused key never marks a post as failed: it stays scheduled, and the run is an error', async () => {
+  const runs = {
+    job: w => w.runJob(),
+    backup: w => w.backup(),
+    rescue: w => w.load('app/api/admin/rescue-scheduled/route.ts').POST({}),
+  }
+  for (const [name, run] of Object.entries(runs)) {
+    const w = world({ refuseKey: true, platforms: { 'api.telegram.org': telegramOk } })
+    w.db.tables.posts.push({ ...POST, id: 'p2' })
+    if (name === 'job') await assert.rejects(run(w), /refused our key/)
+    else {
+      const res = await run(w)
+      assert.equal(res.status, 500, name)
+      assert.match((await res.json()).error, /refused our key/, name)
+    }
+    assert.deepEqual(w.db.tables.posts.map(p => p.status), ['scheduled', 'scheduled'], name)
+    assert.deepEqual([w.notices(), w.mails, w.calls], [[], [], []], `${name}: nobody is told anything went wrong with their post`)
+  }
+  // The same three with the key accepted: each sends it.
+  for (const [name, run] of Object.entries(runs)) {
+    const w = world({ platforms: { 'api.telegram.org': telegramOk } })
+    await run(w)
+    assert.equal(w.post().status, 'published', name)
+    assert.equal(w.calls.filter(c => c.url.includes('api.telegram.org')).length, 1, name)
+  }
+})
+
+test('the backup runs only for a key that is set', async () => {
+  const w = world({ platforms: { 'api.telegram.org': telegramOk } })
+  for (const auth of [null, '', 'Bearer ', 'Bearer undefined', 'Bearer null', 'Bearer guess']) assert.equal((await w.backup(auth)).status, 401, String(auth))
+  assert.deepEqual([w.post().status, w.calls], ['scheduled', []])
+  assert.equal((await w.backup('Bearer secret')).status, 200)
+  assert.equal(w.post().status, 'published')
 })
 
 test('three turns in a row that went nowhere stop the series, and it says so', async () => {

@@ -176,6 +176,10 @@ export const publishScheduledPost = inngest.createFunction(
         return { skipped: true, status: 'already_published' }
       }
 
+      // Our own key was refused, which says nothing about the post. It stays
+      // scheduled: this run tries again, and after that the backup finds it.
+      if (res.status === 401) throw new Error('The publish route refused our key. Check CRON_SECRET. The post is still scheduled.')
+
       if (!res.ok) {
         const errMsg = data.error || `HTTP ${res.status}`
 
