@@ -64,6 +64,7 @@ const ROADMAP: RoadmapItem[] = [
   { date: '2026-05', title: 'Scheduling Window + DND',    desc: 'Set your posting hours and Do-Not-Disturb window in Settings → Scheduling. Smart Queue respects your window automatically.', status: 'shipped', category: 'Scheduling' },
   { date: '2026-05', title: 'Discount page',             desc: 'NONPROFIT50 (50% off Pro) and STUDENT25 (25% off Pro with .edu). Honor system, no email verification at /discount.', status: 'shipped', category: 'Growth' },
   { date: '2026-05', title: 'IRIS AI auto-generate',      desc: 'Admin IRIS Dispatch compose UI has "Generate draft with AI" — Gemini 2.5-flash writes the full newsletter from Joshua\'s voice rules and recent ship context. Avoids repeating previous subjects.', status: 'shipped', category: 'Engagement' },
+  { date: '2026-12', title: 'Words to video',              desc: 'Type a few lines and get a vertical video: bold words on color, words over your own photos, or Tomo saying them, with music. Made in your browser, no watermark, on every plan. Clips, then From words.', status: 'shipped', category: 'Media' },
   { date: '2026-12', title: 'YouTube video uploads',      desc: 'Upload or schedule videos to your own YouTube channel from Compose, 3 a day and 30 a month per account, on every plan.', status: 'shipped', category: 'Platforms' },
   // Pinterest and Reddit declined SocialMate's applications, so neither is
   // listed as planned any more.

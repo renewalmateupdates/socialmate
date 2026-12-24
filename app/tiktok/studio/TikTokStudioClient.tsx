@@ -2424,6 +2424,13 @@ export default function TikTokStudioClient({ initialConnected }: {
                       >
                         Long video or stream? Find its best clips
                       </Link>
+                      <Link
+                        href="/clips?tab=words"
+                        onClick={e => e.stopPropagation()}
+                        className="inline-flex min-h-[44px] items-center px-3 text-xs font-semibold text-ink-muted hover:text-ink-high underline underline-offset-4 decoration-edge-lit transition-colors"
+                      >
+                        No video? Make one from your words
+                      </Link>
                       {/* No video on hand yet: save the caption and time now.
                           TikTok won't post without a video, so this waits for
                           one, with a reminder (lib/tiktok-slots.ts). */}
