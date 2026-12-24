@@ -1109,6 +1109,8 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Fetch holds what it sends.** It reads a form's files whole, and keeps a second copy of any body in
   case of a redirect: five videos at once took over 1 GB. A post's video stays on disk
   (`fetchVideo` in `lib/publish/video-file.ts`) and goes out through `call` or `send`, which avoid both.
+- **Two checks need the real thing.** `node scripts/check-gemini-upload.mjs VIDEO SECONDS` runs one real AI
+  edit through the route (about a cent). For a platform, send a private video to our own YouTube channel.
 
 **From: December 24, 2026: "5x cheaper" was still counted from $5**
 
