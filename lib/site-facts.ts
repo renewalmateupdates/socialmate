@@ -30,6 +30,8 @@ import {
   PLAN_SEATS,
   PLAN_TIKTOK_VIDEOS,
   PLAN_VIDEO_EDITS,
+  PLAN_ANALYTICS_DAYS,
+  PLAN_STORAGE_GB,
   PLAN_X_POSTS,
   type PlanTier,
 } from './plan'
@@ -86,6 +88,10 @@ export interface PlanFacts {
   scheduleWindow: string
   tiktokVideosPerMonth: number
   xPostsPerMonth: number
+  /** How far back Analytics looks. */
+  analyticsDays: number
+  /** The media library's space. */
+  storageGb: number
 }
 
 function plan(id: PlanTier, name: string): PlanFacts {
@@ -103,6 +109,8 @@ function plan(id: PlanTier, name: string): PlanFacts {
     scheduleWindow: scheduleWindowPhrase(PLAN_SCHEDULE_WINDOW[id]),
     tiktokVideosPerMonth: PLAN_TIKTOK_VIDEOS[id],
     xPostsPerMonth: PLAN_X_POSTS[id],
+    analyticsDays: PLAN_ANALYTICS_DAYS[id],
+    storageGb: PLAN_STORAGE_GB[id],
   }
 }
 
@@ -339,7 +347,7 @@ export const AI_TOOLS: AiToolFacts[] = [
   { name: 'Bio Writer', credits: 5, what: 'Writes a profile bio', where: '/ai-features/bio-writer', minPlan: 'free' },
   { name: 'Profile Optimizer', credits: 5, what: 'Suggests improvements to a platform profile', where: '/ai-features/profile-optimizer', minPlan: 'free' },
   { name: 'TikTok Script', credits: 5, what: 'Writes a hook, body and call to action for a video', where: '/ai-features/tiktok-script', minPlan: 'free' },
-  { name: 'Content Calendar', credits: 5, what: 'Plans a set of post ideas across dates', where: '/ai-features/content-calendar', minPlan: 'free' },
+  { name: 'Content Calendar', credits: 5, what: 'Plans 30 days of post ideas, each with a theme and an opening line', where: '/ai-features/content-calendar', minPlan: 'free' },
   { name: 'Content Gaps', credits: 10, what: 'Lists topics in your niche you have not covered', where: '/content-gap', minPlan: 'free' },
   { name: 'SM-Pulse', credits: 20, what: 'Scans what is trending in your niche', where: '/sm-pulse', minPlan: 'free' },
   { name: 'SM-Radar', credits: 20, what: 'Reports content gaps, formats and timing for your niche', where: '/sm-radar', minPlan: 'free' },
@@ -370,7 +378,7 @@ export const FEATURES: FeatureFacts[] = [
   { name: 'Campaigns', what: 'Write a set of messages once and have them post in rotation on the days and times you choose', status: 'live', href: '/campaigns', minPlan: 'free' },
   { name: 'Recurring and evergreen posts', what: 'Repeat a post on a schedule, or requeue evergreen posts', status: 'live', href: '/evergreen', minPlan: 'free' },
   { name: 'RSS import', what: 'Turn items from an RSS or Atom feed into drafts', status: 'live', href: '/rss-import', minPlan: 'free' },
-  { name: 'Smart Queue', what: 'Fills open slots with your drafts at suggested times', status: 'live', href: '/queue', minPlan: 'pro' },
+  { name: 'Smart Queue', what: 'Fills open slots with your drafts at the usual best hours for each platform', status: 'live', href: '/queue', minPlan: 'pro' },
   { name: 'Media library', what: 'Upload images and videos once and reuse them', status: 'live', href: '/media', minPlan: 'free' },
   { name: 'Words to video', what: 'Type a few lines and get a vertical video: bold words on color, words over your own photos, or Tomo saying them, with 20 music tracks SocialMate made or your own; made in the browser with no upload and no watermark, then posted from Video Studio', status: 'live', href: '/clips?tab=words', minPlan: 'free' },
   { name: 'Clip maker', what: 'Open a stream, podcast or long video and get its best moments as vertical clips with word by word captions, made in the browser with no upload and no watermark; free with an account', status: 'live', href: '/clips', minPlan: 'free' },
@@ -378,11 +386,11 @@ export const FEATURES: FeatureFacts[] = [
   { name: 'Clips', what: 'Browse your Twitch clips and YouTube videos and schedule a post about one', status: 'live', href: '/clips', minPlan: 'free' },
   // Team
   { name: 'Team seats and roles', what: 'Invite people as Admin, Editor, Viewer or Client', status: 'live', href: '/team', minPlan: 'free' },
-  { name: 'Approvals', what: 'Editors and clients submit posts; an owner or admin approves them', status: 'live', href: '/approvals', minPlan: 'free' },
+  { name: 'Approvals', what: 'Editors and clients submit posts; an owner or admin approves them', status: 'live', href: '/approvals', minPlan: 'pro' },
   { name: 'Client workspaces', what: 'A separate workspace, accounts and queue per client', status: 'live', href: '/workspaces', minPlan: 'pro' },
   // Insight
-  { name: 'Analytics', what: 'Posting history, platform breakdown and engagement synced from Bluesky and Mastodon', status: 'live', href: '/analytics', minPlan: 'free' },
-  { name: 'Best times', what: 'A heatmap of when your own posts did best', status: 'live', href: '/best-times', minPlan: 'free' },
+  { name: 'Analytics', what: 'What you posted, where and when, with likes, reposts and replies from Bluesky and Mastodon, and a month as a spreadsheet; Agency adds a PDF report to hand a client', status: 'live', href: '/analytics', minPlan: 'free' },
+  { name: 'Best times', what: 'A heatmap of when your own posts go out, beside the usual best times for each platform', status: 'live', href: '/best-times', minPlan: 'free' },
   { name: 'Inbox', what: 'Bluesky and Mastodon mentions, Telegram and Discord messages in one feed, with replies for Bluesky and Mastodon', status: 'live', href: '/inbox', minPlan: 'free' },
   { name: 'Competitor tracking', what: 'Follow up to 3 public accounts and see what they post', status: 'live', href: '/competitor-tracking', minPlan: 'free' },
   // Creator tools
@@ -421,7 +429,7 @@ export function planLine(tier: PlanTier): string {
   const workspaces = p.clientWorkspaces === 0
     ? 'no client workspaces'
     : `${p.clientWorkspaces} client workspace${p.clientWorkspaces === 1 ? '' : 's'}`
-  return `${p.name} (${price}): ${p.postsPerMonth.toLocaleString('en-US')} posts a month, ${p.aiCreditsPerMonth.toLocaleString('en-US')} AI credits a month, ${p.aiVideoEditsPerMonth ? `${p.aiVideoEditsPerMonth} AI video edits a month, ` : ''}${p.seats} seats, ${p.accountsPerPlatform} account${p.accountsPerPlatform === 1 ? '' : 's'} per platform, ${workspaces}`
+  return `${p.name} (${price}): ${p.postsPerMonth.toLocaleString('en-US')} posts a month, ${p.aiCreditsPerMonth.toLocaleString('en-US')} AI credits a month, ${p.aiVideoEditsPerMonth ? `${p.aiVideoEditsPerMonth} AI video edits a month, ` : ''}${p.seats} seats, ${p.accountsPerPlatform} account${p.accountsPerPlatform === 1 ? '' : 's'} per platform, ${workspaces}, ${p.analyticsDays} days of analytics, ${p.storageGb} GB of media`
 }
 
 export const SENTENCES = {

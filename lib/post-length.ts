@@ -20,6 +20,22 @@ export const PLATFORM_TEXT_LIMITS: Record<string, number> = {
 const NAMES: Record<string, string> = {
   telegram: 'Telegram', discord: 'Discord', linkedin: 'LinkedIn', mastodon: 'Mastodon',
   threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', pinterest: 'Pinterest',
+  twitter: 'X', bluesky: 'Bluesky',
+}
+
+/** Images each publisher sends with one post (lib/publish/*). It leaves out any past that. */
+export const PLATFORM_IMAGE_LIMITS: Record<string, number> = {
+  twitter: 4, bluesky: 4, mastodon: 4, linkedin: 9, discord: 10, telegram: 10, instagram: 10, facebook: 10, threads: 20,
+}
+
+/** The most files Compose puts on one post. */
+export const MAX_POST_FILES = 10
+
+/** Says which platforms will not get every image, before the post goes out, or null. */
+export function imagesLeftOutMessage(images: number, platforms: string[]): string | null {
+  const short = platforms.filter(p => PLATFORM_IMAGE_LIMITS[p] !== undefined && images > PLATFORM_IMAGE_LIMITS[p])
+  if (short.length === 0) return null
+  return short.map(p => `${NAMES[p]} takes ${PLATFORM_IMAGE_LIMITS[p]} images, so it gets the first ${PLATFORM_IMAGE_LIMITS[p]}.`).join(' ')
 }
 
 /** What to tell someone whose text is too long for a platform they picked, or null. */

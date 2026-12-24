@@ -24,6 +24,7 @@ import { loadWorkspacePosts } from '@/lib/workspace-posts'
 import { readToolDraft, TOOL_LABELS } from '@/lib/tool-draft'
 import { clearToolImage, readToolImage, IMAGE_TOOL_LABELS, type ToolImageMeta } from '@/lib/tool-image'
 import { uploadMediaFile } from '@/lib/media-upload'
+import { imagesLeftOutMessage, MAX_POST_FILES } from '@/lib/post-length'
 import { draftPoll } from '@/lib/compose-poll'
 import { useXBoosterBalance } from '@/hooks/useXBoosterBalance'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
@@ -1444,39 +1445,32 @@ function ComposeInner() {
     }
   }
 
-  // Best-time picker — sets schedule to tomorrow at optimal ET hour for selected platforms
-  const BEST_HOUR_ET: Record<string, number> = {
+  // "Use best time": tomorrow, at the usual good hour for the platform, in the
+  // person's own time zone. The same hours for everyone; not read from their posts.
+  const USUAL_HOUR: Record<string, number> = {
     bluesky: 9, discord: 17, telegram: 8, mastodon: 10, twitter: 9,
   }
   const handleUseBestTime = () => {
     const platforms = selectedPlatforms.filter(p => p !== 'discord' && p !== 'telegram')
     const primaryPlatform = platforms[0] || selectedPlatforms[0] || 'bluesky'
-    const etHour = BEST_HOUR_ET[primaryPlatform] ?? 9
 
-    // Build tomorrow in local time
     const tomorrow = new Date()
     tomorrow.setDate(tomorrow.getDate() + 1)
+    tomorrow.setHours(USUAL_HOUR[primaryPlatform] ?? 9, 0, 0, 0)
     const yyyy = tomorrow.getFullYear()
     const mm   = String(tomorrow.getMonth() + 1).padStart(2, '0')
     const dd   = String(tomorrow.getDate()).padStart(2, '0')
     const dateStr = `${yyyy}-${mm}-${dd}`
-
-    // ET hour → local time. Detect UTC offset of device, shift from ET (UTC-4).
-    const etOffsetMs  = 4 * 60 * 60 * 1000 // EDT = UTC-4
-    const utcMs       = Date.UTC(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), etHour) + etOffsetMs
-    const localDate   = new Date(utcMs)
-    const localHour   = String(localDate.getHours()).padStart(2, '0')
-    const localMinute = String(localDate.getMinutes()).padStart(2, '0')
-    const timeStr     = `${localHour}:${localMinute}`
+    const timeStr = `${String(tomorrow.getHours()).padStart(2, '0')}:00`
 
     handleDateChange(dateStr)
     setScheduleTime(timeStr)
 
     // Format a friendly label
     const dayName = tomorrow.toLocaleDateString('en-US', { weekday: 'long' })
-    const displayTime = localDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+    const displayTime = tomorrow.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
     const platformName = PLATFORMS.find(p => p.id === primaryPlatform)?.name ?? primaryPlatform
-    setBestTimeLabel(`Set to ${dayName} at ${displayTime} — best time for ${platformName}`)
+    setBestTimeLabel(`Set to ${dayName} at ${displayTime}, a good hour on ${platformName}`)
   }
 
   const handlePublishAB = async () => {
@@ -1747,13 +1741,14 @@ function ComposeInner() {
     ...externalMediaUrls,
   ]))
   const attachedCount = keptFiles.length + mediaItems.length + externalMediaUrls.length
+  const imagesLeftOut = imagesLeftOutMessage(keptFiles.filter(u => !isVideoUrl(u)).length + mediaItems.filter(m => m.type === 'image').length, selectedPlatforms)
 
   /** Uploads and attaches files; returns how many made it. Used by the file picker and the tool image. */
   const attachFiles = async (files: File[]): Promise<number> => {
-    const MAX_FILES = 4
-    const slots     = MAX_FILES - attachedCount
+    const slots = MAX_POST_FILES - attachedCount
     if (slots <= 0) return 0
     const toAdd = files.slice(0, slots)
+    if (files.length > slots) showToast(`A post carries up to ${MAX_POST_FILES} files, so only the first ${slots} went on.`, 'error')
     let attached = 0
 
     for (const file of toAdd) {
@@ -1972,7 +1967,7 @@ function ComposeInner() {
                 <button
                   type="button"
                   onClick={() => attachToolImage(toolImage, 'asked')}
-                  disabled={attachedCount >= 4}
+                  disabled={attachedCount >= MAX_POST_FILES}
                   className="min-h-[44px] px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors disabled:opacity-40">
                   Attach
                 </button>
@@ -2764,10 +2759,10 @@ function ComposeInner() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      disabled={attachedCount >= 4}
+                      disabled={attachedCount >= MAX_POST_FILES}
                       className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 min-h-[44px] border border-gray-200 dark:border-gray-700 rounded-xl hover:border-gray-400 dark:hover:border-gray-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                       <Paperclip size={13} strokeWidth={2} />
-                      {attachedCount === 0 ? 'Attach image / video' : `${attachedCount}/4 attached`}
+                      {attachedCount === 0 ? 'Attach image / video' : `${attachedCount}/${MAX_POST_FILES} attached`}
                     </button>
                     {attachedCount > 0 && (
                       <button
@@ -2787,6 +2782,10 @@ function ComposeInner() {
                       Images: JPEG, PNG, GIF, WebP · Video (MP4 or MOV, up to 50 MB): X, LinkedIn, Bluesky, Discord, Telegram, Mastodon, YouTube. Discord takes up to 20 MB unless the server is boosted.
                     </span>
                   </div>
+
+                  {imagesLeftOut && (
+                    <p role="status" className="mt-2 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl px-3 py-2">{imagesLeftOut}</p>
+                  )}
 
                   {videoProcessedOn.length > 0 && (
                     <p role="status" className="mt-2 text-xs text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2">

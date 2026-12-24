@@ -8,11 +8,13 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { selectAll } from '@/lib/supabase-paging'
 import { refreshEngagement } from '@/lib/engagement'
-import { monthRange, reportCsv, reportTime, summarize, type ReportPost } from '@/lib/client-report'
+import { monthRange, reportCsv, reportRows, reportTime, summarize, type ReportPost } from '@/lib/client-report'
+import { resolveWorkspacePlan } from '@/lib/plan'
 
-// GET /api/reports/monthly?workspace=<id>&month=YYYY-MM[&format=json]
-// A month of one workspace's sent and failed posts, as CSV (default) or JSON.
-// Anyone with access to the workspace may read it.
+// GET /api/reports/monthly?workspace=<id>&month=YYYY-MM[&format=page]
+// A month of one workspace's sent and failed posts: a CSV on every plan, or
+// (format=page) the data behind the report that prints as a PDF, which comes
+// with Agency. Anyone with access to the workspace may read it.
 export async function GET(request: NextRequest) {
   const cookieStore = await cookies()
   const supabase = createServerClient(
@@ -32,6 +34,11 @@ export async function GET(request: NextRequest) {
   const db = getSupabaseAdmin()
   const access = await resolveWorkspaceAccess(db, user, workspaceId)
   if (!access) return NextResponse.json({ error: 'No access to this workspace' }, { status: 403 })
+
+  const asPage = sp.get('format') === 'page'
+  if (asPage && (await resolveWorkspacePlan(db, access.ownerId, workspaceId)) !== 'agency') {
+    return NextResponse.json({ error: 'PDF reports come with Agency. The spreadsheet is on every plan.' }, { status: 403 })
+  }
 
   const { data: ws, error: wsErr } = await db.from('workspaces').select('*').eq('id', workspaceId).maybeSingle()
   if (wsErr) console.warn('[reports/monthly] workspace read failed', wsErr.message)
@@ -60,9 +67,7 @@ export async function GET(request: NextRequest) {
   // Fresh likes, reposts and replies before writing (stale over 6 hours).
   await refreshEngagement(db, posts, access)
 
-  if (sp.get('format') === 'json') {
-    return NextResponse.json({ workspace: name, month, posts: posts.length, by_platform: summarize(posts) })
-  }
+  if (asPage) return NextResponse.json({ workspace: name, month, by_platform: summarize(posts), posts: reportRows(posts) })
   const file = `${name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'report'}-${month}.csv`
   return new NextResponse(reportCsv(name, month, posts), {
     headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${file}"` },

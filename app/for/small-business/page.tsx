@@ -78,7 +78,7 @@ const FEATURES = [
   },
   {
     title: 'Best Times to Post',
-    desc:  'Data-driven recommendations for when your audience is most active on each platform. Stop guessing.',
+    desc:  'The usual best times for each platform, beside a heatmap of when your own posts go out.',
     icon:  BarChart3,
     badge: 'Pro',
   },

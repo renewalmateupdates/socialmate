@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: 'Does SocialMate show best posting times for X/Twitter?',
-    a: 'Yes. SocialMate\'s analytics dashboard includes a best-times heatmap that shows when your connected audience engages most, per platform. The Smart Queue feature (Pro+) auto-schedules posts at those optimal times automatically. No manual analysis needed.',
+    a: 'Partly. SocialMate shows a heatmap of when your own posts go out, beside the usual best times for each platform, and Smart Queue (Pro and up) fills open slots at those hours. It doesn\'t study when your followers are online the way Tweepsmap does.',
   },
   {
     q: 'What platforms does SocialMate cover beyond Twitter/X?',

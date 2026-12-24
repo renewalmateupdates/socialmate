@@ -49,7 +49,7 @@ export function engagementOf(p: EngagementPost, platform: string): Engagement | 
   return null
 }
 
-function sentTo(p: ReportPost): string[] {
+export function sentTo(p: ReportPost): string[] {
   // Video Studio's copy in posts is 'published' with no post id, so a
   // published post with no error for a platform counts as sent there.
   const ids = p.platform_post_ids ?? {}
@@ -57,7 +57,7 @@ function sentTo(p: ReportPost): string[] {
   return (p.platforms ?? []).filter(pl => ids[pl] != null || (p.status === 'published' && errs[pl] == null))
 }
 
-function failedOn(p: ReportPost): string[] {
+export function failedOn(p: ReportPost): string[] {
   const sent = sentTo(p)
   return (p.platforms ?? []).filter(pl => !sent.includes(pl)
     && (p.status === 'failed' || p.status === 'partial' || (p.platform_errors != null && p.platform_errors[pl] != null)))
@@ -75,6 +75,25 @@ export function summarize(posts: ReportPost[]): PlatformSummary[] {
     for (const pl of failedOn(p)) row(pl).failed++
   }
   return Object.values(m).sort((a, b) => b.sent - a.sent || a.platform.localeCompare(b.platform))
+}
+
+const some = (n: number, one: string, many: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
+
+/** "1 like, 3 reposts, 0 replies" */
+export const engagementLine = (e: Engagement) => `${some(e.likes, 'like', 'likes')}, ${some(e.reposts, 'repost', 'reposts')}, ${some(e.replies, 'reply', 'replies')}`
+
+export type ReportRow = { id: string; at: string | null; text: string; sent: string[]; failed: string[]; engagement: Engagement | null }
+
+/** The same posts for the page that prints as a PDF, oldest first. */
+export function reportRows(posts: ReportPost[]): ReportRow[] {
+  return [...posts].sort((a, b) => (reportTime(a) || '').localeCompare(reportTime(b) || '')).map(p => {
+    const sent = sentTo(p)
+    const parts = sent.map(pl => engagementOf(p, pl)).filter((e): e is Engagement => e !== null)
+    return {
+      id: p.id, at: reportTime(p), text: (p.content || '').replace(/\s+/g, ' ').trim(), sent, failed: failedOn(p),
+      engagement: parts.length ? parts.reduce((a, e) => ({ likes: a.likes + e.likes, reposts: a.reposts + e.reposts, replies: a.replies + e.replies })) : null,
+    }
+  })
 }
 
 function cell(v: string): string {
