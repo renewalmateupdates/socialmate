@@ -6,6 +6,54 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 25, 2026: nine changes live, and a whole copy of SocialMate off Vercel
+
+- **All nine reviewed pull requests are on `main`** (1036, 1037, 1039, 1041 to 1046), each
+  re-tested by itself first, with the live site checked after each. Still off on purpose:
+  partner payouts (`PAYOUTS_OPEN`), the Fly.io deploy (`DEPLOY_TO_FLY`), and clearing our own
+  videos (each list needs its own yes).
+- **Cloudflare Workers can't run SocialMate safely.** Both ways of putting Next.js there were built
+  and every page and API route was asked. OpenNext used 120 of the 128 MB that every plan gets, took
+  9 to 16 ms of processor a request against 10 ms on Free, and checkout failed. vinext (a beta) was
+  smaller, and a 50 MB video saved before it is sent never answered in either. The trial is the
+  branch `try/cloudflare`. The four small sites do fit free hosting, and each repo has a pull
+  request that readies it without moving it.
+- **The container holds up.** The branch `try/whole-copy` runs it at 460 MB and one processor, with
+  no way to the internet, beside Supabase's own software, Inngest's own server and pretend
+  platforms, on GitHub's free machines. A real Chrome signs up, connects, posts, schedules, buys and
+  cancels. Fifty people for 30 seconds with twenty posts due: every post out within about 2 seconds
+  of its time, once each, memory under 180 MB. Killed while a post waited, the post still went out,
+  once.
+- **Killed while a platform was taking a post, it sent that post twice.** The live code did too (#1051):
+  nothing said the first one had been on its way, so the backup sweep took it for a post nobody had
+  tried. The post now says where it is going before it leaves, and whoever takes over never sends
+  there again by itself.
+- **A scheduled TikTok could wait for the next hour** (#1051). Its job can wake a moment before the time
+  it asked for, looked only for videos already past theirs, found none and left the video to the
+  hourly sweep. Inngest's own record of one such job on the live site: finished 0.37 s after the
+  video was due, "total: 0". It now takes anything due within five seconds. A video due on the hour
+  hid this, because the sweep runs at that very minute.
+- **What else the copy found that the live site hid:** a new person's first dashboard opened two guides
+  at once, with one running off the screen; Compose ticked YouTube for a post with no video; Enter did
+  nothing on the two-factor code; each plan's storage was only checked in the browser; and a reader
+  with another language had every page drawn twice.
+
+**Rules that follow**
+
+- **An adapter that builds is not an app that runs.** Both Cloudflare builds finished clean. The
+  failures showed only when every route was asked and a real 50 MB file went through.
+- **Test with an account that has never been here, in a browser that has never been here.** All the
+  first-screen problems above are invisible to anyone who has used the app before.
+- **Kill it at the worst moment, not at any moment.** Killed while posts waited, everything looked
+  safe. The double send showed only when the machine died inside the one second a platform had the post.
+- **A job that waits for a time takes what it woke for, not what is due "now".** Clocks differ by a few
+  tenths of a second. Test with a time that isn't on the hour. What a finished job answered is in
+  Inngest's API: `GET https://api.inngest.com/v1/events?name=...`, then `/v1/events/ID/runs`, with the
+  signing key (read only, about a week back).
+- **A free allowance is not a spending limit.** For each service, find out what happens at the end of
+  the allowance: a pause, a refusal, or a bill. Of everything planned, only Fly.io can send one, and
+  it bills the whole month once the free amount is passed.
+
 ## December 24, 2026: the FAQ sent 39 questions and no answers
 
 - **/faq and /support** added an answer to the page only when its question was pressed, so the

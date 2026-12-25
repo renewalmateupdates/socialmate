@@ -1165,10 +1165,23 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 24, 2026).** Everything through PR 1040 is merged, the account
-rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
-free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
-(Dec 21): fix any leak you find; the ask-first list still holds.
+**Pick up here (updated Dec 25, 2026).** Everything through PR 1046 is merged and live;
+`gh pr list` shows what was opened since and waits for Joshua's yes. Never write "no signup" or
+"no account" about the clip maker, the free tools or the guide PDFs, in copy, posts or videos
+(PR 1022). Joshua's standing yes (Dec 21): fix any leak you find; the
+ask-first list still holds.
+
+*Leaving Vercel for $0. Nothing has moved, and no move, DNS change or Fly.io deploy happens
+without Joshua's yes:*
+- **Where each site goes,** from real trials on Dec 25. SocialMate: its container at Fly.io
+  (`docs/RUN_ANYWHERE.md`). Not Cloudflare: it used 120 of the 128 MB every plan gets, and
+  checkout and 50 MB videos failed. The other sites fit free hosting (a pull request in each
+  repo). Vercel's $20 ends only when all six projects have left.
+- **A whole copy to test big changes on:** the branch `try/whole-copy` starts the container,
+  Supabase's own software, Inngest's own server, a real Chrome and pretend platforms on GitHub's
+  free machines. Merge what you want to test into it and push. Don't merge it into `main`.
+- **Backups, partner payouts and clearing our own videos** each wait for a step or a yes in
+  `TODO.md`. Never call backups running before all four steps are done.
 
 *Clipping, shipped Dec 23 (PRs 1016, 1017 and Catch live):* AI picks answered for
 real on production that day (39 s for three clips). Still to prove: one Twitch clip made by
@@ -1219,6 +1232,8 @@ Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/googl
 
 *Dates:*
 - Scheduled SocialMate posts and Sacred Shelves verses run to about Jan 12, 2027.
+- Jan 1: Google's paid Gemini prices double (`lib/ai-usage.ts` has both). Jan 5: `/admin` turns
+  red if no backup ran in 3 days. Jan 8: the partner commission check runs for the first time.
 - The PR 1000 note and homepage badge end by themselves on Jan 19, 2027
   (`lib/milestone-1000.ts`).
 - Early March 2027: import the content calendar rows that were past the scheduling window.
