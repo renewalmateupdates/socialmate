@@ -1,6 +1,8 @@
 # Asks an ordinary server and the Cloudflare copy the same things, inside a box with no way out to the internet.
-# sudo env RUNPATH="$PATH" START="command that starts the copy on 3000" [PLAIN=folder of the ordinary build] bash trial/sealed.sh
+# The command that starts the copy on 3000 is in start.txt: named here, the pkill below would end this script too.
+# sudo env RUNPATH="$PATH" [PLAIN=folder of the ordinary build] bash trial/sealed.sh
 pkill -f wrangler; pkill -f "vite preview"; pkill workerd; pkill -f stub.mjs; sleep 2
+export START="$(cat start.txt)"
 grep -oE '^[A-Z][A-Z0-9_]+' .env.example | sort -u > names; wc -l < names
 { cat .env.production.local; grep -v -x -f <(cut -d= -f1 .env.production.local) names | sed 's/$/=stub/' | sed 's/^STRIPE_SECRET_KEY=.*/STRIPE_SECRET_KEY=sk_test_stub/; s/^RESEND_API_KEY=.*/RESEND_API_KEY=re_stub/; /^NODE_ENV=/d; /^RUN_TIMED_JOBS=/d; /^PORT=/d'; } > run.env
 { echo NEXTJS_ENV=production; cat run.env; } > .dev.vars

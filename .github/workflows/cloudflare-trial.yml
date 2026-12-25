@@ -89,11 +89,14 @@ jobs:
         run: node trial/heap.mjs "after 340 pages" || true
       - name: Every API route, against an ordinary server, with no way out to the internet
         if: always()
-        run: sudo env RUNPATH="$PATH" START="npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false" bash trial/sealed.sh
+        run: |
+          echo "npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false" > start.txt
+          sudo env RUNPATH="$PATH" bash trial/sealed.sh
       - name: Stripe's library over the real internet, with a made-up key
         if: always()
         run: |
-          pkill -f wrangler; pkill workerd; pkill -f stub.mjs; pkill -f start.mjs; sleep 2
+          set +e
+          pkill -f "wrangler dev"; pkill workerd; pkill -f stub.mjs; pkill -f start.mjs; sleep 2
           nohup node trial/stub.mjs > stub.log 2>&1 &
           (set -a; . ./run.env; set +a; PORT=3001 nohup node server/start.mjs > node3.log 2>&1 &)
           nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > dev3.log 2>&1 &
@@ -148,11 +151,15 @@ jobs:
       - name: Processor time by kind of request
         if: always()
         run: node trial/cpu.mjs http://localhost:3000
+      - name: Memory of one isolate after pages
+        if: always()
+        run: node trial/heap.mjs "after 340 pages" || true
       - name: Every API route, against an ordinary server, with no way out to the internet
         if: always()
         run: |
           mkdir ../plain && git worktree add -q ../plain/app HEAD && cp .env.production.local ../plain/app/ && (cd ../plain/app && npm ci --no-audit --no-fund 2>&1 | tail -1 && SELF_HOSTED=1 npx next build 2>&1 | tail -2)
-          sudo env RUNPATH="$PATH" PLAIN="$PWD/../plain/app" START="npx vite preview --port 3000 --host 127.0.0.1" bash trial/sealed.sh
+          echo "npx vite preview --port 3000 --host 127.0.0.1" > start.txt
+          sudo env RUNPATH="$PATH" PLAIN="$PWD/../plain/app" bash trial/sealed.sh
       - name: Its log
         if: always()
         run: tail -60 dev.log | cut -c1-400
