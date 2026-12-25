@@ -275,8 +275,10 @@ claiming otherwise. Enterprise seats are the single exception.
 - **Our own videos leave storage from a list someone has read, never by themselves.**
   Supabase's free plan holds 1 GB of files, and most of it was ours. `node
   scripts/own-videos.mjs` only looks, and writes two plans: the ones posted over three days
-  ago, and second copies of the same video. `--do PLAN` does one, once Joshua has said yes
-  to that list, and `--undo PLAN` puts it back. A customer's file is never deleted for
+  ago, and second copies of the same video. `--smaller FFMPEG` writes a third, which deletes
+  nothing: it puts a smaller file at the same address, after the other two are done. `--do PLAN`
+  does one, once Joshua has said yes to that list, and `--undo PLAN` puts it back. Upload a new
+  promo video at that size (H.264, CRF 26, under 2 MB for a still background). A customer's file is never deleted for
   room. One file can be in several posts, so a job that deletes one asks `filesStillNeeded`
   (`lib/media-in-use.ts`) first.
 - **Each plan's storage is held on the server** (Dec 25, 2026). `whyNoRoom` in `lib/storage-room.ts`
