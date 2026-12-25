@@ -32,6 +32,7 @@ jobs:
             live: https://sacredshelves.com
             build: npx next build
             extra: /about,/read,/data
+            dev: --local-upstream sacredshelves.com --upstream-protocol https
           - name: gilgamesh
             repo: gilgameshenterprise
             live: https://www.gilgameshenterprise.com
@@ -48,32 +49,36 @@ jobs:
             build: npx opennextjs-cloudflare build
             extra: /admin,/login
     steps:
+      # Side by side: a site inside this repository would take this repository's files for its own.
       - uses: actions/checkout@v4
+        with: { path: t }
       - uses: actions/checkout@v4
         with: { repository: "renewalmateupdates/${{ matrix.repo }}", path: site }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - name: Its code, with the files Cloudflare needs
         run: |
-          cp -r trial/sites/${{ matrix.name }}/. site/; cd site; [ -f apply.mjs ] && mv apply.mjs cloudflare-apply.mjs
+          cp -r t/trial/sites/${{ matrix.name }}/. site/; cd site; [ -f apply.mjs ] && mv apply.mjs cloudflare-apply.mjs
           npm ci --no-audit --no-fund 2>&1 | tail -2
-          if [ "${{ matrix.name }}" = raidready ]; then npm i --no-audit --no-fund next@15 @opennextjs/cloudflare@latest 2>&1 | tail -3; npm audit --omit=dev 2>&1 | tail -4; fi
+          if [ "${{ matrix.name }}" = raidready ]; then npm i --no-audit --no-fund next@15 @opennextjs/cloudflare@latest 2>&1 | tail -3; (npm audit --omit=dev || true) 2>&1 | tail -4; fi
           npm i --no-save --no-audit --no-fund wrangler@latest 2>&1 | tail -1
           printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nSUPABASE_SERVICE_ROLE_KEY=stub\nNEXT_PUBLIC_SITE_URL=https://raidreadylabs.com\n' > ../site.env
           [ "${{ matrix.name }}" = raidready ] && cp ../site.env .env.production.local || true
           echo "NEXT_PUBLIC_ASK_URL=https://sacredshelves.com/api/ask" >> .env.production.local
           printf 'NEXTJS_ENV=production\nRESEND_API_KEY=re_stub\nSUPABASE_URL=http://localhost:54321\nSUPABASE_ANON_KEY=stub\nSTRIPE_SECRET_KEY=sk_test_stub\nCONTACT_EMAIL_USER=nobody@example.com\nCONTACT_EMAIL_APP_PASSWORD=made-up\nSUPABASE_SERVICE_ROLE_KEY=stub\n' > .dev.vars
       - name: Build
-        run: cd site && nohup node ../trial/stub.mjs > /dev/null 2>&1 & cd site && ${{ matrix.build }} 2>&1 | grep -v "^[├└│┌]" | tail -25
+        run: |
+          (nohup node t/trial/stub.mjs > /dev/null 2>&1 &)
+          cd site; (${{ matrix.build }}) 2>&1 | grep -v "^[├└│┌]" | tail -25
       - name: Size
         if: always()
         run: cd site && npx wrangler deploy --dry-run --outdir ../dry 2>&1 | tail -14
       - name: Same site?
         if: always()
         run: |
-          cd site; nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > ../dev.log 2>&1 &
+          cd site; nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false ${{ matrix.dev }} > ../dev.log 2>&1 &
           for i in $(seq 60); do curl -s -o /dev/null -m 5 http://localhost:3000/robots.txt && break; sleep 1; done
-          node trial/same-site.mjs ${{ matrix.live }} http://localhost:3000 ${{ matrix.extra }}
+          node ../t/trial/same-site.mjs ${{ matrix.live }} http://localhost:3000 ${{ matrix.extra }}
       - name: Its forms and server parts
         if: always()
         run: |
@@ -82,7 +87,7 @@ jobs:
             sacredshelves)
               say "a stranger's site is refused"; ask -H 'origin: https://evil.example' -H 'content-type: application/json' -d '{}' $B/api/ask
               say "a question with no key set up"; ask -H 'origin: https://sacredshelves.com' -H 'content-type: application/json' -d '{"question":"Who wrote this?","passage":"In the beginning","reference":"Genesis 1","device":"abcdefgh-1234"}' $B/api/ask
-              say "membership, asked by our own page with no Origin, signed out"; ask -H 'sec-fetch-site: same-origin' -H 'host: sacredshelves.com' -H 'x-forwarded-proto: https' $B/api/membership
+              say "membership, asked by our own page with no Origin, signed out"; ask -H 'sec-fetch-site: same-origin' $B/api/membership
               say "membership, asked by the app"; ask -H 'origin: capacitor://localhost' $B/api/membership
               say "owner's page, signed out"; ask -H 'origin: https://sacredshelves.com' $B/api/admin
               say "before asking"; ask -X OPTIONS -H 'origin: capacitor://localhost' -i $B/api/ask ;;
@@ -93,7 +98,7 @@ jobs:
               say "nothing filled in"; ask -H 'content-type: application/json' -d '{}' $B/api/contact
               say "filled in, with a mailbox that doesn't exist (Zoho should refuse it)"; ask -H 'content-type: application/json' -d '{"fname":"Test","phone":"1","message":"a tree"}' $B/api/contact
               say "the same, sent as an ordinary form"; ask --data-urlencode 'fname=Test' $B/api/contact
-              say "part of a video"; curl -s -o /dev/null -r 0-99 -w '%{http_code} %{size_download} bytes\n' $B/video/pine-topping.mp4
+              say "part of a video"; curl -s -o /dev/null -r 0-99 -w '%{http_code} %{size_download} bytes %header{content-range}\n' $B/video/pine-topping.mp4; curl -s -o /dev/null -r 2843000- -w '%{http_code} %{size_download} bytes %header{content-range}\n' $B/video/pine-topping.mp4; curl -s -o /dev/null -w '%{http_code} %{size_download} bytes, whole\n' $B/video/pine-topping.mp4
               say "its code is not public"; for p in api/contact.js package.json vercel.json cloudflare/worker.mjs wrangler.jsonc .dev.vars; do curl -s -o /dev/null -w "$p %{http_code}  " $B/$p; done ;;
             raidready)
               say "contact form"; ask -H 'content-type: application/json' -d '{"name":"T","email":"t@example.com","message":"x"}' $B/api/contact
@@ -102,5 +107,5 @@ jobs:
       - name: Processor time
         if: always()
         run: |
-          t() { s=0; for p in $(pgrep workerd); do s=$((s + $(awk '{print $14+$15}' /proc/$p/stat))); done; echo $s; }
+          t() { s=0; for p in $(pgrep workerd); do s=$((s + $(awk '{print $14+$15}' /proc/$p/stat 2>/dev/null || echo 0))); done; echo $s; }
           for path in / /robots.txt /blog /contact /products /api/contact /api/ask; do curl -s -o /dev/null http://localhost:3000$path; a=$(t); for i in $(seq 40); do curl -s -o /dev/null http://localhost:3000$path; done; b=$(t); echo "$(( (b - a) * 10 / 40 )) ms  $path $(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000$path)"; done
