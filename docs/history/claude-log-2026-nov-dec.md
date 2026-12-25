@@ -20,6 +20,9 @@ still open is in CLAUDE.md under "Pick up here".
   compared one by one (29, and 1,490 of 1,492).
 - **SocialMate ran at Railway** with made-up data: four updates without a failed visit, about $2.90 a
   month of memory out of $5. The rehearsal on GitHub, at the free plan's size, passed 85 of 85 (#1054).
+- **Railway never read `railway.json`.** What kept those updates smooth was typed on its Settings page. The
+  file is gone, and the guide lists the five settings. Its test holds them to the server's own numbers. That
+  afternoon its updates hung for over an hour, for others too, while the running copy kept answering.
 - **Storage is an average, not a peak.** Supabase counts the mean over its month, which starts on the
   26th, so a full bucket shows up as a limit about eighteen days in. The Costs page does the same sum
   now (#1056). 128 of our own videos can be half the size with no difference you can see (#1055).

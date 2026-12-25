@@ -24,7 +24,9 @@ import { insideProject, readSettings, settingLine, splitSettings } from '../serv
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = p => readFileSync(join(root, p), 'utf8').replace(/\r\n/g, '\n')
 const { crons } = JSON.parse(read('vercel.json'))
-const railway = JSON.parse(read('railway.json'))
+/** What Railway's Settings page has to say. It reads no file of ours, so the guide's table is the only list there is. */
+const onRailway = new Map(/\| Setting \| Value \|.+\n.+\n((?: +\|.+\n)+)/.exec(read('docs/RUN_ANYWHERE.md'))[1].trim().split('\n')
+  .map(row => row.split('|').map(cell => cell.trim().replace(/`/g, ''))).map(([, name, value]) => [name, value]))
 /** Every setting the code reads, and a file that reads it. */
 const settingsRead = new Map(['app', 'lib', 'components', 'contexts', 'hooks', 'server']
   .flatMap(dir => readdirSync(join(root, dir), { recursive: true }).filter(f => /\.(ts|tsx|mjs)$/.test(f)).map(f => join(dir, f)))
@@ -230,16 +232,15 @@ test('nothing private can get into the container', () => {
 })
 
 test('Railway builds the same container, sends visitors once it answers, and gives the old one time to finish', () => {
-  const { build, deploy } = railway
-  assert.equal(build.builder, 'DOCKERFILE')
+  assert.ok(!existsSync(join(root, 'railway.json')), 'Railway never read it: it said 20 seconds of overlap and ran with the 10 on its own page')
+  assert.equal(onRailway.get('Website type'), 'Server')
   assert.match(read('Dockerfile'), /^CMD \["sh", "server\/keep-running\.sh"\]$/m, 'its free plan starts a server that ended ten times and no more')
-  assert.equal(deploy.numReplicas, 1, 'two use up the free amount twice as fast')
-  assert.ok(existsSync(join(root, `app${deploy.healthcheckPath}/route.ts`)))
-  assert.ok(deploy.overlapSeconds > 0)
-  assert.ok(deploy.drainingSeconds * 1000 > Number(/FINISH_MS = ([\d_]+)/.exec(read('server/start.mjs'))[1].replace(/_/g, '')))
+  assert.ok(existsSync(join(root, `app${onRailway.get('Healthcheck path')}/route.ts`)))
+  assert.ok(parseInt(onRailway.get('Overlap')) > 0)
+  assert.ok(parseInt(onRailway.get('Draining')) * 1000 > Number(/FINISH_MS = ([\d_]+)/.exec(read('server/start.mjs'))[1].replace(/_/g, '')))
   // A change that isn't part of the site deploys on neither host.
   const vercel = [...JSON.parse(read('vercel.json')).ignoreCommand.matchAll(/':!([^']+)'/g)].map(m => m[1])
-  const theirs = build.watchPatterns.map(p => p.replace(/^!\/?(\*\*\/)?/, '').replace(/\/\*\*$/, ''))
+  const theirs = onRailway.get('Watch paths').split(' ').map(p => p.replace(/^!\/?(\*\*\/)?/, '').replace(/\/\*\*$/, ''))
   assert.deepEqual(theirs, ['**', ...vercel])
 })
 

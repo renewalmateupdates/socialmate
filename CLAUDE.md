@@ -325,8 +325,8 @@ Environment variables live in Vercel and in your local `.env.local`, which is
 gitignored. Never commit or print them.
 
 SocialMate also runs off Vercel, as one container that fits half a gigabyte, for Railway's free
-plan: `docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`,
-`railway.json` or `proxy.ts` runs the container on GitHub. A build there gets no secret, so a
+plan: `docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`
+or `proxy.ts` runs the container on GitHub. A build there gets no secret, so a
 finished page that needs our key goes in `PAGES` in `app/api/cron/refresh-pages`, and a file is read
 by a name written out in full, or the build packs the whole project.
 
@@ -1181,6 +1181,12 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **Ask the next one while you wait, not after you give up.** Both big Flash models said nothing all
   day and Flash-Lite answered in three seconds, after two waits of ten. And a fallback with no time left
   is no fallback: SOMA and campaign rewording gave the first model all of theirs.
+
+**From: December 25, 2026: Railway never read our settings file**
+
+- **A settings file is a claim. Read what the host says it is running with.** `railway.json` asked for 20
+  seconds of overlap and Railway ran with 10, typed on its own page: it stopped reading that file for new
+  services in August. The next project made from our guide would have cut people off at every update.
 
 ## Pending / In Progress
 
