@@ -28,9 +28,15 @@ replies expired long ago.)
    file into a password manager, and start OneDrive so a copy leaves the PC.
 5. **Run `supabase/partner_payment_keys_dec2026.sql`** (three unique indexes on empty tables). It has
    to be in before the first partner is paid. Inngest already knows the new daily check (Dec 25).
-6. **Two lists of our own videos** wait for a yes each: the ones already posted, and second copies.
-   `node scripts/own-videos.mjs` makes them again; nothing is deleted without `--do`.
+6. **Three lists of our own videos** wait for a yes each: the ones already posted, second copies, and
+   smaller files at the same address (deletes nothing). Together they bring storage under the free
+   limit. `node scripts/own-videos.mjs` makes them again; nothing happens without `--do`. Wanted
+   well before Jan 13.
 7. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
+8. **Keys for the two sites that moved** (Dec 25), each pasted on its Worker's page at Cloudflare:
+   the tree service form's mail password, and Sacred Shelves' three (Gemini, Stripe, Supabase).
+9. **SocialMate's settings for Railway:** "Before moving day" in `docs/RUN_ANYWHERE.md`, steps 1 and 2,
+   into the trial project that is already there.
 
 ## Waiting on a decision
 
@@ -43,6 +49,9 @@ replies expired long ago.)
 3. **Gemini's free tier or the prepaid one.** Asked in chat Dec 25, with the reasons.
 4. **SM-Give's share of merch and of support donations.** The pages and the partner agreement don't
    say the same number.
+5. **Who still gets the weekly newsletter.** It sends 60 a day from Monday on, and in early February the
+   list outgrows the week: two parts would land on one day, 120 emails where 100 are allowed. Either
+   only people seen in the last 90 days, or every second week.
 
 ## Decided (Dec 4, 2026)
 

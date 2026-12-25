@@ -697,10 +697,10 @@ export default function BusinessCreditLegalGuidePage() {
 
                 <h3 className="text-lg font-bold text-amber-400 mt-8 mb-3">Real Example: A Co-Founded Venture</h3>
                 <p className="text-gray-300 leading-relaxed mb-4">
-                  I'm part of a 50/50 partnership on a separate venture, a physical product company. One partner handles the physical side, manufacturing and design. I handle the web, software, and business operations side. There's no formal joint LLC yet, it's still early. But a few principles made it work from day one:
+                  I'm part of a partnership on a separate venture, a physical product company. One partner handles the physical side, manufacturing and design. I handle the web, software, and business operations side. There's no formal joint LLC yet, it's still early. But a few principles made it work from day one:
                 </p>
                 <ul className="text-gray-300 space-y-2 mb-4 list-disc list-inside">
-                  <li><strong className="text-white">The equity split was agreed on and written down</strong> — 50/50, in plain language, even if it started as just an email or a shared doc. It doesn't need to be notarized to count as evidence of intent.</li>
+                  <li><strong className="text-white">The equity split was agreed on and written down</strong>, in plain language, even if it started as just an email or a shared doc. It doesn't need to be notarized to count as evidence of intent.</li>
                   <li><strong className="text-white">Roles were explicitly divided</strong> so there's no ambiguity about who decides what. If a manufacturing decision comes up, that partner owns it. If it's a web or business decision, I own it. Shared decisions are flagged as shared.</li>
                   <li><strong className="text-white">Public-facing materials always describe it accurately</strong> — websites, marketing, social posts. It's a co-founded partnership, never framed as one person's solo venture. Misrepresenting a co-founded venture as solo work isn't just bad branding, it's a trust violation with your own partner.</li>
                 </ul>

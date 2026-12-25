@@ -202,7 +202,10 @@ proven by GitHub's check and not yet at Railway.
    node server/check/check.mjs https://<name>.up.railway.app 1100
    ```
 
-4. Put the domain's records at Cloudflare, still naming Vercel. Visitors notice nothing:
+4. Put the domain's records at Cloudflare, still naming Vercel. Visitors notice nothing.
+   **Since Dec 25, 2026 the zone is there** with every record, these settings and the `www` rule. It
+   does nothing until the name servers change. Still to do: the rule for `/api/`, a look at Speed
+   Brain, and `www` on Proxied. Read the rest again on the day:
    - Add the domain on the Free plan, every record **DNS only**. Compare each with the ones where
      it is registered (Porkbun), and only then change the name servers there. **Keep the mail
      records** (`MX`, `send`, `resend._domainkey`, `_dmarc`) and the `TXT` records that prove
