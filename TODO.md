@@ -23,9 +23,26 @@ replies expired long ago.)
    the app's manifest and a new build. Until then the app offers adding a sound file, and
    the website records normally. Worth doing with the next Play upload.
 
+4. **Turn the backups on** (built Dec 24, not running). Four steps, all in `docs/BACKUPS.md`: run
+   `scripts\schedule-backup.ps1`, run `supabase/backup_definitions_dec2026.sql` once, copy the key
+   file into a password manager, and start OneDrive so a copy leaves the PC.
+5. **Run `supabase/partner_payment_keys_dec2026.sql`** (three unique indexes on empty tables). It has
+   to be in before the first partner is paid. Inngest already knows the new daily check (Dec 25).
+6. **Two lists of our own videos** wait for a yes each: the ones already posted, and second copies.
+   `node scripts/own-videos.mjs` makes them again; nothing is deleted without `--do`.
+7. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
+
 ## Waiting on a decision
 
 (The AI video editor was decided and built Dec 10: a $5/mo add-on, #925.)
+
+1. **Partner payouts stay closed** (`PAYOUTS_OPEN` in `lib/partner-payouts.ts`) until three things are
+   picked: what a refund takes back, a 30 or 60 day hold (section 11 of the Terms says 30, everything
+   else says 60), and by hand from Stripe (built) or automatic.
+2. **What a post with a link counts as on X.** Asked in chat Dec 25, with the numbers.
+3. **Gemini's free tier or the prepaid one.** Asked in chat Dec 25, with the reasons.
+4. **SM-Give's share of merch and of support donations.** The pages and the partner agreement don't
+   say the same number.
 
 ## Decided (Dec 4, 2026)
 
