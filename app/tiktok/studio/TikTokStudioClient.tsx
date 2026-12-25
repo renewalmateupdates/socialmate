@@ -1666,7 +1666,7 @@ export default function TikTokStudioClient({ initialConnected }: {
         }
 
         stage = 'stage_upload'
-        const urlRes  = await fetch('/api/tiktok/upload-url')
+        const urlRes  = await fetch(`/api/tiktok/upload-url?size=${uploadBlob.size}`)
         const urlData = await readJson(urlRes)
         if (!urlRes.ok) {
           tiktokCode = String(urlData.code ?? `http_${urlRes.status}`)

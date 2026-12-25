@@ -3,7 +3,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
-import { supabase } from '@/lib/supabase'
+import { uploadMediaFile } from '@/lib/media-upload'
 import {
   Camera, Circle, Download, FileVideo, Film, Gamepad2, Globe,
   Image as ImageIcon, Layers, Music, Package, Palette, Pause, Play,
@@ -573,20 +573,9 @@ export default function CreatePageClient() {
     try {
       await exportVideo(async (blob) => {
         try {
-          const { data: { user } } = await supabase.auth.getUser()
-          if (!user) { setExportError('Please sign in again to schedule this video.'); return }
-
-          const path = `create-exports/${user.id}/${Date.now()}-${selectedPlatform}.webm`
-          const { error: uploadError } = await supabase.storage
-            .from('media')
-            .upload(path, blob, { contentType: 'video/webm' })
-          if (uploadError) {
-            setExportError('Could not upload video: ' + uploadError.message)
-            return
-          }
-
-          const { data: urlData } = supabase.storage.from('media').getPublicUrl(path)
-          router.push(`/compose?media=${encodeURIComponent(urlData.publicUrl)}`)
+          const up = await uploadMediaFile(new File([blob], `${selectedPlatform}.webm`, { type: 'video/webm' }))
+          if (!up.ok) { setExportError(up.error); return }
+          router.push(`/compose?media=${encodeURIComponent(up.url)}`)
         } catch (err) {
           setExportError(err instanceof Error ? err.message : 'Could not prepare this video for Compose.')
         }

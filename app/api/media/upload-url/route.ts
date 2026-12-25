@@ -6,11 +6,12 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { isFeatureEnabled, featurePausedMessage } from '@/lib/feature-flag-check'
 import { MEDIA_ALLOWED_TYPES, MEDIA_MAX_BYTES } from '@/lib/media-upload'
 import { getSignedInUser } from '@/lib/mfa'
+import { whyNoRoom } from '@/lib/storage-room'
 
 // A signed upload URL for one image or video, so the browser puts the file
 // straight into storage (lib/media-upload.ts says why). The same checks as
 // /api/media/upload: the media_upload kill switch, a signed-in user, the
-// allowed types and the 50 MB cap, and the same path layout.
+// allowed types, the 50 MB cap and the plan's storage, and the same path layout.
 export async function POST(request: NextRequest) {
   if (!(await isFeatureEnabled('media_upload'))) {
     return NextResponse.json({ error: featurePausedMessage('Media upload') }, { status: 503 })
@@ -45,6 +46,9 @@ export async function POST(request: NextRequest) {
   const path   = `${user.id}/${Date.now()}-${random}.${ext}`
 
   const admin = getSupabaseAdmin()
+  const full = await whyNoRoom(admin, user, size)
+  if (full) return NextResponse.json({ error: full }, { status: 413 })
+
   const { data, error } = await admin.storage.from('media').createSignedUploadUrl(path)
   if (error || !data) {
     console.error('[media/upload-url] signed URL failed:', error?.message)

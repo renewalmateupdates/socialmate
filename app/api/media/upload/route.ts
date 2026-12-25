@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { isFeatureEnabled, featurePausedMessage } from '@/lib/feature-flag-check'
 import { getSignedInUser } from '@/lib/mfa'
+import { whyNoRoom } from '@/lib/storage-room'
 
 const ALLOWED_TYPES = [
   'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
@@ -63,10 +64,12 @@ export async function POST(request: NextRequest) {
   const random = Math.random().toString(36).slice(2, 10)
   const path   = `${user.id}/${Date.now()}-${random}.${ext}`
 
+  const admin = getSupabaseAdmin()
+  const full = await whyNoRoom(admin, user, file.size)
+  if (full) return NextResponse.json({ error: full }, { status: 413 })
+
   const arrayBuffer = await file.arrayBuffer()
   const buffer      = Buffer.from(arrayBuffer)
-
-  const admin = getSupabaseAdmin()
   const { data, error } = await admin.storage
     .from('media')
     .upload(path, buffer, {
