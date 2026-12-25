@@ -137,6 +137,7 @@ machine loses only time.
 | It dies while a post is going out | The rest of the post goes out about five minutes later. A platform that was taking it at that second may have it, so it isn't sent there again: the post says so, and its author looks before pressing Retry | |
 | It hangs | The server asks itself twice a minute from a thread of its own, and ends itself after four without an answer. Back in under three minutes | |
 | A new version doesn't start | It never gets visitors. The old one stays | Fix it, merge again |
+| Railway can't store a new version | The old one stays, and every visit is answered. On Dec 25, 2026 one of its own servers didn't take our files, and it gave up after 18 minutes | Deploy latest commit, from the magnifying glass. A fix we need live at once can't be promised there |
 | A new version starts and is wrong | | On the service's Deployments page, the three dots beside the last good one, Rollback. [For 24 hours](https://docs.railway.com/pricing/plans#image-retention-policy); after that Redeploy, which builds it again |
 | The month's $5 is used up | The site is down | Put the record back to Vercel while it is still paid for, or upgrade |
 | Railway is down | The site is down | Put the record back to Vercel |
@@ -148,6 +149,9 @@ account and have it ask `https://socialmate.studio/api/up` every 5 minutes. Its
 ## What we lose
 
 - **One machine is one point of failure.** Vercel moves by itself.
+- **An update can wait on their side.** Over 90 days [Railway counts](https://status.railway.com/)
+  98.2% for building and deploying and 98.3% for reaching a site from outside (read Dec 25, 2026).
+  In [a slowdown](https://status.railway.com/cmi7pwzhe00hywh17pqrexpf8) free accounts wait first.
 - Vercel's own visitor and speed charts. Google Analytics stays.
 - Preview links for a branch.
 - Log lines older than a few days.
