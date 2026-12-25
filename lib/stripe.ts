@@ -22,4 +22,5 @@ export const stripe = {
   get paymentIntents() { return getStripe().paymentIntents },
   get coupons() { return getStripe().coupons },
   get promotionCodes() { return getStripe().promotionCodes },
+  get transfers() { return getStripe().transfers },
 }

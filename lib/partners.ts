@@ -2,12 +2,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 // One partner, two tables, joined by user_id:
 //
-//   affiliates          the application, the approval status, and the earnings.
-//                       The Stripe webhook credits commission here
-//                       (processAffiliateCommission, the coupon path), and the
-//                       payout balance is read from here (lib/affiliate-balance.ts).
+//   affiliates          the application, the approval status and the rate.
 //   affiliate_profiles  the partner portal: agreement, Stripe Connect payout
-//                       account, W-9, payout requests.
+//                       account, W-9. Commissions and payout requests belong to
+//                       it (lib/affiliate-balance.ts works the balance out).
 //
 // The two ways in each created only one of them. Approving an application in
 // /admin/affiliates wrote `affiliates` and nothing else, so the approved partner

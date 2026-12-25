@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { countReferrals } from '@/lib/referral-stats'
+import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
 import {
   CheckCircle2, Clock, CreditCard, DollarSign, Link2, PenLine,   Receipt, Repeat2, Target, Users, Video, XCircle, Zap,
 } from 'lucide-react'
@@ -31,9 +33,6 @@ type Conversion = {
   status: string
   total_earned: number | null
   converted_at: string | null
-  payout_amount?: number | null
-  payout_status?: string | null
-  payout_date?: string | null
 }
 
 type AffiliateData = {
@@ -139,7 +138,7 @@ export default function AffiliatePage() {
       // Load referral conversions
       const { data: convRows } = await supabase
         .from('referral_conversions')
-        .select('id, status, total_earned, monthly_commission, converted_at')
+        .select('id, status, total_earned, converted_at')
         .eq('affiliate_user_id', user.id)
         .order('converted_at', { ascending: false })
 
@@ -147,16 +146,13 @@ export default function AffiliatePage() {
       setConversions(rows)
 
       // Compute stats
-      const paying       = rows.filter(c => c.status === 'eligible' || c.status === 'paid').length
-      const credits      = rows.reduce((s, c) => s + (c.total_earned ?? 0), 0)
-      const totalEarned  = rows.reduce((s, c) => s + (c.payout_amount ?? 0), 0)
-      const pending      = rows.filter(c => c.payout_status === 'pending').reduce((s, c) => s + (c.payout_amount ?? 0), 0)
+      const { total, paying, credits } = countReferrals(rows)
       setStats({
-        totalReferrals:  rows.length,
+        totalReferrals:  total,
         payingReferrals: paying,
         creditsEarned:   credits,
-        totalEarnings:   totalEarned,
-        pendingPayout:   pending,
+        totalEarnings:   0,
+        pendingPayout:   0,
       })
 
       // Build sparkline — count sign-ups per month for last 6 months
@@ -174,7 +170,11 @@ export default function AffiliatePage() {
       const res = await fetch('/api/affiliate/stats')
       if (res.ok) {
         const json = await res.json()
-        if (json.affiliate) setAffiliateData(json.affiliate)
+        if (json.affiliate) {
+          setAffiliateData(json.affiliate)
+          // A partner's money comes from the commission ledger, already worked out.
+          setStats(s => ({ ...s, totalEarnings: json.affiliate.total_earnings_cents / 100, pendingPayout: (PAYOUTS_OPEN ? json.affiliate.held_cents : json.affiliate.total_earnings_cents - json.affiliate.paid_out_cents) / 100 }))
+        }
       }
 
       setLoading(false)
@@ -292,7 +292,7 @@ export default function AffiliatePage() {
               <DollarSign className="opacity-70" size={18} strokeWidth={1.75} aria-hidden />
               <div className="text-3xl font-extrabold text-green-600 dark:text-green-400 leading-none tabular-nums">
                 {stats.totalEarnings > 0
-                  ? `$${stats.totalEarnings.toFixed(0)}`
+                  ? `$${stats.totalEarnings.toFixed(2)}`
                   : stats.creditsEarned > 0
                   ? `${stats.creditsEarned}`
                   : '—'}
@@ -312,11 +312,11 @@ export default function AffiliatePage() {
             <div className="bg-surface border border-theme rounded-2xl p-4 flex flex-col justify-between gap-1">
               <Clock className="opacity-70" size={18} strokeWidth={1.75} aria-hidden />
               <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 leading-none tabular-nums">
-                {stats.pendingPayout > 0 ? `$${stats.pendingPayout.toFixed(0)}` : '—'}
+                {stats.pendingPayout > 0 ? `$${stats.pendingPayout.toFixed(2)}` : '—'}
               </div>
               <div>
-                <div className="text-xs font-semibold text-gray-500 dark:text-gray-400">Pending Payout</div>
-                <div className="text-xs text-gray-400 dark:text-gray-500">60-day hold</div>
+                <div className="text-xs font-semibold text-gray-500 dark:text-gray-400">{PAYOUTS_OPEN ? 'Pending Payout' : 'Not Paid Out Yet'}</div>
+                <div className="text-xs text-gray-400 dark:text-gray-500">{PAYOUTS_OPEN ? 'On hold' : "Payouts aren't open yet"}</div>
               </div>
             </div>
           </div>
@@ -411,9 +411,8 @@ export default function AffiliatePage() {
                   <tbody>
                     {conversions.map(c => {
                       const date   = c.converted_at ? new Date(c.converted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
-                      const amount = c.payout_amount != null ? `$${c.payout_amount.toFixed(2)}` : c.total_earned != null ? `${c.total_earned} cr` : '—'
-                      const rawStatus = c.payout_status ?? c.status ?? 'pending'
-                      const status = rawStatus === 'eligible' ? 'pending' : rawStatus
+                      const amount = c.total_earned ? `$${Number(c.total_earned).toFixed(2)}` : '—'
+                      const status = !c.status || c.status === 'eligible' ? 'pending' : c.status
                       const statusLabel: React.ReactNode = status === 'paid' ? '✓ Paid' : status === 'pending' ? <><Clock size={11} strokeWidth={2} className="inline align-text-bottom mr-1" />Pending</> : status
                       const statusStyle =
                         status === 'paid'
@@ -619,8 +618,7 @@ export default function AffiliatePage() {
               <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-3">Payout Details</h3>
               <div className="space-y-0 text-sm">
                 {[
-                  { icon: CreditCard, label: 'Payout method',      value: 'Stripe (direct deposit or debit)'                },
-                  { icon: Clock,      label: 'Holding period',     value: '60 days — protects against cancellations & fraud' },
+                  { icon: CreditCard, label: 'Payouts',            value: PAYOUT_NOTE },
                   { icon: Repeat2,    label: 'Recurring?',          value: 'Yes — earn on every renewal, not just first payment' },
                   { icon: Link2,      label: 'Tracking methods',    value: 'Referral link OR promo code — both fully attributed' },
                 ].map(item => (
@@ -686,8 +684,8 @@ export default function AffiliatePage() {
                     a: 'No — both attribute to you equally. Promo codes work well in video content; links work better in blogs and newsletters.',
                   },
                   {
-                    q: 'When does the 60-day hold start?',
-                    a: "From the date of the referred user's payment. After 60 days with no refund or chargeback, that commission becomes eligible for payout.",
+                    q: 'When do I get paid?',
+                    a: PAYOUT_NOTE,
                   },
                   {
                     q: 'Do I earn on renewals?',
@@ -695,11 +693,11 @@ export default function AffiliatePage() {
                   },
                   {
                     q: 'What happens if they downgrade or cancel?',
-                    a: 'Future commissions from that user stop. If they cancel within the 60-day window, the commission from that payment is voided.',
+                    a: 'Commissions follow what they pay, so a lower plan earns less and a cancelled one stops. What a refund does to a commission will be published before payouts open.',
                   },
                   {
                     q: 'Is there a minimum payout threshold?',
-                    a: 'Stripe payouts are processed once your balance clears the 60-day hold. Contact support if you have questions about payout timing.',
+                    a: 'Yes, $25. Contact support if you have questions about payouts.',
                   },
                 ].map(faq => (
                   <div key={faq.q} className="border-b border-gray-50 dark:border-gray-800 pb-3 last:border-0 last:pb-0">

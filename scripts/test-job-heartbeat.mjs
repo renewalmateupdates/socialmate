@@ -54,13 +54,20 @@ test('a run is recorded under the admin, and a refused write is loud', async () 
 test('only late jobs are reported, and a failed read is not "all fine"', async () => {
   const now = at('2026-12-28T12:00:00Z')
   assert.deepEqual(await lateJobs(db({ data: [{ created_at: '2026-12-28T10:15:30Z' }], error: null }), now), [])
-  assert.deepEqual(await lateJobs(db({ data: [{ created_at: '2026-12-26T10:15:30Z' }], error: null }), now), [{ label: 'Daily signup check', lastRan: '2026-12-26T10:15:30Z' }])
+  assert.deepEqual(await lateJobs(db({ data: [{ created_at: '2026-12-26T10:15:30Z' }], error: null }), now), WATCHED_JOBS.map(j => ({ label: j.label, lastRan: '2026-12-26T10:15:30Z' })))
   await assert.rejects(lateJobs(db({ data: null, error: { message: 'boom' } }), now), /job heartbeats: boom/)
 })
 
 test('every watched job writes its heartbeat, and the admin shows a late one', () => {
-  assert.deepEqual(WATCHED_JOBS.map(j => j.id), ['daily-signup-check'])
-  assert.match(read('lib/inngest-signup-check.ts'), /recordJobRan\([^)]*'daily-signup-check'/)
+  const files = { 'daily-signup-check': 'lib/inngest-signup-check.ts', 'partner-commission-check': 'lib/inngest-partner-check.ts' }
+  assert.deepEqual(WATCHED_JOBS.map(j => j.id).sort(), Object.keys(files).sort())
+  for (const { id, firstRun } of WATCHED_JOBS) {
+    assert.match(read(files[id]), new RegExp(`recordJobRan\\([^)]*'${id}'`), id)
+    // The watch reads at 13:30 UTC, so a job has to be due and past its grace before then.
+    const [, minute, hour] = read(files[id]).match(/cron: '(\d+) (\d+) \* \* \*'/)
+    assert.ok(firstRun.includes(`T${hour.padStart(2, '0')}:${minute.padStart(2, '0')}:`), `${id}: firstRun is not when it runs`)
+    assert.ok(Number(hour) * 60 + Number(minute) + 180 <= 13 * 60 + 30, `${id}: runs too late in the day for the watch`)
+  }
   assert.match(read('app/api/admin/signals/route.ts'), /lateJobs: late/)
   assert.match(read('components/admin/AdminShell.tsx'), /late > 0 \? \{ tone: 'bad'/)
   assert.match(read('app/admin/AdminHubClient.tsx'), /signals\?\.lateJobs \?\? \[\]/)

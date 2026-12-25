@@ -43,6 +43,8 @@ function PartnersLoginInner() {
         }
         // Then: check affiliate status
         const res = await fetch('/api/partners/stats')
+        // Their figures couldn't be read, which says nothing about who they are. The dashboard offers a retry.
+        if (res.status === 503) { router.push('/partners/dashboard'); return }
         if (res.ok) {
           const json = await res.json()
           if (json.profile?.status === 'active') {
@@ -129,6 +131,7 @@ function PartnersLoginInner() {
           return
         }
         const res = await fetch('/api/partners/stats')
+        if (res.status === 503) { router.push('/partners/dashboard'); return }
         if (res.ok) {
           const json = await res.json()
           if (json.profile?.status === 'active' || json.profile?.status === 'suspended') {

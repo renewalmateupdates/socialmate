@@ -4,9 +4,10 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { stripe } from '@/lib/stripe'
-import { getAffiliateAvailableBalanceCents } from '@/lib/affiliate-balance'
+import { COUNTED_COMMISSIONS, partnerFigures, partnerMoney } from '@/lib/affiliate-balance'
 import { ensurePartnerProfile, ensureReferralCode, partnerReferralLink } from '@/lib/partners'
-import { partnerFigures, partnerTier } from '@/lib/partner-rate'
+import { partnerTier } from '@/lib/partner-rate'
+import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 import { getSignedInUser } from '@/lib/mfa'
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
@@ -39,7 +40,18 @@ async function getAuthedUser() {
 
 // ── GET — fetch affiliate stats (affiliate or admin) ─────────────────────
 
+// The money is worked out from the ledger, and a read that fails throws. Saying
+// so beats showing a partner $0.
 export async function GET(req: NextRequest) {
+  try {
+    return await stats(req)
+  } catch (err) {
+    console.error('[partners/stats] not shown:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: "Couldn't load the figures just now. Try again in a minute." }, { status: 503 })
+  }
+}
+
+async function stats(req: NextRequest) {
   const { data: { user } } = await getAuthedUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -58,14 +70,16 @@ export async function GET(req: NextRequest) {
     const type = searchParams.get('type')
 
     if (type === 'revenue') {
-      const { data: conversions } = await db
-        .from('affiliate_conversions')
-        .select('amount_cents, commission_cents, status')
-
-      const gross       = (conversions ?? []).reduce((s, c) => s + c.amount_cents, 0)
-      const commissions = (conversions ?? []).reduce((s, c) => s + c.commission_cents, 0)
-      const forfeited   = (conversions ?? []).filter(c => c.status === 'forfeited').reduce((s, c) => s + c.commission_cents, 0)
-      const pending     = (conversions ?? []).filter(c => c.status === 'pending' || c.status === 'holding').reduce((s, c) => s + c.commission_cents, 0)
+      const [conversions, money] = await Promise.all([
+        selectAll<{ affiliate_id: string; amount_cents: number; commission_cents: number; status: string }>('affiliate_conversions', () =>
+          oldestFirst(db.from('affiliate_conversions').select('id, affiliate_id, amount_cents, commission_cents, status'))),
+        partnerMoney(db),
+      ])
+      const gross       = conversions.reduce((s, c) => s + c.amount_cents, 0)
+      const commissions = conversions.filter(c => COUNTED_COMMISSIONS.includes(c.status)).reduce((s, c) => s + c.commission_cents, 0)
+      const forfeited   = conversions.filter(c => c.status === 'forfeited').reduce((s, c) => s + c.commission_cents, 0)
+      // Earned and not paid out yet, held or not.
+      const pending     = Array.from(new Set(conversions.map(c => c.affiliate_id))).map(money).reduce((s, m) => s + m.earnedCents - m.paidOutCents, 0)
 
       return NextResponse.json({
         revenue: {
@@ -79,25 +93,16 @@ export async function GET(req: NextRequest) {
       })
     }
 
-    const { data: affiliates } = await db
+    const { data: affiliates, error: listErr } = await db
       .from('affiliate_profiles')
       .select('*')
       .order('created_at', { ascending: false })
+    if (listErr) throw new Error(`affiliate_profiles: ${listErr.message}`)
 
-    // Every figure comes from the `affiliates` row the webhook credits. The
-    // profile's own balance, earnings, referral count and rate columns are
-    // never written, so the list showed zeros for all of them.
-    const { data: realRows, error: realErr } = await db
-      .from('affiliates')
-      .select('user_id, unpaid_earnings, total_earnings, active_referral_count, commission_rate')
-    if (realErr) console.warn('[partners/stats] affiliates read failed:', realErr.message)
-    const figuresByUser = new Map((realRows ?? []).map(a => [a.user_id, partnerFigures(a)]))
-    const enrichedAffiliates = (affiliates ?? []).map(a => ({
-      ...a,
-      ...(figuresByUser.get(a.user_id) ?? partnerFigures(null)),
-    }))
-
-    return NextResponse.json({ affiliates: enrichedAffiliates })
+    // The profile's own balance, earnings, count and rate columns are never
+    // written, so every figure in the list is worked out instead.
+    const figures = await partnerFigures(db, affiliates ?? [])
+    return NextResponse.json({ affiliates: (affiliates ?? []).map(a => ({ ...a, ...figures(a) })) })
   }
 
   // ── Admin shortcut: return isAdmin flag so partner portal can redirect ──
@@ -134,19 +139,16 @@ export async function GET(req: NextRequest) {
 
   if (!profile) return NextResponse.json({ profile: null })
 
-  // The partner's `affiliates` row: the webhook credits commission against its
-  // id, partner codes in `coupons` point at it, and it holds the real referral
-  // count and rate. The profile's copies of those are never written.
-  const { data: affiliateRow, error: affiliateRowErr } = await db
-    .from('affiliates')
-    .select('id, active_referral_count, commission_rate')
-    .eq('user_id', user.id)
-    .maybeSingle()
+  // The partner's `affiliates` row: partner codes in `coupons` point at it, and it
+  // holds the rate. Every figure shown is worked out (lib/affiliate-balance.ts).
+  const [{ data: affiliateRow, error: affiliateRowErr }, figuresOf] = await Promise.all([
+    db.from('affiliates').select('id').eq('user_id', user.id).maybeSingle(),
+    partnerFigures(db, [profile]),
+  ])
   if (affiliateRowErr) console.warn('[partners/stats] affiliates read failed:', affiliateRowErr.message)
 
-  const activeReferralCount = affiliateRow?.active_referral_count ?? 0
-  const { rate: commissionRate, label: commissionLabel, nextTier } =
-    partnerTier(activeReferralCount, affiliateRow?.commission_rate)
+  const figures = figuresOf(profile)
+  const { label: commissionLabel, nextTier } = partnerTier(figures.active_referral_count, figures.commission_rate)
 
   // Codes: the ones in `coupons` with this partner's affiliate_id. Those are
   // what the code box on /pricing, onboarding and settings accepts, and the
@@ -173,15 +175,12 @@ export async function GET(req: NextRequest) {
   }))
 
   // Conversions. Every payment a partner earns on is a row in
-  // affiliate_conversions keyed by their affiliates id (lib/partner-commission.ts);
-  // older rows may be keyed by the profile id. Referred sign-ups that haven't
-  // paid yet come from referral_conversions. This used to read only the
-  // profile-id rows, so a partner never saw a single real sale.
-  const conversionOwnerIds = [profile.id, affiliateRow?.id].filter(Boolean) as string[]
+  // affiliate_conversions keyed by their profile id (lib/partner-commission.ts).
+  // Referred sign-ups that haven't paid yet come from referral_conversions.
   const [{ data: codeConversions }, { data: linkConversions }] = await Promise.all([
     db.from('affiliate_conversions')
       .select('*')
-      .in('affiliate_id', conversionOwnerIds)
+      .eq('affiliate_id', profile.id)
       .order('converted_at', { ascending: false })
       .limit(50),
     db.from('referral_conversions')
@@ -231,18 +230,8 @@ export async function GET(req: NextRequest) {
   // ?aff=<profile id>, which nothing reads, so no partner link ever counted.
   const referralLink = partnerReferralLink(await ensureReferralCode(db, user.id)) ?? `${appUrl}/partners/dashboard`
 
-  // The real balance -- see lib/affiliate-balance.ts. profile.available_balance_cents
-  // is never written to by the Stripe webhook and would show $0 even for an
-  // affiliate who has actually earned real commission.
-  const availableBalanceCents = await getAffiliateAvailableBalanceCents(db, user.id)
-
   return NextResponse.json({
-    profile: {
-      ...profile,
-      available_balance_cents: availableBalanceCents,
-      commission_rate:         commissionRate,
-      active_referral_count:   activeReferralCount,
-    },
+    profile: { ...profile, ...figures },
     referral_link: referralLink,
     promo_codes: promoCodes,
     conversions,

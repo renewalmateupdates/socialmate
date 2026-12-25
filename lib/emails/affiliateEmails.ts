@@ -1,4 +1,5 @@
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
+import { PAYOUT_NOTE } from '@/lib/partner-payouts'
 // ─── Shared styles ───────────────────────────────────────────────────────────
 
 const BASE = `
@@ -87,7 +88,7 @@ export function affiliateInviteEmail({
         💰 &nbsp;30% recurring commission on subscriptions<br/>
         🚀 &nbsp;40% when you hit 100+ active referrals<br/>
         🎟️ &nbsp;Unique promo codes for your audience (20% & 15% off)<br/>
-        💳 &nbsp;Weekly payouts via Stripe Connect<br/>
+        💳 &nbsp;Every commission recorded from the first payment<br/>
         📊 &nbsp;Real-time dashboard with conversion tracking
       </div>
     `)}
@@ -120,7 +121,7 @@ export function affiliateWelcomeEmail({
     ${card(`
       <div style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;">Quick reminders</div>
       <div style="font-size: 13px; color: #9ca3af; line-height: 1.9;">
-        ⏳ &nbsp;New earnings have a 60-day hold before payout<br/>
+        ⏳ &nbsp;${PAYOUT_NOTE}<br/>
         💵 &nbsp;Minimum $25 balance to request payout<br/>
         📋 &nbsp;W-9 required at $600 lifetime earnings (we'll email you)<br/>
         📈 &nbsp;Hit 100 referrals to unlock <strong style="color: #F59E0B;">40% commission</strong>
@@ -204,7 +205,7 @@ export function w9AlertEmail({
 export function w9SubmittedEmail({ email }: { email: string }) {
   return wrapper(`
     ${heading('W-9 received — you\'re all clear ✅')}
-    ${p(`We've received your W-9 form. Your withheld earnings will be released in the next payout cycle.`)}
+    ${p(`We've received your W-9 form. There's nothing else you need to send for it.`)}
     ${p(`If you have any questions about your earnings or payout status, check your partner dashboard or reply to this email.`)}
     <div style="margin-top: 24px;">
       ${btn('https://socialmate.studio/partners/dashboard', 'View Dashboard →')}
@@ -231,9 +232,28 @@ export function payoutConfirmationEmail({
       <div style="font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">Request ID</div>
       <div style="font-family: monospace; font-size: 12px; color: #6b7280;">${payoutId}</div>
     `)}
-    ${p(`You'll receive another email once your payout is approved and sent to your Stripe account. Payouts typically arrive within 1–3 business days after approval.`)}
+    ${p(`You'll get one email when it's approved, and another when the money is sent.`)}
     <div style="margin-top: 20px;">
       ${btn('https://socialmate.studio/partners/dashboard', 'View Payout Status →')}
+    </div>
+  `)
+}
+
+// ─── 8. Payout sent ───────────────────────────────────────────────────────────
+
+/** Only after the transfer is recorded: this is the one that says the money moved. */
+export function payoutSentEmail({ amountCents, reference }: { amountCents: number; reference: string }) {
+  const amount = `$${(amountCents / 100).toFixed(2)}`
+  return wrapper(`
+    ${heading('Payout sent')}
+    ${p(`We sent your payout of <strong style="color: #22c55e;">${amount}</strong>. Your bank decides how long it takes to show up.`)}
+    ${card(`
+      <div style="font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">Reference</div>
+      <div style="font-family: monospace; font-size: 12px; color: #6b7280;">${reference.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)}</div>
+    `)}
+    ${p(`If it hasn't arrived in a week, reply to this email with the reference.`)}
+    <div style="margin-top: 20px;">
+      ${btn('https://socialmate.studio/partners/dashboard', 'View Dashboard →')}
     </div>
   `)
 }
@@ -249,17 +269,8 @@ export function payoutApprovedEmail({
 }) {
   const amount = `$${(amountCents / 100).toFixed(2)}`
   return wrapper(`
-    ${heading(`Payout approved — ${amount} on the way! 💸`)}
-    ${p(`Your payout of <strong style="color: #22c55e;">${amount}</strong> has been approved and is being transferred to your Stripe Connect account.`)}
-    ${p(`Funds typically arrive in your bank account within 1–3 business days depending on your bank.`)}
-    ${card(`
-      <div style="font-size: 12px; color: #9ca3af; line-height: 1.8;">
-        ✅ &nbsp;Transfer initiated<br/>
-        🏦 &nbsp;Arriving in 1–3 business days<br/>
-        📬 &nbsp;Stripe will send a separate transfer notification
-      </div>
-    `)}
-    ${p(`Keep sharing your referral link — every new subscriber earns you another commission. 🚀`)}
+    ${heading('Payout approved')}
+    ${p(`Your payout of <strong style="color: #22c55e;">${amount}</strong> is approved. Sending the money is the next step, and we'll email you again when it's done.`)}
     <div style="margin-top: 20px;">
       ${btn('https://socialmate.studio/partners/dashboard', 'View Dashboard →')}
     </div>

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { Bug, CheckCircle2, Lightbulb, Mailbox, MessageCircle, Trash2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import PageHeader from '@/components/admin/PageHeader'
+import { PAYOUTS_OPEN } from '@/lib/partner-payouts'
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -47,6 +48,9 @@ interface PayoutRequest {
   amount_cents: number
   status: string
   requested_at: string
+  paid_at?: string | null
+  stripe_transfer_id?: string | null
+  notes?: string | null
   affiliate_email?: string
 }
 
@@ -125,6 +129,7 @@ export default function AdminPartnersClient() {
 
   const [affiliates, setAffiliates]     = useState<AffiliateProfile[]>([])
   const [payouts, setPayouts]           = useState<PayoutRequest[]>([])
+  const [sending, setSending]           = useState<{ id: string; reference: string } | null>(null)
   const [stats, setStats]               = useState<RevenueStats | null>(null)
   const [feedback, setFeedback]         = useState<FeedbackItem[]>([])
   const [listings, setListings]         = useState<ListingItem[]>([])
@@ -164,13 +169,13 @@ export default function AdminPartnersClient() {
   const [promoLoading, setPromoLoading]       = useState(false)
   const [allPromosLoading, setAllPromosLoading] = useState(false)
   const [allPromosResult, setAllPromosResult] = useState<string | null>(null)
-  const [authError, setAuthError] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => { fetchAll() }, [])
 
   async function fetchAll() {
     setLoading(true)
-    setAuthError(false)
+    setLoadError(null)
     const [a, p, s, f, l, act] = await Promise.all([
       fetch('/api/partners/stats?admin=true').then(r => r.json()),
       fetch('/api/partners/payout?admin=true').then(r => r.json()),
@@ -179,8 +184,8 @@ export default function AdminPartnersClient() {
       fetch('/api/listings/admin').then(r => r.json()).catch(() => ({ listings: [] })),
       fetch('/api/admin/affiliates/activity').then(r => r.json()).catch(() => ({ activity: [] })),
     ])
-    if (a.forbidden || a.error) {
-      setAuthError(true)
+    if (a.forbidden || a.error || s.error) {
+      setLoadError(a.forbidden ? 'Unauthorized' : a.error ?? s.error)
       setLoading(false)
       return
     }
@@ -276,24 +281,15 @@ export default function AdminPartnersClient() {
     setDeletingFeedbackId(null)
   }
 
-  async function approvePayout(id: string) {
+  async function answerPayout(id: string, action: 'approve' | 'reject' | 'sent' | 'not_sent', reference?: string) {
     setActionLoading(true)
-    await fetch('/api/partners/payout', {
+    const res = await fetch('/api/partners/payout', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, action: 'approve' }),
-    })
-    await fetchAll()
-    setActionLoading(false)
-  }
-
-  async function rejectPayout(id: string) {
-    setActionLoading(true)
-    await fetch('/api/partners/payout', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, action: 'reject' }),
-    })
+      body: JSON.stringify({ id, action, reference }),
+    }).catch(() => null)
+    if (res?.ok) setSending(null)
+    else alert((await res?.json().catch(() => null))?.error ?? 'Nothing changed. Try again.')
     await fetchAll()
     setActionLoading(false)
   }
@@ -380,7 +376,7 @@ export default function AdminPartnersClient() {
     terminated: affiliates.filter(a => a.status === 'terminated').length,
   }
 
-  const pendingPayouts = payouts.filter(p => p.status === 'requested')
+  const pendingPayouts = payouts.filter(p => p.status === 'requested' || p.status === 'approved')
 
   if (loading) {
     return (
@@ -391,12 +387,13 @@ export default function AdminPartnersClient() {
     )
   }
 
-  if (authError) {
+  if (loadError) {
+    const expired = loadError === 'Unauthorized'
     return (
       <div style={{ minHeight: '50vh', background: dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', maxWidth: 400, padding: 32 }}>
-          <p style={{ fontSize: 16, fontWeight: 700, color: '#f87171', marginBottom: 8 }}>Session expired</p>
-          <p style={{ fontSize: 13, color: muted, marginBottom: 20 }}>Your admin session timed out. Sign out and sign back in to reload this page.</p>
+          <p style={{ fontSize: 16, fontWeight: 700, color: '#f87171', marginBottom: 8 }}>{expired ? 'Session expired' : 'Not loaded'}</p>
+          <p style={{ fontSize: 13, color: muted, marginBottom: 20 }}>{expired ? 'Your admin session timed out. Sign out and sign back in to reload this page.' : loadError}</p>
           <button
             onClick={() => window.location.reload()}
             style={{ padding: '10px 20px', background: gold, color: '#000', fontWeight: 700, fontSize: 13, borderRadius: 8, border: 'none', cursor: 'pointer' }}
@@ -414,7 +411,7 @@ export default function AdminPartnersClient() {
       <PageHeader sub="Manage partners, payouts and invites">
         {pendingPayouts.length > 0 && (
           <span style={{ background: 'rgba(245,158,11,0.15)', color: gold, fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 4, border: `1px solid rgba(245,158,11,0.3)` }}>
-            {pendingPayouts.length} payout{pendingPayouts.length > 1 ? 's' : ''} pending
+            {pendingPayouts.length} payout{pendingPayouts.length > 1 ? 's' : ''} to answer or send
           </span>
         )}
       </PageHeader>
@@ -554,6 +551,11 @@ export default function AdminPartnersClient() {
         {/* PAYOUTS TAB */}
         {activeTab === 'payouts' && (
           <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 14, overflowX: 'auto' }}>
+            {!PAYOUTS_OPEN && (
+              <p style={{ margin: 0, padding: '14px 16px', fontSize: 13, color: muted, lineHeight: 1.6 }}>
+                Payouts are switched off. Partners can&apos;t ask for one, and nothing can be approved or marked as sent, until you pick three rules: refunds and cancellations, a 30 or 60 day hold, and sent by hand or by Stripe. Commissions are still recorded.
+              </p>
+            )}
             <table style={{ width: '100%', minWidth: 620, borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${border}` }}>
@@ -575,7 +577,7 @@ export default function AdminPartnersClient() {
                       {p.status === 'requested' && (
                         <div style={{ display: 'flex', gap: 6 }}>
                           <button
-                            onClick={() => approvePayout(p.id)}
+                            onClick={() => answerPayout(p.id, 'approve')}
                             disabled={actionLoading}
                             style={{
                               padding: '5px 10px', borderRadius: 6, border: 'none',
@@ -586,7 +588,7 @@ export default function AdminPartnersClient() {
                             Approve
                           </button>
                           <button
-                            onClick={() => rejectPayout(p.id)}
+                            onClick={() => answerPayout(p.id, 'reject')}
                             disabled={actionLoading}
                             style={{
                               padding: '5px 10px', borderRadius: 6, border: 'none',
@@ -597,6 +599,51 @@ export default function AdminPartnersClient() {
                             Reject
                           </button>
                         </div>
+                      )}
+                      {p.status === 'approved' && (
+                        <form
+                          onSubmit={e => { e.preventDefault(); if (sending?.id === p.id) void answerPayout(p.id, 'sent', sending.reference); else setSending({ id: p.id, reference: '' }) }}
+                          style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
+                        >
+                          {sending?.id === p.id && (
+                            <input
+                              autoFocus
+                              aria-label="Stripe transfer ID, or how you sent it"
+                              placeholder="tr_... or how you sent it"
+                              value={sending.reference}
+                              onChange={e => setSending({ id: p.id, reference: e.target.value })}
+                              style={{ padding: '5px 10px', borderRadius: 6, border: `1px solid ${border}`, background: 'transparent', color: '#d1d5db', fontSize: 12, minWidth: 190, fontFamily: 'inherit' }}
+                            />
+                          )}
+                          <button
+                            type="submit"
+                            disabled={actionLoading}
+                            style={{
+                              padding: '5px 10px', borderRadius: 6, border: 'none',
+                              background: 'rgba(34,197,94,0.15)', color: '#22c55e',
+                              fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
+                            }}
+                          >
+                            {sending?.id === p.id ? 'Save' : 'Mark as sent'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={actionLoading}
+                            onClick={() => { if (sending?.id === p.id) setSending(null); else if (confirm('Only if the money was not sent: this puts it back on their balance. They are not emailed.')) void answerPayout(p.id, 'not_sent') }}
+                            style={{
+                              padding: '5px 10px', borderRadius: 6, border: 'none',
+                              background: 'rgba(239,68,68,0.15)', color: '#ef4444',
+                              fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
+                            }}
+                          >
+                            {sending?.id === p.id ? 'Back' : 'Not sent'}
+                          </button>
+                        </form>
+                      )}
+                      {p.status === 'paid' && (
+                        <span style={{ color: muted, fontSize: 12 }}>
+                          {p.paid_at ? new Date(p.paid_at).toLocaleDateString() : ''} {p.stripe_transfer_id ?? p.notes ?? ''}
+                        </span>
                       )}
                     </td>
                   </tr>

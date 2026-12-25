@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
   // landing page all bail out on anything else. So flipping the status is the
   // whole cut — no other table needs touching.
   //
-  // Deliberately left alone: referral_conversions rows and unpaid_earnings.
+  // Deliberately left alone: referral_conversions rows and the commission ledger.
   // That is money already earned before the cut, and erasing it to tidy the
   // row would quietly delete a payout obligation. Suspension stops the meter;
   // it does not claw back.

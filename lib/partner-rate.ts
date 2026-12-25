@@ -8,9 +8,10 @@
  * the tier: it becomes 0.40 on the payment that reaches 100, and nothing
  * lowers it again, so the rate is the higher of the stored one and the count's.
  *
- * Read the count and the rate from `affiliates`, the row the Stripe webhook
- * credits. `affiliate_profiles` has columns with the same names that nothing
- * writes, which is how the partner portal came to show 0 referrals.
+ * The count is the number of referred customers paying now (`payingReferrals` in
+ * lib/affiliate-balance.ts), and the stored rate is `affiliates.commission_rate`.
+ * `affiliate_profiles` has columns with the same names that nothing writes, which
+ * is how the partner portal came to show 0 referrals.
  */
 
 export const BASE_RATE = 0.30
@@ -42,21 +43,5 @@ export function partnerTier(activeReferralCount: number, storedRate?: number | n
     nextTier: reached
       ? null
       : { rate: `${Math.round(MILESTONE_RATE * 100)}%`, remaining: Math.max(0, MILESTONE_REFERRALS - (activeReferralCount ?? 0)) },
-  }
-}
-
-/** The figures a partner list shows, taken from an `affiliates` row (earnings are stored in dollars). */
-export function partnerFigures(row: {
-  active_referral_count?: number | null
-  commission_rate?: number | null
-  total_earnings?: number | null
-  unpaid_earnings?: number | null
-} | null | undefined) {
-  const count = row?.active_referral_count ?? 0
-  return {
-    active_referral_count: count,
-    commission_rate: partnerRate(count, row?.commission_rate),
-    total_earnings_cents: Math.round((row?.total_earnings ?? 0) * 100),
-    available_balance_cents: Math.round((row?.unpaid_earnings ?? 0) * 100),
   }
 }

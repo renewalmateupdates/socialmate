@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
+import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
 
 // ── Design tokens ────────────────────────────────────────────────────────────
 
@@ -60,7 +61,7 @@ const TOUR_STEPS: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: BarChart3,
     title: 'Track Your Earnings',
-    body: 'Pending = in your 60-day hold period. Available = ready to cash out right now. All commissions calculate on the post-discount price your referrals actually paid.',
+    body: `Every commission is recorded when your referral pays, on the post-discount price they actually paid. ${PAYOUTS_OPEN ? 'Pending is still on hold. Available is ready to cash out.' : PAYOUT_NOTE}`,
   },
   {
     icon: Medal,
@@ -105,8 +106,11 @@ interface AffiliateProfile {
   active_referral_count: number
   total_earnings_cents: number
   available_balance_cents: number
+  on_the_way_cents: number
   paid_out_cents: number
+  held_cents: number
   lifetime_earnings_cents: number
+  yearly_earnings_cents: number
   w9_required: boolean
   w9_submitted: boolean
   w9_withholding_started_at: string | null
@@ -349,6 +353,7 @@ export default function PartnersDashboardPage() {
 
   const [data, setData]             = useState<DashboardData | null>(null)
   const [loading, setLoading]       = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [userEmail, setUserEmail]   = useState<string | undefined>()
   const [copied, setCopied]         = useState<string | null>(null)
   const [payoutLoading, setPayoutLoading] = useState(false)
@@ -375,6 +380,8 @@ export default function PartnersDashboardPage() {
       setUserEmail(user.email ?? undefined)
 
       const res = await fetch('/api/partners/stats')
+      // The figures couldn't be read: say so, never show $0 or the login page.
+      if (res.status === 503) { setLoadFailed(true); setLoading(false); return }
       if (!res.ok) { router.push('/partners'); return }
       const json = await res.json()
 
@@ -490,13 +497,21 @@ export default function PartnersDashboardPage() {
     )
   }
 
+  if (loadFailed) {
+    return (
+      <div style={{ minHeight: '100vh', background: dark, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center' }}>
+        <p role="alert" style={{ margin: 0, fontSize: 15, color: '#f1f1f1' }}>We couldn&apos;t load your figures just now. Nothing you earned is lost.</p>
+        <button onClick={() => window.location.reload()} style={{ minHeight: 44, padding: '0 24px', borderRadius: 12, border: 'none', background: gold, color: '#111', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}>Try again</button>
+      </div>
+    )
+  }
+
   if (!data) return null
 
   const { profile, referral_link, promo_codes, conversions, payouts, commission_label, next_tier, notifications } = data
   const tierProgress    = next_tier ? Math.min((profile.active_referral_count / 100) * 100, 100) : 100
   const canRequestPayout = profile.available_balance_cents >= 2500
   const unread          = notifications?.filter(n => !n.read_at) ?? []
-  const pendingCents    = Math.max(0, profile.total_earnings_cents - profile.available_balance_cents - profile.paid_out_cents)
 
   const seenMilestones = typeof window !== 'undefined'
     ? new Set<string>(JSON.parse(localStorage.getItem(`affiliate_milestones_${profile.id}`) ?? '[]'))
@@ -615,10 +630,14 @@ export default function PartnersDashboardPage() {
         {/* ── Stats cards ── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 28 }}>
           {[
-            { label: 'Pending',          value: cents(pendingCents),                      sub: '60-day hold',             icon: Clock,        accent: gold },
-            { label: 'Available',        value: cents(profile.available_balance_cents),   sub: 'Ready to cash out',       icon: CheckCircle2, accent: green },
-            { label: 'Paid Out',         value: cents(profile.paid_out_cents),            sub: 'Total disbursed',         icon: CreditCard,   accent: '#60a5fa' },
-            { label: `${new Date().getFullYear()} Earnings`, value: cents(profile.lifetime_earnings_cents), sub: 'W-9 required at $600', icon: CalendarDays, accent: '#e879f9' },
+            ...(PAYOUTS_OPEN ? [
+              { label: 'Pending',        value: cents(profile.held_cents),                sub: 'On hold',                 icon: Clock,        accent: gold },
+              { label: 'Available',      value: cents(profile.available_balance_cents),   sub: 'Ready to cash out',       icon: CheckCircle2, accent: green },
+            ] : [
+              { label: 'Earned',         value: cents(profile.lifetime_earnings_cents),   sub: "Payouts aren't open yet", icon: CheckCircle2, accent: green },
+            ]),
+            { label: 'Paid Out',         value: cents(profile.paid_out_cents),            sub: profile.on_the_way_cents ? `${cents(profile.on_the_way_cents)} more on the way` : 'Money sent to you', icon: CreditCard,   accent: '#60a5fa' },
+            { label: `${new Date().getFullYear()} Earnings`, value: cents(profile.yearly_earnings_cents), sub: 'W-9 required at $600', icon: CalendarDays, accent: '#e879f9' },
             { label: 'Active Referrals', value: String(profile.active_referral_count),   sub: `${commission_label}/renewal`, icon: Users, accent: purple },
           ].map(stat => (
             <div key={stat.label} className="stat-card" style={{
@@ -907,7 +926,16 @@ export default function PartnersDashboardPage() {
         </div>
 
         {/* ── Payout ── */}
-        <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
+        {!PAYOUTS_OPEN && (
+          <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <CreditCard size={16} strokeWidth={2} />
+              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: '#f1f1f1' }}>Payouts</h3>
+            </div>
+            <p style={{ margin: 0, fontSize: 13, color: muted, lineHeight: 1.6 }}>{PAYOUT_NOTE}</p>
+          </div>
+        )}
+        {PAYOUTS_OPEN && <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -916,7 +944,7 @@ export default function PartnersDashboardPage() {
               </div>
               <p style={{ margin: '0 0 4px', fontSize: 13, color: muted, lineHeight: 1.6 }}>
                 Available: <strong style={{ color: green }}>{cents(profile.available_balance_cents)}</strong>
-                {' '}· Minimum $25.00 · 60-day hold on new earnings
+                {' '}· Minimum $25.00
               </p>
               {!canRequestPayout && profile.available_balance_cents < 2500 && (
                 <p style={{ margin: '4px 0 0', fontSize: 12, color: '#374151' }}>
@@ -943,7 +971,7 @@ export default function PartnersDashboardPage() {
               {payoutLoading ? 'Requesting...' : 'Request Payout'}
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* ── W-9 ── */}
         {(profile.w9_required || profile.lifetime_earnings_cents >= 50000) && (
@@ -1044,7 +1072,7 @@ export default function PartnersDashboardPage() {
               payouts.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '40px 0' }}>
                   <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'center' }}><CreditCard size={36} strokeWidth={1.5} /></div>
-                  <p style={{ fontSize: 14, color: muted, margin: 0 }}>No payouts yet — keep building that balance!</p>
+                  <p style={{ fontSize: 14, color: muted, margin: 0 }}>{PAYOUTS_OPEN ? 'No payouts yet — keep building that balance!' : PAYOUT_NOTE}</p>
                 </div>
               ) : (
                 <div style={{ overflowX: 'auto' }}>

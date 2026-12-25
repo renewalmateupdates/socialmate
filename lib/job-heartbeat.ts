@@ -22,6 +22,7 @@ export interface WatchedJob {
 
 export const WATCHED_JOBS: WatchedJob[] = [
   { id: 'daily-signup-check', label: 'Daily signup check', everyHours: 24, firstRun: '2026-12-23T10:15:00Z' },
+  { id: 'partner-commission-check', label: 'Partner commission check', everyHours: 24, firstRun: '2027-01-08T09:45:00Z' },
 ]
 
 /**

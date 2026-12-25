@@ -4,10 +4,13 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { Resend } from 'resend'
-import { payoutConfirmationEmail, payoutApprovedEmail } from '@/lib/emails/affiliateEmails'
+import { payoutConfirmationEmail, payoutApprovedEmail, payoutSentEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
-import { getAffiliateAvailableBalanceCents, deductAffiliateEarnings } from '@/lib/affiliate-balance'
+import { MIN_PAYOUT_CENTS, OPEN_PAYOUTS, partnerMoney, rowIdFor } from '@/lib/affiliate-balance'
+import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
 import { getSignedInUser } from '@/lib/mfa'
+import { stripe } from '@/lib/stripe'
+import { isStripeTransfer, transferProblem } from '@/lib/partner-transfer'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
@@ -94,6 +97,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { data: { user } } = await getAuthedUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!PAYOUTS_OPEN) return NextResponse.json({ error: PAYOUT_NOTE }, { status: 403 })
 
   const db = getAdminSupabase()
 
@@ -107,34 +111,38 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Active affiliate account required' }, { status: 403 })
   }
 
-  // The real balance -- see lib/affiliate-balance.ts. profile.available_balance_cents
-  // is never written to by the Stripe webhook.
-  const availableBalanceCents = await getAffiliateAvailableBalanceCents(db, user.id)
+  const alreadyAsked = () => NextResponse.json({ error: 'You already have a pending payout request' }, { status: 409 })
+  const cannotTell = (why: string) => {
+    console.error('[partners/payout] nothing requested:', why)
+    return NextResponse.json({ error: "We couldn't check your balance just now. Nothing was requested. Try again in a minute." }, { status: 503 })
+  }
 
-  if (availableBalanceCents < 2500) {
+  const { data: before, error: beforeErr } = await db
+    .from('affiliate_payouts')
+    .select('id, status')
+    .eq('affiliate_id', profile.id)
+  if (beforeErr) return cannotTell(beforeErr.message)
+  if ((before ?? []).some(p => OPEN_PAYOUTS.includes(p.status))) return alreadyAsked()
+
+  let amount: number
+  try {
+    amount = (await partnerMoney(db, [profile.id]))(profile.id).availableCents
+  } catch (err) {
+    return cannotTell(err instanceof Error ? err.message : String(err))
+  }
+  if (amount < MIN_PAYOUT_CENTS) {
     return NextResponse.json(
-      { error: `Minimum payout is $25.00. You have ${(availableBalanceCents / 100).toFixed(2)} available.` },
+      { error: `Minimum payout is $${(MIN_PAYOUT_CENTS / 100).toFixed(2)}. You have $${(amount / 100).toFixed(2)} available.` },
       { status: 400 }
     )
   }
 
-  // Check no pending request already exists
-  const { data: pending } = await db
-    .from('affiliate_payouts')
-    .select('id')
-    .eq('affiliate_id', profile.id)
-    .in('status', ['requested', 'approved', 'processing'])
-    .maybeSingle()
-
-  if (pending) {
-    return NextResponse.json({ error: 'You already have a pending payout request' }, { status: 409 })
-  }
-
-  const amount = availableBalanceCents
-
+  // The row is what takes the money off the balance. Its id comes from the payouts
+  // before it, so two requests sent at once ask for the same row and one is refused.
   const { data: payout, error } = await db
     .from('affiliate_payouts')
     .insert({
+      id: rowIdFor(`payout ${[profile.id, ...(before ?? []).map(p => p.id).sort()].join(' ')}`),
       affiliate_id: profile.id,
       amount_cents: amount,
       status: 'requested',
@@ -143,6 +151,7 @@ export async function POST(req: NextRequest) {
     .select('id')
     .single()
 
+  if (error?.code === '23505') return alreadyAsked()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   // Send confirmation email
@@ -175,7 +184,14 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ success: true, payout_id: payout.id })
 }
 
-// ── PATCH — admin approves/rejects payout ────────────────────────────────
+// ── PATCH — admin answers a request, and records the money it sent ───────
+//
+//   requested ─ approve ─▶ approved ─ sent ─▶ paid
+//       └─ reject ─▶ rejected ◀─ not_sent ─┘
+//
+// Nothing here moves money. Until Dec 24, 2026 nothing ever recorded that it had
+// moved either: "approved" was shown as paid out, and stayed open for good, so a
+// partner's second payout would have been refused as already pending.
 
 export async function PATCH(req: NextRequest) {
   const { data: { user } } = await getAuthedUser()
@@ -186,8 +202,12 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const { id, action } = await req.json()
+  const { id, action, reference: typed } = await req.json()
   if (!id || !action) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+  // Turning a request down only gives the money back to the balance, so that stays possible.
+  if (!PAYOUTS_OPEN && (action === 'approve' || action === 'sent')) {
+    return NextResponse.json({ error: 'Payouts are switched off until the three payout rules are picked (lib/partner-payouts.ts). Nothing was changed.' }, { status: 403 })
+  }
 
   const db = getAdminSupabase()
 
@@ -199,34 +219,34 @@ export async function PATCH(req: NextRequest) {
 
   if (!payout) return NextResponse.json({ error: 'Payout not found' }, { status: 404 })
 
-  if (action === 'approve') {
-    // Mark approved + spend the payout amount off the real balance (see
-    // lib/affiliate-balance.ts -- affiliate_profiles.available_balance_cents
-    // was never the real balance to begin with).
-    await db
+  // The amount came off the balance when it was asked for (lib/affiliate-balance.ts),
+  // so answering a request only changes its status, and only from the status the
+  // answer is for: a second press, or a second tab, changes nothing and sends nothing.
+  const answer = async (change: Record<string, string | undefined>, from = 'requested'): Promise<NextResponse | null> => {
+    const { data: changed, error } = await db
       .from('affiliate_payouts')
-      .update({
-        status: 'approved',
-        approved_at: new Date().toISOString(),
-        approved_by: user.email,
-      })
+      .update(change)
       .eq('id', id)
+      .eq('status', from)
+      .select('id')
+    if (error?.code === '23505') return NextResponse.json({ error: 'That transfer is already recorded for another payout.' }, { status: 409 })
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return changed?.length ? null : NextResponse.json({ error: from === 'requested' ? 'This request was already answered.' : 'Only an approved payout that is still waiting to be sent can be changed.' }, { status: 409 })
+  }
 
-    const payoutUserId = (payout.affiliate_profiles as any).user_id
-    await deductAffiliateEarnings(db, payoutUserId, payout.amount_cents)
-
-    const { data: prof } = await db
-      .from('affiliate_profiles')
-      .select('paid_out_cents')
-      .eq('id', payout.affiliate_id)
-      .single()
-
-    if (prof) {
-      await db
-        .from('affiliate_profiles')
-        .update({ paid_out_cents: (prof.paid_out_cents ?? 0) + payout.amount_cents })
-        .eq('id', payout.affiliate_id)
+  if (action === 'approve') {
+    let balanceCents: number
+    try {
+      balanceCents = (await partnerMoney(db, [payout.affiliate_id]))(payout.affiliate_id).balanceCents
+    } catch (err) {
+      console.error('[partners/payout] not approved, the balance could not be read:', err)
+      return NextResponse.json({ error: "Couldn't check the partner's balance. Nothing was approved. Try again in a minute." }, { status: 503 })
     }
+    if (balanceCents < 0 || payout.amount_cents <= 0) {
+      return NextResponse.json({ error: 'This is more than the partner has earned past the 60-day hold. Nothing was approved.' }, { status: 409 })
+    }
+    const refused = await answer({ status: 'approved', approved_at: new Date().toISOString(), approved_by: user.email })
+    if (refused) return refused
 
     // Email affiliate
     const affiliateEmail = (payout.affiliate_profiles as any).email
@@ -241,10 +261,49 @@ export async function PATCH(req: NextRequest) {
     }
 
   } else if (action === 'reject') {
-    await db
-      .from('affiliate_payouts')
-      .update({ status: 'rejected', rejected_at: new Date().toISOString() })
-      .eq('id', id)
+    const refused = await answer({ status: 'rejected', rejected_at: new Date().toISOString() })
+    if (refused) return refused
+
+  } else if (action === 'not_sent') {
+    // Approved, but the money could not go out: it goes back on their balance.
+    const refused = await answer({ status: 'rejected', rejected_at: new Date().toISOString(), rejection_reason: 'Approved, then not sent' }, 'approved')
+    if (refused) return refused
+
+  } else if (action === 'sent') {
+    const reference = String(typed ?? '').trim()
+    if (reference.length < 4 || reference.length > 200) {
+      return NextResponse.json({ error: 'Enter the Stripe transfer ID (it starts with tr_), or how and where you sent it.' }, { status: 400 })
+    }
+    const column = isStripeTransfer(reference) ? 'stripe_transfer_id' : 'notes'
+    const { data: used, error: usedErr } = await db.from('affiliate_payouts').select('id').eq(column, reference).neq('id', id).limit(1)
+    if (usedErr) return NextResponse.json({ error: usedErr.message }, { status: 500 })
+    if (used?.length) return NextResponse.json({ error: 'That transfer is already recorded for another payout.' }, { status: 409 })
+    if (column === 'stripe_transfer_id') {
+      let problem: string | null
+      try {
+        problem = await transferProblem(stripe, reference, payout.amount_cents, [payout.stripe_account_id, (payout.affiliate_profiles as any).stripe_account_id])
+      } catch (err) {
+        console.error('[partners/payout] not marked as sent, Stripe could not be asked:', err)
+        return NextResponse.json({ error: "Couldn't check that transfer with Stripe. Nothing was recorded. Try again in a minute." }, { status: 503 })
+      }
+      if (problem) return NextResponse.json({ error: `${problem} Nothing was recorded.` }, { status: 409 })
+    }
+    const refused = await answer({ status: 'paid', paid_at: new Date().toISOString(), [column]: reference }, 'approved')
+    if (refused) return refused
+
+    const affiliateEmail = (payout.affiliate_profiles as any).email
+    if (affiliateEmail) {
+      await logIfRejected('api/partners/payout:sent', getResend().emails.send({
+        from: 'SocialMate Partners <hello@socialmate.studio>',
+        replyTo: REPLY_TO,
+        to: affiliateEmail,
+        subject: 'Your payout was sent',
+        html: payoutSentEmail({ amountCents: payout.amount_cents, reference }),
+      }))
+    }
+
+  } else {
+    return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
   }
 
   return NextResponse.json({ success: true })

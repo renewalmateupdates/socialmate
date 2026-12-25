@@ -22,7 +22,7 @@ const { outputText } = ts.transpileModule(source, {
 })
 const mod = { exports: {} }
 new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
-const { partnerRate, partnerTier, partnerFigures } = mod.exports
+const { partnerRate, partnerTier } = mod.exports
 
 test('30% below 100 active referrals, 40% at 100', () => {
   assert.equal(partnerRate(0), 0.30)
@@ -49,15 +49,4 @@ test('the tier a partner sees', () => {
   assert.deepEqual(partnerTier(120), { rate: 0.40, label: '40%', nextTier: null })
   // Reached once, then churned below 100: still 40%, nothing left to reach.
   assert.deepEqual(partnerTier(97, 0.40), { rate: 0.40, label: '40%', nextTier: null })
-})
-
-test('list figures come from the affiliates row, earnings in cents', () => {
-  assert.deepEqual(
-    partnerFigures({ active_referral_count: 3, commission_rate: 0.3, total_earnings: 12.34, unpaid_earnings: 4.5 }),
-    { active_referral_count: 3, commission_rate: 0.30, total_earnings_cents: 1234, available_balance_cents: 450 },
-  )
-  assert.deepEqual(
-    partnerFigures(null),
-    { active_referral_count: 0, commission_rate: 0.30, total_earnings_cents: 0, available_balance_cents: 0 },
-  )
 })
