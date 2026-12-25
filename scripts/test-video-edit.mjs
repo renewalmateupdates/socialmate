@@ -203,7 +203,7 @@ test('fuzz: keep is always inside the video, ordered and non-overlapping', () =>
 test('the analysis route checks the allowance before calling Gemini and gives a failed edit back', () => {
   const route = fs.readFileSync('app/api/video-edit/analyze/route.ts', 'utf8')
   const reserve = route.indexOf('reserveVideoEdit(')
-  assert.ok(reserve > 0 && reserve < route.indexOf('uploadFile('), 'allowance after the Gemini upload')
+  assert.ok(reserve > 0 && reserve < route.indexOf('giveToGemini(apiKey'), 'allowance after the Gemini upload')
   assert.match(route, /release\(\)/)
   assert.match(route, /parseEditPlan\(/)
 })
