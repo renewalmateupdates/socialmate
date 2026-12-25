@@ -2442,6 +2442,13 @@ export const postPerformanceAlerts = inngest.createFunction(
 //     records what TikTok decides, mirrors a published video and tells the
 //     creator either way.
 
+/**
+ * Inngest can wake a run a moment before the time it asked for (0.3 s in a copy of the app).
+ * Only videos already past their time were looked for, so that run found none, and the one it
+ * woke for waited for the hourly sweep: due at 18:40, sent at 19:03 (Dec 20, 2026).
+ */
+const WAKES_EARLY_MS = 5_000
+
 export const publishScheduledTiktokPosts = inngest.createFunction(
   { id: 'publish-scheduled-tiktok-posts', concurrency: { limit: 3 } },
   [{ event: 'tiktok/scheduled' }, { cron: '0 * * * *' }],
@@ -2456,7 +2463,7 @@ export const publishScheduledTiktokPosts = inngest.createFunction(
         .from('tiktok_posts')
         .select('id, user_id, workspace_id, tiktok_account_open_id, video_url, post_caption, sound_id, privacy_level, disable_duet, disable_comment, disable_stitch, brand_content_toggle, brand_organic_toggle')
         .eq('status', 'scheduled')
-        .lte('scheduled_at', new Date().toISOString())
+        .lte('scheduled_at', new Date(Date.now() + WAKES_EARLY_MS).toISOString())
         .limit(20)
       // Nothing has been sent yet, so letting Inngest retry the read is safe.
       if (error) throw new Error(`[tiktok-scheduled] could not read due posts: ${error.message}`)
