@@ -1,0 +1,8 @@
+{
+  "main": ".open-next/worker.js",
+  "name": "raidreadylabs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "raidreadylabs" }]
+}

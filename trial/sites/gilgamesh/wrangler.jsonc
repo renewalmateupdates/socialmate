@@ -1,0 +1,14 @@
+{
+  // The whole site as one free Cloudflare Worker. Pages are plain files: free, unlimited, no code runs.
+  "name": "gilgameshenterprise",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "out",
+    "binding": "ASSETS",
+    // Vercel serves /blog, not /blog/. Same here, so no address changes.
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/examples", "/examples/*"]
+  }
+}

@@ -88,29 +88,7 @@ jobs:
         run: node trial/heap.mjs "after 340 pages" || true
       - name: Every API route, against an ordinary server, with no way out to the internet
         if: always()
-        run: |
-          pkill -f wrangler; pkill workerd; pkill -f stub.mjs; sleep 2
-          grep -oE '^[A-Z][A-Z0-9_]+' .env.example | sort -u > names; wc -l < names
-          { cat .env.production.local; grep -v -x -f <(cut -d= -f1 .env.production.local) names | sed 's/$/=stub/' | sed 's/^STRIPE_SECRET_KEY=.*/STRIPE_SECRET_KEY=sk_test_stub/; s/^RESEND_API_KEY=.*/RESEND_API_KEY=re_stub/; /^NODE_ENV=/d; /^RUN_TIMED_JOBS=/d; /^PORT=/d'; } > run.env
-          { echo NEXTJS_ENV=production; cat run.env; } > .dev.vars
-          cat > sealed.sh <<'X'
-          ip link set lo up
-          su runner -s /bin/bash <<'Y'
-          cd /home/runner/work/socialmate/socialmate; export PATH="$RUNPATH" WRANGLER_SEND_METRICS=false
-          curl -s -m 3 https://example.com > /dev/null && echo "NOT SEALED"
-          node trial/stub.mjs > stub.log 2>&1 &
-          (set -a; . ./run.env; set +a; PORT=3001 node server/start.mjs > node.log 2>&1) &
-          npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > dev2.log 2>&1 &
-          for p in 3001 3000; do for i in $(seq 90); do curl -sf -o /dev/null http://localhost:$p/api/up && break; sleep 1; done; echo "$p: $(curl -s -o /dev/null -w '%{http_code}' http://localhost:$p/api/up)"; done
-          node trial/heap.mjs "just started"
-          node trial/routes.mjs http://localhost:3001 http://localhost:3000
-          node trial/heap.mjs "after every API route"
-          node server/check/check.mjs http://localhost:3000 1000 | tail -4
-          node trial/heap.mjs "after every page as well"
-          grep -i -E "error|exceeded|unsupported|not implemented|unenv" dev2.log | sort | uniq -c | sort -rn | head -40 | cut -c1-260
-          Y
-          X
-          sudo env RUNPATH="$PATH" unshare -n bash sealed.sh
+        run: sudo env RUNPATH="$PATH" START="npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false" bash trial/sealed.sh
       - name: Stripe's library over the real internet, with a made-up key
         if: always()
         run: |
@@ -147,6 +125,7 @@ jobs:
           nohup node trial/stub.mjs > stub.log 2>&1 &
           printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nNEXT_PUBLIC_APP_URL=https://socialmate.studio\nSUPABASE_SERVICE_ROLE_KEY=stub\nCRON_SECRET=stub\n' | tee .env.production.local > .dev.vars
           npx vinext init --platform=cloudflare --legacy-wrangler-cloudflare-init --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender --skip-check --force 2>&1 | tail -40
+          sed -i '0,/defineConfig({/s//defineConfig({ preview: { allowedHosts: true },/' vite.config.*
           git status --short | head -30; cat vite.config.* ; cat wrangler.jsonc 2>/dev/null || cat cloudflare.config.ts
       - name: Build
         if: always()
@@ -154,7 +133,7 @@ jobs:
       - name: Size
         if: always()
         run: |
-          find dist .cloudflare -maxdepth 3 2>/dev/null | head -30; du -sh dist 2>/dev/null
+          du -sh dist/server dist/client; find dist/client -type f | wc -l
           npx wrangler deploy --dry-run --outdir dry 2>&1 | tail -20
       - name: Run it in Cloudflare's own runtime
         if: always()
@@ -168,6 +147,11 @@ jobs:
       - name: Processor time by kind of request
         if: always()
         run: node trial/cpu.mjs http://localhost:3000
+      - name: Every API route, against an ordinary server, with no way out to the internet
+        if: always()
+        run: |
+          mkdir ../plain && git worktree add -q ../plain/app HEAD && cp .env.production.local ../plain/app/ && (cd ../plain/app && npm ci --no-audit --no-fund 2>&1 | tail -1 && SELF_HOSTED=1 npx next build 2>&1 | tail -2)
+          sudo env RUNPATH="$PATH" PLAIN="$PWD/../plain/app" START="npx vite preview --port 3000 --host 127.0.0.1" bash trial/sealed.sh
       - name: Its log
         if: always()
         run: tail -60 dev.log | cut -c1-400

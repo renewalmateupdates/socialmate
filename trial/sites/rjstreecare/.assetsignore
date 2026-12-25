@@ -1,0 +1,14 @@
+.git
+.claude
+.wrangler
+.assetsignore
+.gitignore
+node_modules
+api
+cloudflare
+*.md
+*.py
+package.json
+package-lock.json
+vercel.json
+wrangler.jsonc
