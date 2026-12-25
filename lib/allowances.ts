@@ -195,14 +195,16 @@ export function newlyReached(allowances: Allowance[], told: Told[], now: Date): 
 }
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
-export function amount(value: number, unit: string): string {
-  return unit === 'dollars' ? `$${value.toFixed(2)}` : `${number.format(value)} ${unit}`
+/** "67 of 100 emails", or null when there is no number. */
+export function usedOf({ used, limit, unit }: Pick<Allowance, 'used' | 'limit' | 'unit'>): string | null {
+  if (used === null) return null
+  return unit === 'dollars' ? `$${used.toFixed(2)} of $${limit.toFixed(2)}` : `${number.format(used)} of ${number.format(limit)} ${unit}`
 }
 
 export function allowanceEmail(reached: { allowance: Allowance; level: number }[], appUrl: string): { subject: string; html: string } | null {
   if (reached.length === 0) return null
   const line = ({ allowance: a }: { allowance: Allowance }) =>
-    `<li style="margin-bottom:12px"><strong>${a.name}: ${Math.floor(percentOf(a)!)}%</strong> (${amount(a.used!, a.unit)} of ${amount(a.limit, a.unit)})<br>At the end of it: ${a.ends}</li>`
+    `<li style="margin-bottom:12px"><strong>${a.name}: ${Math.floor(percentOf(a)!)}%</strong> (${usedOf(a)})<br>At the end of it: ${a.ends}</li>`
   const [first] = [...reached].sort((a, b) => percentOf(b.allowance)! - percentOf(a.allowance)!)
   return {
     subject: `${first.allowance.name}: ${Math.floor(percentOf(first.allowance)!)}% used${reached.length > 1 ? `, and ${reached.length - 1} more` : ''}`,

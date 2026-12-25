@@ -5,11 +5,11 @@ import PageHeader from '@/components/admin/PageHeader'
 import type { Allowance } from '@/lib/allowances'
 import type { AiSpend } from '@/lib/ai-usage'
 
-type Row = Allowance & { percent: number | null; usedText: string | null; limitText: string }
+type Row = Allowance & { percent: number | null; text: string | null }
 type Costs = { readAt: string; allowances: Row[]; ai: AiSpend[]; refunds: { times: number; credits: number } }
 
 const whole = new Intl.NumberFormat('en-US')
-const dollars = (n: number) => (n > 0 && n < 0.01 ? 'under $0.01' : `$${n.toFixed(2)}`)
+const dollars = (n: number) => (n > 0 && n < 0.01 ? 'under a cent' : `$${n.toFixed(2)}`)
 const levelClass = (percent: number) => (percent >= 90 ? 'is-red' : percent >= 75 ? 'is-amber' : 'is-cyan')
 
 /** The numbers no key of ours can read. Each is on the company's own page. */
@@ -64,7 +64,7 @@ export default function AdminCostsPage() {
                 <li key={a.id}>
                   <div className="cmd-meter-top">
                     <b>{a.name}</b>
-                    <span>{a.usedText === null ? 'No number yet' : `${a.usedText} of ${a.limitText}`}</span>
+                    <span>{a.text ?? 'No number yet'}</span>
                     <em className={a.percent === null ? '' : levelClass(a.percent)}>{a.percent === null ? '?' : `${Math.floor(a.percent)}%`}</em>
                   </div>
                   <div className="cmd-meter" role="img" aria-label={a.percent === null ? `${a.name} has no number yet` : `${a.name}: ${Math.floor(a.percent)}% used`}>

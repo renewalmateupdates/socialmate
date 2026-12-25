@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { AI_REFUND_EVENT } from '@/lib/ai-credits'
 import { AI_CALL_EVENT, aiSpend, type AiCall } from '@/lib/ai-usage'
-import { amount, percentOf, readAllowances } from '@/lib/allowances'
+import { percentOf, readAllowances, usedOf } from '@/lib/allowances'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 
@@ -24,9 +24,7 @@ export async function GET() {
     ])
     return NextResponse.json({
       readAt: now.toISOString(), ai: aiSpend(calls),
-      allowances: allowances.map(a => ({
-        ...a, percent: percentOf(a), usedText: a.used === null ? null : amount(a.used, a.unit), limitText: amount(a.limit, a.unit),
-      })),
+      allowances: allowances.map(a => ({ ...a, percent: percentOf(a), text: usedOf(a) })),
       refunds: { times: refunds.length, credits: refunds.reduce((sum, r) => sum + (r.metadata?.cost ?? 0), 0) },
     })
   } catch (err) {

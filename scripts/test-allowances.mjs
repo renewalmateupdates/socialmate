@@ -143,7 +143,7 @@ test('one past its level is told in one email, once', async () => {
   assert.equal(w.mails.length, 1)
   assert.equal(w.mails[0].to, 'socialmatehq@gmail.com')
   assert.equal(w.mails[0].subject, 'Database: 92% used, and 1 more')
-  assert.match(w.mails[0].html, /Stored files: 78%<\/strong> \(800 MB of 1,024 MB\)/)
+  assert.match(w.mails[0].html, /Stored files: 78%<\/strong> \(800 of 1,024 MB\)/)
   assert.match(w.mails[0].html, /https:\/\/app\.test\/admin\/costs/)
   assert.deepEqual((await w.watch()).body.costs, [])
   assert.equal(w.mails.length, 1, 'the second day adds nothing')
