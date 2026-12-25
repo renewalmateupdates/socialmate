@@ -66,16 +66,27 @@ await check('Updated in the middle of sending: the post finishes first, and is n
   await until('it to be sending', 40, async () => (await sent(d.words)).length); const from = Date.now(); docker('stop', '--timeout', '110', 'app'); const took = ((Date.now() - from) / 1000).toFixed(1)
   same(docker('inspect', '-f', '{{.State.ExitCode}}', 'app'), '0', 'how it ended'); same(status(d.id).status, 'published', 'the post'); docker('start', 'app'); await until('it to answer', 60, up); await wait(20_000); same((await sent(d.words)).length, 1, 'times sent'); return `it waited ${took} s for the post before stopping`
 })
-// The worst moment there is: one post on its way, one about to leave, and a TikTok video on its way.
 const asks = async (host, path) => (await asked(host, path)).length, INIT = ['open.tiktokapis.com', '/v2/post/publish/video/init/']
+/** A TikTok video for this person, due at `due`, and its job told to wake at `wake`. */
+async function video(who, words, due, wake = due) {
+  change(`INSERT INTO public.connected_accounts (user_id, platform, account_name, platform_user_id, account_id, access_token, refresh_token, expires_at) VALUES ('${who.id}', 'tiktok', 't-${who.id}', 't-${who.id}', 't-${who.id}', 'a', 'r', now() + interval '1 day');
+    INSERT INTO public.tiktok_posts (user_id, video_url, post_caption, status, scheduled_at) VALUES ('${who.id}', 'https://socialmate.studio/demo/hero.mp4', '${words}', 'scheduled', '${new Date(due).toISOString()}')`)
+  await fetch(`http://127.0.0.1:8288/e/${process.env.INNGEST_EVENT_KEY}`, { method: 'POST', body: JSON.stringify({ name: 'tiktok/scheduled', data: { scheduledAt: new Date(wake).toISOString() } }) })
+}
+await check('A TikTok job that wakes half a second early still sends its video', async () => {
+  if (new Date().getMinutes() === 59) await wait(65_000) // the hourly sweep would hide it
+  const due = Date.now() + 6000; await video(people[46], 'woken early', due, due - 500); await wait(Math.max(0, due + 15_000 - Date.now()))
+  const mine = (await asked(...INIT)).filter(r => JSON.stringify(r.json ?? '').includes('woken early')); same(mine.length, 1, `times asked, with its row ${JSON.stringify(rows(`SELECT status, error_message FROM public.tiktok_posts WHERE user_id = '${people[46].id}'`)[0])}`)
+  return `${((mine[0].at - due) / 1000).toFixed(1)} s after its time`
+})
+// The worst moment there is: one post on its way, one about to leave, and a TikTok video on its way.
+change(`DELETE FROM public.tiktok_posts WHERE user_id = '${people[46].id}'`); const askedBefore = await asks(...INIT)
 await outside('/rule', { host: 'bsky.social', path: 'createRecord', ms: 9000 }); await outside('/rule', { host: INIT[0], path: INIT[1], ms: 12_000 })
-const onItsWay = await schedule(people[43], 'killed on its way', 5), notYet = await schedule(people[44], 'killed before it left', 8), soon = new Date(Date.now() + 5000).toISOString()
-change(`INSERT INTO public.connected_accounts (user_id, platform, account_name, platform_user_id, account_id, access_token, refresh_token, expires_at) VALUES ('${people[45].id}', 'tiktok', 'crowd45', 't-crowd45', 't-crowd45', 'a', 'r', now() + interval '1 day');
-  INSERT INTO public.tiktok_posts (user_id, workspace_id, video_url, post_caption, status, scheduled_at) SELECT '${people[45].id}', id, 'https://socialmate.studio/demo/hero.mp4', 'killed on its way', 'scheduled', '${soon}' FROM public.workspaces WHERE owner_id = '${people[45].id}'`)
-await fetch(`http://127.0.0.1:8288/e/${process.env.INNGEST_EVENT_KEY}`, { method: 'POST', body: JSON.stringify({ name: 'tiktok/scheduled', data: { scheduledAt: soon } }) })
+const onItsWay = await schedule(people[43], 'killed on its way', 5), notYet = await schedule(people[44], 'killed before it left', 8)
+await video(people[45], 'killed on its way', Date.now() + 3000, Date.now() + 5000) // its job wakes well after its time, so today's code finds it too
 await until('the first to be on its way', 40, async () => (await sent(onItsWay.words)).length); const signIns = await asks('bsky.social', 'refreshSession')
 await outside('/rule', { host: 'bsky.social', path: 'refreshSession', ms: 9000 }); await until('the second to be signing in', 40, async () => await asks('bsky.social', 'refreshSession') > signIns)
-const videoLeft = await asks(...INIT) // 0 on today's code when its job woke a moment early and left it to the hourly sweep
+const videoLeft = await asks(...INIT) - askedBefore
 docker('kill', '--signal', 'KILL', 'app'); await wait(300); if (docker('inspect', '-f', '{{.State.Running}}', 'app') !== 'true') docker('start', 'app'); await until('it to answer', 60, up)
 // The job looks again after four minutes. Today's code leaves it to the sweep GitHub sends every few hours: here, a minute later.
 if (NEXT) await until('the job to look again', 480, () => [onItsWay, notYet].every(d => status(d.id).status !== 'scheduled'), 3000).catch(() => {})
@@ -91,7 +102,7 @@ await check('Killed with a post on its way: it is not sent again, and its author
 await check('Killed with a post about to leave: it goes out, once', async () => { const all = await sent(notYet.words); same([all.length, status(notYet.id).status], [1, 'published'], 'times sent, and its status'); return `${((all[0].at - notYet.due) / 60_000).toFixed(1)} minutes after its time` })
 await check('Killed with a TikTok video on its way: TikTok is asked once', async () => {
   const row = () => rows(`SELECT status, error_message FROM public.tiktok_posts WHERE user_id = '${people[45].id}'`)[0]; if (NEXT) await until('its row to say so', 120, () => row().status === 'failed'); else await wait(20_000)
-  must(videoLeft, `its job woke early, found nothing due yet and left it to the hourly sweep: ${JSON.stringify(row())}`); same(await asks(...INIT), 1, 'times asked'); return row().error_message
+  must(videoLeft, `TikTok had not been asked when the machine died: ${JSON.stringify(row())}`); same(await asks(...INIT) - askedBefore, 1, 'times asked'); return row().error_message
 })
 await check('Nothing was killed for memory, and nothing swapped out for good', () => { must(/oom_kill 0/.test(cgroup('memory.events')), cgroup('memory.events')); return `swap at most ${(Number(cgroup('memory.swap.peak')) / 1048576).toFixed(0)} MB since the last start` })
 finish()
