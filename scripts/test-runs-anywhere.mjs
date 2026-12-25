@@ -17,11 +17,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { dueBetween, readSchedule, startTimedJobs } from '../server/timed-jobs.mjs'
 import { MAX_BODY_BYTES, refuseLargeBody } from '../server/body-limit.mjs'
+import { ASK_AGAIN, neverKeepPages } from '../server/fresh-pages.mjs'
+import { stayAwake } from '../server/stay-awake.mjs'
 import { insideProject, readSettings, settingLine, splitSettings } from '../server/check/settings.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = p => readFileSync(join(root, p), 'utf8').replace(/\r\n/g, '\n')
 const { crons } = JSON.parse(read('vercel.json'))
+const railway = JSON.parse(read('railway.json'))
+/** Every setting the code reads, and a file that reads it. */
+const settingsRead = new Map(['app', 'lib', 'components', 'contexts', 'hooks', 'server']
+  .flatMap(dir => readdirSync(join(root, dir), { recursive: true }).filter(f => /\.(ts|tsx|mjs)$/.test(f)).map(f => join(dir, f)))
+  .concat('proxy.ts', 'next.config.ts')
+  .flatMap(file => [...read(file).matchAll(/process\.env\.([A-Z_][A-Z0-9_]*)/g)].map(([, name]) => [name, file])))
 const jobs = crons.map(c => ({ path: c.path, falls: readSchedule(c.schedule) }))
 const MINUTE = 60_000, DAY = 86_400_000
 const at = iso => Date.parse(iso)
@@ -139,6 +147,33 @@ test('a body over the limit is refused, whether or not it says so first', async 
   assert.equal(MAX_BODY_BYTES, 4.5 * 1024 * 1024, 'the same limit Vercel has')
 })
 
+test("a page is never kept by what stands in front, and what says how long to keep it is left alone", async () => {
+  const says = {
+    '/page': ['s-maxage=31536000', ASK_AGAIN],
+    '/hourly': ['s-maxage=3600, stale-while-revalidate=31532400', ASK_AGAIN],
+    '/private': ['private, no-cache, no-store, max-age=0, must-revalidate'],
+    '/script': ['public, max-age=31536000, immutable'],
+    '/feed': ['public, max-age=3600, s-maxage=86400'],
+    '/nothing': [undefined],
+  }
+  const server = createServer((req, res) => {
+    neverKeepPages(res)
+    const [line] = says[req.url]
+    if (line) res.setHeader('Cache-Control', line)
+    // Next sends some answers whole and others in pieces.
+    if (req.url === '/hourly') { res.write('a'); res.end('b') } else res.end('ab')
+  })
+  await new Promise(r => server.listen(0, '127.0.0.1', r))
+  for (const [path, [line, sent = line]] of Object.entries(says)) {
+    const r = await fetch(`http://127.0.0.1:${server.address().port}${path}`)
+    assert.equal(r.headers.get('cache-control'), sent ?? null, path)
+    assert.equal(await r.text(), 'ab')
+  }
+  server.close(); server.closeAllConnections()
+  assert.match(read('server/start.mjs'), /neverKeepPages\(res\)[\s\S]*answer\(req, res\)/, 'before the page is made')
+  assert.match(read('node_modules/next/dist/server/lib/cache-control.js'), /return `s-maxage=/, 'Next still writes it the way we look for')
+})
+
 test('a server that hangs is ended so the host starts it again, and one that answers is left alone', async () => {
   const run = hang => new Promise(done => {
     const child = spawn(process.execPath, ['--input-type=module', '-e', `
@@ -158,6 +193,23 @@ test('a server that hangs is ended so the host starts it again, and one that ans
   assert.ok(hung.signal === 'SIGKILL' || hung.code > 0, `an exit the host counts as a failure, not ${hung.signal ?? hung.code}`)
 })
 
+test('it asks for itself often enough to stay awake, and says once when the outside cannot reach it', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  const answers = [true, false, false, 'no', true, true], asked = [], said = []
+  const stop = stayAwake('https://example.com/api/up', {
+    ask: async url => { asked.push(url); const ok = answers[asked.length - 1]; if (ok === 'no') throw new Error('no answer'); return { ok } },
+    log: { info: m => said.push(m), error: m => said.push(`ERROR ${m}`) },
+  })
+  // Railway lets a server sleep that has sent nothing for five minutes.
+  for (let i = 0; i < answers.length; i++) { t.mock.timers.tick(4.5 * MINUTE); await new Promise(r => setImmediate(r)) }
+  assert.deepEqual(asked, answers.map(() => 'https://example.com/api/up'))
+  assert.deepEqual(said, ['ERROR [stay-awake] https://example.com/api/up did not answer', '[stay-awake] https://example.com/api/up answers again'])
+  stop()
+  t.mock.timers.tick(60 * MINUTE)
+  assert.equal(asked.length, answers.length, 'stopped')
+  assert.match(read('server/start.mjs'), /if \(onRailway\) stops\.push\(stayAwake\(`\$\{site\.origin\}\/api\/up`\)\)/)
+})
+
 test('nothing private can get into the container', () => {
   const rules = read('.dockerignore').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
   assert.equal(rules[0], '*', 'everything is left out unless it is named')
@@ -170,9 +222,38 @@ test('nothing private can get into the container', () => {
   assert.ok(last.includes('**/.env*') && last.includes('**/*.jks'), 'keys are ruled out last, so no line above can let one in')
   const docker = read('Dockerfile')
   assert.match(docker, /--mount=type=secret,id=build_env,target=\/app\/\.env\.production\.local/)
-  assert.doesNotMatch(docker, /ARG .*(KEY|SECRET|TOKEN)|ENV .*(KEY|SECRET|TOKEN)/, 'no secret is baked in')
+  assert.doesNotMatch(docker, /^ENV .*(KEY|SECRET|TOKEN)/m, 'no secret is baked in')
+  const given = [...docker.replace(/\\\n/g, '').matchAll(/^ARG (.+)$/gm)].flatMap(([, names]) => names.trim().split(/\s+/)).filter(name => name !== 'APP_VERSION=""')
+  assert.deepEqual(given.sort(), [...settingsRead.keys()].filter(name => name.startsWith('NEXT_PUBLIC_')).sort(), 'every setting that ends up in the pages, and no other')
   assert.doesNotMatch(docker, /target=\/app\/\.env(\.production)?[\s,]/, 'Next copies .env and .env.production into its output')
   assert.match(docker, /^USER node$/m, 'it does not run as root')
+})
+
+test('Railway builds the same container, sends visitors once it answers, and gives the old one time to finish', () => {
+  const { build, deploy } = railway
+  assert.equal(build.builder, 'DOCKERFILE')
+  assert.match(read('Dockerfile'), /^CMD \["sh", "server\/keep-running\.sh"\]$/m, 'its free plan starts a server that ended ten times and no more')
+  assert.equal(deploy.numReplicas, 1, 'two use up the free amount twice as fast')
+  assert.ok(existsSync(join(root, `app${deploy.healthcheckPath}/route.ts`)))
+  assert.ok(deploy.overlapSeconds > 0)
+  assert.ok(deploy.drainingSeconds * 1000 > Number(/FINISH_MS = ([\d_]+)/.exec(read('server/start.mjs'))[1].replace(/_/g, '')))
+  // A change that isn't part of the site deploys on neither host.
+  const vercel = [...JSON.parse(read('vercel.json')).ignoreCommand.matchAll(/':!([^']+)'/g)].map(m => m[1])
+  const theirs = build.watchPatterns.map(p => p.replace(/^!\/?(\*\*\/)?/, '').replace(/\/\*\*$/, ''))
+  assert.deepEqual(theirs, ['**', ...vercel])
+})
+
+test('every finished page a visitor\u2019s key can\u2019t fill in is made again when the server starts', () => {
+  const pages = /const PAGES = \[(.+)\]/.exec(read('app/api/cron/refresh-pages/route.ts'))[1].split(', ').map(p => p.slice(1, -1))
+  const forwarded = [...read('next.config.ts').matchAll(/source: '([^']+)'/g)].map(m => m[1])
+  const needOurKey = readdirSync(join(root, 'app'), { recursive: true }).map(f => f.replace(/\\/g, '/')).filter(f => /(^|\/)(page|route|sitemap)\.tsx?$/.test(f) && !/^api\/|\[/.test(f)).filter(f => {
+    const code = read(`app/${f}`)
+    if (!/^export const revalidate/m.test(code) || !/getSupabaseAdmin|SUPABASE_SERVICE_ROLE_KEY/.test(code)) return false
+    const tables = [...code.matchAll(/\.from\('(\w+)'\)/g)].map(m => m[1])
+    return tables.length === 0 || tables.some(t => t !== 'blog_posts') // the one table anyone may read
+  }).map(f => `/${f}`.replace(/\/(page|route|sitemap)\.tsx?$/, '').replace(/\/\([^)]+\)/g, '')).filter(p => !forwarded.includes(p))
+  assert.deepEqual(pages, needOurKey.sort())
+  assert.match(read('server/start.mjs'), /run\('\/api\/cron\/refresh-pages'\)/)
 })
 
 test('the machine is the size the free plan covers', () => {
@@ -216,12 +297,9 @@ test('the settings come across whole, and the ones Vercel keeps back are named',
 
 test('the example file names every setting the code reads, so none is left behind in a move', () => {
   // Set by the host, by a build or by fly.toml, never by a person.
-  const theirs = /^(NODE_ENV|PORT|APP_VERSION|SELF_HOSTED|RUN_TIMED_JOBS|STUB_PORT|VERCEL_\w+|__NEXT_\w+)$/
+  const theirs = /^(NODE_ENV|PORT|APP_VERSION|SELF_HOSTED|RUN_TIMED_JOBS|STUB_PORT|VERCEL_\w+|RAILWAY_\w+|__NEXT_\w+)$/
   const named = new Set([...read('.env.example').matchAll(/^#? ?([A-Z][A-Z0-9_]+)=/gm)].map(m => m[1]))
-  const code = ['app', 'lib', 'components', 'contexts', 'hooks', 'server'].flatMap(dir => readdirSync(join(root, dir), { recursive: true }).filter(f => /\.(ts|tsx|mjs)$/.test(f)).map(f => join(dir, f)))
-  const missing = new Set()
-  for (const file of [...code, 'proxy.ts', 'next.config.ts']) for (const [, name] of read(file).matchAll(/process\.env\.([A-Z_][A-Z0-9_]*)/g)) if (!theirs.test(name) && !named.has(name)) missing.add(`${name} (${file})`)
-  assert.deepEqual([...missing], [])
+  assert.deepEqual([...settingsRead].filter(([name]) => !theirs.test(name) && !named.has(name)), [])
   assert.ok(named.has('INNGEST_EVENT_KEY') && named.has('INNGEST_SIGNING_KEY'), 'read by a library, so no search finds them')
   assert.doesNotMatch(read('.env.example'), /^[A-Z][A-Z0-9_]*=.{25,}/m, 'names, never a value')
 })

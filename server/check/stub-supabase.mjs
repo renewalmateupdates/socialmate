@@ -1,7 +1,7 @@
 /**
  * A pretend Supabase, so the container can be built and run with no key at all.
  *
- * It holds as many blog posts as the real table and nothing else: every other
+ * It holds as many blog posts as the real table and an admin's account: every other
  * table is empty and nobody is signed in. Used by the "Runs anywhere" check on
  * GitHub (.github/workflows/runs-anywhere.yml), never by the site.
  */
@@ -30,7 +30,7 @@ createServer((req, res) => {
   if (url.pathname.startsWith('/auth/v1/')) return send(401, { code: 401, msg: 'nobody is signed in' })
   if (!url.pathname.startsWith('/rest/v1/')) return send(404, { message: 'the stub has no such address' })
 
-  let rows = url.pathname === '/rest/v1/blog_posts' ? posts : []
+  let rows = { '/rest/v1/blog_posts': posts, '/rest/v1/profiles': [{ id: 'admin' }] }[url.pathname] ?? []
   const slug = url.searchParams.get('slug')
   if (slug?.startsWith('eq.')) rows = rows.filter(p => p.slug === slug.slice(3))
   if (slug?.startsWith('in.')) { const wanted = new Set(slug.slice(4, -1).split(',').map(s => s.replace(/"/g, ''))); rows = rows.filter(p => wanted.has(p.slug)) }

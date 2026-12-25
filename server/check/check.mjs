@@ -55,6 +55,10 @@ const home = await ask('/')
 expect('the home page loads', home.status === 200 && home.text.includes('SocialMate'), home.status)
 expect('browsers are told to use https only', home.headers['strict-transport-security'] === 'max-age=63072000', home.headers['strict-transport-security'])
 expect('no page may be framed by another site', home.headers['x-frame-options'] === 'SAMEORIGIN', home.headers['x-frame-options'])
+for (const path of ['/', '/pricing', '/blog', '/llms.txt']) {
+  const says = (await ask(path)).headers['cache-control']
+  expect(`what stands in front may not keep ${path}, or it hands out the old one after an update`, says === 'public, max-age=0, must-revalidate', says)
+}
 expect("it doesn't ask for Vercel's own scripts", !home.text.includes('/_vercel/'), 'a /_vercel/ script')
 
 // Every one of these sends a person back to the site, by its real address.
