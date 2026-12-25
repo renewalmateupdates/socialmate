@@ -111,6 +111,17 @@ jobs:
           Y
           X
           sudo env RUNPATH="$PATH" unshare -n bash sealed.sh
+      - name: Stripe's library over the real internet, with a made-up key
+        if: always()
+        run: |
+          pkill -f wrangler; pkill workerd; pkill -f stub.mjs; pkill -f start.mjs; sleep 2
+          nohup node trial/stub.mjs > stub.log 2>&1 &
+          (set -a; . ./run.env; set +a; PORT=3001 nohup node server/start.mjs > node3.log 2>&1 &)
+          nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > dev3.log 2>&1 &
+          for p in 3001 3000; do for i in $(seq 90); do curl -sf -o /dev/null http://localhost:$p/api/up && break; sleep 1; done; done
+          C="sb-localhost-auth-token=$(node -e 'const b=o=>Buffer.from(JSON.stringify(o)).toString("base64url");const id="00000000-0000-4000-8000-000000000001";console.log("base64-"+b({access_token:"aaa."+b({sub:id,exp:4102444800,role:"authenticated",aal:"aal1"})+".trial",token_type:"bearer",expires_in:9e8,expires_at:4102444800,refresh_token:"x",user:{id}}))')"
+          for p in 3001 3000; do echo "== $p"; for r in "POST /api/tiktok/pack" "GET /api/video-edit" "POST /api/stripe/checkout"; do set -- $r; curl -s -m 60 -X $1 -H "cookie: $C" -H 'content-type: application/json' $([ $1 = POST ] && echo "-d {}") -w ' [%{http_code} in %{time_total} s]' "http://localhost:$p$2" | cut -c1-300; echo; done; done
+          grep -i -E "stripe|hung" dev3.log node3.log | sort | uniq -c | head -12 | cut -c1-260
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: opennext, path: "*.log" }
@@ -134,12 +145,12 @@ jobs:
         if: always()
         run: |
           nohup node trial/stub.mjs > stub.log 2>&1 &
-          printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nNEXT_PUBLIC_APP_URL=https://socialmate.studio\nSUPABASE_SERVICE_ROLE_KEY=stub\nCRON_SECRET=stub\nSELF_HOSTED=1\n' | tee .env.production.local > .dev.vars
+          printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nNEXT_PUBLIC_APP_URL=https://socialmate.studio\nSUPABASE_SERVICE_ROLE_KEY=stub\nCRON_SECRET=stub\n' | tee .env.production.local > .dev.vars
           npx vinext init --platform=cloudflare --legacy-wrangler-cloudflare-init --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender --skip-check --force 2>&1 | tail -40
           git status --short | head -30; cat vite.config.* ; cat wrangler.jsonc 2>/dev/null || cat cloudflare.config.ts
       - name: Build
         if: always()
-        run: SELF_HOSTED=1 npx vite build 2>&1 | grep -v -E "^dist/.*(js|css|map) " | tail -60
+        run: npx vite build 2>&1 | grep -v -E "^dist/.*(js|css|map) " | tail -60
       - name: Size
         if: always()
         run: |

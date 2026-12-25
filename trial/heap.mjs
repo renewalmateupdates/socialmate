@@ -2,7 +2,7 @@
 const label = process.argv[2] ?? 'now'
 const list = await (await fetch('http://127.0.0.1:9229/json')).json()
 for (const t of list) {
-  const url = t.webSocketDebuggerUrl; const ws = new WebSocket(url.startsWith('ws') ? url : `ws://${url}`)
+  const url = t.webSocketDebuggerUrl; const ws = new WebSocket(url.startsWith('ws') ? url : `ws://${url}`, { headers: { origin: 'http://localhost', 'user-agent': 'Chrome' } })
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('no inspector at ' + url)) })
   let n = 0; const call = (method, params = {}) => new Promise((r, j) => { const id = ++n; const on = e => { const m = JSON.parse(e.data); if (m.id === id) { ws.removeEventListener('message', on); r(m.result ?? m.error) } }; ws.addEventListener('message', on); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => j(new Error(method + ' gave no answer')), 20000) })
   const before = await call('Runtime.getHeapUsage'); await call('HeapProfiler.collectGarbage').catch(() => {}); const after = await call('Runtime.getHeapUsage')
