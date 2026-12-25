@@ -5,6 +5,7 @@ name: Sites trial
 on:
   push:
     branches: [try/cloudflare]
+    paths: ['trial/sites/**', 'trial/same-site.mjs', '.github/workflows/sites-trial.yml']
 
 permissions:
   contents: read
@@ -45,7 +46,7 @@ jobs:
             extra: /index.html,/about,/contact.html,/video/pine-topping.mp4
           - name: raidready
             repo: hearthforge-web
-            live: https://raidreadylabs.com
+            live: https://www.raidreadylabs.com
             build: npx opennextjs-cloudflare build
             extra: /admin,/login
     steps:
