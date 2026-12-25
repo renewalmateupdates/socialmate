@@ -190,14 +190,16 @@ proven by GitHub's check and not yet at Railway.
 1. **(You)** Export the settings to a folder outside this project:
 
    ```powershell
-   npx vercel link
-   npx vercel env pull ..\socialmate-settings\vercel.env --environment=production
+   npx vercel login
+   npx vercel env pull ..\socialmate-settings\vercel.env --environment=production --project socialmate
    node server/check/settings.mjs ..\socialmate-settings\vercel.env
    ```
 
+   Always name the file: without a name, that command writes into `.env.local`, which holds our keys.
    Vercel never gives back a setting marked Secret: the export holds a stand-in for it.
    So those go in `locked.env` in the same folder, one `NAME=value` line each, copied
    again from the service each belongs to. Run the last command until it names nothing.
+   Meta's two, RenewalMate's and Shopify's can wait: nobody can connect Meta yet, and the others only feed `/admin/hq`.
    If a service shows a secret only once, make a new one there, and remember that the
    live site needs the new one too.
 2. **(You)** At Railway, open the trial's project, or make one from this repository. On the service:
