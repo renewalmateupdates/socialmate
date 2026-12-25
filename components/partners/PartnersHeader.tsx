@@ -72,7 +72,7 @@ export default function PartnersHeader({ email }: { email?: string }) {
               style={{
                 fontSize: 12, fontWeight: 600, color: '#9ca3af',
                 background: 'transparent', border: '1px solid #333',
-                borderRadius: 8, padding: '6px 12px', cursor: 'pointer', whiteSpace: 'nowrap',
+                borderRadius: 8, padding: '6px 12px', minHeight: 44, cursor: 'pointer', whiteSpace: 'nowrap',
               }}
             >
               Sign out
