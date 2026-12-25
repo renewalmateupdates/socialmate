@@ -11,35 +11,26 @@ page email > supabase/templates/confirmation.html
 page recovery > supabase/templates/recovery.html
 node - <<'JS'
 const { readFileSync, writeFileSync } = require('node:fs')
-const file = 'supabase/config.toml'
-let s = readFileSync(file, 'utf8')
-const set = (find, to) => { if (!find.test(s)) throw new Error(`config.toml has no ${find}`); s = s.replace(find, to) }
-set(/^site_url = .*$/m, 'site_url = "https://socialmate.studio"')
-set(/^additional_redirect_urls = .*$/m, 'additional_redirect_urls = ["https://socialmate.studio/**"]')
-set(/(\[auth\.email\][^[]*?enable_confirmations = )false/, '$1true')
-set(/(\[auth\.mfa\.totp\][^[]*?enroll_enabled = )\w+/, '$1true')
-set(/(\[auth\.mfa\.totp\][^[]*?verify_enabled = )\w+/, '$1true')
-set(/\[auth\.rate_limit\][^[]*/, all => all.replace(/^(\w+ = )\d+/gm, '$1100000'))
-s += `
-[auth.email.template.confirmation]
-subject = "Confirm your email"
-content_path = "./supabase/templates/confirmation.html"
-
-[auth.email.template.recovery]
-subject = "Reset your password"
-content_path = "./supabase/templates/recovery.html"
-
-[auth.external.google]
-enabled = true
-client_id = "pretend-google"
-secret = "pretend"
-`
-writeFileSync(file, s)
+const file = 'supabase/config.jsonc'
+// The file has comments, and commas after the last item, which JSON doesn't allow.
+const without = (text, what) => text.replace(new RegExp(`("(?:[^"\\\\]|\\\\.)*")|${what}`, 'g'), (all, words) => words ?? '')
+const s = JSON.parse(without(without(readFileSync(file, 'utf8'), '//[^\\n]*'), ',(?=\\s*[}\\]])'))
+s.auth.site_url = 'https://socialmate.studio'
+s.auth.additional_redirect_urls = ['https://socialmate.studio/**']
+s.auth.email.enable_confirmations = true
+s.auth.email.template = {
+  confirmation: { subject: 'Confirm your email', content_path: './supabase/templates/confirmation.html' },
+  recovery: { subject: 'Reset your password', content_path: './supabase/templates/recovery.html' },
+}
+s.auth.mfa.totp = { enroll_enabled: true, verify_enabled: true }
+for (const name of Object.keys(s.auth.rate_limit)) s.auth.rate_limit[name] = 100000
+s.auth.external.google = { enabled: true, client_id: 'pretend-google', secret: 'pretend' }
+delete s.experimental
+writeFileSync(file, JSON.stringify(s, null, 2))
 JS
 supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
-said() { supabase status -o env | sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p"; }
-DB=$(said DB_URL); ANON=$(said ANON_KEY); SERVICE=$(said SERVICE_ROLE_KEY)
-[ -n "$DB" ] && [ -n "$ANON" ] && [ -n "$SERVICE" ]
+eval "$(supabase status -o env --override-name db.url=DB --override-name auth.anon_key=ANON --override-name auth.service_role_key=SERVICE 2> /dev/null | grep -E '^(DB|ANON|SERVICE)=')"
+[ -n "${DB:-}" ] && [ -n "${ANON:-}" ] && [ -n "${SERVICE:-}" ] || { supabase status -o env | sed 's/=.*/=/'; exit 1; }
 cd "$repo"
 psql "$DB" -q -v ON_ERROR_STOP=1 -f trial/whole/schema.sql -f trial/whole/rules.sql -f supabase/two_factor_dec2026.sql > /dev/null
 psql "$DB" -q -v ON_ERROR_STOP=1 <<'SQL'
