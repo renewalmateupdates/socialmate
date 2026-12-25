@@ -5,6 +5,7 @@ import Sidebar from '@/components/Sidebar'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { countReferrals } from '@/lib/referral-stats'
+import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
 import {
   CheckCircle2, Clock, CreditCard, DollarSign, Link2, PenLine, Plus,
   Receipt, Repeat2, Target, Users, Video, XCircle, Zap,
@@ -173,7 +174,7 @@ export default function AffiliatePage() {
         if (json.affiliate) {
           setAffiliateData(json.affiliate)
           // A partner's money comes from the commission ledger, already worked out.
-          setStats(s => ({ ...s, totalEarnings: json.affiliate.total_earnings_cents / 100, pendingPayout: json.affiliate.held_cents / 100 }))
+          setStats(s => ({ ...s, totalEarnings: json.affiliate.total_earnings_cents / 100, pendingPayout: (PAYOUTS_OPEN ? json.affiliate.held_cents : json.affiliate.total_earnings_cents - json.affiliate.paid_out_cents) / 100 }))
         }
       }
 
@@ -315,8 +316,8 @@ export default function AffiliatePage() {
                 {stats.pendingPayout > 0 ? `$${stats.pendingPayout.toFixed(2)}` : '—'}
               </div>
               <div>
-                <div className="text-xs font-semibold text-gray-500 dark:text-gray-400">Pending Payout</div>
-                <div className="text-xs text-gray-400 dark:text-gray-500">60-day hold</div>
+                <div className="text-xs font-semibold text-gray-500 dark:text-gray-400">{PAYOUTS_OPEN ? 'Pending Payout' : 'Not Paid Out Yet'}</div>
+                <div className="text-xs text-gray-400 dark:text-gray-500">{PAYOUTS_OPEN ? 'On hold' : "Payouts aren't open yet"}</div>
               </div>
             </div>
           </div>
@@ -618,8 +619,7 @@ export default function AffiliatePage() {
               <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-3">Payout Details</h3>
               <div className="space-y-0 text-sm">
                 {[
-                  { icon: CreditCard, label: 'Payout method',      value: 'Stripe (direct deposit or debit)'                },
-                  { icon: Clock,      label: 'Holding period',     value: '60 days — protects against cancellations & fraud' },
+                  { icon: CreditCard, label: 'Payouts',            value: PAYOUT_NOTE },
                   { icon: Repeat2,    label: 'Recurring?',          value: 'Yes — earn on every renewal, not just first payment' },
                   { icon: Plus,       label: 'Add-on commissions',  value: 'White-label add-ons ($20–$40) also attributed to you' },
                   { icon: Link2,      label: 'Tracking methods',    value: 'Referral link OR promo code — both fully attributed' },
@@ -686,8 +686,8 @@ export default function AffiliatePage() {
                     a: 'No — both attribute to you equally. Promo codes work well in video content; links work better in blogs and newsletters.',
                   },
                   {
-                    q: 'When does the 60-day hold start?',
-                    a: "From the date of the referred user's payment. After 60 days with no refund or chargeback, that commission becomes eligible for payout.",
+                    q: 'When do I get paid?',
+                    a: PAYOUT_NOTE,
                   },
                   {
                     q: 'Do I earn on renewals?',
@@ -695,11 +695,11 @@ export default function AffiliatePage() {
                   },
                   {
                     q: 'What happens if they downgrade or cancel?',
-                    a: 'Future commissions from that user stop. If they cancel within the 60-day window, the commission from that payment is voided.',
+                    a: 'Commissions follow what they pay, so a lower plan earns less and a cancelled one stops. What a refund does to a commission will be published before payouts open.',
                   },
                   {
                     q: 'Is there a minimum payout threshold?',
-                    a: 'Stripe payouts are processed once your balance clears the 60-day hold. Contact support if you have questions about payout timing.',
+                    a: 'Yes, $25. Contact support if you have questions about payouts.',
                   },
                 ].map(faq => (
                   <div key={faq.q} className="border-b border-gray-50 dark:border-gray-800 pb-3 last:border-0 last:pb-0">

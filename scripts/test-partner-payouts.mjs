@@ -7,6 +7,8 @@
  *   node scripts/test-partner-payouts.mjs
  */
 import { execFileSync } from 'node:child_process'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadWith, repoRoot } from './lib/load-ts.mjs'
@@ -21,7 +23,7 @@ const PARTNER = { id: 'partner', email: 'partner@example.com' }
 const ADMIN = { id: 'admin', email: 'socialmatehq@gmail.com' }
 
 /** One partner with these commissions, each [cents, days ago], and the routes they and the admin call. */
-function world(commissions = [], { status = 'active' } = {}) {
+function world(commissions = [], { status = 'active', open = true } = {}) {
   const fail = {}
   const profile = { id: 'prof-1', user_id: 'partner', email: PARTNER.email, full_name: 'Pat', status, stripe_account_id: 'acct_1', leaderboard_opt_in: true, display_name: 'Pat', created_at: ago(200) }
   const db = fakeDb({
@@ -50,6 +52,8 @@ function world(commissions = [], { status = 'active' } = {}) {
     } } } },
     '@/lib/mfa': { getSignedInUser: async () => ({ data: { user } }) },
     '@/lib/mail': { REPLY_TO: 'r@example.com', logIfRejected: async (_l, p) => p },
+    // These tests are about how payouts work once they are open. They are closed today: see the end of this file.
+    '@/lib/partner-payouts': { PAYOUTS_OPEN: open, PAYOUT_NOTE: 'Not open yet.' },
   }, quiet)
   const payout = route('app/api/partners/payout/route.ts')
   const call = (who, handler, path, body) => { user = who; return handler({ url: `http://site${path}`, nextUrl: new URL(`http://site${path}`), json: async () => body }) }
@@ -333,6 +337,56 @@ test("figures that can't be read are an error, never $0", async () => {
     const res = await w.get(who, file, path)
     assert.equal(res.status, 503, `${file} ${path}`)
     assert.ok(res.body.error, `${file} ${path}`)
+  }
+})
+
+// ── Closed, until the three payout rules are picked ─────────────────────────
+
+test('while payouts are closed, nobody can ask for one and none can be approved or sent', async () => {
+  const w = world([[9000, 90]], { open: false })
+  const asked = await w.ask()
+  assert.deepEqual([asked.status, asked.body.error], [403, 'Not open yet.'])
+  assert.deepEqual(w.payouts(), [])
+
+  // Requests from before a closing: they can only be turned down.
+  w.db.tables.affiliate_payouts.push(
+    { id: 'p-1', affiliate_id: 'prof-1', amount_cents: 4000, status: 'requested', requested_at: ago(1), stripe_account_id: 'acct_1' },
+    { id: 'p-2', affiliate_id: 'prof-1', amount_cents: 5000, status: 'approved', requested_at: ago(1), stripe_account_id: 'acct_1' },
+  )
+  w.transfers.tr_real = { amount: 5000 }
+  assert.equal((await w.answer('approve', 'p-1')).status, 403)
+  assert.equal((await w.sent('tr_real', 'p-2')).status, 403)
+  assert.deepEqual(w.payouts(), [['requested', 4000], ['approved', 5000]])
+  assert.equal((await w.money()).availableCents, 0)
+  assert.equal((await w.answer('reject', 'p-1')).status, 200)
+  assert.equal((await w.answer('not_sent', 'p-2')).status, 200)
+  assert.deepEqual(w.payouts(), [['rejected', 4000], ['rejected', 5000]])
+  assert.equal((await w.money()).availableCents, 9000)
+  assert.deepEqual(w.mail, [])
+})
+
+test('closing payouts never stops a commission from being recorded', () => {
+  for (const file of ['lib/partner-commission.ts', 'lib/partner-commission-check.ts', 'lib/affiliate-balance.ts', 'app/api/stripe/webhook/route.ts']) {
+    assert.doesNotMatch(readFileSync(join(repoRoot, file), 'utf8'), /PAYOUTS_OPEN/, file)
+  }
+})
+
+test('until the rules are picked, no partner page or email promises one', () => {
+  const { PAYOUTS_OPEN, PAYOUT_NOTE } = loadWith('lib/partner-payouts.ts')
+  if (PAYOUTS_OPEN) return
+  const PROMISE = /weekly payout|\b(30|60)[- ]day (hold|window|period)|(30|60) days?\b[^.]*\b(hold|held|payout)|held (for )?(30|60)|paid (out )?via Stripe|via Stripe Connect|direct (bank )?deposit|next payout cycle|voided/i
+  for (const promise of ['Weekly payouts after 60-day hold', 'Commissions are held 60 days', 'sent after the 60-day hold, via Stripe Connect', 'released in the next payout cycle']) assert.match(promise, PROMISE)
+  for (const fine of [PAYOUT_NOTE, 'a 60-day cookie window so late converts still count', 'W-9 forms must be submitted within 60 days of the withholding notification']) assert.doesNotMatch(fine, PROMISE)
+  const screens = ['app/affiliate/page.tsx', 'app/affiliates/page.tsx', 'app/partners/page.tsx', 'app/partners/dashboard/page.tsx', 'app/partners/onboarding/page.tsx', 'lib/emails/affiliateEmails.ts', 'lib/emails/partner-welcome.ts']
+  for (const file of screens) {
+    // The tax form has a 60-day window of its own, which is not about payouts.
+    const text = readFileSync(join(repoRoot, file), 'utf8').split('\n').filter(line => !/W-9/.test(line)).join('\n')
+    assert.equal(text.match(PROMISE)?.[0], undefined, file)
+  }
+  for (const file of readdirSync(join(repoRoot, 'messages'))) {
+    const { benefit7, faq1_a } = JSON.parse(readFileSync(join(repoRoot, 'messages', file), 'utf8')).affiliates
+    assert.doesNotMatch(`${benefit7} ${faq1_a}`, /60|30|Stripe/, file)
+    assert.match(faq1_a, /\$25/, file)
   }
 })
 

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
+import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
 
 // ── Design tokens ────────────────────────────────────────────────────────────
 
@@ -60,7 +61,7 @@ const TOUR_STEPS: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: BarChart3,
     title: 'Track Your Earnings',
-    body: 'Pending = in your 60-day hold period. Available = ready to cash out right now. All commissions calculate on the post-discount price your referrals actually paid.',
+    body: `Every commission is recorded when your referral pays, on the post-discount price they actually paid. ${PAYOUTS_OPEN ? 'Pending is still on hold. Available is ready to cash out.' : PAYOUT_NOTE}`,
   },
   {
     icon: Medal,
@@ -629,8 +630,12 @@ export default function PartnersDashboardPage() {
         {/* ── Stats cards ── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 28 }}>
           {[
-            { label: 'Pending',          value: cents(profile.held_cents),                      sub: '60-day hold',             icon: Clock,        accent: gold },
-            { label: 'Available',        value: cents(profile.available_balance_cents),   sub: 'Ready to cash out',       icon: CheckCircle2, accent: green },
+            ...(PAYOUTS_OPEN ? [
+              { label: 'Pending',        value: cents(profile.held_cents),                sub: 'On hold',                 icon: Clock,        accent: gold },
+              { label: 'Available',      value: cents(profile.available_balance_cents),   sub: 'Ready to cash out',       icon: CheckCircle2, accent: green },
+            ] : [
+              { label: 'Earned',         value: cents(profile.lifetime_earnings_cents),   sub: "Payouts aren't open yet", icon: CheckCircle2, accent: green },
+            ]),
             { label: 'Paid Out',         value: cents(profile.paid_out_cents),            sub: profile.on_the_way_cents ? `${cents(profile.on_the_way_cents)} more on the way` : 'Money sent to you', icon: CreditCard,   accent: '#60a5fa' },
             { label: `${new Date().getFullYear()} Earnings`, value: cents(profile.yearly_earnings_cents), sub: 'W-9 required at $600', icon: CalendarDays, accent: '#e879f9' },
             { label: 'Active Referrals', value: String(profile.active_referral_count),   sub: `${commission_label}/renewal`, icon: Users, accent: purple },
@@ -921,7 +926,16 @@ export default function PartnersDashboardPage() {
         </div>
 
         {/* ── Payout ── */}
-        <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
+        {!PAYOUTS_OPEN && (
+          <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <CreditCard size={16} strokeWidth={2} />
+              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: '#f1f1f1' }}>Payouts</h3>
+            </div>
+            <p style={{ margin: 0, fontSize: 13, color: muted, lineHeight: 1.6 }}>{PAYOUT_NOTE}</p>
+          </div>
+        )}
+        {PAYOUTS_OPEN && <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -930,7 +944,7 @@ export default function PartnersDashboardPage() {
               </div>
               <p style={{ margin: '0 0 4px', fontSize: 13, color: muted, lineHeight: 1.6 }}>
                 Available: <strong style={{ color: green }}>{cents(profile.available_balance_cents)}</strong>
-                {' '}· Minimum $25.00 · 60-day hold on new earnings
+                {' '}· Minimum $25.00
               </p>
               {!canRequestPayout && profile.available_balance_cents < 2500 && (
                 <p style={{ margin: '4px 0 0', fontSize: 12, color: '#374151' }}>
@@ -957,7 +971,7 @@ export default function PartnersDashboardPage() {
               {payoutLoading ? 'Requesting...' : 'Request Payout'}
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* ── W-9 ── */}
         {(profile.w9_required || profile.lifetime_earnings_cents >= 50000) && (
@@ -1058,7 +1072,7 @@ export default function PartnersDashboardPage() {
               payouts.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '40px 0' }}>
                   <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'center' }}><CreditCard size={36} strokeWidth={1.5} /></div>
-                  <p style={{ fontSize: 14, color: muted, margin: 0 }}>No payouts yet — keep building that balance!</p>
+                  <p style={{ fontSize: 14, color: muted, margin: 0 }}>{PAYOUTS_OPEN ? 'No payouts yet — keep building that balance!' : PAYOUT_NOTE}</p>
                 </div>
               ) : (
                 <div style={{ overflowX: 'auto' }}>

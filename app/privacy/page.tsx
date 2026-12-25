@@ -195,7 +195,7 @@ export default function PrivacyPolicy() {
             <ul className="list-disc pl-5 space-y-1 mt-2">
               <li><span className="font-semibold">Affiliate earnings and commission data</span> — referral counts, conversion events, commission amounts, and payout history</li>
               <li><span className="font-semibold">Tax documentation</span> — W-9 or equivalent forms required for IRS reporting. This data is stored securely and used solely for tax compliance purposes. It is never shared with other users or third parties except as required by law.</li>
-              <li><span className="font-semibold">Stripe Connect account information</span> — Stripe processes all affiliate payouts. We share only the data necessary to facilitate payment. Please review <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">stripe.com/privacy</a> for details on how Stripe handles this data.</li>
+              <li><span className="font-semibold">Stripe Connect account information</span> — partners who connect a Stripe account share it with us for payouts. We share only the data necessary to facilitate payment. Please review <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">stripe.com/privacy</a> for details on how Stripe handles this data.</li>
             </ul>
             <p className="mt-3">Affiliate data is retained for 7 years to comply with tax reporting requirements, even after you leave the program or close your account.</p>
           </section>

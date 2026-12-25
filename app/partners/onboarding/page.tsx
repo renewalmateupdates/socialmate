@@ -3,6 +3,7 @@ import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import SuspenseFallback from '@/components/SuspenseFallback'
 import { supabase } from '@/lib/supabase'
+import { PAYOUT_NOTE } from '@/lib/partner-payouts'
 import { AlertTriangle, CheckCircle2, PartyPopper } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -30,8 +31,7 @@ The SocialMate Affiliate Program ("Program") allows approved partners ("Affiliat
 SocialMate may issue an Affiliate one or more discount codes tied to the Affiliate's account. Affiliates may not use their own codes or referral link for personal purchases.
 
 4. PAYOUT RULES
-• New earnings are subject to a 60-day holding period for fraud protection
-• Payouts are reviewed and sent after the 60-day hold, via Stripe Connect
+• Payouts are not open yet. How long new earnings are held, what a refund, chargeback or cancellation does to them, and how payouts are sent will be published before payouts open
 • Minimum payout balance: $25.00
 • SocialMate reserves the right to withhold payouts pending investigation of fraudulent activity
 
@@ -324,16 +324,14 @@ function OnboardingInner() {
             <p style={{ fontSize: 13, color: muted, margin: '0 0 24px', lineHeight: 1.6 }}>
               {stripeSetupDone
                 ? 'Your affiliate portal is ready. Go to your dashboard to see your referral link, promo codes, and earnings.'
-                : 'Connect your Stripe account to receive weekly payouts directly to your bank. You can set this up now or come back later.'}
+                : `${PAYOUT_NOTE} You can connect Stripe now so it's ready, or skip this step.`}
             </p>
 
             {!stripeSetupDone && (
               <div style={{ background: '#0a0a0a', border: `1px solid ${border}`, borderRadius: 12, padding: 20, marginBottom: 24 }}>
                 <p style={{ fontSize: 12, color: muted, margin: '0 0 8px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Payout Info</p>
                 {([
-                  { icon: CheckCircle2, text: 'Weekly payouts after 60-day hold' },
                   { icon: CheckCircle2, text: 'Minimum $25.00 balance required' },
-                  { icon: CheckCircle2, text: 'Direct bank deposit via Stripe Connect' },
                   { icon: AlertTriangle, text: 'W-9 required at $599 lifetime earnings' },
                 ] as { icon: LucideIcon; text: string }[]).map((item, i) => (
                   <p key={i} style={{ fontSize: 13, color: '#9ca3af', margin: '0 0 6px', lineHeight: 1.5, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -381,7 +379,7 @@ function OnboardingInner() {
                     fontFamily: 'inherit',
                   }}
                 >
-                  Skip for now — set up later
+                  Skip for now
                 </button>
               </div>
             )}

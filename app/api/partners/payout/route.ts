@@ -7,6 +7,7 @@ import { Resend } from 'resend'
 import { payoutConfirmationEmail, payoutApprovedEmail, payoutSentEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { MIN_PAYOUT_CENTS, OPEN_PAYOUTS, partnerMoney, rowIdFor } from '@/lib/affiliate-balance'
+import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
 import { getSignedInUser } from '@/lib/mfa'
 import { stripe } from '@/lib/stripe'
 import { isStripeTransfer, transferProblem } from '@/lib/partner-transfer'
@@ -96,6 +97,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { data: { user } } = await getAuthedUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!PAYOUTS_OPEN) return NextResponse.json({ error: PAYOUT_NOTE }, { status: 403 })
 
   const db = getAdminSupabase()
 
@@ -202,6 +204,10 @@ export async function PATCH(req: NextRequest) {
 
   const { id, action, reference: typed } = await req.json()
   if (!id || !action) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+  // Turning a request down only gives the money back to the balance, so that stays possible.
+  if (!PAYOUTS_OPEN && (action === 'approve' || action === 'sent')) {
+    return NextResponse.json({ error: 'Payouts are switched off until the three payout rules are picked (lib/partner-payouts.ts). Nothing was changed.' }, { status: 403 })
+  }
 
   const db = getAdminSupabase()
 
