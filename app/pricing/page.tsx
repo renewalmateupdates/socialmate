@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import PublicLayout from '@/components/PublicLayout'
 import { useI18n } from '@/contexts/I18nContext'
 import { FlipCard } from '@/components/pricing/FlipCard'
+import PlanNotice, { type PlanProblem } from '@/components/PlanNotice'
 import { track, trackOnce } from '@/lib/analytics'
 import { CreditCard, Flame, Gift, Heart, Lock, RotateCcw, Tornado, Waves, X as CloseIcon, Zap } from 'lucide-react'
 import { PLAN_ANALYTICS_DAYS, PLAN_STORAGE_GB, PLAN_VIDEO_EDITS, PLAN_X_POSTS } from '@/lib/plan'
@@ -254,6 +255,7 @@ export default function Pricing() {
   const [couponValidating, setCouponValidating] = useState(false)
   const [couponApplied, setCouponApplied]   = useState<AppliedCoupon | null>(null)
   const [couponError, setCouponError]       = useState<string | null>(null)
+  const [planNotice, setPlanNotice]         = useState<(PlanProblem & { at: string }) | null>(null)
 
   // Live user count
   const [userCount, setUserCount] = useState<number | null>(null)
@@ -399,7 +401,7 @@ export default function Pricing() {
 
   const handleCheckout = async (priceId: string, planName: string) => {
     track('checkout_started', { plan: planName, ...(couponApplied ? { code: couponApplied.code } : {}) })
-    setLoading(planName)
+    setLoading(planName); setPlanNotice(null)
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
@@ -412,9 +414,11 @@ export default function Pricing() {
         window.location.href = data.url
       } else if (data.error === 'Unauthorized') {
         router.push(`/login?redirect=${encodeURIComponent('/settings/plan')}`)
+      } else {
+        setPlanNotice({ at: planName, ...data, error: data.error || 'Checkout did not open. Please try again.' })
       }
     } catch {
-      console.error('Checkout failed')
+      setPlanNotice({ at: planName, error: 'Network error. Please try again.' })
     } finally {
       setLoading(null)
     }
@@ -423,7 +427,7 @@ export default function Pricing() {
   // One month of Pro, no renewal (lib/pro-pass.ts).
   const handlePassCheckout = async () => {
     track('checkout_started', { plan: 'Pro pass' })
-    setLoading('Pro pass')
+    setLoading('Pro pass'); setPlanNotice(null)
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
@@ -432,9 +436,9 @@ export default function Pricing() {
       const data = await res.json()
       if (data.url) window.location.href = data.url
       else if (data.error === 'Unauthorized') router.push(`/login?redirect=${encodeURIComponent('/pricing')}`)
-      else if (data.error) alert(data.error)
+      else setPlanNotice({ at: 'Pro', ...data, error: data.error || 'Checkout did not open. Please try again.' })
     } catch {
-      console.error('Pass checkout failed')
+      setPlanNotice({ at: 'Pro', error: 'Network error. Please try again.' })
     } finally {
       setLoading(null)
     }
@@ -691,6 +695,7 @@ export default function Pricing() {
                       {loading === 'Pro pass' ? 'Loading...' : `Just need a month? Get a ${PRO_PASS.days}-day pass, $${PRO_PASS.price}, no renewal`}
                     </button>
                   )}
+                  {planNotice?.at === plan.name && <PlanNotice {...planNotice} />}
                 </div>
               </div>
                 }

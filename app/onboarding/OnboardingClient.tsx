@@ -584,7 +584,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       })
       const data = await res.json()
       if (data.url) window.location.href = data.url
-    } catch { showToast('Checkout failed — please try again') }
+      else showToast(data.error || 'Checkout did not open. Please try again.')
+    } catch { showToast('Network error. Please try again.') }
     finally { setCheckoutLoading(null) }
   }
 

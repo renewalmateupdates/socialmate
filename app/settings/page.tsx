@@ -10,6 +10,7 @@ import { PLAN_AI_CREDITS } from '@/lib/plan'
 import { countReferrals } from '@/lib/referral-stats'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import UpgradeNudge from '@/components/UpgradeNudge'
+import PlanNotice, { type PlanProblem } from '@/components/PlanNotice'
 import { useI18n } from '@/contexts/I18nContext'
 import { SUPPORTED_LOCALES } from '@/lib/i18n'
 import { SUPPORT_EMAIL } from '@/lib/contact'
@@ -103,6 +104,7 @@ function SettingsInner() {
   const [couponValidating, setCouponValidating] = useState(false)
   const [couponApplied, setCouponApplied] = useState<{ id: string; code: string; discount_type: string; discount_value: number } | null>(null)
   const [couponError, setCouponError]     = useState<string | null>(null)
+  const [planNotice, setPlanNotice]       = useState<(PlanProblem & { at: string }) | null>(null)
   const [creditPackLoading, setCreditPackLoading] = useState<string | null>(null)
   const [notifications, setNotifications] = useState({
     post_published:    true,
@@ -500,14 +502,17 @@ function SettingsInner() {
     finally { setCouponValidating(false) }
   }
 
+  const noticeAt = (at: string) => planNotice?.at === at && <PlanNotice {...planNotice} />
+
   const handleCheckout = async (priceId: string) => {
-    setCheckoutLoading(true)
+    setCheckoutLoading(true); setPlanNotice(null)
     try {
       const res  = await fetch('/api/stripe/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ priceId, ...(couponApplied ? { coupon_code: couponApplied.code } : {}) }) })
       const data = await res.json()
       if (data.url) window.location.href = data.url
-      if (data.error === 'Unauthorized') router.push('/login')
-    } catch { console.error('Checkout failed') }
+      else if (data.error === 'Unauthorized') router.push('/login')
+      else setPlanNotice({ at: priceId, ...data, error: data.error || 'Checkout did not open. Please try again.' })
+    } catch { setPlanNotice({ at: priceId, error: 'Network error. Please try again.' }) }
     finally { setCheckoutLoading(false) }
   }
 
@@ -544,12 +549,13 @@ function SettingsInner() {
   }
 
   const handlePortal = async () => {
-    setCheckoutLoading(true)
+    setCheckoutLoading(true); setPlanNotice(null)
     try {
       const res  = await fetch('/api/stripe/portal', { method: 'POST' })
       const data = await res.json()
       if (data.url) window.location.href = data.url
-    } catch { console.error('Portal failed') }
+      else setPlanNotice({ at: 'billing', error: data.error || 'Your billing page did not open. Please try again.' })
+    } catch { setPlanNotice({ at: 'billing', error: 'Network error. Please try again.' }) }
     finally { setCheckoutLoading(false) }
   }
 
@@ -792,6 +798,7 @@ function SettingsInner() {
                         className="bg-white text-black text-xs font-bold px-4 py-2 rounded-lg hover:opacity-80 transition-all disabled:opacity-60">
                         {checkoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.plan_tab.upgrade_pro_btn')}
                       </button>
+                      {noticeAt(STRIPE_PRO_PRICE_ID)}
                     </div>
                     <div className="border border-purple-200 rounded-xl p-4">
                       <p className="text-sm font-extrabold mb-1">{tSettings('app_settings.plan_tab.upgrade_agency_title')}</p>
@@ -800,6 +807,7 @@ function SettingsInner() {
                         className="bg-purple-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:opacity-80 transition-all disabled:opacity-60">
                         {checkoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.plan_tab.upgrade_agency_btn')}
                       </button>
+                      {noticeAt(STRIPE_AGENCY_PRICE_ID)}
                     </div>
                   </div>
                 )}
@@ -813,6 +821,7 @@ function SettingsInner() {
                         className="bg-purple-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:opacity-80 transition-all disabled:opacity-60">
                         {checkoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.plan_tab.upgrade_agency_btn')}
                       </button>
+                      {noticeAt(STRIPE_AGENCY_PRICE_ID)}
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{tSettings('app_settings.plan_tab.manage_billing')}</p>
@@ -820,6 +829,7 @@ function SettingsInner() {
                         className="text-xs font-bold text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all disabled:opacity-60">
                         {checkoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.plan_tab.manage_sub')}
                       </button>
+                      {noticeAt('billing')}
                     </div>
                   </div>
                 )}
@@ -831,6 +841,7 @@ function SettingsInner() {
                       className="text-xs font-bold text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all disabled:opacity-60">
                       {checkoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.plan_tab.manage_sub')}
                     </button>
+                    {noticeAt('billing')}
                   </div>
                 )}
               </div>
