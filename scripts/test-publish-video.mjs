@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { mostHeld } from './lib/most-held.mjs'
 
 // A temporary folder of its own: another test keeps videos in the usual one.
 const ownTemp = mkdtempSync(join(tmpdir(), 'publish-video-'))
@@ -520,13 +521,9 @@ test('five 40 MB videos at once are never held in memory', async t => {
   const base = `http://localhost:${await new Promise(r => others.once('message', r))}`
   globalThis.fetch = (url, init) => realFetch(String(url).replace('https://api.telegram.org', base), init)
   const { publishToTelegram } = load('lib/publish/telegram.ts', { '@/lib/supabase-admin': dbWith(telegramRows) })
-  const before = process.memoryUsage().arrayBuffers
-  let most = 0
-  const timer = setInterval(() => { most = Math.max(most, process.memoryUsage().arrayBuffers - before) }, 5)
-  await Promise.all(Array.from({ length: 5 }, (_, i) => publishToTelegram('u', 'hello', undefined, [`${base}/v${i}.mp4`])))
-  clearInterval(timer)
+  const held = await mostHeld(() => Promise.all(Array.from({ length: 5 }, (_, i) => publishToTelegram('u', 'hello', undefined, [`${base}/v${i}.mp4`]))))
   // 200 MB of video. Held whole it was over 400 MB, and as a form or with fetch's own copy, 200.
-  assert.ok(most < 120 * 1024 * 1024, `held ${Math.round(most / 1024 / 1024)} MB`)
+  assert.ok(held < 120, `held ${held} MB`)
 })
 
 test('a form is sent exactly as fetch would send it', async () => {
