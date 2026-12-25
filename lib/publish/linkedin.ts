@@ -2,7 +2,8 @@ import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { fetchImage } from './files'
 import { call, send } from './http'
-import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, sleep, type FetchedVideo } from './video'
+import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, sleep } from './video'
+import { fetchVideo } from './video-file'
 
 
 // LinkedIn UGC posts max length
@@ -69,7 +70,7 @@ async function uploadLinkedInImage(
 export async function uploadLinkedInVideo(
   accessToken: string,
   personUrn: string,
-  video: FetchedVideo,
+  video: Blob,
   deadline: number,
 ): Promise<{ asset: string; ready: boolean }> {
   const registerRes = await call('LinkedIn', 'https://api.linkedin.com/v2/assets?action=registerUpload', {
@@ -99,7 +100,7 @@ export async function uploadLinkedInVideo(
   const putRes = await call('LinkedIn', uploadUrl, {
     method:  'PUT',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/octet-stream' },
-    body:    video.bytes,
+    body:    video,
   }, 40_000)
   if (!putRes.ok) {
     const detail = await putRes.text().catch(() => '')

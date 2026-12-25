@@ -1,0 +1,30 @@
+# Nothing goes into the container unless it is named here. The project folder also
+# holds keys, contracts and private notes, and a list of things to leave out would
+# miss the next one.
+*
+!app
+!components
+!contexts
+!hooks
+!lib
+!messages
+!public
+!server
+!types
+!scripts/verify-content-allow.json
+!.npmrc
+!next.config.ts
+!package.json
+!package-lock.json
+!postcss.config.mjs
+!proxy.ts
+!tsconfig.json
+!vercel.json
+
+# And never these, wherever they turn up.
+**/.env*
+**/*.jks
+**/*.pem
+**/*.key
+app/zz-video
+public/screens

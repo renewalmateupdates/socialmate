@@ -5,7 +5,8 @@ import { X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 import { checkImageSize, fetchImage } from './files'
 import { call, send } from './http'
 import { RetryablePublishError, UnconfirmedPublishError } from './retry'
-import { VIDEO_WAIT_MS, VideoStillProcessing, fetchVideo, firstVideo, isVideoUrl, sleep, type FetchedVideo } from './video'
+import { VIDEO_WAIT_MS, VideoStillProcessing, firstVideo, isVideoUrl, sleep } from './video'
+import { fetchVideo } from './video-file'
 
 // X (Twitter) API v2
 // Required env vars: TWITTER_CLIENT_ID, TWITTER_CLIENT_SECRET
@@ -59,14 +60,14 @@ function processingOf(body: Record<string, unknown>): XProcessing | undefined {
  * can use it (docs.x.com/x-api/media/quickstart/media-upload-chunked).
  * Returns the media id, or throws VideoStillProcessing at the deadline.
  */
-export async function uploadXVideo(accessToken: string, video: FetchedVideo, deadline: number): Promise<string> {
+export async function uploadXVideo(accessToken: string, video: Blob, deadline: number): Promise<string> {
   const auth = { Authorization: `Bearer ${accessToken}` }
   const init = await xJson(await call('X', 'https://api.x.com/2/media/upload/initialize', {
     method:  'POST',
     headers: { ...auth, 'Content-Type': 'application/json' },
     body:    JSON.stringify({
-      media_type:     video.contentType,
-      total_bytes:    video.bytes.byteLength,
+      media_type:     video.type,
+      total_bytes:    video.size,
       media_category: 'tweet_video',
     }),
   }), 'initialize')
@@ -74,10 +75,10 @@ export async function uploadXVideo(accessToken: string, video: FetchedVideo, dea
   const id = String(initData?.id ?? init.id ?? init.media_id_string ?? '')
   if (!id) throw new Error('X video initialize returned no media id')
 
-  for (let start = 0, segment = 0; start < video.bytes.byteLength; start += X_VIDEO_CHUNK_BYTES, segment++) {
+  for (let start = 0, segment = 0; start < video.size; start += X_VIDEO_CHUNK_BYTES, segment++) {
     const form = new FormData()
     form.append('segment_index', String(segment))
-    form.append('media', new Blob([video.bytes.subarray(start, start + X_VIDEO_CHUNK_BYTES)], { type: video.contentType }), 'chunk')
+    form.append('media', video.slice(start, start + X_VIDEO_CHUNK_BYTES, video.type), 'chunk')
     await xJson(await call('X', `https://api.x.com/2/media/upload/${id}/append`, {
       method: 'POST', headers: auth, body: form,
     }), `append ${segment}`)

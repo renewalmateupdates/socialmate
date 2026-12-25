@@ -2,7 +2,8 @@ import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { fetchImage } from './files'
 import { send } from './http'
-import { fetchVideo, isVideoUrl } from './video'
+import { isVideoUrl } from './video'
+import { fetchVideo } from './video-file'
 
 
 const MAX_DISCORD_LENGTH = PLATFORM_TEXT_LIMITS.discord
@@ -25,10 +26,13 @@ async function buildBody(content: string, mediaUrls?: string[]): Promise<{ body:
 
     // A file is part of the post: its text alone is not what was asked for.
     for (let i = 0; i < Math.min(mediaUrls.length, 10); i++) {
-      const url  = mediaUrls[i]
-      const file = isVideoUrl(url) ? await fetchVideo(url) : await fetchImage(url)
-      const ext  = 'ext' in file ? file.ext : url.split('?')[0].split('.').pop() || 'mp4'
-      form.append(`files[${i}]`, new Blob([file.bytes], { type: file.contentType }), `attachment_${i}.${ext}`)
+      const url = mediaUrls[i]
+      if (isVideoUrl(url)) {
+        form.append(`files[${i}]`, await fetchVideo(url), `attachment_${i}.${url.split('?')[0].split('.').pop() || 'mp4'}`)
+      } else {
+        const image = await fetchImage(url)
+        form.append(`files[${i}]`, new Blob([image.bytes], { type: image.contentType }), `attachment_${i}.${image.ext}`)
+      }
     }
     // Let fetch set the multipart boundary itself.
     return { body: form, headers: {} }

@@ -158,7 +158,7 @@ test('a custom domain is a request someone hears about, for the plans that inclu
 })
 test('the proxy serves a page on its own domain and leaves ours alone', () => {
   for (const host of ['links.ann.com', 'Links.Ann.com:443']) assert.equal(customHost(host), 'links.ann.com')
-  for (const host of ['socialmate.studio', 'www.socialmate.studio', 'socialmate-git-x.vercel.app', 'localhost:3000', '127.0.0.1:3111', '10.0.2.2:3000', '', null]) assert.equal(customHost(host), null, String(host))
+  for (const host of ['socialmate.studio', 'www.socialmate.studio', 'socialmate-git-x.vercel.app', 'socialmate-studio.fly.dev', 'localhost:3000', '127.0.0.1:3111', '10.0.2.2:3000', '', null]) assert.equal(customHost(host), null, String(host))
   assert.equal(cleanDomain('socialmate.studio'), null)
   assert.match(read('proxy.ts'), /customHost\(request\.headers\.get\('host'\)\)[\s\S]{0,120}NextResponse\.rewrite\(new URL\(`\/l\/\$\{ownDomain\}`/)
 })
