@@ -19,94 +19,63 @@ env:
   WRANGLER_SEND_METRICS: false
 
 jobs:
+  # Raid Ready again, on the lighter adapter and with a handful of posts: the pretend database
+  # had answered /blog with every one of its 700.
   site:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     defaults: { run: { shell: bash } }
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: sacredshelves
-            repo: freelybible
-            live: https://sacredshelves.com
-            build: npx next build
-            extra: /about,/read,/data
-            dev: --local-upstream sacredshelves.com --upstream-protocol https
-          - name: gilgamesh
-            repo: gilgameshenterprise
-            live: https://www.gilgameshenterprise.com
-            build: node cloudflare-apply.mjs && STATIC_EXPORT=1 npx next build
-            extra: /examples,/examples/auto,/examples/salon,/examples/home-services,/blog/
-          - name: rjstreecare
-            repo: rjstreecare
-            live: https://rjstreecare.com
-            build: "true"
-            extra: /index.html,/about,/contact.html,/video/pine-topping.mp4
-          - name: raidready
-            repo: hearthforge-web
-            live: https://www.raidreadylabs.com
-            build: npx opennextjs-cloudflare build
-            extra: /admin,/login
+        include: [{ name: vinext }, { name: opennext }]
     steps:
-      # Side by side: a site inside this repository would take this repository's files for its own.
       - uses: actions/checkout@v4
         with: { path: t }
       - uses: actions/checkout@v4
-        with: { repository: "renewalmateupdates/${{ matrix.repo }}", path: site }
+        with: { repository: renewalmateupdates/hearthforge-web, path: site }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - name: Its code, with the files Cloudflare needs
+      - name: Its code, and the adapter
         run: |
-          cp -r t/trial/sites/${{ matrix.name }}/. site/; cd site; [ -f apply.mjs ] && mv apply.mjs cloudflare-apply.mjs
-          npm ci --no-audit --no-fund 2>&1 | tail -2
-          if [ "${{ matrix.name }}" = raidready ]; then npm i --no-audit --no-fund next@15 @opennextjs/cloudflare@latest 2>&1 | tail -3; (npm audit --omit=dev || true) 2>&1 | tail -4; fi
-          npm i --no-save --no-audit --no-fund wrangler@latest 2>&1 | tail -1
-          printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nSUPABASE_SERVICE_ROLE_KEY=stub\nNEXT_PUBLIC_SITE_URL=https://raidreadylabs.com\n' > ../site.env
-          [ "${{ matrix.name }}" = raidready ] && cp ../site.env .env.production.local || true
-          echo "NEXT_PUBLIC_ASK_URL=https://sacredshelves.com/api/ask" >> .env.production.local
-          printf 'NEXTJS_ENV=production\nRESEND_API_KEY=re_stub\nSUPABASE_URL=http://localhost:54321\nSUPABASE_ANON_KEY=stub\nSTRIPE_SECRET_KEY=sk_test_stub\nCONTACT_EMAIL_USER=nobody@example.com\nCONTACT_EMAIL_APP_PASSWORD=made-up\nSUPABASE_SERVICE_ROLE_KEY=stub\n' > .dev.vars
+          cd site; npm ci --no-audit --no-fund 2>&1 | tail -1
+          printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nSUPABASE_SERVICE_ROLE_KEY=stub\nNEXT_PUBLIC_SITE_URL=https://raidreadylabs.com\n' | tee .env.production.local > .dev.vars
+          if [ ${{ matrix.name }} = vinext ]; then
+            npm i --no-audit --no-fund --legacy-peer-deps next@16.5.3 react@latest react-dom@latest vinext@latest vite@latest @vitejs/plugin-react@latest @vitejs/plugin-rsc@latest react-server-dom-webpack@latest wrangler@latest @cloudflare/vite-plugin@latest 2>&1 | tail -3
+            npx vinext check 2>&1 | tail -30
+            npx vinext init --platform=cloudflare --legacy-wrangler-cloudflare-init --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender --skip-check --force 2>&1 | tail -12
+            sed -i '0,/defineConfig({/s//defineConfig({ preview: { allowedHosts: true },/' vite.config.*
+          else
+            cp -r ../t/trial/sites/raidready/. .
+            npm i --no-audit --no-fund next@15 @opennextjs/cloudflare@latest wrangler@latest 2>&1 | tail -2
+          fi
       - name: Build
         run: |
-          (nohup node t/trial/stub.mjs > /dev/null 2>&1 &)
-          cd site; (${{ matrix.build }}) 2>&1 | grep -v "^[├└│┌]" | tail -25
-      - name: Size
-        if: always()
-        run: cd site && npx wrangler deploy --dry-run --outdir ../dry 2>&1 | tail -14
+          (POSTS=5 nohup node t/trial/stub.mjs > /dev/null 2>&1 &)
+          cd site; if [ ${{ matrix.name }} = vinext ]; then npx vite build 2>&1 | grep -v -E "^dist/.*(js|css|map) " | tail -20; else npx opennextjs-cloudflare build 2>&1 | grep -v "^[├└│┌]" | tail -8; fi
+          npx wrangler deploy --dry-run --outdir ../dry 2>&1 | tail -8
       - name: Same site?
         if: always()
         run: |
-          cd site; nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false ${{ matrix.dev }} > ../dev.log 2>&1 &
+          cd site
+          if [ ${{ matrix.name }} = vinext ]; then nohup npx vite preview --port 3000 --host 127.0.0.1 > ../dev.log 2>&1 &
+          else nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > ../dev.log 2>&1 & fi
           for i in $(seq 60); do curl -s -o /dev/null -m 5 http://localhost:3000/robots.txt && break; sleep 1; done
-          node ../t/trial/same-site.mjs ${{ matrix.live }} http://localhost:3000 ${{ matrix.extra }}
-      - name: Its forms and server parts
+          node ../t/trial/same-site.mjs https://www.raidreadylabs.com http://localhost:3000 /admin,/login
+      - name: Its forms, its admin, a picture
         if: always()
         run: |
           B=http://localhost:3000; say() { echo; echo "== $*"; }; ask() { curl -s -m 40 -w ' [%{http_code} in %{time_total} s]' "$@" | cut -c1-300; }
-          case ${{ matrix.name }} in
-            sacredshelves)
-              say "a stranger's site is refused"; ask -H 'origin: https://evil.example' -H 'content-type: application/json' -d '{}' $B/api/ask
-              say "a question with no key set up"; ask -H 'origin: https://sacredshelves.com' -H 'content-type: application/json' -d '{"question":"Who wrote this?","passage":"In the beginning","reference":"Genesis 1","device":"abcdefgh-1234"}' $B/api/ask
-              say "membership, asked by our own page with no Origin, signed out"; ask -H 'sec-fetch-site: same-origin' $B/api/membership
-              say "membership, asked by the app"; ask -H 'origin: capacitor://localhost' $B/api/membership
-              say "owner's page, signed out"; ask -H 'origin: https://sacredshelves.com' $B/api/admin
-              say "before asking"; ask -X OPTIONS -H 'origin: capacitor://localhost' -i $B/api/ask ;;
-            gilgamesh)
-              say "nothing filled in"; ask -H 'content-type: application/json' -d '{}' $B/api/contact
-              say "filled in, with a key that is no key (Resend should refuse it)"; ask -H 'content-type: application/json' -d '{"name":"Test","email":"test@example.com","phone":"1","businessName":"<b>x</b>"}' $B/api/contact ;;
-            rjstreecare)
-              say "nothing filled in"; ask -H 'content-type: application/json' -d '{}' $B/api/contact
-              say "filled in, with a mailbox that doesn't exist (Zoho should refuse it)"; ask -H 'content-type: application/json' -d '{"fname":"Test","phone":"1","message":"a tree"}' $B/api/contact
-              say "the same, sent as an ordinary form"; ask --data-urlencode 'fname=Test' $B/api/contact
-              say "part of a video"; curl -s -o /dev/null -r 0-99 -w '%{http_code} %{size_download} bytes %header{content-range}\n' $B/video/pine-topping.mp4; curl -s -o /dev/null -r 2843000- -w '%{http_code} %{size_download} bytes %header{content-range}\n' $B/video/pine-topping.mp4; curl -s -o /dev/null -w '%{http_code} %{size_download} bytes, whole\n' $B/video/pine-topping.mp4
-              say "its code is not public"; for p in api/contact.js package.json vercel.json cloudflare/worker.mjs wrangler.jsonc .dev.vars; do curl -s -o /dev/null -w "$p %{http_code}  " $B/$p; done ;;
-            raidready)
-              say "contact form"; ask -H 'content-type: application/json' -d '{"name":"T","email":"t@example.com","message":"x"}' $B/api/contact
-              say "an admin address, signed out"; ask $B/api/admin/products ;;
-          esac; echo; grep -i -E "error|contact\]|Contact form" dev.log | sort | uniq -c | sort -rn | head -12 | cut -c1-300
-      - name: Processor time
+          say "contact form"; ask -H 'content-type: application/json' -d '{"name":"T","email":"t@example.com","message":"x"}' $B/api/contact
+          say "newsletter"; ask -H 'content-type: application/json' -d '{"email":"t@example.com"}' $B/api/newsletter
+          for p in products blog media users settings; do say "admin $p, signed out"; ask $B/api/admin/$p; done
+          say "admin page, signed out"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $B/admin
+          echo; grep -i -E "error" ../dev.log dev.log 2>/dev/null | sort | uniq -c | sort -rn | head -8 | cut -c1-300
+      - name: Processor time and memory
         if: always()
         run: |
           t() { s=0; for p in $(pgrep workerd); do s=$((s + $(awk '{print $14+$15}' /proc/$p/stat 2>/dev/null || echo 0))); done; echo $s; }
-          for path in / /robots.txt /blog /contact /products /api/contact /api/ask; do curl -s -o /dev/null http://localhost:3000$path; a=$(t); for i in $(seq 40); do curl -s -o /dev/null http://localhost:3000$path; done; b=$(t); echo "$(( (b - a) * 10 / 40 )) ms  $path $(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000$path)"; done
+          node t/trial/heap.mjs "just started" || true
+          for path in /robots.txt / /blog /contact /products /about /faq /portfolio /login /api/contact; do for i in 1 2 3 4 5; do curl -s -o /dev/null http://localhost:3000$path; done; a=$(t); for i in $(seq 60); do curl -s -o /dev/null http://localhost:3000$path; done; b=$(t); echo "$(( (b - a) * 100 / 60 ))/10 ms  $path $(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000$path)"; done
+          node t/trial/heap.mjs "after 600 pages" || true
