@@ -760,7 +760,7 @@ function ComposeInner() {
       setContent(contentParam)
       setTemplateBanner('Content loaded — review and adjust before posting.')
     } else if (mediaParam) {
-      setTemplateBanner('Video attached — pick your platforms and caption before posting.')
+      setTemplateBanner('Your file is attached. Pick your platforms and write your caption.')
     }
   }, [searchParams])
 

@@ -1,161 +1,132 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
-import { useWorkspace } from '@/contexts/WorkspaceContext'
+import Toast from '@/components/Toast'
 import { useI18n } from '@/contexts/I18nContext'
 import Link from 'next/link'
-import { PLAN_STORAGE_GB, type PlanTier } from '@/lib/plan'
-import { Check, CheckCircle2, FolderOpen, ImagePlus, Loader2, Video, X as CloseIcon, XCircle } from 'lucide-react'
+import { MEDIA_ALLOWED_TYPES, MEDIA_MAX_BYTES, uploadMediaFile } from '@/lib/media-upload'
+import { Check, FolderOpen, ImagePlus, Loader2, Video, X as CloseIcon } from 'lucide-react'
 
 function SkeletonBox({ className }: { className?: string }) {
   return <div className={`bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse ${className}`} />
 }
 
 const FILTERS = ['All', 'Images', 'Videos']
-const MAX_FILE_SIZE_MB = 50
-const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'video/quicktime', 'video/webm']
+const MAX_FILE_SIZE_MB = MEDIA_MAX_BYTES / 1024 ** 2
+/** Tiles drawn at once. Each picture is a download, and storage charges for those. */
+const SHOWN_AT_ONCE = 24
 
-const storageBytes = (plan: PlanTier) => PLAN_STORAGE_GB[plan] * 1024 ** 3
+/** One stored file, from /api/media. `name` is only known for files added on this page. */
+type LibraryFile = { path: string; url: string; name: string | null; bytes: number; type: string; at: string }
+
+const label = (f: LibraryFile) =>
+  f.name ?? `${f.type.startsWith('image/') ? 'Picture' : 'Video'}, ${new Date(f.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
 
 export default function MediaLibrary() {
-  const [files, setFiles] = useState<any[]>([])
+  const [files, setFiles] = useState<LibraryFile[]>([])
+  const [used, setUsed] = useState(0)
+  const [limit, setLimit] = useState(0)
+  const [shown, setShown] = useState(SHOWN_AT_ONCE)
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
   const [filter, setFilter] = useState('All')
-  const [userId, setUserId] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
-  const [selectedFile, setSelectedFile] = useState<any | null>(null)
+  const [selectedFile, setSelectedFile] = useState<LibraryFile | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
-  const { plan } = useWorkspace()
   const { t } = useI18n()
 
-  const showToast = (message: string, type: 'success' | 'error') => {
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const showToast = useCallback((message: string, type: 'success' | 'error') => {
+    clearTimeout(toastTimer.current)
     setToast({ message, type })
-    setTimeout(() => setToast(null), 3000)
-  }
+    toastTimer.current = setTimeout(() => setToast(null), type === 'error' ? 8000 : 3000)
+  }, [])
 
-  useEffect(() => {
-    const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { router.push('/login'); return }
-      setUserId(user.id)
-      const { data, error } = await supabase
-        .from('media_items')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-      if (error) console.error('[media] load error:', error.message)
-      setFiles(data || [])
-      setLoading(false)
-    }
-    load()
-  }, [router])
+  const load = useCallback(async () => {
+    const res = await fetch('/api/media').catch(() => null)
+    if (res?.status === 401) { router.push('/login?redirect=/media'); return }
+    const data = await res?.json().catch(() => null)
+    if (res?.ok && data) { setFiles(data.files); setUsed(data.used); setLimit(data.limit) }
+    else showToast(data?.error ?? 'Your files did not load. Refresh to try again.', 'error')
+    setLoading(false)
+  }, [router, showToast])
+
+  useEffect(() => { void load() }, [load])
+
+  // The panel opens above the tiles, out of sight of a press further down.
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (selectedFile) panel.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [selectedFile])
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || [])
-    if (!selected.length || !userId) return
+    e.target.value = ''
+    if (!selected.length) return
 
-    const invalid  = selected.filter(f => !ACCEPTED_TYPES.includes(f.type))
-    const oversized = selected.filter(f => f.size > MAX_FILE_SIZE_MB * 1024 * 1024)
-    if (invalid.length) {
-      showToast(`Unsupported file type: ${invalid.map(f => f.name).join(', ')}`, 'error')
-      if (inputRef.current) inputRef.current.value = ''
-      return
-    }
-    if (oversized.length) {
-      showToast(`File too large (max ${MAX_FILE_SIZE_MB}MB): ${oversized.map(f => f.name).join(', ')}`, 'error')
-      if (inputRef.current) inputRef.current.value = ''
-      return
-    }
-
-    const currentUsed  = files.reduce((sum, f) => sum + (f.size_bytes || 0), 0)
-    const incomingSize = selected.reduce((sum, f) => sum + f.size, 0)
-    const storageLimit = storageBytes(plan)
-    if (currentUsed + incomingSize > storageLimit) {
-      const limitGB = storageLimit / (1024 * 1024 * 1024)
-      const usedGB  = (currentUsed / (1024 * 1024 * 1024)).toFixed(2)
-      showToast(`Storage limit reached (${usedGB}GB / ${limitGB}GB). Upgrade for more storage.`, 'error')
-      if (inputRef.current) inputRef.current.value = ''
-      return
-    }
+    const invalid   = selected.filter(f => !MEDIA_ALLOWED_TYPES.includes(f.type))
+    const oversized = selected.filter(f => f.size > MEDIA_MAX_BYTES)
+    if (invalid.length) { showToast(`Unsupported file type: ${invalid.map(f => f.name).join(', ')}`, 'error'); return }
+    if (oversized.length) { showToast(`File too large (max ${MAX_FILE_SIZE_MB}MB): ${oversized.map(f => f.name).join(', ')}`, 'error'); return }
 
     setUploading(true)
-    let successCount = 0
+    const { data: { user } } = await supabase.auth.getUser()
+    let added = 0, refused = ''
     for (const file of selected) {
-      const ext  = file.name.split('.').pop()
-      const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
-      const { error: uploadError } = await supabase.storage
-        .from('media')
-        .upload(path, file, { upsert: false })
-      if (uploadError) { showToast(`Failed to upload ${file.name}`, 'error'); continue }
-      const { data: urlData } = supabase.storage.from('media').getPublicUrl(path)
-      const { data: record, error: insertError } = await supabase
-        .from('media_items')
-        .insert({
-          user_id:      userId,
-          filename:     file.name,
-          storage_path: path,
-          url:          urlData.publicUrl,
-          mime_type:    file.type,
-          size_bytes:   file.size,
-        })
-        .select()
-        .single()
-      if (insertError) {
-        // The file above already landed in Storage, so this isn't a full
-        // failure the user can just retry — it's specifically the DB record
-        // that didn't save, which is why the library was showing zero files
-        // ever despite uploads silently succeeding at the storage layer.
-        console.error('[media] insert error:', insertError.message)
-        showToast(`${file.name} uploaded but couldn't save to your library — please try again`, 'error')
-        continue
-      }
-      if (record) { setFiles(prev => [record, ...prev]); successCount++ }
+      const up = await uploadMediaFile(file)
+      if (!up.ok) { refused ||= `${file.name}: ${up.error}`; continue }
+      added++
+      // Its name. The file shows without one too, so a miss here loses nothing else.
+      const { error } = await supabase.from('media_items').insert({
+        user_id: user?.id, filename: file.name, storage_path: up.path, url: up.url, mime_type: file.type, size_bytes: up.bytes,
+      })
+      if (error) console.warn('[media] name not saved:', error.message)
     }
+    await load()
     setUploading(false)
-    if (successCount > 0) showToast(`${successCount} file${successCount !== 1 ? 's' : ''} uploaded`, 'success')
-    if (inputRef.current) inputRef.current.value = ''
+    if (refused) showToast(refused, 'error')
+    else showToast(`${added} file${added !== 1 ? 's' : ''} uploaded`, 'success')
   }
 
-  const handleDelete = async (file: any) => {
-    setDeleting(file.id)
-    await supabase.storage.from('media').remove([file.storage_path])
-    await supabase.from('media_items').delete().eq('id', file.id)
-    setFiles(prev => prev.filter(f => f.id !== file.id))
-    if (selectedFile?.id === file.id) setSelectedFile(null)
-    setConfirmDelete(null)
-    showToast('File deleted', 'success')
+  const handleDelete = async (file: LibraryFile) => {
+    setDeleting(file.path)
+    const res = await fetch('/api/media', {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: file.path }),
+    }).catch(() => null)
+    const data = await res?.json().catch(() => null)
     setDeleting(null)
+    setConfirmDelete(null)
+    if (!res?.ok) { showToast(data?.error ?? 'That file was not deleted. Try again.', 'error'); return }
+    setFiles(prev => prev.filter(f => f.path !== file.path))
+    setUsed(prev => prev - file.bytes)
+    if (selectedFile?.path === file.path) setSelectedFile(null)
+    showToast('File deleted', 'success')
   }
 
-  const handleCopy = (url: string, id: string) => {
+  const handleCopy = (url: string, path: string) => {
     navigator.clipboard.writeText(url)
-    setCopied(id)
+    setCopied(path)
     setTimeout(() => setCopied(null), 2000)
   }
 
   const formatSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes}B`
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`
-    return `${(bytes / (1024 * 1024)).toFixed(1)}MB`
+    if (bytes < 1024 ** 3) return `${(bytes / (1024 * 1024)).toFixed(1)}MB`
+    return `${(bytes / 1024 ** 3).toFixed(2)}GB`
   }
 
   const filtered = files.filter(f => {
-    if (filter === 'Images') return f.mime_type?.startsWith('image/')
-    if (filter === 'Videos') return f.mime_type?.startsWith('video/')
+    if (filter === 'Images') return f.type.startsWith('image/')
+    if (filter === 'Videos') return f.type.startsWith('video/')
     return true
   })
 
-  const totalSize     = files.reduce((sum, f) => sum + (f.size_bytes || 0), 0)
-  const storageLimit  = storageBytes(plan)
-  const storagePercent = Math.min((totalSize / storageLimit) * 100, 100)
-  const storageLimitGB = storageLimit / (1024 * 1024 * 1024)
+  const storagePercent = limit ? Math.min((used / limit) * 100, 100) : 0
 
   return (
     <div className="min-h-dvh bg-theme flex">
@@ -168,7 +139,7 @@ export default function MediaLibrary() {
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight">{t('app_media.title')}</h1>
               <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">
-                {files.length} file{files.length !== 1 ? 's' : ''} · {formatSize(totalSize)} used
+                {files.length} file{files.length !== 1 ? 's' : ''} · {formatSize(used)} used
               </p>
             </div>
             <div className="self-start sm:self-auto">
@@ -186,7 +157,7 @@ export default function MediaLibrary() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-gray-500 dark:text-gray-400">Storage Used</span>
               <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                {formatSize(totalSize)} / {storageLimitGB}GB
+                {formatSize(used)}{limit ? ` / ${limit / 1024 ** 3}GB` : ''}
               </span>
             </div>
             <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2">
@@ -229,32 +200,36 @@ export default function MediaLibrary() {
 
           {/* FILE DETAIL PANEL */}
           {selectedFile && (
-            <div className="bg-surface border border-theme-md rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-4">
+            <div ref={panel} className="scroll-mt-20 bg-surface border border-theme-md rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-4">
               <div className="w-full sm:w-32 h-32 bg-gray-50 dark:bg-gray-800 rounded-xl overflow-hidden flex-shrink-0">
-                {selectedFile.mime_type?.startsWith('image/') ? (
-                  <img src={selectedFile.url} alt={selectedFile.filename} className="w-full h-full object-cover" />
+                {selectedFile.type.startsWith('image/') ? (
+                  <img src={selectedFile.url} alt={label(selectedFile)} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center"><Video className="w-8 h-8 text-gray-400" strokeWidth={1.5} /></div>
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold truncate mb-1">{selectedFile.filename}</p>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mb-3">{formatSize(selectedFile.size_bytes || 0)}</p>
+                <p className="text-sm font-bold truncate mb-1">{label(selectedFile)}</p>
+                <p className="text-xs text-gray-400 dark:text-gray-500 mb-3">{formatSize(selectedFile.bytes)}</p>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => handleCopy(selectedFile.url, selectedFile.id)}
+                  <Link href={`/compose?media=${encodeURIComponent(selectedFile.url)}`}
+                    className="text-xs font-bold px-3 py-1.5 border border-black bg-black text-white rounded-xl hover:opacity-80 transition-all">
+                    Use in a post
+                  </Link>
+                  <button onClick={() => handleCopy(selectedFile.url, selectedFile.path)}
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all ${
-                      copied === selectedFile.id
+                      copied === selectedFile.path
                         ? 'bg-green-500 text-white border-green-500'
                         : 'border-gray-200 dark:border-gray-600 hover:border-gray-400'
                     }`}>
-                    {copied === selectedFile.id ? `✓ ${t('app_common.copied')}` : t('app_media.copy_url')}
+                    {copied === selectedFile.path ? `✓ ${t('app_common.copied')}` : t('app_media.copy_url')}
                   </button>
-                  {confirmDelete === selectedFile.id ? (
+                  {confirmDelete === selectedFile.path ? (
                     <>
                       <button onClick={() => handleDelete(selectedFile)}
-                        disabled={deleting === selectedFile.id}
+                        disabled={deleting === selectedFile.path}
                         className="text-xs font-bold px-3 py-1.5 bg-red-500 text-white rounded-xl hover:opacity-80 transition-all disabled:opacity-50 flex items-center gap-1.5">
-                        {deleting === selectedFile.id
+                        {deleting === selectedFile.path
                           ? <><div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />{t('app_common.deleting')}</>
                           : t('app_common.confirm')}
                       </button>
@@ -264,7 +239,7 @@ export default function MediaLibrary() {
                       </button>
                     </>
                   ) : (
-                    <button onClick={() => setConfirmDelete(selectedFile.id)}
+                    <button onClick={() => setConfirmDelete(selectedFile.path)}
                       className="text-xs font-bold px-3 py-1.5 border border-red-200 text-red-400 rounded-xl hover:border-red-400 transition-all">
                       {t('app_media.delete_file')}
                     </button>
@@ -293,11 +268,11 @@ export default function MediaLibrary() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-              {filtered.map(file => {
-                const isSelected = selectedFile?.id === file.id
+              {filtered.slice(0, shown).map(file => {
+                const isSelected = selectedFile?.path === file.path
                 return (
                   <button
-                    key={file.id}
+                    key={file.path}
                     onClick={() => {
                       setSelectedFile(isSelected ? null : file)
                       setConfirmDelete(null)
@@ -306,8 +281,8 @@ export default function MediaLibrary() {
                       isSelected ? 'border-black' : 'border-theme hover:border-gray-300'
                     }`}>
                     <div className="aspect-square bg-gray-50 dark:bg-gray-800 relative overflow-hidden">
-                      {file.mime_type?.startsWith('image/') ? (
-                        <img src={file.url} alt={file.filename} className="w-full h-full object-cover" />
+                      {file.type.startsWith('image/') ? (
+                        <img src={file.url} alt={label(file)} loading="lazy" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <Video className="w-8 h-8 text-gray-400" strokeWidth={1.5} />
@@ -320,24 +295,24 @@ export default function MediaLibrary() {
                       )}
                     </div>
                     <div className="p-2.5">
-                      <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{file.filename}</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{formatSize(file.size_bytes || 0)}</p>
+                      <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{label(file)}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{formatSize(file.bytes)}</p>
                     </div>
                   </button>
                 )
               })}
             </div>
           )}
+          {filtered.length > shown && (
+            <button onClick={() => setShown(n => n + SHOWN_AT_ONCE)}
+              className="block mx-auto mt-6 text-xs font-bold px-5 py-3 border border-theme rounded-xl hover:border-gray-400 transition-all">
+              Show more ({filtered.length - shown} left)
+            </button>
+          )}
         </div>
       </div>
 
-      {toast && (
-        <div style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }} className={`fixed right-6 z-50 px-5 py-3 rounded-2xl text-sm font-semibold shadow-lg flex items-center gap-2 ${
-          toast.type === 'success' ? 'bg-black text-white' : 'bg-red-500 text-white'
-        }`}>
-          {toast.type === 'success' ? <CheckCircle2 className="w-4 h-4" strokeWidth={2} /> : <XCircle className="w-4 h-4" strokeWidth={2} />} {toast.message}
-        </div>
-      )}
+      <Toast message={toast?.message ?? ''} type={toast?.type} />
     </div>
   )
 }

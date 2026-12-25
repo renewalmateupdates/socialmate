@@ -48,7 +48,7 @@ async function fitForEveryPlatform(file: File): Promise<File> {
 }
 
 export type MediaUploadResult =
-  | { ok: true; url: string; type: 'image' | 'video' }
+  | { ok: true; url: string; path: string; bytes: number; type: 'image' | 'video' }
   | { ok: false; error: string }
 
 /** Browser only: puts one file in storage and returns its public URL. */
@@ -65,7 +65,7 @@ export async function uploadMediaFile(original: File): Promise<MediaUploadResult
     return { ok: false, error: 'Upload failed. Check your connection and try again.' }
   }
   const data = await res.json().catch(() => ({} as Record<string, unknown>))
-  if (!res.ok || typeof data.signedUrl !== 'string' || typeof data.publicUrl !== 'string') {
+  if (!res.ok || typeof data.signedUrl !== 'string' || typeof data.publicUrl !== 'string' || typeof data.path !== 'string') {
     return { ok: false, error: typeof data.error === 'string' ? data.error : `Upload failed (${res.status}). Try again.` }
   }
   try {
@@ -74,5 +74,5 @@ export async function uploadMediaFile(original: File): Promise<MediaUploadResult
   } catch {
     return { ok: false, error: 'Upload failed. Check your connection and try again.' }
   }
-  return { ok: true, url: data.publicUrl, type: data.type === 'video' ? 'video' : 'image' }
+  return { ok: true, url: data.publicUrl, path: data.path, bytes: file.size, type: data.type === 'video' ? 'video' : 'image' }
 }

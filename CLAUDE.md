@@ -272,6 +272,10 @@ claiming otherwise. Enterprise seats are the single exception.
   to that list, and `--undo PLAN` puts it back. A customer's file is never deleted for
   room. One file can be in several posts, so a job that deletes one asks `filesStillNeeded`
   (`lib/media-in-use.ts`) first.
+- **Each plan's storage is held on the server** (Dec 25, 2026). `whyNoRoom` in `lib/storage-room.ts`
+  counts everything in the person's folders before any file is stored, and the Media Library lists and
+  deletes the same files. A page never writes to storage by itself: it goes through `uploadMediaFile`.
+  A place that keeps a stored picture's address goes in `whatNeeds`, or that picture can be deleted.
 - If a feature could have API costs, gate it like AI credits. Build for free-tier sustainability first.
 
 ---

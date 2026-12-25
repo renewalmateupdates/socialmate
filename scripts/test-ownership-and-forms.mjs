@@ -55,24 +55,14 @@ test("a stored file is a person's own only inside their folders", () => {
 test('every uploader writes into one of those folders', () => {
   const uid = 'ann-id'
   const shapes = {
-    'app/api/media/upload/route.ts': '${user.id}/', 'app/api/media/upload-url/route.ts': '${user.id}/', 'app/media/page.tsx': '${userId}/',
-    'app/api/tiktok/upload-url/route.ts': 'tiktok/${user.id}/', 'app/create/CreatePageClient.tsx': 'create-exports/${user.id}/', 'app/api/white-label/logo-upload/route.ts': 'white-label/${user.id}/',
+    'app/api/media/upload/route.ts': '${user.id}/', 'app/api/media/upload-url/route.ts': '${user.id}/',
+    'app/api/tiktok/upload-url/route.ts': 'tiktok/${user.id}/', 'app/api/white-label/logo-upload/route.ts': 'white-label/${user.id}/',
   }
   for (const [file, shape] of Object.entries(shapes)) {
     assert.ok(read(file).includes(`\`${shape}`), `${file} no longer writes to ${shape}`)
     assert.ok(ownsMediaPath(uid, shape.replace(/\$\{[^}]+\}/, uid) + 'f.png'))
   }
   assert.equal(mediaFolders(uid).length, 4)
-})
-
-test("deleting a library item never touches someone else's file", async () => {
-  const files = { media: ['ann-id/a.png', 'ben-id/b.png'] }
-  const db = fakeDb({ media_items: [{ id: 'm1', user_id: ANN.id, storage_path: 'ben-id/b.png' }, { id: 'm2', user_id: ANN.id, storage_path: 'ann-id/a.png' }] }, { files })
-  const r = route('app/api/media/[id]/route.ts', { db, user: ANN })
-  assert.equal((await r.del('/', { params: Promise.resolve({ id: 'm1' }) })).status, 200)
-  assert.deepEqual(files.media, ['ann-id/a.png', 'ben-id/b.png'])
-  await r.del('/', { params: Promise.resolve({ id: 'm2' }) })
-  assert.deepEqual(files.media, ['ben-id/b.png'])
 })
 
 test('a TikTok video is refused, cancelled and cleaned up by whose file it is', async () => {

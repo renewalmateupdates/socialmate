@@ -1,11 +1,12 @@
 export const dynamic = 'force-dynamic'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getSignedInUser } from '@/lib/mfa'
+import { whyNoRoom } from '@/lib/storage-room'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -19,6 +20,9 @@ export async function GET() {
   const path = `tiktok/${user.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.webm`
 
   const admin = getSupabaseAdmin()
+  const full = await whyNoRoom(admin, user, Number(new URL(request.url).searchParams.get('size')) || 0)
+  if (full) return NextResponse.json({ error: full, code: 'storage_full' }, { status: 413 })
+
   const { data: signedData, error } = await admin.storage
     .from('media')
     .createSignedUploadUrl(path)
