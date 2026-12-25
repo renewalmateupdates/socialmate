@@ -6,12 +6,10 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
 
-// Auth: either Vercel cron secret OR the internal deploy token
+// Auth: either Vercel cron secret OR the internal deploy token, whichever is set
 function isAuthorized(req: NextRequest): boolean {
   const auth = req.headers.get('authorization')
-  if (auth === `Bearer ${process.env.CRON_SECRET}`) return true
-  if (auth === `Bearer ${process.env.INTERNAL_CRON_TOKEN}`) return true
-  return false
+  return [process.env.CRON_SECRET, process.env.INTERNAL_CRON_TOKEN].some(key => Boolean(key) && auth === `Bearer ${key}`)
 }
 
 // This used to be a second, fully independent scheduler: it polled for
@@ -56,9 +54,15 @@ export async function GET(req: NextRequest) {
     try {
       const res = await fetch(`${APP_URL}/api/posts/publish`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ postId: post.id, fromInngest: true, backup: true }),
+        headers: { 'Content-Type': 'application/json', 'x-internal-key': process.env.CRON_SECRET || '' },
+        body: JSON.stringify({ postId: post.id }),
       })
+      // Our own key was refused, which says nothing about any post. Leave them all
+      // scheduled and answer with an error, so GitHub reports the run as failed.
+      if (res.status === 401) {
+        console.error('[cron/publish-scheduled] the publish route refused our key: check CRON_SECRET')
+        return NextResponse.json({ error: 'The publish route refused our key. Check CRON_SECRET.', published, failed, retrying }, { status: 500 })
+      }
       const data = await res.json().catch(() => ({}))
 
       // The publish route settles a post itself, whatever came of it, and says

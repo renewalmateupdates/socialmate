@@ -19,6 +19,7 @@ import {
   assignRole,
 } from '@/lib/discord-bot'
 import { runCapReached, runCapForMode } from '@/lib/soma-runs'
+import { listPlatformNames } from '@/lib/connected-platforms'
 import { effectiveSomaMode } from '@/lib/soma-mode'
 import {
   GENERATE_COST as SOMA_GENERATE_COST, INGEST_COST as SOMA_INGEST_COST,
@@ -31,6 +32,7 @@ import { REPLY_TO, sendMailOrThrow, logIfRejected } from '@/lib/mail'
 import { recordFunnel } from '@/lib/usage'
 import { handleFirstPostCredits, updateStreak } from '@/lib/post-activation'
 import { repairSentPost, sentPlatformIds } from '@/lib/publish/repair-sent'
+import { scheduleNextTurn } from '@/lib/publish/series'
 import { syncTiktokPublishToPosts } from '@/lib/tiktok-post-sync'
 import { getValidAccessToken, type TikTokAuth } from '@/lib/tiktok-auth'
 import {
@@ -66,35 +68,6 @@ async function sendPushNotification(userId: string, title: string, body: string,
 }
 
 export const inngest = new Inngest({ id: 'socialmate' })
-
-// ── Recurring posts helper ──────────────────────────────────────────────────
-// Computes the next scheduled_at date given a recurrence rule.
-function computeNextOccurrence(date: Date, rule: string): Date {
-  const next = new Date(date)
-  switch (rule) {
-    case 'daily':
-      next.setDate(next.getDate() + 1)
-      break
-    case 'weekly':
-      next.setDate(next.getDate() + 7)
-      break
-    case 'biweekly':
-      next.setDate(next.getDate() + 14)
-      break
-    case 'monthly':
-      // Advance by one month; if the day overflows (e.g. Jan 31 → Mar 3)
-      // pull back to the last day of the target month.
-      const targetMonth = next.getMonth() + 1
-      next.setMonth(targetMonth)
-      if (next.getMonth() !== targetMonth % 12) {
-        next.setDate(0) // last day of the intended month
-      }
-      break
-    default:
-      next.setDate(next.getDate() + 7)
-  }
-  return next
-}
 
 export const publishScheduledPost = inngest.createFunction(
   {
@@ -185,14 +158,15 @@ export const publishScheduledPost = inngest.createFunction(
           // guard above stops any retry from sending it again.
           throw new Error(`Post ${postId} was sent but its status could not be repaired: ${repair.error}`)
         }
+        await scheduleNextTurn(getSupabaseAdmin(), { id: postId, ...innerPostCheck }, event => inngest.send(event))
         return { skipped: true, reason: 'platform_post_ids already set', repaired: repair.status }
       }
       // ─────────────────────────────────────────────────────────────────────
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/posts/publish`, {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ postId, fromInngest: true }),
+        headers: { 'Content-Type': 'application/json', 'x-internal-key': process.env.CRON_SECRET || '' },
+        body:    JSON.stringify({ postId }),
       })
 
       const data = await res.json().catch(() => ({}))
@@ -203,6 +177,10 @@ export const publishScheduledPost = inngest.createFunction(
         return { skipped: true, status: 'already_published' }
       }
 
+      // Our own key was refused, which says nothing about the post. It stays
+      // scheduled: this run tries again, and after that the backup finds it.
+      if (res.status === 401) throw new Error('The publish route refused our key. Check CRON_SECRET. The post is still scheduled.')
+
       if (!res.ok) {
         const errMsg = data.error || `HTTP ${res.status}`
 
@@ -210,26 +188,14 @@ export const publishScheduledPost = inngest.createFunction(
         // status update failed. Do NOT mark as failed — that would be a lie.
         // Inngest will retry; the platform_post_ids guard will catch the duplicate.
         if (!data.publishedOk) {
-          // Platform publish genuinely failed — safe to mark as failed in DB.
+          // Platform publish genuinely failed — safe to mark as failed in DB. It
+          // tells the person too, with the reason.
           await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/posts/fail`, {
             method:  'POST',
             headers: { 'Content-Type': 'application/json', 'x-internal-key': process.env.CRON_SECRET || '' },
             body:    JSON.stringify({ postId }),
           }).catch(err => console.error('[Inngest] Failed to mark post as failed:', err))
           console.error(`[Inngest] Publish failed for post ${postId}: ${errMsg}`)
-          // Fire-and-forget failure notification
-          if (innerPostCheck?.user_id) {
-            getSupabaseAdmin()
-              .from('notifications')
-              .insert({
-                user_id: innerPostCheck.user_id,
-                type:    'post_failed',
-                title:   'A scheduled post failed',
-                message: `A scheduled post failed to publish. Check your connected accounts.`,
-                data:    { href: '/queue' },
-              })
-              .then(({ error }) => { if (error) console.warn('[notifications] insert failed:', error.message) })
-          }
         } else {
           // Post was published but DB update failed — retry without calling fail route.
           console.warn(`[Inngest] Post ${postId} published OK but DB update failed — retrying (${errMsg})`)
@@ -255,73 +221,10 @@ export const publishScheduledPost = inngest.createFunction(
         platforms: data.results?.map((r: any) => `${r.platform}:${r.success ? 'ok' : 'fail'}`),
       })
 
-      // ── Recurring post: schedule next occurrence ──────────────────────────
-      // Only reschedule if the post was actually published (not partial/failed),
-      // and has a valid recurrence rule and scheduled_at to compute from.
-      if (
-        innerPostCheck?.is_recurring &&
-        innerPostCheck?.recurrence_rule &&
-        innerPostCheck?.scheduled_at &&
-        (data.status === 'published' || data.status === 'partial')
-      ) {
-        try {
-          // A retried post has had scheduled_at pushed forward by the backoff.
-          // Stepping the recurrence from that would drift the whole series, so
-          // use the slot it was originally scheduled for when one was recorded.
-          const seriesAnchor =
-            (innerPostCheck.metadata as Record<string, unknown> | null)?.original_scheduled_at
-            ?? innerPostCheck.scheduled_at
-          const nextAt = computeNextOccurrence(
-            new Date(seriesAnchor as string),
-            innerPostCheck.recurrence_rule,
-          )
-          const endDate = innerPostCheck.recurrence_end_date
-            ? new Date(innerPostCheck.recurrence_end_date)
-            : null
-
-          if (!endDate || nextAt <= endDate) {
-            const nextAtIso = nextAt.toISOString()
-            const { data: clonedPost, error: cloneErr } = await getSupabaseAdmin()
-              .from('posts')
-              .insert({
-                user_id:              innerPostCheck.user_id,
-                workspace_id:         innerPostCheck.workspace_id,
-                content:              innerPostCheck.content,
-                platforms:            innerPostCheck.platforms,
-                destinations:         innerPostCheck.destinations ?? {},
-                media_urls:           innerPostCheck.media_urls ?? null,
-                status:               'scheduled',
-                scheduled_at:         nextAtIso,
-                is_recurring:         true,
-                recurrence_rule:      innerPostCheck.recurrence_rule,
-                recurrence_end_date:  innerPostCheck.recurrence_end_date ?? null,
-                recurrence_parent_id: innerPostCheck.recurrence_parent_id ?? postId,
-              })
-              .select('id')
-              .single()
-
-            if (cloneErr) {
-              console.error(`[RECURRING] Failed to clone post ${postId}:`, cloneErr.message)
-            } else if (clonedPost) {
-              console.log(`[RECURRING] Cloned post ${postId} → ${clonedPost.id} at ${nextAtIso}`)
-              // Trigger Inngest to sleep-and-publish the cloned post
-              await inngest.send({
-                name: 'post/scheduled',
-                data: { postId: clonedPost.id, scheduledAt: nextAtIso },
-              }).catch(err => console.error('[RECURRING] Failed to send post/scheduled for clone:', err))
-            }
-          } else {
-            console.log(`[RECURRING] Post ${postId} recurrence ended — next occurrence ${nextAt.toISOString()} is past end date ${endDate.toISOString()}`)
-          }
-        } catch (recurErr) {
-          console.error('[RECURRING] Error scheduling next occurrence:', recurErr)
-          // Non-fatal: the published post is already done, don't fail the step
-        }
-      }
-
-      // Fire-and-forget success notification
+      // Fire-and-forget success notification. Only a post that went out everywhere
+      // gets here: the route answers 409 for the rest and words them itself.
       if (innerPostCheck?.user_id) {
-        const platformList = (innerPostCheck.platforms || []).join(', ')
+        const platformList = listPlatformNames(innerPostCheck.platforms || [])
         getSupabaseAdmin()
           .from('notifications')
           .insert({
