@@ -313,9 +313,11 @@ whole blog from Supabase); check the rest in a local production build. The rules
 Environment variables live in Vercel and in your local `.env.local`, which is
 gitignored. Never commit or print them.
 
-SocialMate also runs off Vercel, as one 512 MB container that fits Fly.io's free $5 a month:
-`docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`, `fly.toml` or
-`proxy.ts` runs the container on GitHub.
+SocialMate also runs off Vercel, as one container that fits half a gigabyte, for Railway's free
+plan: `docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`,
+`railway.json` or `proxy.ts` runs the container on GitHub. A build there gets no secret, so a
+finished page that needs our key goes in `PAGES` in `app/api/cron/refresh-pages`, and a file is read
+by a name written out in full, or the build packs the whole project.
 
 ## Where things live
 
@@ -1180,18 +1182,22 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 25, 2026).** Everything through PR 1046 is merged and live;
-`gh pr list` shows what was opened since and waits for Joshua's yes. Never write "no signup" or
+**Pick up here (updated Dec 25, 2026).** Everything through PR 1054 is merged and live;
+`gh pr list` shows what was opened since. Never write "no signup" or
 "no account" about the clip maker, the free tools or the guide PDFs, in copy, posts or videos
 (PR 1022). Joshua's standing yes (Dec 21): fix any leak you find; the
 ask-first list still holds.
 
-*Leaving Vercel for $0. Nothing has moved, and no move, DNS change or Fly.io deploy happens
-without Joshua's yes:*
-- **Where each site goes,** from real trials on Dec 25. SocialMate: its container at Fly.io
-  (`docs/RUN_ANYWHERE.md`). Not Cloudflare: it used 120 of the 128 MB every plan gets, and
-  checkout and 50 MB videos failed. The other sites fit free hosting (a pull request in each
-  repo). Vercel's $20 ends only when all six projects have left.
+*Leaving Vercel for $0. Joshua approved it on Dec 25: spend on nothing but domains and Stripe's
+fees, and put no card anywhere without asking him.*
+- **SocialMate goes to Railway's free plan** (`docs/RUN_ANYWHERE.md`), which has no card and stops
+  at $5 of use. It passed a trial there with made-up data on Dec 25. Left: Joshua pastes the
+  settings, the site is tried under its own name, then one DNS record moves. Not before that
+  whole list passes. Fly.io is the fallback, and needs a card.
+- **Sacred Shelves and the tree service site moved to Cloudflare on Dec 25.** A merge there still
+  deploys to Vercel only: run `wrangler deploy` from their repo too, until Cloudflare builds them.
+  What still answers at Vercel is in each README. The other two sites wait until SocialMate is done.
+- **Vercel's $20 ends only when every project has left,** after 30 days on the new hosts.
 - **A whole copy to test big changes on:** the branch `try/whole-copy` starts the container,
   Supabase's own software, Inngest's own server, a real Chrome and pretend platforms on GitHub's
   free machines. Merge what you want to test into it and push. Don't merge it into `main`.

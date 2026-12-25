@@ -273,6 +273,14 @@ test('the machine is the size the free plan covers', () => {
   assert.ok(finish * 1000 > Number(/FINISH_MS = ([\d_]+)/.exec(read('server/start.mjs'))[1].replace(/_/g, '')))
 })
 
+test('nobody waits longer for an answer than what stands in front does', () => {
+  // Cloudflare hangs up after 125 seconds: https://developers.cloudflare.com/fundamentals/reference/connection-limits/
+  const slow = readdirSync(join(root, 'app'), { recursive: true }).filter(f => /route\.ts$/.test(f)).map(f => f.replace(/\\/g, '/'))
+    .filter(f => Number(/maxDuration = (\d+)/.exec(read(`app/${f}`))?.[1]) > 120)
+  assert.deepEqual(slow, ['api/admin/rescue-partial/route.ts'], 'only the admin, and that work goes on without them')
+  assert.match(read('app/api/tiktok/video/[...path]/route.ts'), /'Cache-Control': +'private/, 'a deleted video is not kept in front')
+})
+
 test('the settings come across whole, and the ones Vercel keeps back are named', () => {
   const settings = readSettings('\uFEFF# exported\r\nVERCEL_ENV="production"\r\nNX_DAEMON=""\r\nCRON_SECRET="abc123\\n"\r\nNEXT_PUBLIC_APP_URL="https://socialmate.studio"\r\nLOCKED=""\r\nWITH_HASH="a#b c"\r\nexport QUOTE="it\'s"\r\nSUPABASE_SERVICE_ROLE_KEY=ey.a-b_c\r\nBOTH="x\'\\"y"\r\nLINES="one\\ntwo"\r\n')
   assert.equal(settings.has('VERCEL_ENV') || settings.has('NX_DAEMON'), false, "the old host's own")

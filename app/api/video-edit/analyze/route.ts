@@ -1,5 +1,5 @@
 export const dynamic = 'force-dynamic'
-export const maxDuration = 180
+export const maxDuration = 120
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
@@ -20,12 +20,12 @@ import { dropVideo, fetchVideo } from '@/lib/publish/video-file'
 // plan comes out. Every copy of the video is deleted either way: the creator's
 // browser keeps the original for the export.
 
-// Gemini has to process a video before it can be asked about it. Everything up
-// to there fits in this, so with the question after it an edit is always given
-// back before the function runs out of time.
-const READY_BY_MS = 80_000
-const FILE_CALL_MS = 10_000
-const ASK_TOTAL_MS = 80_000
+// Gemini has to process a video before it can be asked about it, and the question
+// gets the time that is left. Cloudflare, which can stand in front of the site, gives
+// up on an answer after 125 seconds, so an edit is always given back before that.
+const READY_BY_MS = 65_000
+const ANSWER_BY_MS = 110_000
+const FILE_CALL_MS = 8_000
 const ASK_ATTEMPT_MS = 60_000
 
 export async function POST(request: NextRequest) {
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
     }
     if (file.state !== FileState.ACTIVE) throw new Error(`Gemini could not read the video (${file.state}).`)
 
-    const model = geminiModel(apiKey, { feature: 'video edit', userId: user.id }, { generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } }, ASK_TOTAL_MS, ASK_ATTEMPT_MS)
+    const model = geminiModel(apiKey, { feature: 'video edit', userId: user.id }, { generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } }, ANSWER_BY_MS - (Date.now() - started), ASK_ATTEMPT_MS)
     const result = await model.generateContent([
       { fileData: { mimeType: file.mimeType, fileUri: file.uri } },
       { text: editPrompt(duration) },
@@ -110,8 +110,10 @@ export async function POST(request: NextRequest) {
     const why = isGeminiTimeout(err) ? 'The AI took too long with this video.' : 'The AI could not edit this video.'
     return NextResponse.json({ error: `${why} Your edit was not used, so try again in a minute.` }, { status: 502 })
   } finally {
-    if (video) await dropVideo(video)
-    await dropUpload()
-    if (geminiName) await files.deleteFile(geminiName).catch(e => console.warn('[video-edit] could not delete the Gemini copy:', describeGeminiError(e)))
+    await Promise.all([
+      video && dropVideo(video),
+      dropUpload(),
+      geminiName && files.deleteFile(geminiName).catch(e => console.warn('[video-edit] could not delete the Gemini copy:', describeGeminiError(e))),
+    ])
   }
 }

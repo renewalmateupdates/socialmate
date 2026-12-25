@@ -448,11 +448,13 @@ async function platform(files) {
   return { base, got, reads, close: () => { server.close(); server.closeAllConnections() } }
 }
 const whole = bytes => res => { res.writeHead(200, { 'content-type': 'video/mp4', 'content-length': bytes.length }); res.end(bytes) }
-/** The one file inside a form, by the blank line before it and the boundary after it. */
-const fileIn = ({ body }, size) => { const at = body.lastIndexOf('\r\n\r\n') + 4; return body.subarray(at, at + size) }
+/** The one file inside a form: it starts after the first blank line below its name. */
+const fileIn = ({ body }, size) => { const at = body.indexOf('\r\n\r\n', body.indexOf('filename=')) + 4; return body.subarray(at, at + size) }
 
 test('every platform gets every byte, from one read of the file', async t => {
-  const bytes = randomBytes(12_345_678), right = sha(bytes)
+  const bytes = randomBytes(12_345_678)
+  bytes.write('\r\n\r\n', 3_000_000) // a video can hold a blank line too
+  const right = sha(bytes)
   const p = await platform({ '/v.mp4': whole(bytes) })
   t.after(p.close)
   const url = `${p.base}/v.mp4`
