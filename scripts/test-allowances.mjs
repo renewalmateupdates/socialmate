@@ -135,7 +135,37 @@ test('the daily check keeps the day\u2019s readings and says nothing on a quiet 
   assert.deepEqual(w.mails, [])
   const [kept] = w.rows('cost_reading')
   assert.equal(kept.user_id, 'admin')
-  assert.deepEqual(kept.metadata, { 'emails-day': 12, 'emails-month': 300, files: 51, database: 50, jobs: 0, youtube: 0, x: 0.02, accounts: 400 }, 'every folder is counted')
+  assert.deepEqual(kept.metadata, { 'emails-day': 12, 'emails-month': 300, files: 51, files_now: 51, database: 50, jobs: 0, youtube: 0, x: 0.02, accounts: 400 }, 'every folder is counted')
+})
+
+test('Supabase\u2019s month turns on the 26th, whatever ours does', () => {
+  const month = d => Object.values(A.supabaseMonth(new Date(d))).map(t => new Date(t).toISOString().slice(0, 10))
+  assert.deepEqual(month('2026-12-25T23:59:00Z'), ['2026-11-26', '2026-12-26'])
+  assert.deepEqual(month('2026-12-26T00:00:00Z'), ['2026-12-26', '2027-01-26'])
+  assert.deepEqual(month('2027-01-10T12:00:00Z'), ['2026-12-26', '2027-01-26'])
+  assert.deepEqual(month('2027-03-01T12:00:00Z'), ['2027-02-26', '2027-03-26'])
+})
+
+test('stored files count as the month\u2019s average, with today\u2019s size for the days left', () => {
+  const day = (d, size) => ({ created_at: `2026-12-${d}T00:00:00Z`, size }), start = Date.parse('2026-12-26T00:00:00Z')
+  const at = days => new Date(start + days * 86_400_000), about = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} is not ${b}`)
+  about(A.averageOverMonth(700, [], at(3)), 700)
+  about(A.averageOverMonth(1654, [day(26, 1654)], at(4)), 1654)
+  about(A.averageOverMonth(955, [day(26, 1654)], at(4)), (4 * 1654 + 27 * 955) / 31)
+  about(A.averageOverMonth(955, [day(26, 1654), day(28, 1200)], at(4)), (2 * 1654 + 2 * 1200 + 27 * 955) / 31)
+  about(A.averageOverMonth(500, [{ created_at: '2026-12-25T13:30:00Z', size: 1000 }, day(28, 500)], at(4)), (2 * 1000 + 29 * 500) / 31)
+  about(A.averageOverMonth(9999, [day(26, 100)], new Date(at(31).getTime() - 1)), 100)
+})
+
+test('clearing files early in the month is seen as the help it is', async () => {
+  const events = [{ user_id: 'admin', event_type: 'cost_reading', metadata: { files: 1700 }, created_at: new Date(A.supabaseMonth(new Date()).start).toISOString() }]
+  const w = world({ files: { 'u/a.mp4': 900 }, events })
+  const [files] = (await w.load('lib/allowances.ts').readAllowances(w.db)).filter(a => a.id === 'files')
+  assert.equal(files.now, 900)
+  assert.ok(files.used > 900 && files.used < 1700, String(files.used))
+  assert.match(files.from, /900 MB are there today/)
+  const blind = world({ files: { 'u/a.mp4': 900 }, fail: { 'select usage_events': true } })
+  assert.equal((await blind.load('lib/allowances.ts').readAllowances(blind.db)).find(a => a.id === 'files').used, null, 'no number rather than a wrong one')
 })
 
 test('one past its level is told in one email, once', async () => {
@@ -144,7 +174,7 @@ test('one past its level is told in one email, once', async () => {
   assert.equal(w.mails.length, 1)
   assert.equal(w.mails[0].to, 'socialmatehq@gmail.com')
   assert.equal(w.mails[0].subject, 'Database: 92% used, and 1 more')
-  assert.match(w.mails[0].html, /Stored files: 78%<\/strong> \(800 of 1,024 MB\)/)
+  assert.match(w.mails[0].html, /Stored files, the month.s average: 78%<\/strong> \(800 of 1,024 MB\)/)
   assert.match(w.mails[0].html, /https:\/\/app\.test\/admin\/costs/)
   assert.deepEqual((await w.watch()).body.costs, [])
   assert.equal(w.mails.length, 1, 'the second day adds nothing')
@@ -161,7 +191,7 @@ test('one reading that fails hides neither the others nor the late jobs', async 
   const res = await w.watch()
   assert.deepEqual(res.body.costs, ['files 75'])
   assert.equal(w.rows('cost_reading')[0].metadata.database, null)
-  assert.deepEqual(w.mails.map(m => m.subject), ['Stored files: 78% used', 'A job is late'])
+  assert.deepEqual(w.mails.map(m => m.subject), ['Stored files, the month\u2019s average: 78% used', 'A job is late'])
   const broken = world({ fail: { 'insert usage_events': true }, late: [{ label: 'Signup check' }] })
   assert.equal((await broken.watch()).status, 500, 'red in the logs')
   assert.deepEqual(broken.mails.map(m => m.subject), ['A job is late'])

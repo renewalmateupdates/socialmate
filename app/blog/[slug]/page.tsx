@@ -200,28 +200,14 @@ async function getRelatedPosts(currentSlug: string, category: string): Promise<R
   const top = picked.slice(0, 3)
 
   // Hardcoded posts already carry a read time; only DB ones need resolving, and
-  // only the ones that survived the ranking — at most three rows of content.
-  const needsReadTime = top.filter(p => p.readTime === null).map(p => p.slug)
+  // only the ones that survived the ranking. Asked exactly as each post's own page
+  // asks: Next keeps that answer, so the database is not asked again. A question of
+  // its own for the three together was a fifth of what a build read (Dec 25, 2026).
   const readTimes = new Map<string, string>()
-  if (needsReadTime.length > 0) {
-    try {
-      const admin = getSupabaseAdmin()
-      const { data, error } = await admin
-        .from('blog_posts')
-        .select('slug, content')
-        .in('slug', needsReadTime)
-      if (error) {
-        console.warn('[blog] related read-time query failed:', error.message)
-      } else {
-        for (const row of (data ?? []) as Array<{ slug: string; content: string | null }>) {
-          const words = (row.content || '').trim().split(/\s+/).length
-          readTimes.set(row.slug, `${Math.max(1, Math.round(words / 200))} min read`)
-        }
-      }
-    } catch (e) {
-      console.warn('[blog] related read-time query threw:', e)
-    }
-  }
+  await Promise.all(top.filter(p => p.readTime === null).map(async p => {
+    const { post } = await getDbPost(p.slug)
+    if (post) readTimes.set(p.slug, post.readTime)
+  }))
 
   return top.map(({ slug, title, date, readTime }) => ({
     slug,
