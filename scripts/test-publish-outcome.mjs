@@ -481,39 +481,41 @@ test('after a retry that died, only a person sends it there again', async () => 
 })
 
 /** The scheduled TikTok job, start to end. `lost`: the server dies in the send, so Inngest never hears of it and runs it again. */
-function tiktokWorld(due, more = {}) {
+function tiktokWorld(more = {}) {
   const w = world({ platforms: { 'open.tiktokapis.com': () => reply({ data: { publish_id: 'v1' }, error: { code: 'ok' } }) }, ...more })
   w.db.tables.connected_accounts.push({ id: 'a6', user_id: 'u', platform: 'tiktok', workspace_id: null, access_token: 't', platform_user_id: 'me', expires_at: new Date(Date.now() + 3_600_000).toISOString() })
   w.db.tables.workspaces = [{ id: 'w', owner_id: 'u', is_personal: true, tiktok_videos_this_month: 3 }]
-  w.db.tables.tiktok_posts = [{ id: 't1', user_id: 'u', workspace_id: null, status: 'scheduled', scheduled_at: due, video_url: 'https://app.test/v.mp4', post_caption: 'Kiln', privacy_level: 'PUBLIC_TO_EVERYONE', error_message: 'an old reason', used_pack_video: false }]
+  w.db.tables.tiktok_posts = [{ id: 't1', user_id: 'u', workspace_id: null, status: 'scheduled', scheduled_at: PAST, video_url: 'https://app.test/v.mp4', post_caption: 'Kiln', privacy_level: 'PUBLIC_TO_EVERYONE', error_message: 'an old reason', used_pack_video: false }]
   w.row = w.db.tables.tiktok_posts[0]
   w.asked = () => w.calls.filter(c => c.url.includes('/publish/')).length
-  w.runTiktok = (lost = false) => w.load('lib/inngest.ts').publishScheduledTiktokPosts.run({
-    event: { name: 'tiktok/scheduled', data: { scheduledAt: due } },
+  const job = w.load('lib/inngest.ts').publishScheduledTiktokPosts
+  w.runTiktok = (lost = false) => job.run({
+    event: { name: 'tiktok/scheduled', data: { scheduledAt: w.row.scheduled_at } },
     step: { sleepUntil: async () => {}, sendEvent: async (_n, e) => { w.events.push(e) }, run: async (name, work) => { if (lost && name.startsWith('send-')) await work(); return work() } },
   })
   return w
 }
 
 test('a TikTok job that wakes a moment early still sends the video it woke for', async () => {
-  const w = tiktokWorld(new Date(Date.now() + 400).toISOString())
+  const w = tiktokWorld(), early = tiktokWorld()
+  w.row.scheduled_at = new Date(Date.now() + 1000).toISOString() // set last: loading the job takes a while
   assert.equal((await w.runTiktok()).sent, 1)
   assert.equal(w.asked(), 1)
   assert.equal(w.row.status, 'publishing')
   assert.equal(w.row.tiktok_post_id, 'v1')
   assert.equal(w.row.error_message, null, 'the note is gone once TikTok answered')
-  const early = tiktokWorld(new Date(Date.now() + 60_000).toISOString())
+  early.row.scheduled_at = new Date(Date.now() + 60_000).toISOString()
   assert.equal((await early.runTiktok()).total, 0, 'one due in a minute is not due')
 })
 
 test('a scheduled TikTok video is asked for once, even when its step runs again', async () => {
-  const w = tiktokWorld(PAST)
+  const w = tiktokWorld()
   assert.equal((await w.runTiktok(true)).failed, 1)
   assert.equal(w.asked(), 1)
   assert.equal(w.row.status, 'failed')
   assert.equal(w.row.error_message, w.load('lib/tiktok-scheduled.ts').TIKTOK_NOT_CONFIRMED)
   assert.match(w.notices()[0].message, /Look at your TikTok/)
-  const off = tiktokWorld(PAST, { fail: { 'update tiktok_posts': true } })
+  const off = tiktokWorld({ fail: { 'update tiktok_posts': true } })
   assert.equal(await off.load('lib/tiktok-scheduled.ts').firstTiktokSend(off.db, 't1'), true, 'a note that cannot be written never stops a video')
 })
 
