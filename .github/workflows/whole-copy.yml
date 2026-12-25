@@ -23,7 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [walk, hard]
+        # A commit that says [walk] or [hard] runs only that half.
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[walk]') && '["walk"]' || contains(github.event.head_commit.message, '[hard]') && '["hard"]' || '["walk", "hard"]') }}
     env:
       VARIANT: next
       CRON_SECRET: whole-copy-cron

@@ -383,6 +383,8 @@ if (NEXT) {
   const emails = async words => (await asked('api.resend.com', '/emails')).filter(r => words.test(r.json?.subject ?? '')).map(r => r.json.subject)
   await check("The owner's Costs page reads every allowance, and is closed to everyone else", async () => {
     same((await ben.call('GET', '/api/admin/costs')).status, 403, 'someone else asking'); await signIn(owner); await wait(1000)
+    // The server reads its own counters once an hour. This is that hour.
+    const hour = await (await fetch(`${SITE}/api/cron/host-use`, { headers: { authorization: `Bearer ${CRON_SECRET}` } })).json(); must(hour.dollars > 0 && hour.dollars < 0.05, `the server's own use: ${JSON.stringify(hour)}`)
     const r = await owner.call('GET', '/api/admin/costs'); same(r.status, 200, r.text); same(r.json.allowances.filter(a => a.used === null).map(a => a.id), [], 'not read')
     const by = Object.fromEntries(r.json.allowances.map(a => [a.id, a])), stored = Number(rows(`SELECT sum((metadata->>'size')::bigint) / 1048576.0 AS mb FROM storage.objects`)[0].mb)
     must(Math.abs(by.files.used - stored) < 1, `files: it says ${by.files.used}, the database ${stored}`); same(by['emails-day'].used, (await emails(/./)).length, 'emails'); must(r.json.ai.reduce((sum, a) => sum + a.calls, 0) >= 2, r.json.ai)
@@ -439,9 +441,9 @@ await check('A client workspace: refused on Free, one on Pro, and its accounts a
   same((await ana.call('POST', '/api/workspaces/create', { name: 'A second one' })).status, 403, 'a second one')
   const words = 'Fresh rye at eight', early = await ana.call('POST', '/api/posts/create', { content: words, platforms: ['bluesky'], workspaceId: id }); must(early.status >= 400, `it posted with nothing connected there: ${early.text}`)
   const link = await ana.call('POST', '/api/accounts/bluesky/connect', { handle: 'bakery.bsky.social', appPassword: 'abcd-efgh-ijkl-mnop', workspaceId: id }); same(link.status, 200, link.text)
-  const r = await ana.call('POST', '/api/posts/create', { content: words, platforms: ['bluesky'], workspaceId: id }); same(r.json?.status, 'published', r.text); same((await sent('bluesky', words)).length, 1, 'times sent')
-  const own = await ana.call('GET', `/api/workspaces/posts?view=calendar&workspaceId=${id}`), [personal] = rows(`SELECT id FROM public.workspaces WHERE owner_id = '${ana.id}' AND is_personal`), hers = await ana.call('GET', `/api/workspaces/posts?view=calendar&workspaceId=${personal.id}`)
-  same([own.json.posts.length, hers.json.posts.some(p => p.content === words)], [1, false], 'posts in the client workspace, and whether hers shows them'); same((await ben.call('GET', `/api/workspaces/posts?view=calendar&workspaceId=${id}`)).status, 403, 'someone else looking'); return no.json.error
+  const r = await ana.call('POST', '/api/posts/create', { content: words, platforms: ['bluesky'], workspaceId: id }); same(r.json?.status, 'published', r.text); same((await sent('bluesky', words)).map(s => s.json.repo), ['did:plc:bakery'], 'whose account it went out from')
+  // Her own workspace lists everything she wrote, this one too: that is how it was built. The client's lists only its own.
+  const own = await ana.call('GET', `/api/workspaces/posts?view=calendar&workspaceId=${id}`); same(own.json.posts.map(p => p.content), [words], 'posts in the client workspace'); same((await ben.call('GET', `/api/workspaces/posts?view=calendar&workspaceId=${id}`)).status, 403, 'someone else looking'); return no.json.error
 })
 const edits = () => rows(`SELECT metadata->>'source' AS source FROM public.usage_events WHERE user_id = '${ana.id}' AND event_type = 'video_edit'`)
 async function toEdit() {

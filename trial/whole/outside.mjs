@@ -17,6 +17,8 @@ const next = p => `${p}${++n}`
 const sha = b => createHash('sha256').update(b).digest('hex')
 const back = (q, platform) => { const u = new URL(q.get('redirect_uri')); u.searchParams.set('code', `${platform}-${who[platform] ?? 'ana'}`); if (q.get('state')) u.searchParams.set('state', q.get('state')); return [302, '', { location: u.href }] }
 const name = req => String(req.form?.get('code') ?? req.headers.authorization ?? '').split('-').at(-1) || 'ana'
+// Bluesky's sign-in names nobody by itself, so its tokens carry whose they are.
+const holder = req => /-(\w+)$/.exec(req.headers.authorization ?? '')?.[1] ?? 'ana'
 const token = (req, platform, more = {}) => [200, { access_token: `tok-${platform}-${name(req)}`, refresh_token: `ref-${platform}-${name(req)}`, expires_in: 7200, scope: 'all', token_type: 'bearer', ...more }]
 const tiktok = data => [200, { data, error: { code: 'ok', message: '', log_id: 'x' } }]
 // Google signs who someone is, and whoever is told checks it against Google's public keys.
@@ -30,8 +32,8 @@ const list = (object, url) => [200, { object, data: [], has_more: false, url }]
 
 const services = {
   'bsky.social': r => {
-    if (r.path.endsWith('createSession')) return /wrong/.test(r.json.password) ? [401, { error: 'AuthenticationRequired', message: 'Invalid identifier or password' }] : [200, { accessJwt: 'a1', refreshJwt: 'r1', did: `did:plc:${r.json.identifier.split('.')[0]}`, handle: r.json.identifier }]
-    if (r.path.endsWith('refreshSession')) return [200, { accessJwt: next('a'), refreshJwt: next('r'), did: `did:plc:${who.bluesky ?? 'ana'}`, handle: 'ana.bsky.social', didDoc: { service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint: 'https://bsky.social' }] } }]
+    if (r.path.endsWith('createSession')) return /wrong/.test(r.json.password) ? [401, { error: 'AuthenticationRequired', message: 'Invalid identifier or password' }] : [200, { accessJwt: `a1-${r.json.identifier.split('.')[0]}`, refreshJwt: `r1-${r.json.identifier.split('.')[0]}`, did: `did:plc:${r.json.identifier.split('.')[0]}`, handle: r.json.identifier }]
+    if (r.path.endsWith('refreshSession')) return [200, { accessJwt: `${next('a')}-${holder(r)}`, refreshJwt: `${next('r')}-${holder(r)}`, did: `did:plc:${holder(r)}`, handle: `${holder(r)}.bsky.social`, didDoc: { service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint: 'https://bsky.social' }] } }]
     if (r.path.endsWith('getServiceAuth')) return [200, { token: 'service' }]
     if (r.path.endsWith('uploadBlob')) return [200, { blob: { $type: 'blob', ref: { $link: r.sha }, mimeType: r.headers['content-type'], size: r.bytes } }]
     if (r.path.endsWith('createRecord')) return [200, { uri: `at://${r.json.repo}/app.bsky.feed.post/${next('p')}`, cid: next('c') }]
@@ -150,7 +152,11 @@ function passOn(req, res, port) {
 }
 const read = req => new Promise(ok => { const parts = []; req.on('data', c => parts.push(c)); req.on('end', () => ok(Buffer.concat(parts))) })
 
-https.createServer({ cert: readFileSync(process.argv[2]), key: readFileSync(process.argv[3]) }, async (req, res) => {
+https.createServer({ cert: readFileSync(process.argv[2]), key: readFileSync(process.argv[3]) }, (req, res) => reply(req, res).catch(err => {
+  // One request it can't read must not end the whole world for everything after it.
+  console.error(`${req.method} ${req.headers.host}${req.url}:`, err); if (!res.headersSent) res.writeHead(500); res.end()
+})).listen(443, () => console.log('the pretend outside world is up'))
+async function reply(req, res) {
   const host = String(req.headers.host).split(':')[0]
   if (host.endsWith(SITE)) return passOn(req, res, target)
   // Supabase's own numbers, which only its hosted projects answer with, and only to the service key.
@@ -160,13 +166,13 @@ https.createServer({ cert: readFileSync(process.argv[2]), key: readFileSync(proc
   const r = { at: Date.now(), host, method: req.method, path: url.pathname, query: url.searchParams, headers: req.headers, bytes: body.length, sha: sha(body) }
   if (type.includes('json')) try { r.json = JSON.parse(body.toString()) } catch { /* not json after all */ }
   if (type.includes('urlencoded')) r.form = new URLSearchParams(body.toString())
-  if (type.includes('multipart')) { const f = await new Response(body, { headers: { 'content-type': type } }).formData(); r.form = new URLSearchParams(); r.files = []; for (const [k, v] of f) typeof v === 'string' ? r.form.set(k, v) : r.files.push({ name: k, bytes: v.size, sha: sha(Buffer.from(await v.arrayBuffer())) }) }
+  if (type.includes('multipart/form-data')) { const f = await new Response(body, { headers: { 'content-type': type } }).formData(); r.form = new URLSearchParams(); r.files = []; for (const [k, v] of f) typeof v === 'string' ? r.form.set(k, v) : r.files.push({ name: k, bytes: v.size, sha: sha(Buffer.from(await v.arrayBuffer())) }) }
   seen.push({ at: r.at, host, method: r.method, path: r.path, query: url.search, bytes: r.bytes, sha: r.sha, json: r.json, form: r.form && Object.fromEntries(r.form), files: r.files })
   const rule = rules.find(x => x.host === host && r.path.includes(x.path) && x.times > 0)
   if (rule) { rule.times--; if (rule.ms) await new Promise(ok => setTimeout(ok, rule.ms)) }
   const [status, answer, headers] = rule?.status ? [rule.status, rule.body ?? {}] : services[host]?.(r) ?? [404, { error: `nobody pretends to be ${host}` }]
   res.writeHead(status, { 'content-type': 'application/json', ...headers }); res.end(typeof answer === 'string' ? answer : JSON.stringify(answer))
-}).listen(443, () => console.log('the pretend outside world is up'))
+}
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), b = req.method === 'POST' ? JSON.parse((await read(req)).toString() || '{}') : {}
