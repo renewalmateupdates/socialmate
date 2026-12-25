@@ -28,7 +28,11 @@ async function buy(body, { plan = 'free' } = {}) {
     '@supabase/ssr': { createServerClient: () => ({}) },
     '@supabase/supabase-js': { createClient: () => db },
     '@/lib/mfa': { getSignedInUser: async () => ({ data: { user: { id: 'u', email: 'u@example.com' } } }) },
-    '@/lib/stripe': { stripe: { checkout: { sessions: { create: async p => { asked.push(p); return { url: 'https://pay.test' } } } } } },
+    '@/lib/supabase-admin': { getSupabaseAdmin: () => db },
+    '@/lib/stripe': { stripe: {
+      customers: { list: async () => ({ data: [] }) },
+      checkout: { sessions: { list: async () => ({ data: [] }), create: async p => { asked.push(p); return { url: 'https://pay.test' } } } },
+    } },
     '@/lib/partner-commission': { recordCodeReferral: async () => {} },
   })
   const res = await route.POST({ json: async () => body })

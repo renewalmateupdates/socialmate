@@ -33,7 +33,7 @@ const FAQS = [
   },
   {
     q: 'How does billing work?',
-    a: 'Billing is handled through Stripe. Subscriptions renew monthly or annually depending on your plan. You can upgrade, downgrade, or cancel anytime from Settings → Plan. Annual plans save roughly 8% compared to monthly.',
+    a: 'Billing is handled through Stripe, and plans renew monthly or yearly. A yearly plan costs the same as ten months. To cancel or change your card, press Manage Subscription in Settings → Plan: after you cancel, you keep the plan until the time you paid for runs out.',
   },
   {
     q: 'Can I invite my team?',

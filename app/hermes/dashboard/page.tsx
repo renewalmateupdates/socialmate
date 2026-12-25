@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import PlanNotice, { type PlanProblem } from '@/components/PlanNotice'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 import { Globe, Mail, Target, Users, Zap } from 'lucide-react'
 
@@ -58,6 +59,7 @@ export default function HermesPage() {
   const [hermesTier, setHermesTier]     = useState<string | null>(null)
   const [gateChecked, setGateChecked]   = useState(false)
   const [upgrading, setUpgrading]       = useState<string | null>(null)
+  const [planNotice, setPlanNotice]     = useState<(PlanProblem & { at: string }) | null>(null)
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
@@ -84,7 +86,7 @@ export default function HermesPage() {
   }, [router])
 
   async function handleUpgrade(priceId: string, tierId: string) {
-    setUpgrading(tierId)
+    setUpgrading(tierId); setPlanNotice(null)
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
@@ -93,7 +95,10 @@ export default function HermesPage() {
       })
       const data = await res.json()
       if (data.url) { window.location.href = data.url; return }
-    } catch {}
+      setPlanNotice({ at: tierId, ...data, error: data.error || 'Checkout did not open. Please try again.' })
+    } catch {
+      setPlanNotice({ at: tierId, error: 'Network error. Please try again.' })
+    }
     setUpgrading(null)
   }
 
@@ -129,6 +134,7 @@ export default function HermesPage() {
                   className="w-full bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-black text-sm font-extrabold py-2.5 rounded-xl transition-all">
                   {upgrading === tier.id ? 'Redirecting…' : 'Subscribe'}
                 </button>
+                {planNotice?.at === tier.id && <PlanNotice {...planNotice} />}
               </div>
             ))}
           </div>
