@@ -265,6 +265,13 @@ claiming otherwise. Enterprise seats are the single exception.
 - **Feature flags table** in Supabase — admin-only write, for kill switches.
 - **Inngest cron `'0 6 * * *'`** — evergreen recycling runs daily.
 - **Enki's Inngest jobs are not registered** (wound down Oct 2026; see the note in `app/api/inngest/route.ts`). Don't re-register them in SocialMate.
+- **What is left of each free allowance is on `/admin/costs`** (Dec 25, 2026). `lib/allowances.ts`
+  reads them and `/api/cron/job-watch` emails at 50, 75, 90 and 100%. Every Gemini call names its
+  `{ feature, userId }` and leaves an `ai_call` row with its tokens; `lib/ai-usage.ts` holds Google's
+  prices by date, and a new model needs one there. An account may make 500 AI calls a day, and
+  `AI_DAILY_BUDGET_USD` stops all AI at a dollar amount (unset while the key is on the free tier).
+  Every email goes through `sendMail` or `logIfRejected` (`lib/mail.ts`), which keep Resend's own count.
+  "Your post is live" emails stop at 80 a day and never go to our own accounts.
 - **Our own videos leave storage from a list someone has read, never by themselves.**
   Supabase's free plan holds 1 GB of files, and most of it was ours. `node
   scripts/own-videos.mjs` only looks, and writes two plans: the ones posted over three days

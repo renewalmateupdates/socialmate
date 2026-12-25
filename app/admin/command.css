@@ -186,6 +186,25 @@
 .cmd-alerts .is-bad a:hover { background: rgb(255 92 82 / .16); }
 .cmd-alerts .is-bad b { color: #FF9088; }
 
+/* How much of a limit is used. The percent beside the bar says it too, so the color is never alone. */
+.cmd-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 22px 32px; }
+.cmd-meter-top { display: flex; align-items: baseline; gap: 10px; font-size: 13.5px; }
+.cmd-meter-top b { font-weight: 600; color: var(--color-ink-high); }
+.cmd-meter-top span { margin-left: auto; font-size: 12.5px; color: var(--color-ink-muted); white-space: nowrap; }
+.cmd-meter-top em { min-width: 44px; font: 600 15px/1 var(--font-mono); text-align: right; color: var(--color-ink-high); }
+.cmd-meter-top em.is-amber { color: #F4B95A; } .cmd-meter-top em.is-red { color: #FF9088; }
+.cmd-meter { height: 6px; margin: 9px 0 8px; border-radius: 3px; background: rgb(92 225 255 / .1); overflow: hidden; }
+.cmd-meter i { display: block; height: 100%; border-radius: 3px; }
+.cmd .cmd-meter i.is-red { background: #FF5C52; }
+.cmd-meters p { font-size: 12.5px; line-height: 1.5; color: var(--color-ink-muted); }
+.cmd-meters .cmd-meter-from { color: var(--color-ink-faint); }
+.cmd-elsewhere { display: grid; gap: 8px; }
+.cmd-elsewhere a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--color-edge); border-radius: 4px; font-size: 13.5px; }
+.cmd-elsewhere a:hover { border-color: var(--cy-lit); }
+.cmd-elsewhere b { font-weight: 600; color: var(--color-ink-high); white-space: nowrap; }
+.cmd-elsewhere span { flex: 1; min-width: 0; color: var(--color-ink-muted); }
+.cmd-elsewhere svg { flex: none; color: var(--cy); }
+
 .cmd-bars + .cmd-bars { margin-top: 18px; }
 .cmd-bars figcaption { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--color-ink-muted); }
 .cmd-bars figcaption b { margin-left: auto; font: 600 17px/1 var(--font-mono); color: var(--color-ink-high); }

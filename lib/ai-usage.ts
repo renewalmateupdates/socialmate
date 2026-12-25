@@ -48,7 +48,7 @@ export type AiCall = {
 
 /**
  * Google's paid prices in dollars per million tokens, thinking counted as output,
- * from https://ai.google.dev/gemini-api/docs/pricing on Dec 25, 2026. While the key
+ * from https://aistudio.google.com/docs/pricing on Dec 25, 2026. While the key
  * is on the free tier nothing is billed, and these say what the same calls would cost.
  */
 const PRICES: Record<string, { from: string; in: number; out: number }[]> = {
@@ -67,6 +67,24 @@ export function aiCost(call: Pick<AiCall, 'model' | 'in' | 'out'>, at: string): 
 
 /** People can add usage rows of their own (never change any), so a number that no call could have is no number. */
 const tokens = (n: unknown) => (typeof n === 'number' && n >= 0 && n <= 2_000_000 ? n : 0)
+
+export type AiSpend = { feature: string; calls: number; failed: number; in: number; out: number; dollars: number }
+
+/** Calls added up by what they were for, dearest first. */
+export function aiSpend(rows: { created_at: string; metadata: AiCall }[]): AiSpend[] {
+  const by = new Map<string, AiSpend>()
+  for (const { created_at, metadata: call } of rows) {
+    const feature = String(call?.feature ?? 'unknown')
+    const sum = by.get(feature) ?? { feature, calls: 0, failed: 0, in: 0, out: 0, dollars: 0 }
+    sum.calls++
+    if (!call?.ok) sum.failed++
+    sum.in += call?.in ?? 0
+    sum.out += call?.out ?? 0
+    sum.dollars += aiCost(call, created_at)
+    by.set(feature, sum)
+  }
+  return Array.from(by.values()).sort((a, b) => b.dollars - a.dollars || b.calls - a.calls)
+}
 
 export function tokensOf(usage: TokenCounts | undefined): Pick<AiCall, 'in' | 'out'> {
   return { in: tokens(usage?.promptTokenCount), out: tokens(usage?.candidatesTokenCount) + tokens(usage?.thoughtsTokenCount) }

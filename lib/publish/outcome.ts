@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { listPlatformNames } from '@/lib/connected-platforms'
+import { roomForNotices } from '@/lib/email-quota'
+import { isInternalEmail } from '@/lib/internal-accounts'
 import { escapeHtml } from '@/lib/iris-email'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { createNotification } from '@/lib/notify'
@@ -121,7 +123,11 @@ type EmailSetting = 'post_published' | 'post_failed'
 
 let resend: Resend | null = null
 
-/** Goes out unless they turned off every setting it falls under. Never fails the post it is about. */
+/**
+ * Goes out unless they turned off every setting it falls under. Never fails the post it is about.
+ * A letter with nothing but good news is the first to stop when the day's emails run low, and our
+ * own accounts never get one: the app has said it already (Dec 25, 2026).
+ */
 async function email(db: SupabaseClient, post: Told, settings: EmailSetting[], letter: Letter): Promise<void> {
   try {
     const { data, error } = await db.from('user_settings').select('notification_prefs').eq('user_id', post.user_id).maybeSingle()
@@ -133,6 +139,7 @@ async function email(db: SupabaseClient, post: Told, settings: EmailSetting[], l
     const { data: auth } = await db.auth.admin.getUserById(post.user_id)
     const to = auth?.user?.email
     if (!to) return
+    if (!settings.includes('post_failed') && (isInternalEmail(to) || !(await roomForNotices(db)))) return
     resend ??= new Resend(process.env.RESEND_API_KEY!)
     await logIfRejected(`publish email (${settings[0]})`, resend.emails.send({
       from: 'SocialMate <notifications@socialmate.studio>', replyTo: REPLY_TO, to, subject: letter.title, html: letterHtml(letter, post.content),
