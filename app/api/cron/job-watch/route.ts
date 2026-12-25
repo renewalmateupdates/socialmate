@@ -7,12 +7,14 @@ import { lateJobs, lateJobsEmail } from '@/lib/job-heartbeat'
 import { sendMailOrThrow } from '@/lib/mail'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { payingTwice, payingTwiceEmail } from '@/lib/one-plan'
+import { checkPaidCosts } from '@/lib/paid-costs'
 import { stripe } from '@/lib/stripe'
 
 /**
  * Daily, from vercel.json: emails the admin when a watched job missed its run, when
- * a free allowance passed 50, 75, 90 or 100% (lib/allowances.ts), and while anyone is
- * being billed for two of the same plan (lib/one-plan.ts).
+ * a free allowance passed 50, 75, 90 or 100% (lib/allowances.ts), a week before something
+ * we pay for changes its price or is charged for a year (lib/paid-costs.ts), and while
+ * anyone is being billed for two of the same plan (lib/one-plan.ts).
  *
  * On Vercel's scheduler and not Inngest's on purpose, so Inngest being down
  * can't silence the warning about it. A check that can't read the heartbeats
@@ -48,6 +50,18 @@ export async function GET(req: NextRequest) {
     console.error('[job-watch] allowance check failed:', err instanceof Error ? err.message : err)
   }
 
+  let paid: string[] | null = null
+  try {
+    const check = await checkPaidCosts(getSupabaseAdmin(), appUrl)
+    if (check.mail) {
+      await sendMailOrThrow({ to: SUPPORT_EMAIL, ...check.mail })
+      await check.remember()
+    }
+    paid = check.due
+  } catch (err) {
+    console.error('[job-watch] paid costs check failed:', err instanceof Error ? err.message : err)
+  }
+
   let twice: number | null = null
   try {
     const people = await payingTwice(stripe)
@@ -68,5 +82,5 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'warning email not sent', late: late.length }, { status: 500 })
     }
   }
-  return NextResponse.json({ late: late.map(j => j.label), checked: !problem, emailed: Boolean(mail), costs, twice }, { status: problem || costs === null || twice === null ? 500 : 200 })
+  return NextResponse.json({ late: late.map(j => j.label), checked: !problem, emailed: Boolean(mail), costs, paid, twice }, { status: problem || costs === null || paid === null || twice === null ? 500 : 200 })
 }

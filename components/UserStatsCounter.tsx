@@ -3,10 +3,6 @@
 import { useEffect, useState } from 'react'
 
 interface Stats {
-  free: number
-  pro: number
-  agency: number
-  white_label: number
   total: number
   posts_published: number
 }

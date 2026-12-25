@@ -13,14 +13,16 @@ import { YOUTUBE_UPLOAD_EVENT } from '@/lib/youtube-limits'
  * no emails, no jobs, a database that refuses every request. The admin's Costs page shows
  * these, and /api/cron/job-watch reads them once a day and emails at 50, 75, 90 and 100%.
  *
- * Not here, because no key of ours can read them: Vercel's bill and the traffic out of
- * Supabase. The Costs page links to both.
+ * Not here, because no key of ours can read them: Vercel's bill, and Supabase's traffic
+ * out and logs. The Costs page links to them. What we pay for is in lib/paid-costs.ts.
  */
 export type Allowance = {
   id: string
   name: string
   /** null when it could not be read. */
   used: number | null
+  /** What is there today, for a limit that is on the average over a month. */
+  now?: number
   limit: number
   unit: string
   /** When it starts again. "none" is a stock, like files, that only grows. */
@@ -108,6 +110,45 @@ async function storedMb(db: SupabaseClient): Promise<number> {
   return bytes / MB
 }
 
+/** The day of the month Supabase starts counting again, from its Usage page. */
+const SUPABASE_MONTH_DAY = 26
+
+export function supabaseMonth(now: Date): { start: number; end: number } {
+  const back = now.getUTCDate() < SUPABASE_MONTH_DAY ? 1 : 0
+  const at = (month: number) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back + month, SUPABASE_MONTH_DAY)
+  return { start: at(0), end: at(1) }
+}
+
+/**
+ * What the month's average comes to if nothing changes from here. Supabase holds stored files
+ * to the average and not to today's size, so 1.7 GB is fine for some days and too much for all
+ * of them, and clearing files late in the month helps less than clearing them early.
+ */
+export function averageOverMonth(today: number, readings: { created_at: string; size: number }[], now: Date): number {
+  const { start, end } = supabaseMonth(now)
+  let from = start, size = readings[0]?.size ?? today, sum = 0
+  for (const r of readings) {
+    const at = Math.max(Date.parse(r.created_at), start)
+    sum += size * (at - from)
+    from = at
+    size = r.size
+  }
+  return (sum + size * (now.getTime() - from) + today * (end - now.getTime())) / (end - start)
+}
+
+/** Stored files today, and the average the month is heading for, from the readings the daily check keeps. */
+async function filesOverMonth(db: SupabaseClient, now: Date): Promise<{ today: number; average: number }> {
+  const today = await storedMb(db)
+  const { data, error } = await db.from('usage_events').select('created_at, metadata').eq('event_type', COST_READING_EVENT)
+    .gte('created_at', new Date(supabaseMonth(now).start - 2 * 86_400_000).toISOString()).order('created_at', { ascending: true }).limit(1000)
+  if (error) throw new Error(error.message)
+  const readings = (data ?? []).flatMap(r => {
+    const size = Number(r.metadata?.files_now ?? r.metadata?.files ?? NaN)
+    return Number.isFinite(size) ? [{ created_at: r.created_at as string, size }] : []
+  })
+  return { today, average: averageOverMonth(today, readings, now) }
+}
+
 const monthStart = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString()
 
 /** Every allowance. One that can't be read comes back as null and never hides the rest. */
@@ -129,7 +170,7 @@ export async function readAllowances(db: SupabaseClient, now: Date = new Date())
   const onRailway = Boolean(process.env.RAILWAY_PROJECT_ID)
   const [metrics, files, emails, samples, uploads, x, server] = await Promise.all([
     read('database', databaseMetrics),
-    read('files', () => storedMb(db)),
+    read('files', () => filesOverMonth(db, now)),
     read('emails', () => emailsUsed(db, now)),
     admin ? read('jobs', count(JOB_RUN_EVENT, monthStart(now), admin)) : null,
     read('YouTube uploads', count(YOUTUBE_UPLOAD_EVENT, new Date(now.getTime() - 86_400_000).toISOString())),
@@ -148,12 +189,13 @@ export async function readAllowances(db: SupabaseClient, now: Date = new Date())
       ends: 'Resend refuses every email until the month turns.',
     },
     {
-      id: 'files', name: 'Stored files', used: files, limit: 1024, unit: 'MB', renews: 'none', from: `${from.supabase}. The limit is on the average over its month`,
-      ends: 'Supabase sends a notice and gives some time. After that, uploads and downloads stop for everyone.',
+      id: 'files', name: 'Stored files, the month\u2019s average', used: files?.average ?? null, now: files?.today, limit: 1024, unit: 'MB', renews: 'month',
+      from: files === null ? from.supabase : `${from.supabase}. ${number.format(files.today)} MB are there today, and this is what its month comes to if nothing changes`,
+      ends: 'Supabase emails us and gives one grace period. After that it refuses every request until its next month, the database\u2019s too.',
     },
     {
       id: 'database', name: 'Database', used: metrics === null ? null : metric(metrics, 'pg_database_size_mb'), limit: 500, unit: 'MB', renews: 'none', from: `${from.supabase}. The limit is on the average over its month`,
-      ends: 'Supabase refuses every request, so the whole app stops, and making it smaller does not lift that at once.',
+      ends: 'Supabase emails us and gives one grace period. After that it refuses every request until its next month, so the whole app stops.',
     },
     {
       id: 'jobs', name: 'Background job runs', used: samples === null ? null : samples * RUN_SAMPLE, limit: 50_000, unit: 'runs', renews: 'month',
@@ -224,7 +266,8 @@ export async function checkAllowances(db: SupabaseClient, appUrl: string, now: D
   const owner = await adminAccountId(db)
   const allowances = await readAllowances(db, now)
   const kept = await db.from('usage_events').insert({
-    user_id: owner, event_type: COST_READING_EVENT, metadata: Object.fromEntries(allowances.map(a => [a.id, a.used === null ? null : Math.round(a.used * 100) / 100])),
+    user_id: owner, event_type: COST_READING_EVENT, metadata: Object.fromEntries(allowances.flatMap(a => [[a.id, a.used], ...(a.now === undefined ? [] : [[`${a.id}_now`, a.now]])] as [string, number | null][])
+      .map(([id, n]) => [id, n === null ? null : Math.round(n * 100) / 100])),
   })
   if (kept.error) throw new Error(`today's readings not kept: ${kept.error.message}`)
   const { data, error } = await db.from('usage_events').select('metadata').eq('user_id', owner).eq('event_type', COST_ALERT_EVENT)

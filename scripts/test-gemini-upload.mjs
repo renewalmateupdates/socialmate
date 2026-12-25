@@ -17,6 +17,7 @@ import { Worker } from 'node:worker_threads'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadTs, loadWith, repoRoot } from './lib/load-ts.mjs'
+import { mostHeld } from './lib/most-held.mjs'
 
 // A temporary folder of its own: another test keeps videos in the usual one.
 const own = mkdtempSync(join(tmpdir(), 'gemini-upload-'))
@@ -152,14 +153,10 @@ test('four 40 MB videos at once are never held in memory', async t => {
   t.after(() => others.terminate())
   const base = `http://localhost:${await new Promise(r => others.once('message', r))}`
   const { fetchVideo, dropVideo } = loadTs(`${repoRoot}/lib/publish/video-file.ts`)
-  const before = process.memoryUsage().arrayBuffers
-  let most = 0
-  const timer = setInterval(() => { most = Math.max(most, process.memoryUsage().arrayBuffers - before) }, 5)
-  await Promise.all(Array.from({ length: 4 }, async (_, i) => {
+  const held = await mostHeld(() => Promise.all(Array.from({ length: 4 }, async (_, i) => {
     const video = await fetchVideo(`${base}/v${i}.mp4`)
     await giveToGemini('key', video, 'video/mp4', base)
     await dropVideo(video)
-  }))
-  clearInterval(timer)
-  assert.ok(most < 100 * 1024 * 1024, `held ${Math.round(most / 1024 / 1024)} MB of 160`)
+  })))
+  assert.ok(held < 100, `held ${held} MB of 160`)
 })

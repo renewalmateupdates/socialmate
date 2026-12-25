@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
-import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import BlogClientList from '@/components/BlogClientList'
 import BlogI18nStrings from '@/components/BlogI18nStrings'
 import { describePost } from '@/lib/blog/describe'
 import { POSTS } from '@/lib/blog/static-posts'
+import { blogRows } from '@/lib/blog/rows'
 import { isRedirectedPost } from '@/lib/blog/redirects'
 
 // Cache blog index for 24h — fetches 500 posts from Supabase; without this it was SSR on every request.
@@ -53,31 +53,12 @@ function normalizeCategory(raw: string | null): string {
 
 async function getDbPosts() {
   try {
-    const admin = getSupabaseAdmin()
-    // Page through. This was a single .limit(500) against a table that has
-    // since passed 670 rows, so the oldest posts had dropped off the index.
-    const PAGE = 500
-    const data: any[] = []
-    for (let from = 0; from < 5000; from += PAGE) {
-      const { data: rows, error } = await admin
-        .from('blog_posts')
-        .select('slug, title, excerpt, category, author, published_at, content')
-        .order('published_at', { ascending: false })
-        .order('slug', { ascending: true })
-        .range(from, from + PAGE - 1)
-      if (error) {
-        console.warn('[blog] blog_posts query failed:', error.message)
-        break
-      }
-      data.push(...(rows ?? []))
-      if ((rows?.length ?? 0) < PAGE) break
-    }
-    return data.map((d: any) => {
+    return (await blogRows()).map(d => {
       const wordCount = (d.content || '').trim().split(/\s+/).length
       const readMins  = Math.max(1, Math.round(wordCount / 200))
       return {
-        slug:      d.slug as string,
-        title:     d.title as string,
+        slug:      d.slug,
+        title:     d.title,
         date:      new Date(d.published_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
         category:  normalizeCategory(d.category),
         excerpt:   describePost(d),
@@ -85,7 +66,8 @@ async function getDbPosts() {
         featured:  false,
       }
     })
-  } catch {
+  } catch (e) {
+    console.warn('[blog] blog_posts query failed:', e instanceof Error ? e.message : e)
     return []
   }
 }
