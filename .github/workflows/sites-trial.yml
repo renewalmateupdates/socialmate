@@ -1,11 +1,10 @@
 name: Sites trial
 
-# An experiment on its own branch: the smaller sites inside Cloudflare's own runtime, compared
-# with what is live. No secrets, nothing deployed.
+# The smaller sites off Vercel, each compared with what is live. No secrets, nothing deployed.
 on:
   push:
     branches: [try/cloudflare]
-    paths: ['trial/sites/**', 'trial/same-site.mjs', '.github/workflows/sites-trial.yml']
+    paths: ['trial/sites/**', 'trial/same-site.mjs', 'trial/shop-*.mjs', '.github/workflows/sites-trial.yml']
 
 permissions:
   contents: read
@@ -19,9 +18,8 @@ env:
   WRANGLER_SEND_METRICS: false
 
 jobs:
-  # Raid Ready again, on the lighter adapter and with a handful of posts: the pretend database
-  # had answered /blog with every one of its 700.
-  site:
+  # The branches people would merge, built the way their notes say to.
+  branch:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -29,7 +27,81 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{ name: vinext }, { name: opennext }]
+        include:
+          - name: sacredshelves
+            repo: freelybible
+            live: https://sacredshelves.com
+            env: NEXT_PUBLIC_ASK_URL=https://sacredshelves.com/api/ask NEXT_PUBLIC_SUPABASE_URL=https://stub.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=stub NEXT_PUBLIC_GOOGLE_CLIENT_ID=stub WORKERS_CI=1
+            extra: /about,/read,/data
+            dev: --local-upstream sacredshelves.com --upstream-protocol https
+          - name: gilgamesh
+            repo: gilgameshenterprise
+            live: https://www.gilgameshenterprise.com
+            env: WORKERS_CI=1
+            extra: /examples,/examples/auto,/examples/salon,/examples/home-services,/blog/
+          - name: gilgamesh-on-a-server
+            repo: gilgameshenterprise
+            live: https://www.gilgameshenterprise.com
+            env: SERVER=1
+            extra: /examples,/examples/auto,/examples/salon,/examples/home-services,/blog/
+          - name: rjstreecare
+            repo: rjstreecare
+            live: https://rjstreecare.com
+            env: WORKERS_CI=1
+            extra: /index.html,/about,/contact.html,/video/pine-topping.mp4
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: t }
+      - uses: actions/checkout@v4
+        with: { repository: "renewalmateupdates/${{ matrix.repo }}", ref: feat/cloudflare-ready, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build
+        run: |
+          cd site; npm ci --no-audit --no-fund 2>&1 | tail -1
+          if [ ${{ matrix.name }} = sacredshelves ]; then npm test 2>&1 | grep -E "^# (tests|pass|fail)"; npx tsc --noEmit && echo "types fine"; fi
+          if [ ${{ matrix.name }} != rjstreecare ]; then env ${{ matrix.env }} npm run build 2>&1 | grep -v "^[├└│┌]" | tail -14; fi
+          npm i --no-save --no-audit --no-fund wrangler@latest 2>&1 | tail -1
+          printf 'RESEND_API_KEY=re_stub\nSUPABASE_URL=http://localhost:54321\nSUPABASE_ANON_KEY=stub\nSTRIPE_SECRET_KEY=sk_test_stub\nCONTACT_EMAIL_USER=nobody@example.com\nCONTACT_EMAIL_APP_PASSWORD=made-up\nSUPABASE_SERVICE_ROLE_KEY=stub\n' > .dev.vars
+          [ ${{ matrix.name }} = gilgamesh-on-a-server ] || npx wrangler deploy --dry-run --outdir ../dry 2>&1 | tail -8
+      - name: Same site?
+        if: always()
+        run: |
+          cd site
+          if [ ${{ matrix.name }} = gilgamesh-on-a-server ]; then RESEND_API_KEY=re_stub nohup npm start > ../dev.log 2>&1 &
+          else nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false ${{ matrix.dev }} > ../dev.log 2>&1 & fi
+          for i in $(seq 60); do curl -s -o /dev/null -m 5 http://localhost:3000/robots.txt && break; sleep 1; done
+          node ../t/trial/same-site.mjs ${{ matrix.live }} http://localhost:3000 ${{ matrix.extra }}
+      - name: Its forms and server parts
+        if: always()
+        run: |
+          B=http://localhost:3000; say() { echo; echo "== $*"; }; ask() { curl -s -m 40 -w ' [%{http_code}]' "$@" | cut -c1-260; }
+          case ${{ matrix.name }} in
+            sacredshelves)
+              say "a stranger's site"; ask -H 'origin: https://evil.example' -H 'content-type: application/json' -d '{}' $B/api/ask
+              say "a question with no key set up"; ask -H 'origin: https://sacredshelves.com' -H 'content-type: application/json' -d '{"question":"Who wrote this?","passage":"In the beginning","reference":"Genesis 1","device":"abcdefgh-1234"}' $B/api/ask
+              say "membership, signed out"; ask -H 'sec-fetch-site: same-origin' $B/api/membership
+              say "owner's page, signed out"; ask -H 'origin: https://sacredshelves.com' $B/api/admin
+              say "Vercel's counter in the pages"; grep -l "_vercel/insights" -r site/out/index.html || echo none ;;
+            gilgamesh*)
+              say "nothing filled in"; ask -H 'content-type: application/json' -d '{}' $B/api/contact
+              say "not JSON"; ask -H 'content-type: application/json' -d 'x' $B/api/contact
+              say "filled in, and Resend refuses the key"; ask -H 'content-type: application/json' -d '{"name":"Test","email":"test@example.com","phone":"1","businessName":"<b>x</b>"}' $B/api/contact ;;
+            rjstreecare)
+              say "nothing filled in"; ask -H 'content-type: application/json' -d '{}' $B/api/contact
+              say "filled in, with a mailbox that doesn't exist"; ask -H 'content-type: application/json' -d '{"fname":"Test","phone":"1","message":"a tree"}' $B/api/contact
+              say "part of a video"; curl -s -o /dev/null -r 0-99 -w '%{http_code} %{size_download} bytes %header{content-range}\n' $B/video/pine-topping.mp4
+              say "its code is not public"; for p in api/contact.js package.json vercel.json cloudflare/worker.mjs wrangler.jsonc .dev.vars; do curl -s -o /dev/null -w "$p %{http_code}  " $B/$p; done ;;
+          esac; echo; grep -i -E "error|contact\]" dev.log | sort | uniq -c | sort -rn | head -6 | cut -c1-220 || true
+
+  shop:
+    name: raidready on ${{ matrix.host }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    strategy:
+      fail-fast: false
+      matrix: { host: [cloudflare, netlify] }
     steps:
       - uses: actions/checkout@v4
         with: { path: t }
@@ -37,45 +109,32 @@ jobs:
         with: { repository: renewalmateupdates/hearthforge-web, path: site }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - name: Its code, and the adapter
-        run: |
-          cd site; npm ci --no-audit --no-fund 2>&1 | tail -1
-          printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nSUPABASE_SERVICE_ROLE_KEY=stub\nNEXT_PUBLIC_SITE_URL=https://raidreadylabs.com\n' | tee .env.production.local > .dev.vars
-          if [ ${{ matrix.name }} = vinext ]; then
-            npm i --no-audit --no-fund --legacy-peer-deps next@16.5.3 react@latest react-dom@latest vinext@latest vite@latest @vitejs/plugin-react@latest @vitejs/plugin-rsc@latest react-server-dom-webpack@latest wrangler@latest @cloudflare/vite-plugin@latest 2>&1 | tail -3
-            npx vinext check 2>&1 | tail -30
-            npx vinext init --platform=cloudflare --legacy-wrangler-cloudflare-init --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender --skip-check --force 2>&1 | tail -12
-            sed -i '0,/defineConfig({/s//defineConfig({ preview: { allowedHosts: true },/' vite.config.*
-          else
-            cp -r ../t/trial/sites/raidready/. .
-            npm i --no-audit --no-fund next@15 @opennextjs/cloudflare@latest wrangler@latest 2>&1 | tail -2
-          fi
       - name: Build
         run: |
-          sed -i "s/const POSTS = 690/const POSTS = 5/" t/trial/stub.mjs; (nohup node t/trial/stub.mjs > /dev/null 2>&1 &)
-          cd site; if [ ${{ matrix.name }} = vinext ]; then npx vite build 2>&1 | grep -v -E "^dist/.*(js|css|map) " | tail -20; else npx opennextjs-cloudflare build 2>&1 | grep -v "^[├└│┌]" | tail -8; fi
-          npx wrangler deploy --dry-run --outdir ../dry 2>&1 | tail -8
+          cd site; npm ci --no-audit --no-fund 2>&1 | tail -1
+          printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nSUPABASE_SERVICE_ROLE_KEY=stub-server\nNEXT_PUBLIC_SITE_URL=https://raidreadylabs.com\n' | tee .env.production.local .env > .dev.vars
+          (nohup node ../t/trial/shop-stub.mjs > ../stub.log 2>&1 &); sleep 4; cat ../stub.log
+          if [ ${{ matrix.host }} = cloudflare ]; then
+            cp -r ../t/trial/sites/raidready/. .
+            npm i --no-audit --no-fund next@15 @opennextjs/cloudflare@latest wrangler@latest 2>&1 | tail -1
+            npx opennextjs-cloudflare build 2>&1 | grep -v "^[├└│┌]" | tail -5
+            npx wrangler deploy --dry-run --outdir ../dry 2>&1 | tail -9
+          else
+            npm i --no-save --no-audit --no-fund netlify-cli@latest 2>&1 | tail -1
+            npx netlify --version
+            CI=1 npx netlify build --offline 2>&1 | tail -30
+          fi
       - name: Same site?
         if: always()
         run: |
           cd site
-          if [ ${{ matrix.name }} = vinext ]; then nohup npx vite preview --port 3000 --host 127.0.0.1 > ../dev.log 2>&1 &
-          else nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > ../dev.log 2>&1 & fi
-          for i in $(seq 60); do curl -s -o /dev/null -m 5 http://localhost:3000/robots.txt && break; sleep 1; done
+          if [ ${{ matrix.host }} = cloudflare ]; then nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > ../dev.log 2>&1 &
+          else CI=1 nohup npx netlify serve --offline --no-open --port 3000 > ../dev.log 2>&1 & fi
+          for i in $(seq 100); do curl -s -o /dev/null -m 5 http://localhost:3000/robots.txt && break; sleep 1; done
           node ../t/trial/same-site.mjs https://www.raidreadylabs.com http://localhost:3000 /admin,/login
-      - name: Its forms, its admin, a picture
+      - name: Its forms, its admin, its processor time
         if: always()
-        run: |
-          B=http://localhost:3000; say() { echo; echo "== $*"; }; ask() { curl -s -m 40 -w ' [%{http_code} in %{time_total} s]' "$@" | cut -c1-300; }
-          say "contact form"; ask -H 'content-type: application/json' -d '{"name":"T","email":"t@example.com","message":"x"}' $B/api/contact
-          say "newsletter"; ask -H 'content-type: application/json' -d '{"email":"t@example.com"}' $B/api/newsletter
-          for p in products blog media users settings; do say "admin $p, signed out"; ask $B/api/admin/$p; done
-          say "admin page, signed out"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $B/admin
-          echo; grep -i -E "error" ../dev.log dev.log 2>/dev/null | sort | uniq -c | sort -rn | head -8 | cut -c1-300
-      - name: Processor time and memory
+        run: node t/trial/shop-check.mjs || (tail -30 dev.log | cut -c1-300)
+      - name: Its log
         if: always()
-        run: |
-          t() { s=0; for p in $(pgrep workerd); do s=$((s + $(awk '{print $14+$15}' /proc/$p/stat 2>/dev/null || echo 0))); done; echo $s; }
-          node t/trial/heap.mjs "just started" || true
-          for path in /robots.txt / /blog /contact /products /about /faq /portfolio /login /api/contact; do for i in 1 2 3 4 5; do curl -s -o /dev/null http://localhost:3000$path; done; a=$(t); for i in $(seq 60); do curl -s -o /dev/null http://localhost:3000$path; done; b=$(t); echo "$(( (b - a) * 100 / 60 ))/10 ms  $path $(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000$path)"; done
-          node t/trial/heap.mjs "after 600 pages" || true
+        run: tail -25 dev.log | cut -c1-260
