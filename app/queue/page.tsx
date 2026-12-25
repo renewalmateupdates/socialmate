@@ -321,13 +321,13 @@ function SortablePostCard({ post, unconnected, isHighlighted, confirmCancel, set
               <button
                 onClick={async () => {
                   setEvergreenLoading(true)
-                  await onEvergreenToggle(post.id, !!post.is_evergreen)
+                  await onEvergreenToggle(post.id, !!post.evergreen)
                   setEvergreenLoading(false)
                 }}
                 disabled={evergreenLoading}
-                title={post.is_evergreen ? 'Disable evergreen recycling' : 'Enable evergreen recycling'}
+                title={post.evergreen ? 'Disable evergreen recycling' : 'Enable evergreen recycling'}
                 className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all disabled:opacity-50 flex items-center gap-1 ${
-                  post.is_evergreen
+                  post.evergreen
                     ? 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700 text-green-700 dark:text-green-400 hover:border-green-500'
                     : 'border-gray-200 dark:border-gray-600 text-gray-400 hover:border-gray-400 hover:text-gray-600'
                 }`}>
@@ -714,8 +714,8 @@ function QueueInner() {
     })
     if (res.ok) {
       const updated = await res.json()
-      setPosts(prev => prev.map(p => p.id === id ? { ...p, is_evergreen: updated.is_evergreen } : p))
-      showToast(updated.is_evergreen ? 'Marked as evergreen' : 'Evergreen disabled', 'success')
+      setPosts(prev => prev.map(p => p.id === id ? { ...p, evergreen: updated.evergreen } : p))
+      showToast(updated.evergreen ? 'Marked as evergreen' : 'Evergreen disabled', 'success')
     } else {
       showToast('Failed to update evergreen status', 'error')
     }

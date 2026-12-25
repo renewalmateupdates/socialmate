@@ -48,6 +48,7 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {} } = {}) 
       delete: () => { op = 'delete'; return q },
       eq: (k, v) => { where.push(r => r[k] === v); return q },
       neq: (k, v) => { where.push(r => r[k] !== v); return q },
+      match: all => { for (const [k, v] of Object.entries(all)) where.push(r => r[k] === v); return q },
       is: (k, v) => { where.push(r => (r[k] ?? null) === v); return q },
       in: (k, list) => { where.push(r => list.includes(r[k])); return q },
       gte: (k, v) => { where.push(r => r[k] >= v); return q },
