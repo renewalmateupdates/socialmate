@@ -8,7 +8,7 @@
  */
 import https from 'node:https'
 import http from 'node:http'
-import { createHash } from 'node:crypto'
+import { createHash, generateKeyPairSync, sign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 const seen = [], rules = [], who = {}, subs = {}, sessions = {}
@@ -19,6 +19,13 @@ const back = (q, platform) => { const u = new URL(q.get('redirect_uri')); u.sear
 const name = req => String(req.form?.get('code') ?? req.headers.authorization ?? '').split('-').at(-1) || 'ana'
 const token = (req, platform, more = {}) => [200, { access_token: `tok-${platform}-${name(req)}`, refresh_token: `ref-${platform}-${name(req)}`, expires_in: 7200, scope: 'all', token_type: 'bearer', ...more }]
 const tiktok = data => [200, { data, error: { code: 'ok', message: '', log_id: 'x' } }]
+// Google signs who someone is, and whoever is told checks it against Google's public keys.
+const google = generateKeyPairSync('rsa', { modulusLength: 2048 }), stranger = generateKeyPairSync('rsa', { modulusLength: 2048 })
+const part = x => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url')
+function googleSays(who, nonce, { client = 'pretend-google', key = google.privateKey } = {}) {
+  const now = Math.floor(Date.now() / 1000), text = `${part({ alg: 'RS256', kid: 'k1', typ: 'JWT' })}.${part({ iss: 'https://accounts.google.com', aud: client, azp: client, sub: `g-${who}`, email: `${who}@wholecopy.com`, email_verified: true, name: who, nonce, iat: now, exp: now + 3600 })}`
+  return `${text}.${sign('RSA-SHA256', Buffer.from(text), key).toString('base64url')}`
+}
 const list = (object, url) => [200, { object, data: [], has_more: false, url }]
 
 const services = {
@@ -73,9 +80,15 @@ const services = {
   'api.x.com': r => [200, { data: { id: next('media'), processing_info: { state: 'succeeded' } } }],
   'www.linkedin.com': r => (r.path === '/oauth/v2/authorization' ? back(r.query, 'linkedin') : token(r, 'linkedin')),
   'api.linkedin.com': r => (r.path === '/v2/userinfo' ? [200, { sub: `l-${name(r)}`, name: 'Ana Clay' }] : [201, { id: `urn:li:share:${++n}` }]),
-  'accounts.google.com': r => (r.path === '/o/oauth2/v2/auth' && !r.query.get('redirect_uri')?.includes('/auth/v1/') ? back(r.query, 'youtube') : [200, 'pretend Google', { 'content-type': 'text/html' }]),
+  'accounts.google.com': r => {
+    if (r.path === '/.well-known/openid-configuration') return [200, { issuer: 'https://accounts.google.com', authorization_endpoint: 'https://accounts.google.com/o/oauth2/v2/auth', token_endpoint: 'https://oauth2.googleapis.com/token', jwks_uri: 'https://www.googleapis.com/oauth2/v3/certs', userinfo_endpoint: 'https://www.googleapis.com/userinfo/v2/me', response_types_supported: ['code'], subject_types_supported: ['public'], id_token_signing_alg_values_supported: ['RS256'] }]
+    if (r.path === '/o/oauth2/v2/auth') return back(r.query, r.query.get('redirect_uri')?.includes('/auth/v1/') ? 'google' : 'youtube')
+    return [200, 'pretend Google', { 'content-type': 'text/html' }]
+  },
   'oauth2.googleapis.com': r => token(r, 'youtube'),
   'www.googleapis.com': r => {
+    if (r.path === '/oauth2/v3/certs') return [200, { keys: [{ ...google.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }] }]
+    if (r.path === '/userinfo/v2/me') return [200, { id: `g-${name(r)}`, sub: `g-${name(r)}`, email: `${name(r)}@wholecopy.com`, verified_email: true, email_verified: true, name: name(r) }]
     if (r.path === '/youtube/v3/channels') return [200, { items: [{ id: `UC-${name(r)}`, snippet: { title: 'Ana Clay', thumbnails: {} }, status: {} }] }]
     if (r.path.startsWith('/upload/') && r.method === 'POST') return [200, '', { location: 'https://www.googleapis.com/upload/youtube/v3/videos?upload_id=u1' }]
     if (r.path.startsWith('/upload/')) return [200, { id: next('yt'), status: { uploadStatus: 'uploaded', privacyStatus: 'public' } }]
@@ -141,6 +154,7 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/who') Object.assign(who, b)
   if (url.pathname === '/sub') subs[b.id] = b
   if (url.pathname === '/session') out = sessions[url.searchParams.get('id')] ?? null
+  if (url.pathname === '/google') out = { token: googleSays(b.who, b.nonce, { client: b.client, key: b.forged ? stranger.privateKey : undefined }) }
   if (url.pathname === '/target') target = b.port
   res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(out))
 }).listen(9999)

@@ -80,11 +80,18 @@ await check("A link that comes back with a code, as Google's does, signs in and 
   await ben.page.goto(linkIn(await mailTo(ben.email, since), 'theirs')); await ben.page.waitForURL(/\/onboarding/)
   await made(ben)
 })
-await check("Google's button asks Google for the right person to come back to the right place", async () => {
-  const guest = await person('guest')
-  await guest.page.goto(`${SITE}/login`); await guest.clear(); await guest.page.getByRole('button', { name: /Google/ }).first().click()
-  await guest.page.waitForURL(/accounts\.google\.com/)
-  const u = new URL(guest.page.url()); return `client ${u.searchParams.get('client_id')}, back to ${u.searchParams.get('redirect_uri')}`
+await check('Someone signs up with Google, to its screen and back, and lands in setup', async () => {
+  const gus = await person('gus'); await outside('/who', { google: 'gus' })
+  await gus.page.goto(`${SITE}/login`); await gus.clear(); await gus.page.getByRole('button', { name: /Google/ }).first().click()
+  await gus.page.waitForURL(/\/onboarding/); await made(gus)
+  const ask = new URLSearchParams((await asked('accounts.google.com', '/o/oauth2')).at(-1).query); return `Google was asked for ${ask.get('client_id')}, to come back to ${ask.get('redirect_uri')}`
+})
+await check("Google's own button: its signed word signs in, and a forged one or a reused one does not", async () => {
+  const gil = await person('gil'), nonce = 'ab'.repeat(16), say = async more => (await outside('/google', { who: 'gil', nonce: sha(nonce), ...more })).token
+  const tell = (credential, raw = nonce) => gil.call('POST', '/api/auth/google', { credential, nonce: raw })
+  same((await tell(await say({ forged: true }))).status, 401, 'one Google never signed'); same((await tell(await say({ client: 'someone-else' }))).status, 401, 'one meant for another site')
+  same((await tell(await say(), 'cd'.repeat(16))).status, 401, "one from someone else's visit"); same(rows(`SELECT count(*)::int AS n FROM auth.users WHERE email = '${gil.email}'`), [{ n: 0 }], 'accounts made by those')
+  const r = await tell(await say()); same(r.status, 200, r.text); await made(gil); same((await gil.call('GET', '/api/workspaces/posts?view=queue')).status, 200, 'the app'); return `goes on to ${r.json.next}`
 })
 await check('With two-factor on, the password alone opens nothing', async () => {
   const dee = await person('dee')
@@ -97,7 +104,7 @@ await check('With two-factor on, the password alone opens nothing', async () => 
   await dee.page.locator('#mfa').waitFor()
   same((await dee.call('GET', '/api/workspaces/posts?view=queue')).status, 401, 'our own pages')
   const seen = await dee.rest('GET', `user_settings?select=user_id`); same(seen.body, [], 'the database')
-  await dee.page.fill('#mfa', sixDigits(factor.totp.secret, 1)); await dee.page.keyboard.press('Enter'); await dee.page.waitForURL(/\/dashboard|\/onboarding/)
+  await dee.page.fill('#mfa', sixDigits(factor.totp.secret, 1)); await (NEXT ? dee.page.keyboard.press('Enter') : dee.page.getByRole('button', { name: 'Verify' }).click()); await dee.page.waitForURL(/\/dashboard|\/onboarding/)
   same((await dee.call('GET', '/api/workspaces/posts?view=queue')).status, 200, 'after the code')
 })
 
@@ -127,17 +134,23 @@ await check('Someone else cannot connect the same account', async () => {
   must(r.status >= 400 && connected(ben, 'bluesky') === 0, r.text); return r.json?.error
 })
 await check('A Discord channel is saved by its owner, and nobody can save one for them', async () => {
-  const mine = await ana.rest('POST', 'post_destinations', { user_id: ana.id, platform: 'discord', label: '#news', destination_id: '1234567890' }); same(mine.status, 201, JSON.stringify(mine.body))
+  const mine = await ana.rest('POST', 'post_destinations', { user_id: ana.id, platform: 'discord', label: '#news', destination_id: '1234567890123456789' }); same(mine.status, 201, JSON.stringify(mine.body))
   const theirs = await ben.rest('POST', 'post_destinations', { user_id: ana.id, platform: 'discord', label: '#x', destination_id: '99' }); must(theirs.status >= 400, theirs)
 })
 
 part('Posting')
+/** Bluesky ticked and YouTube not: it takes a video only, and Compose ticks whatever is connected. */
+async function wordsOnly(page) {
+  const chip = name => page.getByRole('button', { name }).first(), ticked = async b => /bg-black/.test(await b.getAttribute('class'))
+  if (!await ticked(chip(/^Bluesky/))) await chip(/^Bluesky/).click()
+  const tube = await ticked(chip(/^YouTube/)); if (tube) await chip(/^YouTube/).click()
+  if (NEXT) same(tube, false, 'YouTube ticked for a post of words alone'); return tube
+}
 await check('Post now, from the Compose screen', async () => {
   const words = 'Twelve mugs out of the kiln this morning'
   await ana.page.goto(`${SITE}/compose`); await ana.clear()
   await ana.page.getByPlaceholder(/What do you want to post/).fill(words)
-  const pick = ana.page.getByRole('button', { name: /^Bluesky/ }).first()
-  if (!/bg-black/.test(await pick.getAttribute('class'))) await pick.click()
+  await wordsOnly(ana.page)
   await ana.page.getByRole('button', { name: 'Post now' }).first().click()
   await until('Bluesky to be asked', 20, async () => (await sent('bluesky', words)).length); await wait(1500)
   const all = await sent('bluesky', words); same(all.length, 1, 'times sent'); same(all[0].json.record.text, words, 'the words')
@@ -197,7 +210,7 @@ await check('Scheduled from the Compose screen, in Los Angeles time', async () =
   const words = 'Scheduled by hand from Los Angeles', due = new Date(Math.ceil((Date.now() + 45_000) / 60_000) * 60_000)
   const local = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(due).reduce((o, p) => ({ ...o, [p.type]: p.value }), {})
   await ana.page.goto(`${SITE}/compose`); await ana.clear(); await ana.page.getByPlaceholder(/What do you want to post/).fill(words)
-  const pick = ana.page.getByRole('button', { name: /^Bluesky/ }).first(); if (!/bg-black/.test(await pick.getAttribute('class'))) await pick.click()
+  await wordsOnly(ana.page)
   await ana.page.locator('input[type=date]').first().fill(`${local.year}-${local.month}-${local.day}`); await ana.page.locator('input[type=time]').first().fill(`${local.hour}:${local.minute}`)
   await ana.page.getByRole('button', { name: 'Schedule', exact: true }).first().click()
   const saved = await until('the saved post', 15, () => rows(`SELECT id, status, scheduled_at FROM public.posts WHERE content = '${words}'`)[0])

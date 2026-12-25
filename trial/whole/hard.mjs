@@ -14,7 +14,7 @@ for (let i = 0; i < 50; i += 10) await Promise.all(Array.from({ length: 10 }, as
   const value = `base64-${Buffer.from(JSON.stringify(session)).toString('base64url')}`, parts = value.match(/.{1,3180}/g)
   people.push({ n, id, cookie: parts.length === 1 ? `sb-pretend-auth-token=${value}` : parts.map((p, j) => `sb-pretend-auth-token.${j}=${p}`).join('; ') })
 }))
-change(people.map(p => `INSERT INTO public.workspaces (owner_id, name, is_personal, plan) VALUES ('${p.id}', 'Personal', true, 'free'); INSERT INTO public.user_settings (user_id, onboarding_completed) VALUES ('${p.id}', true) ON CONFLICT (user_id) DO NOTHING;
+change(people.map(p => `INSERT INTO public.workspaces (owner_id, name, is_personal, plan) VALUES ('${p.id}', 'Personal', true, 'free'); INSERT INTO public.user_settings (user_id, onboarding_completed) VALUES ('${p.id}', true) ON CONFLICT (user_id) DO UPDATE SET onboarding_completed = true;
   INSERT INTO public.connected_accounts (user_id, platform, account_name, platform_user_id, account_id, access_token, refresh_token) VALUES ('${p.id}', 'bluesky', 'crowd${p.n}.bsky.social', 'did:plc:crowd${p.n}', 'did:plc:crowd${p.n}', 'a', 'r');
   INSERT INTO public.posts (user_id, workspace_id, content, platforms, status, scheduled_at) SELECT '${p.id}', id, 'waiting ' || n, '{bluesky}', 'scheduled', now() + n * interval '1 day' FROM public.workspaces, generate_series(1, 20) n WHERE owner_id = '${p.id}';`).join('\n'))
 const ask = (p, method, path, body) => fetch(SITE + path, { method, headers: { cookie: p.cookie, ...(body && { 'content-type': 'application/json' }) }, body: body && JSON.stringify(body), redirect: 'manual', signal: AbortSignal.timeout(60_000) })

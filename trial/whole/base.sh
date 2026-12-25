@@ -34,6 +34,14 @@ eval "$(supabase status -o env --override-name db.url=DB --override-name auth.an
 cd "$repo"
 psql "$DB" -q -v ON_ERROR_STOP=1 -f trial/whole/schema.sql -f trial/whole/rules.sql -f supabase/two_factor_dec2026.sql > /dev/null
 psql "$DB" -q -v ON_ERROR_STOP=1 <<'SQL'
+-- The real database makes these two rows itself, a few hundredths of a second after an account.
+CREATE FUNCTION public.handle_new_user() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, full_name) VALUES (NEW.id, NEW.email, coalesce(NEW.raw_user_meta_data->>'full_name', split_part(NEW.email, '@', 1))) ON CONFLICT DO NOTHING;
+  INSERT INTO public.user_settings (user_id, referral_code) VALUES (NEW.id, substr(md5(NEW.id::text), 1, 8)) ON CONFLICT DO NOTHING;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 INSERT INTO public.blog_posts (slug, title, excerpt, content, category, author, published_at)
   SELECT 'made-up-' || n, 'Made-up post ' || n, 'What made-up post ' || n || ' is about, long enough to be a description.', E'## A heading\n\n' || repeat('Schedule a post once and it goes out everywhere. ', 60), 'Guides', 'SocialMate', now() - n * interval '1 day' FROM generate_series(1, 40) n;
 NOTIFY pgrst, 'reload schema';

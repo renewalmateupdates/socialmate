@@ -17,13 +17,14 @@ concurrency:
 
 jobs:
   walk:
-    name: ${{ matrix.variant }}
+    name: ${{ matrix.variant }} ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         variant: [main, next]
+        part: [walk, hard]
     env:
       VARIANT: ${{ matrix.variant }}
       CRON_SECRET: whole-copy-cron
@@ -42,7 +43,7 @@ jobs:
         if: matrix.variant == 'next'
         run: |
           git config user.name trial; git config user.email trial@wholecopy.com
-          for branch in feat/ai-cost-records fix/storage-per-plan; do git merge --no-edit "origin/$branch" | tail -1; done
+          for branch in feat/ai-cost-records fix/storage-per-plan fix/first-paint-language fix/found-by-the-copy; do git merge --no-edit "origin/$branch" | tail -1; done
 
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -65,9 +66,12 @@ jobs:
           openssl x509 -req -in site.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -out site.pem -extfile <(echo "subjectAltName=DNS:${names// /,DNS:}") 2> /dev/null
           sudo sysctl -q net.ipv4.ip_unprivileged_port_start=80
           nohup node trial/whole/outside.mjs site.pem site.key > outside.log 2>&1 &
+          # Supabase's sign-in software asks Google by itself, from its own container.
+          auth=$(docker ps --format '{{.Names}}' | grep supabase_auth); gate=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.Gateway}} {{end}}' "$auth" | cut -d' ' -f1)
+          docker cp ca.pem "$auth:/etc/ssl/certs/pretend.pem"; docker exec -u 0 "$auth" sh -c "echo '$gate accounts.google.com oauth2.googleapis.com www.googleapis.com' >> /etc/hosts"
           for i in $(seq 20); do curl -sf --cacert ca.pem https://pretend.supabase.co/auth/v1/health > /dev/null && exit 0; sleep 0.5; done; cat outside.log; exit 1
 
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         id: image
         with:
           path: image.tar.zst
@@ -88,6 +92,13 @@ jobs:
           docker build --network host --add-host pretend.supabase.co:127.0.0.1 --secret id=build_env,src="$RUNNER_TEMP/build.env" --build-arg APP_VERSION="$GITHUB_SHA" -t socialmate . 2>&1 | tail -15
           docker save socialmate | zstd -q -3 -T0 -o image.tar.zst; ls -lh image.tar.zst
 
+      - uses: actions/cache/save@v4
+        if: steps.image.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: image.tar.zst
+          key: ${{ steps.image.outputs.cache-primary-key }}
+
       - name: Start it with 460 MB and one processor, and no way out
         run: |
           . ./base.env
@@ -103,6 +114,7 @@ jobs:
           RUN_TIMED_JOBS=1
           INNGEST_DEV=0
           INNGEST_BASE_URL=http://127.0.0.1:8288
+          INNGEST_SERVE_HOST=http://127.0.0.1:3000
           INNGEST_EVENT_KEY=$INNGEST_EVENT_KEY
           INNGEST_SIGNING_KEY=$INNGEST_SIGNING_KEY
           STRIPE_SECRET_KEY=sk_test_pretend
@@ -131,16 +143,17 @@ jobs:
       - name: Start Inngest's server, which finds every job by itself
         run: |
           nohup tools/node_modules/.bin/inngest start --event-key "$INNGEST_EVENT_KEY" --signing-key "$INNGEST_SIGNING_KEY" --sdk-url http://127.0.0.1:3000/api/inngest --poll-interval 10 --sqlite-dir ./jobs > inngest.log 2>&1 &
-          for i in $(seq 60); do grep -qiE 'synced|registered|"apps?' inngest.log && break; sleep 0.5; done
-          sleep 3; curl -s http://127.0.0.1:3000/api/inngest; echo; tail -5 inngest.log
+          for i in $(seq 60); do grep -q 'initializing fn' inngest.log && break; sleep 0.5; done
+          sleep 3; curl -s http://127.0.0.1:3000/api/inngest | cut -c1-300; echo; echo "jobs found: $(grep -c 'initializing fn' inngest.log)"; grep -iE '"level":"(warn|error)' inngest.log | cut -c1-300 | head
 
       - name: Walk it as people do
+        if: matrix.part == 'walk'
         run: |
           set -a; . ./base.env; set +a
           NODE_EXTRA_CA_CERTS=$PWD/ca.pem node trial/whole/walk.mjs
 
       - name: Fifty people at once, then its machine dies
-        if: ${{ !cancelled() }}
+        if: matrix.part == 'hard'
         run: |
           set -a; . ./base.env; set +a
           NODE_EXTRA_CA_CERTS=$PWD/ca.pem node trial/whole/hard.mjs
@@ -155,7 +168,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: whole-copy-${{ matrix.variant }}
+          name: whole-copy-${{ matrix.variant }}-${{ matrix.part }}
           path: |
             shots
             results.json
