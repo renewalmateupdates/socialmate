@@ -26,8 +26,8 @@ replies expired long ago.)
 4. **Turn the backups on** (built Dec 24, not running). Four steps, all in `docs/BACKUPS.md`: run
    `scripts\schedule-backup.ps1`, run `supabase/backup_definitions_dec2026.sql` once, copy the key
    file into a password manager, and start OneDrive so a copy leaves the PC.
-5. **Run `supabase/partner_payment_keys_dec2026.sql`** (three unique indexes on empty tables), then
-   have a session resync Inngest. It has to be in before the first partner is paid.
+5. **Run `supabase/partner_payment_keys_dec2026.sql`** (three unique indexes on empty tables). It has
+   to be in before the first partner is paid. Inngest already knows the new daily check (Dec 25).
 6. **Two lists of our own videos** wait for a yes each: the ones already posted, and second copies.
    `node scripts/own-videos.mjs` makes them again; nothing is deleted without `--do`.
 7. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.

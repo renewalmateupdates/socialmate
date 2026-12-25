@@ -50,6 +50,8 @@ still open is in CLAUDE.md under "Pick up here".
   tenths of a second. Test with a time that isn't on the hour. What a finished job answered is in
   Inngest's API: `GET https://api.inngest.com/v1/events?name=...`, then `/v1/events/ID/runs`, with the
   signing key (read only, about a week back).
+- **Resyncing Inngest takes one command:** `curl -X PUT https://socialmate.studio/api/inngest` does what
+  the dashboard's Resync button does. Run it once a merge that adds or changes a job is live.
 - **A free allowance is not a spending limit.** For each service, find out what happens at the end of
   the allowance: a pause, a refusal, or a bill. Of everything planned, only Fly.io can send one, and
   it bills the whole month once the free amount is passed.
