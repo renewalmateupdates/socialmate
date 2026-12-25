@@ -272,6 +272,12 @@ claiming otherwise. Enterprise seats are the single exception.
   `AI_DAILY_BUDGET_USD` stops all AI at a dollar amount (unset while the key is on the free tier).
   Every email goes through `sendMail` or `logIfRejected` (`lib/mail.ts`), which keep Resend's own count.
   "Your post is live" emails stop at 80 a day and never go to our own accounts.
+  Stored files count the way Supabase counts them: the average over its month, which starts on the 26th.
+- **What we pay for is on `/admin/costs` too, from a private list** (`lib/paid-costs.ts`): the newest
+  `paid_costs` row in `usage_events`, changed with `node --env-file=.env.local scripts/paid-costs.mjs FILE`.
+  Never put its file in the repo. `job-watch` emails a week before a price changes or a yearly charge.
+- **A build reads the blog once** (`lib/blog/rows.ts`, Dec 25, 2026). Every page asking for its own post was
+  half of what Supabase sent on a day with many builds. A page that needs `blog_posts` reads through it.
 - **Our own videos leave storage from a list someone has read, never by themselves.**
   Supabase's free plan holds 1 GB of files, and most of it was ours. `node
   scripts/own-videos.mjs` only looks, and writes two plans: the ones posted over three days

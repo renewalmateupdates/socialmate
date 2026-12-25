@@ -5,12 +5,11 @@ import { Fragment } from 'react'
 import BlogInlineCTA from '@/components/BlogInlineCTA'
 import BlogToolCard from '@/components/BlogToolCard'
 import { relatedToolFor } from '@/lib/tools/related-tool'
-import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 import PublicFooter from '@/components/PublicFooter'
 import { CalendarDays, Clock, Heart, PenLine } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { POSTS } from '@/lib/blog/static-posts'
+import { blogRow, blogRows, newestBlogRows, type BlogRow } from '@/lib/blog/rows'
 import { isRedirectedPost } from '@/lib/blog/redirects'
 import { describePost, describeForSearch } from '@/lib/blog/describe'
 import { postPublishedISO } from '@/lib/blog/dates'
@@ -21,18 +20,7 @@ import { linesToBlocks } from '@/lib/blog/markdown-lines'
 // that hit the origin server, causing 3s+ FCP for international visitors on each cache expiry.
 export const revalidate = 86400
 
-// ── DB post shape ─────────────────────────────────────────────────────────────
-type DbPost = {
-  slug: string
-  title: string
-  excerpt: string | null
-  content: string
-  category: string
-  author: string
-  published_at: string
-}
-
-function dbPostToPost(db: DbPost) {
+function dbPostToPost(db: BlogRow) {
   const wordCount  = db.content.trim().split(/\s+/).length
   const readMins   = Math.max(1, Math.round(wordCount / 200))
   const dateStr    = new Date(db.published_at).toLocaleDateString('en-US', {
@@ -60,19 +48,10 @@ function dbPostToPost(db: DbPost) {
 // from search, and ISR would cache that 404 for a day.
 async function getDbPost(slug: string): Promise<{ post: ReturnType<typeof dbPostToPost> | null; failed: boolean }> {
   try {
-    const admin = getSupabaseAdmin()
-    const { data, error } = await admin
-      .from('blog_posts')
-      .select('slug, title, excerpt, content, category, author, published_at')
-      .eq('slug', slug)
-      .maybeSingle()
-    if (error) {
-      console.warn(`[blog] post lookup failed for "${slug}":`, error.message)
-      return { post: null, failed: true }
-    }
-    return { post: data ? dbPostToPost(data as DbPost) : null, failed: false }
+    const row = await blogRow(slug)
+    return { post: row && dbPostToPost(row), failed: false }
   } catch (e) {
-    console.warn(`[blog] post lookup threw for "${slug}":`, e)
+    console.warn(`[blog] post lookup failed for "${slug}":`, e instanceof Error ? e.message : e)
     return { post: null, failed: true }
   }
 }
@@ -91,13 +70,6 @@ async function getDbPost(slug: string): Promise<{ post: ReturnType<typeof dbPost
 // the median post is 297 words, about a 1 min read. Using it would have inflated
 // every read time on the site ~3x. So: rank from a light query, then read
 // `content` for the three posts actually shown. 191 KB -> ~30 KB, same numbers.
-type RelatedRow = {
-  slug: string
-  title: string
-  category: string | null
-  published_at: string
-}
-
 type RelatedPost = {
   slug: string
   title: string
@@ -150,30 +122,20 @@ async function getRelatedPosts(currentSlug: string, category: string): Promise<R
   }
 
   try {
-    const admin = getSupabaseAdmin()
-    const { data, error } = await admin
-      .from('blog_posts')
-      .select('slug, title, category, published_at')
-      .order('published_at', { ascending: false })
-      .limit(100)
-    if (error) {
-      console.warn('[blog] related posts query failed:', error.message)
-    } else {
-      for (const row of (data ?? []) as RelatedRow[]) {
-        if (POSTS[row.slug]) continue // hardcoded copy wins
-        if (isRedirectedPost(row.slug)) continue // a duplicate that redirects to its twin
-        pool.push({
-          slug:     row.slug,
-          title:    row.title,
-          date:     formatPostDate(row.published_at),
-          readTime: null, // filled in below, for the three that get shown
-          category: row.category || 'Studio Stax',
-          ts:       Date.parse(row.published_at) || 0,
-        })
-      }
+    for (const row of await newestBlogRows(100)) {
+      if (POSTS[row.slug]) continue // hardcoded copy wins
+      if (isRedirectedPost(row.slug)) continue // a duplicate that redirects to its twin
+      pool.push({
+        slug:     row.slug,
+        title:    row.title,
+        date:     formatPostDate(row.published_at),
+        readTime: null, // filled in below, for the three that get shown
+        category: row.category || 'Studio Stax',
+        ts:       Date.parse(row.published_at) || 0,
+      })
     }
   } catch (e) {
-    console.warn('[blog] related posts query threw:', e)
+    console.warn('[blog] related posts query failed:', e instanceof Error ? e.message : e)
   }
 
   const target    = normalizeCategory(category)
@@ -200,9 +162,8 @@ async function getRelatedPosts(currentSlug: string, category: string): Promise<R
   const top = picked.slice(0, 3)
 
   // Hardcoded posts already carry a read time; only DB ones need resolving, and
-  // only the ones that survived the ranking. Asked exactly as each post's own page
-  // asks: Next keeps that answer, so the database is not asked again. A question of
-  // its own for the three together was a fifth of what a build read (Dec 25, 2026).
+  // only the ones that survived the ranking. Asked as each post's own page asks, so
+  // an answer Next has kept for that page serves this one too.
   const readTimes = new Map<string, string>()
   await Promise.all(top.filter(p => p.readTime === null).map(async p => {
     const { post } = await getDbPost(p.slug)
@@ -475,12 +436,7 @@ export async function generateStaticParams() {
 
   let dbSlugs: string[] = []
   try {
-    // Every slug: one request stops at 1,000 rows, and a post past that would
-    // build on its first visit instead of at deploy (the sitemap pages too).
-    const supabase = getSupabaseAdmin()
-    const rows = await selectAll<{ slug: string }>('blog static params', () =>
-      oldestFirst(supabase.from('blog_posts').select('slug')))
-    dbSlugs = rows.map(row => row.slug)
+    dbSlugs = (await blogRows()).map(row => row.slug)
   } catch (err) {
     // Missing env vars in a local build land here too: fall back to the posts in code.
     console.warn('[blog] static params: blog_posts read failed:', err instanceof Error ? err.message : err)

@@ -305,7 +305,7 @@ test('the settings come across whole, and the ones Vercel keeps back are named',
 
 test('the example file names every setting the code reads, so none is left behind in a move', () => {
   // Set by the host, by a build or by fly.toml, never by a person.
-  const theirs = /^(NODE_ENV|PORT|APP_VERSION|SELF_HOSTED|RUN_TIMED_JOBS|STUB_PORT|VERCEL_\w+|RAILWAY_\w+|__NEXT_\w+)$/
+  const theirs = /^(NODE_ENV|NEXT_PHASE|PORT|APP_VERSION|SELF_HOSTED|RUN_TIMED_JOBS|STUB_PORT|VERCEL_\w+|RAILWAY_\w+|__NEXT_\w+)$/
   const named = new Set([...read('.env.example').matchAll(/^#? ?([A-Z][A-Z0-9_]+)=/gm)].map(m => m[1]))
   assert.deepEqual([...settingsRead].filter(([name]) => !theirs.test(name) && !named.has(name)), [])
   assert.ok(named.has('INNGEST_EVENT_KEY') && named.has('INNGEST_SIGNING_KEY'), 'read by a library, so no search finds them')
