@@ -4,4 +4,4 @@ FROM node:24-slim
 ENV PORT=54321
 COPY server/check/stub-supabase.mjs ./
 USER node
-CMD ["node", "--max-old-space-size=48", "stub-supabase.mjs"]
+CMD ["sh", "-c", "STUB_PORT=$PORT exec node --max-old-space-size=48 stub-supabase.mjs"]
