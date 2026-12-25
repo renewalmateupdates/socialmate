@@ -52,6 +52,8 @@ const CHUNK_SIZE = 14
 /** A few calls at a time: quick enough for the time limit, slow enough for the rate limit. */
 const GEMINI_CONCURRENCY = 5
 const GEMINI_TIMEOUT_MS = 20_000
+/** A call writes about 14 posts, so a model gets this long before the next one joins (lib/gemini.ts). */
+const GEMINI_ALONE_MS = 6_000
 const UNSPLASH_CONCURRENCY = 4
 
 const PLATFORM_INSTRUCTIONS: Record<string, string> = {
@@ -510,7 +512,7 @@ export async function latestInsights(
 
   let insights: SomaInsights
   try {
-    const model = geminiModel(apiKey, { feature: 'SOMA document', userId: project.user_id }, {}, GEMINI_TIMEOUT_MS, GEMINI_TIMEOUT_MS)
+    const model = geminiModel(apiKey, { feature: 'SOMA document', userId: project.user_id }, {}, GEMINI_TIMEOUT_MS, GEMINI_ALONE_MS)
     insights = parseGeminiJson((await model.generateContent(prompt)).response.text()) as SomaInsights
   } catch (err) {
     console.warn(`[SOMA] reading the master doc failed for project ${project.id}:`, errorMessage(err, 'unknown error'))
@@ -685,10 +687,8 @@ ${insightContext(project, insights)}${campaignContext(project)}${videoContext(pr
 Today's date is ${utcDayKey(now)}. Do not put dates or times in the posts: publish times are assigned separately.
 Never state a price, plan limit or feature count unless it appears in the insights or project description above.`
 
-  // One hung request must not eat the function's whole time limit. Each call
-  // writes about 14 posts, so a slow model is not cut off for the next one;
-  // only a quick failure (503, 429, 404) moves down GEMINI_MODELS.
-  const model = geminiModel(opts.apiKey, { feature: 'SOMA posts', userId: project.user_id }, {}, GEMINI_TIMEOUT_MS, GEMINI_TIMEOUT_MS)
+  // One hung request must not eat the function's whole time limit.
+  const model = geminiModel(opts.apiKey, { feature: 'SOMA posts', userId: project.user_id }, {}, GEMINI_TIMEOUT_MS, GEMINI_ALONE_MS)
   const overBudget = () => Date.now() - started > budgetMs
   const usedImages = usedPhotoKeys(pictured ?? [])
   const seen = new Set<string>()

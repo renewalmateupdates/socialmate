@@ -9,6 +9,8 @@ import { VARIANTS_PER_MESSAGE, acceptRewrite, charLimitFor, type CampaignMessage
 import { geminiModel } from '@/lib/gemini'
 
 const TIMEOUT_MS = 30_000
+/** One call writes every message's rewrites, so a model gets this long before the next one joins. */
+const ALONE_MS = 8_000
 
 export type VariantResult =
   | { ok: true; messages: CampaignMessage[]; rewordedCount: number }
@@ -36,8 +38,7 @@ Return ONLY valid JSON in this shape:
 
   let parsed: unknown
   try {
-    // One call writes every message's rewrites, so only a quick failure moves to the next model.
-    const model = geminiModel(apiKey, { feature: 'campaign rewording', userId }, {}, TIMEOUT_MS, TIMEOUT_MS)
+    const model = geminiModel(apiKey, { feature: 'campaign rewording', userId }, {}, TIMEOUT_MS, ALONE_MS)
     const text = (await model.generateContent(prompt)).response.text()
     parsed = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim())
   } catch (err) {

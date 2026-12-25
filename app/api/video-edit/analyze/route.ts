@@ -26,7 +26,7 @@ import { dropVideo, fetchVideo } from '@/lib/publish/video-file'
 const READY_BY_MS = 65_000
 const ANSWER_BY_MS = 110_000
 const FILE_CALL_MS = 8_000
-const ASK_ATTEMPT_MS = 60_000
+const ASK_ALONE_MS = 40_000
 
 export async function POST(request: NextRequest) {
   const started = Date.now()
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
     }
     if (file.state !== FileState.ACTIVE) throw new Error(`Gemini could not read the video (${file.state}).`)
 
-    const model = geminiModel(apiKey, { feature: 'video edit', userId: user.id }, { generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } }, ANSWER_BY_MS - (Date.now() - started), ASK_ATTEMPT_MS)
+    const model = geminiModel(apiKey, { feature: 'video edit', userId: user.id }, { generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } }, ANSWER_BY_MS - (Date.now() - started), ASK_ALONE_MS)
     const result = await model.generateContent([
       { fileData: { mimeType: file.mimeType, fileUri: file.uri } },
       { text: editPrompt(duration) },

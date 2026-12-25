@@ -39,7 +39,7 @@ const USE = { feature: 'test', userId: 'u1' }
 const mod = { exports: {} }
 new Function('module', 'exports', 'require', outputText)(mod, mod.exports, id => id === '@/lib/ai-usage' ? usage : require(id))
 const {
-  GEMINI_MODEL, GEMINI_MODELS, GEMINI_TIMEOUT_MS, GEMINI_ATTEMPT_MS, GEMINI_LONG_MS, GEMINI_LONG_ATTEMPT_MS, GEMINI_COOLDOWN_MS,
+  GEMINI_MODEL, GEMINI_MODELS, GEMINI_TIMEOUT_MS, GEMINI_ALONE_MS, GEMINI_LONG_MS, GEMINI_LONG_ALONE_MS, GEMINI_COOLDOWN_MS,
   geminiModel, modelsInOrder, forgetGeminiFailures, shouldTryNextModel, describeGeminiError, isGeminiTimeout, aiFailureMessage,
   redactKeys, stableFlashModels,
 } = mod.exports
@@ -122,18 +122,18 @@ test('timeouts are told apart from other Gemini failures', () => {
 test('a 40 second limit leaves the 60 second routes time to refund', () => {
   assert.equal(GEMINI_TIMEOUT_MS, 40_000)
   assert.match(GEMINI_MODEL, /^gemini-/)
-  // The first two models' shares leave the last one time to answer.
-  assert.ok(GEMINI_ATTEMPT_MS * 2 < GEMINI_TIMEOUT_MS - 5_000)
+  // Once the first two have had their time alone, the last one still has most of it.
+  assert.ok(GEMINI_ALONE_MS * 2 < GEMINI_TIMEOUT_MS / 2)
   // Longer answers still finish inside the 60 second Inngest and SOMA ingest functions.
-  assert.ok(GEMINI_LONG_MS <= 45_000 && GEMINI_LONG_ATTEMPT_MS < GEMINI_LONG_MS)
+  assert.ok(GEMINI_LONG_MS <= 45_000 && GEMINI_LONG_ALONE_MS * 3 <= GEMINI_LONG_MS)
 })
 
 // A fake Gemini API: each model answers as `behave[model]` says ('ok', 'hang',
 // { delay: ms } before answering, or an HTTP error status; 503 by default), and
-// every model asked is recorded in order.
+// every model asked is recorded in order, and every one stopped before it answered.
 function fakeGemini(behave) {
   forgetGeminiFailures()
-  const asked = []
+  const asked = [], stopped = []
   const realFetch = globalThis.fetch
   globalThis.fetch = (url, init) => {
     const model = String(url).match(/models\/([^:]+):generateContent/)?.[1]
@@ -147,19 +147,19 @@ function fakeGemini(behave) {
     if (typeof how === 'object') {
       return new Promise((resolve, reject) => {
         const t = setTimeout(() => resolve(ok()), how.delay)
-        init?.signal?.addEventListener('abort', () => { clearTimeout(t); reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })) })
+        init?.signal?.addEventListener('abort', () => { clearTimeout(t); stopped.push(model); reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })) })
       })
     }
     if (how === 'hang') {
       return new Promise((_resolve, reject) => {
-        init?.signal?.addEventListener('abort', () => reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })))
+        init?.signal?.addEventListener('abort', () => { stopped.push(model); reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })) })
       })
     }
     const status = how
     const body = { error: { code: status, status: status === 503 ? 'UNAVAILABLE' : 'PERMISSION_DENIED', message: status === 503 ? 'This model is currently experiencing high demand.' : 'Your project has been denied access.' } }
     return Promise.resolve(new Response(JSON.stringify(body), { status, statusText: status === 503 ? 'Service Unavailable' : 'Forbidden', headers: { 'Content-Type': 'application/json' } }))
   }
-  return { asked, restore: () => { globalThis.fetch = realFetch } }
+  return { asked, stopped, restore: () => { globalThis.fetch = realFetch } }
 }
 
 test('a busy model hands the request to the next one, as on the evening of Nov 19', async () => {
@@ -174,15 +174,64 @@ test('a busy model hands the request to the next one, as on the evening of Nov 1
   }
 })
 
-test('a model that says nothing within its share of the time hands over, as 3.6 Flash did all day Nov 19', async () => {
-  const [first, second] = GEMINI_MODELS
-  const fake = fakeGemini({ [first]: 'hang', [second]: 'ok' })
+test('a model that says nothing is joined by the next, as on Dec 25 when both big ones were silent', async () => {
+  const [first, second, third] = GEMINI_MODELS
+  const fake = fakeGemini({ [first]: 'hang', [second]: 'hang', [third]: 'ok' })
+  records.length = 0
   try {
     const started = Date.now()
-    const result = await geminiModel('test-key', USE, {}, 3_000, 200).generateContent('hi')
-    assert.equal(result.response.text(), `hello from ${second}`)
-    assert.ok(Date.now() - started < 1_500, 'it moved on after the first model\'s share, not the whole limit')
-    assert.deepEqual(fake.asked, [first, second])
+    const result = await geminiModel('test-key', USE, {}, 20_000, 100).generateContent('hi')
+    assert.equal(result.response.text(), `hello from ${third}`)
+    assert.ok(Date.now() - started < 5_000, 'it did not wait for either of them')
+    assert.deepEqual(fake.asked, [first, second, third])
+    assert.deepEqual(fake.stopped, [first, second], 'nobody is left writing an answer no one reads')
+    assert.deepEqual(records[0].missed, [`${first}: no answer in time`, `${second}: no answer in time`])
+    // The next request goes straight to the one that answers.
+    assert.deepEqual(modelsInOrder(), [third, first, second])
+  } finally {
+    fake.restore()
+  }
+})
+
+test('a model that is only slow keeps its chance after the next has joined', async () => {
+  const [first, second] = GEMINI_MODELS
+  const fake = fakeGemini({ [first]: { delay: 500 }, [second]: 'hang' })
+  records.length = 0
+  try {
+    const result = await geminiModel('test-key', USE, {}, 20_000, 300).generateContent('hi')
+    assert.equal(result.response.text(), `hello from ${first}`)
+    assert.equal(fake.asked[1], second)
+    assert.equal(modelsInOrder()[0], first, 'it answered, so it stays first')
+    assert.equal(records.length, 1)
+    assert.equal(records[0].missed, undefined, 'the one that was stopped had not failed')
+  } finally {
+    fake.restore()
+  }
+})
+
+test('when all of them are silent the whole request still ends at its limit, once', async () => {
+  const fake = fakeGemini(Object.fromEntries(GEMINI_MODELS.map(m => [m, 'hang'])))
+  records.length = 0
+  try {
+    const started = Date.now()
+    const err = await geminiModel('test-key', USE, {}, 2_500, 50).generateContent('hi').then(() => null, e => e)
+    assert.ok(isGeminiTimeout(err), String(err))
+    assert.ok(Date.now() - started < 5_000)
+    assert.deepEqual(fake.asked, [...GEMINI_MODELS])
+    assert.equal(records.length, 1)
+    assert.equal(records[0].missed.length, GEMINI_MODELS.length)
+  } finally {
+    fake.restore()
+  }
+})
+
+test('an answer leaves no clock running behind it', async () => {
+  const clocks = () => process.getActiveResourcesInfo().filter(r => r === 'Timeout').length
+  const fake = fakeGemini({ [GEMINI_MODELS[0]]: 503, [GEMINI_MODELS[1]]: 'ok' })
+  try {
+    const before = clocks()
+    await geminiModel('test-key', USE).generateContent('hi')
+    assert.equal(clocks(), before)
   } finally {
     fake.restore()
   }
@@ -210,7 +259,7 @@ test('a model that just failed is asked last for a few minutes, then first again
   }
 })
 
-test('a slow answer inside the model\'s share is kept, not thrown away for the next model', async () => {
+test('an answer that comes in time asks nobody else', async () => {
   const [first] = GEMINI_MODELS
   const fake = fakeGemini({ [first]: { delay: 150 } })
   try {
@@ -302,6 +351,24 @@ test('every Gemini call goes through the chain in lib/gemini.ts', () => {
     .filter(f => f !== 'lib/gemini.ts')
     .filter(f => /getGenerativeModel\(|new GoogleGenerativeAI\(/.test(read(f)))
   assert.deepEqual(offenders, [], 'use geminiModel() or geminiLongModel() from @/lib/gemini')
+})
+
+test('no caller gives one model so long alone that the last one has no time', () => {
+  // SOMA and campaign rewording gave the first model all of theirs: on Dec 25 it said nothing, and nor did they.
+  const numbers = []
+  for (const f of [...walk('app'), ...walk('lib')].filter(f => f !== 'lib/gemini.ts')) {
+    const src = read(f)
+    if (!src.includes('geminiModel(')) continue
+    const value = node => ts.isNumericLiteral(node) ? Number(node.text.replace(/_/g, '')) : ts.isBinaryExpression(node) ? value(node.left)
+      : Number(src.match(new RegExp(`const ${node.getText()} = ([\\d_]+)`))?.[1].replace(/_/g, ''))
+    const visit = node => {
+      if (ts.isCallExpression(node) && node.expression.getText() === 'geminiModel' && node.arguments.length > 4) numbers.push([f, value(node.arguments[3]), value(node.arguments[4])])
+      ts.forEachChild(node, visit)
+    }
+    visit(ts.createSourceFile(f, src, ts.ScriptTarget.ES2022, true))
+  }
+  assert.ok(numbers.length >= 6, `found ${numbers.length}`)
+  for (const [f, all, alone] of numbers) assert.ok(all - alone * 2 >= 8_000, `${f}: ${alone} ms alone of ${all}`)
 })
 
 test('every /api/ai route that calls Gemini has the time limit, maxDuration and the refund message', () => {

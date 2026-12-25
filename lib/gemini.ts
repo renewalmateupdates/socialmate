@@ -45,23 +45,25 @@ export const GEMINI_MODEL = GEMINI_MODELS[0]
 export const GEMINI_TIMEOUT_MS = 40_000
 
 /**
- * The longest one model gets on a request a person is waiting on before the
- * next one is asked. A normal answer takes 2 to 6 seconds; a model that has
- * said nothing after 10 is overloaded. It was 15 s until Nov 20, 2026, when
- * every Write with AI tool took 10 to 32 s because each waited out 3.8 Flash
- * first (the cool-down below spares later requests, but at our traffic Vercel
- * starts fresh instances often, and each one learns on its first request).
+ * How long a model has a waiting person's request to itself. Then the next one is
+ * asked as well, and the first answer wins. Until Dec 25, 2026 the next was asked
+ * only once the first had been given up on, after 10 seconds: that day both big
+ * Flash models said nothing for 20 while Flash-Lite answered in three, so the first
+ * press on every fresh instance took over 20 seconds, and SOMA and campaign
+ * rewording, which gave the first model all of their time, got no answer at all.
+ * A model that is only slow keeps its chance. Google may count an answer nobody
+ * waited for: free on the free tier, a fraction of a cent on the paid one.
  */
-export const GEMINI_ATTEMPT_MS = 10_000
+export const GEMINI_ALONE_MS = 4_000
 
 /**
  * Longer answers (newsletters, blog posts, HERMES emails, SOMA documents) and
  * background work (Inngest steps, crons): 45 seconds in all, which fits inside
- * the 60-second functions the Inngest route and SOMA ingest run in, and 25
- * seconds for each model.
+ * the 60-second functions the Inngest route and SOMA ingest run in, and 15 before
+ * the next model joins, so the last one still has 15.
  */
 export const GEMINI_LONG_MS = 45_000
-export const GEMINI_LONG_ATTEMPT_MS = 25_000
+export const GEMINI_LONG_ALONE_MS = 15_000
 
 /** With less time than this left, another model is not worth starting. */
 const MIN_ATTEMPT_MS = 1_000
@@ -93,63 +95,99 @@ export function forgetGeminiFailures(): void {
   coolingUntil.clear()
 }
 
-type GenerateArgs = Parameters<GenerativeModel['generateContent']>
-
 /** What the call sites use: generateContent, answered by the first model in GEMINI_MODELS that can. */
 export type GeminiModel = {
-  generateContent: (...args: GenerateArgs) => Promise<GenerateContentResult>
+  generateContent: (request: Parameters<GenerativeModel['generateContent']>[0]) => Promise<GenerateContentResult>
 }
 
 /**
  * A model handle for a request a person is waiting on. `use` says what the call
  * is for and whose it is: every call is recorded with the tokens it took
  * (lib/ai-usage.ts), and an account past its daily limit is stopped here, before
- * Google is asked. Each model in
- * GEMINI_MODELS gets up to `attemptMs`, all of them together `timeoutMs`, and a
- * quick failure (503, 429, 404) moves on at once. A model that failed in the
- * last GEMINI_COOLDOWN_MS is asked last. When every model fails, the last error
- * is thrown, so the routes' catch blocks (refund, aiFailureMessage) work as
- * before.
+ * Google is asked. A model that says nothing for `aloneMs` is joined by the next in
+ * GEMINI_MODELS, a quick failure (503, 429, 404) moves on at once, and all of them
+ * together get `timeoutMs`. The first answer wins and the others are stopped. A model
+ * that failed or was overtaken is asked last for GEMINI_COOLDOWN_MS. When every model
+ * fails, the last error is thrown, so the routes' catch blocks (refund,
+ * aiFailureMessage) work as before.
  */
 export function geminiModel(
   apiKey: string,
   use: AiUse,
   params: Omit<ModelParams, 'model'> = {},
   timeoutMs: number = GEMINI_TIMEOUT_MS,
-  attemptMs: number = GEMINI_ATTEMPT_MS,
+  aloneMs: number = GEMINI_ALONE_MS,
 ): GeminiModel {
   const client = new GoogleGenerativeAI(apiKey)
   return {
-    async generateContent(...args: GenerateArgs) {
+    async generateContent(request) {
       await checkAiLimits(use)
       const started = Date.now()
+      const left = () => timeoutMs - (Date.now() - started)
       const order = modelsInOrder(started)
-      const missed: string[] = []
-      let lastErr: unknown = new Error('No Gemini model was asked')
-      for (let i = 0; i < order.length; i++) {
-        const model = order[i]
-        const left = timeoutMs - (Date.now() - started)
-        const isLast = i === order.length - 1
-        const limit = Math.max(1, isLast ? left : Math.min(attemptMs, left))
-        let result: GenerateContentResult
-        try {
-          result = await client.getGenerativeModel({ ...params, model }, { timeout: limit }).generateContent(...args)
-        } catch (err) {
-          lastErr = err
-          missed.push(`${model}: ${shortReason(err)}`)
-          if (!shouldTryNextModel(err)) break
-          coolingUntil.set(model, Date.now() + GEMINI_COOLDOWN_MS)
-          const next = order[i + 1]
-          if (!next || timeoutMs - (Date.now() - started) < MIN_ATTEMPT_MS) break
-          console.warn(`[gemini] ${model} did not answer (${describeGeminiError(err)}); asking ${next}`)
-          continue
+      const asked: string[] = []
+      const missed = new Map<string, string>()
+      const running = new Map<string, () => void>()
+
+      type End = { model: string; result: GenerateContentResult } | { error: unknown }
+      const end = await new Promise<End>(resolve => {
+        let over = false
+        let joining: ReturnType<typeof setTimeout> | undefined
+        const finish = (value: End) => {
+          over = true
+          clearTimeout(joining)
+          running.forEach(stop => stop())
+          resolve(value)
         }
-        coolingUntil.delete(model)
-        await recordAiCall(use, { model, ...tokensOf(result.response.usageMetadata), ms: Date.now() - started, ok: true, ...(missed.length ? { missed } : {}) })
-        return result
+        const askNext = () => {
+          clearTimeout(joining)
+          const model = order[asked.length]
+          asked.push(model)
+          const next = order[asked.length]
+          if (next && left() - aloneMs >= MIN_ATTEMPT_MS) {
+            joining = setTimeout(() => {
+              console.warn(`[gemini] ${model} has said nothing for ${aloneMs} ms; asking ${next} as well`)
+              askNext()
+            }, aloneMs)
+          }
+          const call = new AbortController()
+          const limit = setTimeout(() => call.abort(), Math.max(1, left()))
+          running.set(model, () => { clearTimeout(limit); call.abort() })
+          client.getGenerativeModel({ ...params, model }).generateContent(request, { signal: call.signal }).then(
+            result => { if (!over) finish({ model, result }) },
+            err => {
+              if (over) return
+              clearTimeout(limit)
+              running.delete(model)
+              missed.set(model, shortReason(err))
+              if (!shouldTryNextModel(err)) return finish({ error: err })
+              coolingUntil.set(model, Date.now() + GEMINI_COOLDOWN_MS)
+              const another = order[asked.length]
+              if (another && left() >= MIN_ATTEMPT_MS) {
+                console.warn(`[gemini] ${model} did not answer (${describeGeminiError(err)}); asking ${another}`)
+                askNext()
+              } else if (!running.size) finish({ error: err })
+            },
+          )
+        }
+        askNext()
+      })
+
+      const ms = Date.now() - started
+      const said = () => asked.filter(m => missed.has(m)).map(m => `${m}: ${missed.get(m)}`)
+      if ('error' in end) {
+        await recordAiCall(use, { model: null, in: 0, out: 0, ms, ok: false, missed: said() })
+        throw end.error
       }
-      await recordAiCall(use, { model: null, in: 0, out: 0, ms: Date.now() - started, ok: false, missed })
-      throw lastErr
+      // Asked before the one that answered, and still silent: asked last for a while.
+      for (const model of asked.slice(0, asked.indexOf(end.model))) {
+        if (missed.has(model)) continue
+        missed.set(model, 'no answer in time')
+        coolingUntil.set(model, Date.now() + GEMINI_COOLDOWN_MS)
+      }
+      coolingUntil.delete(end.model)
+      await recordAiCall(use, { model: end.model, ...tokensOf(end.result.response.usageMetadata), ms, ok: true, ...(missed.size ? { missed: said() } : {}) })
+      return end.result
     },
   }
 }
@@ -163,7 +201,7 @@ function shortReason(err: unknown): string {
 
 /** The same chain for longer answers and background work, with the longer limits above. */
 export function geminiLongModel(apiKey: string, use: AiUse, params: Omit<ModelParams, 'model'> = {}): GeminiModel {
-  return geminiModel(apiKey, use, params, GEMINI_LONG_MS, GEMINI_LONG_ATTEMPT_MS)
+  return geminiModel(apiKey, use, params, GEMINI_LONG_MS, GEMINI_LONG_ALONE_MS)
 }
 
 /**

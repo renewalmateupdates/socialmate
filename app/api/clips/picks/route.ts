@@ -14,7 +14,7 @@ import { EditLimitError, reserveVideoEdit } from '@/lib/video-edit-server'
 // first and given back if no picks come out. Nothing is stored.
 
 const ASK_TOTAL_MS = 90_000
-const ASK_ATTEMPT_MS = 45_000
+const ASK_ALONE_MS = 20_000
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const model = geminiModel(apiKey, { feature: 'clip picks', userId: user.id }, { generationConfig: { responseMimeType: 'application/json', temperature: 0.5 } }, ASK_TOTAL_MS, ASK_ATTEMPT_MS)
+    const model = geminiModel(apiKey, { feature: 'clip picks', userId: user.id }, { generationConfig: { responseMimeType: 'application/json', temperature: 0.5 } }, ASK_TOTAL_MS, ASK_ALONE_MS)
     const result = await model.generateContent([
       { text: picksPrompt(files.map(() => 0), about) },
       ...sounds.flatMap((s, i) => [{ text: `Clip ${i}:` }, { inlineData: { mimeType: 'audio/aac', data: s.toString('base64') } }]),
