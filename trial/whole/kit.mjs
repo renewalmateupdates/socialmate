@@ -45,7 +45,7 @@ export function finish() {
   const bad = results.filter(r => !r.ok)
   writeFileSync('results.json', JSON.stringify({ results, pageErrors }, null, 1))
   console.log(`\n${results.length - bad.length} of ${results.length} checks passed.`)
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${process.env.VARIANT}: ${results.length - bad.length} of ${results.length}\n\n| | Check | What it saw |\n|---|---|---|\n${results.map(r => `| ${r.ok ? '✓' : '✗'} | ${r.name} | ${String(r.note ?? '').split('\n')[0].replaceAll('|', '/').slice(0, 300)} |`).join('\n')}\n\n`)
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${results.length - bad.length} of ${results.length}\n\n| | Check | What it saw |\n|---|---|---|\n${results.map(r => `| ${r.ok ? '✓' : '✗'} | ${r.name} | ${String(r.note ?? '').split('\n')[0].replaceAll('|', '/').slice(0, 300)} |`).join('\n')}\n\n`)
   process.exitCode = bad.length ? 1 : 0
 }
 export const errorsOnPages = () => pageErrors

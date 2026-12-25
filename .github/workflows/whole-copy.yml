@@ -1,7 +1,7 @@
 name: Whole copy
 
 # A whole working copy of SocialMate off Vercel, for one hour, on GitHub's free machines: the
-# container Fly.io would run, Supabase's own software, Inngest's own server, a real Chrome, and
+# container at the size Railway's free plan gives, Supabase's own software, Inngest's own server, a real Chrome, and
 # a pretend everything else. No secret, no real account, and nothing leaves the machine.
 on:
   push:
@@ -17,16 +17,15 @@ concurrency:
 
 jobs:
   walk:
-    name: ${{ matrix.variant }} ${{ matrix.part }}
+    name: ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        variant: [main, next]
         part: [walk, hard]
     env:
-      VARIANT: ${{ matrix.variant }}
+      VARIANT: next
       CRON_SECRET: whole-copy-cron
       STRIPE_WEBHOOK_SECRET: whsec_whole_copy
       INNGEST_EVENT_KEY: 7768 # even hexadecimal, as Inngest's server asks
@@ -38,12 +37,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Add the pull requests that wait for a yes
-        if: matrix.variant == 'next'
-        run: |
-          git config user.name trial; git config user.email trial@wholecopy.com
-          for branch in feat/ai-cost-records fix/storage-per-plan fix/first-paint-language fix/found-by-the-copy fix/never-sent-twice; do git merge --no-edit "origin/$branch" | tail -1; done
 
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -82,15 +75,12 @@ jobs:
         run: |
           . ./base.env
           if [ -f image.tar.zst ]; then zstd -dc image.tar.zst | docker load; exit; fi
-          {
-            echo "NEXT_PUBLIC_SUPABASE_URL=https://pretend.supabase.co"
-            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON"
-            echo "NEXT_PUBLIC_APP_URL=https://socialmate.studio"
-            echo "NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN=true"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE"
-            echo "NODE_TLS_REJECT_UNAUTHORIZED=0"
-          } > "$RUNNER_TEMP/build.env"
-          docker build --network host --add-host pretend.supabase.co:127.0.0.1 --secret id=build_env,src="$RUNNER_TEMP/build.env" --build-arg APP_VERSION="$GITHUB_SHA" -t socialmate . 2>&1 | tail -15
+          # Public values only, as every host builds it. The pretend database's certificate is
+          # our own, so this one build is told to trust it.
+          sed -i 's/^RUN SUPABASE_SERVICE_ROLE_KEY=/RUN NODE_TLS_REJECT_UNAUTHORIZED=0 SUPABASE_SERVICE_ROLE_KEY=/' Dockerfile; grep -c NODE_TLS_REJECT_UNAUTHORIZED Dockerfile
+          docker build --network host --add-host pretend.supabase.co:127.0.0.1 --build-arg NEXT_PUBLIC_SUPABASE_URL=https://pretend.supabase.co \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON" --build-arg NEXT_PUBLIC_APP_URL=https://socialmate.studio --build-arg NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN=true \
+            --build-arg APP_VERSION="$GITHUB_SHA" -t socialmate . 2>&1 | tail -15
           docker save socialmate | zstd -q -3 -T0 -o image.tar.zst; ls -lh image.tar.zst
 
       - uses: actions/cache/save@v4
@@ -100,7 +90,7 @@ jobs:
           path: image.tar.zst
           key: ${{ steps.image.outputs.cache-primary-key }}
 
-      - name: Start it with 460 MB and one processor, and no way out
+      - name: Start it with half a gigabyte, no swap and one processor, and no way out
         run: |
           . ./base.env
           # The container runs as user 1000, and this machine as 1001.
@@ -113,6 +103,8 @@ jobs:
           NEXT_PUBLIC_APP_URL=https://socialmate.studio
           CRON_SECRET=$CRON_SECRET
           RUN_TIMED_JOBS=1
+          RAILWAY_PROJECT_ID=check
+          RAILWAY_GIT_COMMIT_SHA=$GITHUB_SHA
           INNGEST_DEV=0
           INNGEST_BASE_URL=http://127.0.0.1:8288
           INNGEST_SERVE_HOST=http://127.0.0.1:3000
@@ -136,7 +128,7 @@ jobs:
           YOUTUBE_CONNECT_OPEN=true
           NODE_EXTRA_CA_CERTS=/ca.pem
           END
-          docker run -d --init --restart on-failure:10 --name app --network host --memory 460m --memory-swap 972m --cpu-period 80000 --cpu-quota 80000 -v "$PWD/ca.pem:/ca.pem:ro" --env-file run.env socialmate
+          docker run -d --restart on-failure:10 --name app --network host --memory 500000000 --memory-swap 500000000 --cpu-period 80000 --cpu-quota 80000 -v "$PWD/ca.pem:/ca.pem:ro" --env-file run.env socialmate
           for i in $(seq 100); do curl -sf http://127.0.0.1:3000/api/up > /dev/null && break; sleep 0.3; done
           docker exec app node -e "fetch('https://example.com').then(() => { console.log('it can reach the internet'); process.exit(1) }, () => console.log('It cannot reach the internet.'))"
           # From here on every try to reach anywhere else is counted, and its address kept.
@@ -173,7 +165,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: whole-copy-${{ matrix.variant }}-${{ matrix.part }}
+          name: whole-copy-${{ matrix.part }}
           path: |
             shots
             results.json

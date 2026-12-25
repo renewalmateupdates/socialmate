@@ -11,7 +11,7 @@ import http from 'node:http'
 import { createHash, generateKeyPairSync, sign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-const seen = [], rules = [], who = {}, subs = {}, sessions = {}
+const seen = [], rules = [], who = {}, subs = {}, sessions = {}, customers = {}, videos = {}
 let target = 3000, n = 1000, mails = 0
 const next = p => `${p}${++n}`
 const sha = b => createHash('sha256').update(b).digest('hex')
@@ -105,7 +105,20 @@ const services = {
     if (r.path.includes('/status/')) return tiktok({ status: 'PUBLISH_COMPLETE', publicaly_available_post_id: ['7001'] })
     return tiktok({ publish_id: next('pub') })
   },
-  'generativelanguage.googleapis.com': r => [200, { candidates: [{ content: { role: 'model', parts: [{ text: 'Twelve mugs down. My shoulders have opinions.' }] }, finishReason: 'STOP', index: 0 }], usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 12, totalTokenCount: 132 }, modelVersion: 'pretend' }],
+  'generativelanguage.googleapis.com': r => {
+    // A video is handed over, read for a moment, asked about, and thrown away.
+    if (r.path === '/upload/v1beta/files') { const name = `files/${next('v')}`; videos[name] = { asked: 0, bytes: r.bytes }; return [200, { file: { name, uri: `https://generativelanguage.googleapis.com/v1beta/${name}`, mimeType: 'video/mp4', state: 'PROCESSING' } }] }
+    const name = r.path.replace('/v1beta/', '')
+    if (name.startsWith('files/')) {
+      if (!videos[name]) return [404, { error: { code: 404, message: 'gone', status: 'NOT_FOUND' } }]
+      if (r.method === 'DELETE') { delete videos[name]; return [200, {}] }
+      return [200, { name, uri: `https://generativelanguage.googleapis.com/v1beta/${name}`, mimeType: 'video/mp4', state: ++videos[name].asked > 1 ? 'ACTIVE' : 'PROCESSING' }]
+    }
+    const words = JSON.stringify(r.json?.contents ?? '').includes('fileData')
+      ? JSON.stringify({ cuts: [{ start: 2, end: 3.5, reason: 'a long pause' }], captions: [{ start: 0, end: 2, text: 'Opening the kiln' }], hook: 'Watch this', caption: 'Twelve mugs, no cracks' })
+      : 'Twelve mugs down. My shoulders have opinions.'
+    return [200, { candidates: [{ content: { role: 'model', parts: [{ text: words }] }, finishReason: 'STOP', index: 0 }], usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 12, totalTokenCount: 132 }, modelVersion: 'pretend' }]
+  },
   // Its answer says how many emails have gone, this one included.
   'api.resend.com': r => { const many = r.path.endsWith('/batch') ? r.json ?? [] : null; mails += many ? many.length : 1; return [200, many ? { data: many.map(() => ({ id: next('e') })) } : { id: next('e') }, { 'x-resend-daily-quota': String(mails), 'x-resend-monthly-quota': String(300 + mails) }] },
   'api.stripe.com': r => {
@@ -113,6 +126,11 @@ const services = {
     if (p === 'checkout/sessions' && r.method === 'POST') { const id = next('cs_test_'); sessions[id] = Object.fromEntries(r.form); return [200, { id, object: 'checkout.session', url: `https://checkout.stripe.com/c/pay/${id}`, status: 'open' }] }
     if (p.startsWith('subscriptions/') && subs[p.split('/')[1]]) return [200, subs[p.split('/')[1]]]
     if (p.endsWith('/search')) return list('search_result', `/v1/${p}`)
+    if (p === 'customers' && r.method === 'GET') {
+      const mine = Object.entries(customers).filter(([, email]) => email === r.query.get('email')).map(([id, email]) => ({ id, object: 'customer', email, subscriptions: { object: 'list', data: Object.values(subs).filter(s => s.customer === id) } }))
+      return [200, { object: 'list', data: mine, has_more: false, url: '/v1/customers' }]
+    }
+    if (p === 'billing_portal/sessions') return [200, { id: next('bps_'), object: 'billing_portal.session', url: `https://billing.stripe.com/p/session/test_${n}` }]
     if (r.method === 'GET') return list('list', `/v1/${p}`)
     return [200, { id: next('obj_'), object: 'thing' }]
   },
@@ -159,6 +177,8 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/no-rules') rules.length = 0
   if (url.pathname === '/who') Object.assign(who, b)
   if (url.pathname === '/sub') subs[b.id] = b
+  if (url.pathname === '/customer') customers[b.id] = b.email
+  if (url.pathname === '/videos') out = videos
   if (url.pathname === '/session') out = sessions[url.searchParams.get('id')] ?? null
   if (url.pathname === '/google') out = { token: googleSays(b.who, b.nonce, { client: b.client, key: b.forged ? stranger.privateKey : undefined }) }
   if (url.pathname === '/target') target = b.port

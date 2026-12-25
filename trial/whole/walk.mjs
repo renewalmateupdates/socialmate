@@ -9,7 +9,7 @@ import {
   openBrowser, outside, part, person, picture, rows, same, sh, sha, sixDigits, stripeSays, triedToLeave, until, wait,
 } from './kit.mjs'
 
-const PRO = 'price_1U3jSI7OMwDowUuUm0oMEpiT', WHITE_LABEL = 'price_1TFMHt7OMwDowUuU56Fzw4fE'
+const PRO = 'price_1U3jSI7OMwDowUuUm0oMEpiT', AGENCY = 'price_1U3jSJ7OMwDowUuUjK3igDLr', WHITE_LABEL = 'price_1TFMHt7OMwDowUuU56Fzw4fE'
 const text = r => r.json?.text ?? r.json?.message?.text ?? r.json?.record?.text ?? r.json?.status ?? r.json?.content ?? r.json?.specificContent?.['com.linkedin.ugc.ShareContent']?.shareCommentary?.text ?? r.form?.status ?? r.form?.text
 /** Where each platform is asked to make a post public. */
 const PUBLISH = {
@@ -183,6 +183,16 @@ await check('Post now, from the Compose screen', async () => {
   await until('Bluesky to be asked', 20, async () => (await sent('bluesky', words)).length); await wait(1500)
   const all = await sent('bluesky', words); same(all.length, 1, 'times sent'); same(all[0].json.record.text, words, 'the words')
   await until('it to be saved as published', 10, () => rows(`SELECT status FROM public.posts WHERE content = '${words}'`)[0]?.status === 'published')
+})
+await check('A draft: saved in Compose, opened again from Drafts as it was, posted once, and gone from Drafts', async () => {
+  const words = 'A draft about the new glaze', page = ana.page, drafts = () => rows(`SELECT id, status, platforms FROM public.posts WHERE user_id = '${ana.id}' AND content = '${words}'`)
+  await page.goto(`${SITE}/compose`); await page.getByPlaceholder(/What do you want to post/).fill(words); await wordsOnly(page)
+  await page.getByRole('button', { name: 'Save draft' }).first().click(); const [draft] = await until('the draft', 15, () => { const all = drafts(); return all.length && all }); same(draft.status, 'draft', 'its status')
+  await page.goto(`${SITE}/drafts`); await page.getByText(words).first().waitFor(); await page.goto(`${SITE}/compose?draft=${draft.id}`)
+  await until('the words to be back', 20, async () => await page.getByPlaceholder(/What do you want to post/).inputValue() === words)
+  must(/bg-black/.test(await page.getByRole('button', { name: /^Bluesky/ }).first().getAttribute('class')), 'Bluesky was not ticked again'); same((await sent('bluesky', words)).length, 0, 'sent before it was asked')
+  await page.getByRole('button', { name: 'Post now' }).first().click(); await until('Bluesky to be asked', 20, async () => (await sent('bluesky', words)).length)
+  await until('one published post and no draft', 15, () => { const all = drafts(); return all.length === 1 && all[0].status === 'published' }); await wait(1000); same((await sent('bluesky', words)).length, 1, 'times sent')
 })
 const FIVE = ['bluesky', 'mastodon', 'telegram', 'discord', 'linkedin']
 await check('Post now to five platforms at once: each gets it once, word for word', async () => {
@@ -410,6 +420,44 @@ await check('A paid session turns Pro on, everywhere the plan is kept', async ()
   same(plan(ana), { plan: 'pro', workspace: 'pro' }, 'the plan'); return `credits now ${credits(ana).month}`
 })
 await check('On Pro, X takes the post', async () => { const r = await ana.call('POST', '/api/posts/create', { content: 'Hello again X', platforms: ['twitter'] }); same([r.json?.status, (await sent('twitter', 'Hello again X')).length], ['published', 1], r.text) })
+await check('Nobody pays twice: Pro again is refused, and Agency opens the page where Stripe changes the plan', async () => {
+  await outside('/customer', { id: 'cus_ana', email: ana.email }); const before = (await asked('api.stripe.com', '/v1/checkout/sessions')).filter(r => r.method === 'POST').length
+  const again = await ana.call('POST', '/api/stripe/checkout', { priceId: PRO }); same(again.status, 409, again.text)
+  await outside('/rule', { host: 'api.stripe.com', path: '/v1/billing_portal/sessions', status: 400, body: { error: { type: 'invalid_request_error', message: 'Switching plans is off' } } })
+  const off = await ana.call('POST', '/api/stripe/checkout', { priceId: AGENCY }); same(off.status, 409, off.text); must(/without paying twice/.test(off.json.error), off.text)
+  const on = await ana.call('POST', '/api/stripe/checkout', { priceId: AGENCY }); same(on.status, 200, on.text); must(on.json.url.startsWith('https://billing.stripe.com/'), on.text)
+  const flow = (await asked('api.stripe.com', '/v1/billing_portal/sessions')).at(-1).form; same([flow['flow_data[subscription_update_confirm][subscription]'], flow['flow_data[subscription_update_confirm][items][0][price]']], ['sub_ana', AGENCY], 'what Stripe was asked to change')
+  same((await asked('api.stripe.com', '/v1/checkout/sessions')).filter(r => r.method === 'POST').length, before, 'payment pages opened'); return again.json.error
+})
+await check('Agency, once Stripe says so, everywhere the plan is kept, and back to Pro', async () => {
+  const to = async price => { const s = { ...subscription, metadata: { user_id: ana.id }, items: { object: 'list', data: [{ ...subscription.items.data[0], price: { ...subscription.items.data[0].price, id: price } }] } }; await outside('/sub', s); same(await stripeSays('customer.subscription.updated', s), 200, 'answer') }
+  await to(AGENCY); same(plan(ana), { plan: 'agency', workspace: 'agency' }, 'the plan'); await to(PRO); same(plan(ana), { plan: 'pro', workspace: 'pro' }, 'the plan again')
+})
+await check('A client workspace: refused on Free, one on Pro, and its accounts and posts are its own', async () => {
+  const no = await ben.call('POST', '/api/workspaces/create', { name: 'His client' }); same(no.status, 403, no.text)
+  const yes = await ana.call('POST', '/api/workspaces/create', { name: 'Corner Bakery' }); same(yes.status, 200, yes.text); const id = yes.json.workspace.id
+  same((await ana.call('POST', '/api/workspaces/create', { name: 'A second one' })).status, 403, 'a second one')
+  const words = 'Fresh rye at eight', early = await ana.call('POST', '/api/posts/create', { content: words, platforms: ['bluesky'], workspaceId: id }); must(early.status >= 400, `it posted with nothing connected there: ${early.text}`)
+  const link = await ana.call('POST', '/api/accounts/bluesky/connect', { handle: 'bakery.bsky.social', appPassword: 'abcd-efgh-ijkl-mnop', workspaceId: id }); same(link.status, 200, link.text)
+  const r = await ana.call('POST', '/api/posts/create', { content: words, platforms: ['bluesky'], workspaceId: id }); same(r.json?.status, 'published', r.text); same((await sent('bluesky', words)).length, 1, 'times sent')
+  const own = await ana.call('GET', `/api/workspaces/posts?view=calendar&workspaceId=${id}`), [personal] = rows(`SELECT id FROM public.workspaces WHERE owner_id = '${ana.id}' AND is_personal`), hers = await ana.call('GET', `/api/workspaces/posts?view=calendar&workspaceId=${personal.id}`)
+  same([own.json.posts.length, hers.json.posts.some(p => p.content === words)], [1, false], 'posts in the client workspace, and whether hers shows them'); same((await ben.call('GET', `/api/workspaces/posts?view=calendar&workspaceId=${id}`)).status, 403, 'someone else looking'); return no.json.error
+})
+const edits = () => rows(`SELECT metadata->>'source' AS source FROM public.usage_events WHERE user_id = '${ana.id}' AND event_type = 'video_edit'`)
+async function toEdit() {
+  const slot = await ana.call('POST', '/api/media/upload-url', { name: 'edit me.mp4', type: 'video/mp4', size: video.length }); same(slot.status, 200, slot.text)
+  same((await fetch(slot.json.signedUrl, { method: 'PUT', headers: { 'content-type': 'video/mp4' }, body: video })).status, 200, 'storing it'); return slot.json
+}
+await check('An AI video edit of 49 MB: a plan comes back, one edit is used, and every copy of the video is gone', async () => {
+  const slot = await toEdit(), run = await watched(() => ana.call('POST', '/api/video-edit/analyze', { path: slot.path, duration: 8, type: 'video/mp4' })), r = run.got; same(r.status, 200, r.text)
+  same(r.json.plan.cuts.length, 1, 'cuts'); same(r.json.plan.captions.length, 1, 'captions'); same(edits(), [{ source: 'plan' }], 'edits used')
+  must((await asked('generativelanguage.googleapis.com', '/upload/')).at(-1).bytes > video.length, 'Gemini did not get all of it'); same(await outside('/videos'), {}, 'copies at Gemini'); must((await fetch(slot.publicUrl)).status >= 400, 'our copy is still there'); return `memory ${run.most} MB at most; hook: ${r.json.plan.hook}`
+})
+await check('When the AI cannot edit a video, the edit is given back and the copies are gone', async () => {
+  const slot = await toEdit(); await outside('/rule', { host: 'generativelanguage.googleapis.com', path: 'generateContent', status: 503, times: 9, body: { error: { code: 503, message: 'high demand', status: 'UNAVAILABLE' } } })
+  const r = await ana.call('POST', '/api/video-edit/analyze', { path: slot.path, duration: 8, type: 'video/mp4' }); await outside('/no-rules'); same(r.status, 502, r.text)
+  same(edits().length, 1, 'edits used'); same(await outside('/videos'), {}, 'copies at Gemini'); must((await fetch(slot.publicUrl)).status >= 400, 'our copy is still there'); return r.json.error
+})
 await check('A partner earns 30% of a paid invoice once, however often Stripe sends it, and sees only their own', async () => {
   const profile = change(`INSERT INTO public.affiliates (user_id, status, commission_rate) VALUES ('${ben.id}', 'active', 0.3); INSERT INTO public.referral_conversions (affiliate_user_id, referred_user_id, referral_code) VALUES ('${ben.id}', '${ana.id}', 'ben'); INSERT INTO public.affiliate_profiles (user_id, email, status, tos_agreed, onboarding_completed) VALUES ('${ben.id}', '${ben.email}', 'active', true, true) RETURNING id`)
   const invoice = { id: 'in_1', object: 'invoice', customer: 'cus_ana', subscription: 'sub_ana', amount_paid: 800, total: 800, subtotal: 800, billing_reason: 'subscription_create' }
@@ -419,6 +467,29 @@ await check('A partner earns 30% of a paid invoice once, however often Stripe se
   same((await ana.rest('GET', 'affiliate_conversions')).body, [], 'the ledger, to someone else'); same((await ben.call('POST', '/api/partners/payout')).status, 403, 'asking to be paid'); return `two invoices sent six times, 480 cents recorded; payouts closed`
 })
 await check('A cancelled subscription ends Pro', async () => { same(await stripeSays('customer.subscription.deleted', { ...subscription, status: 'canceled', metadata: { user_id: ana.id } }), 200, 'answer'); same(plan(ana), { plan: 'free', workspace: 'free' }, 'the plan') })
+
+part('Nine languages')
+const LANGUAGES = ['en', 'es', 'de', 'fr', 'pt', 'ru', 'zh', 'ja', 'ko'], strings = o => Object.values(o).flatMap(v => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? strings(v) : []))
+await check('In each: the public pages and the app say it in that language, with no name of a phrase showing', async () => {
+  const reader = await person('reader', { storageState: await ana.ctx.storageState() }), odd = [], words = Object.fromEntries(LANGUAGES.map(c => [c, JSON.parse(readFileSync(`messages/${c}.json`, 'utf8'))])), english = new Set(strings(words.en)), before = errorsOnPages().length, said = []
+  const text = () => reader.page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ')), raw = t => t.match(/\b(?:landing|home|nav|footer|pricing|signup|faq|common|app_[a-z_]+)\.[a-z_]{3,}\b/g) ?? []
+  for (const code of LANGUAGES) {
+    for (const [path, part, least] of [[code === 'en' ? '/' : `/${code}`, 'landing', 10], ...(code === 'ja' || code === 'ko' ? [] : [[code === 'en' ? '/pricing' : `/${code}/pricing`, 'pricing', 4]])]) {
+      const own = strings(words[code][part]).map(s => s.replace(/\s+/g, ' ')).filter(s => s.length > 8 && !s.includes('{') && (code === 'en' || !english.has(s)))
+      await reader.page.goto(SITE + path); let seen = 0; await until(`${path} in ${code}`, 15, async () => { const t = (await text()).toLowerCase(); seen = own.filter(s => t.includes(s.toLowerCase())).length; return seen >= least }).catch(() => odd.push(`${path}: only ${seen} of ${own.length} phrases`))
+      const names = raw(await text()); if (names.length) odd.push(`${path} shows ${names.slice(0, 3)}`)
+    }
+    await reader.page.evaluate(c => localStorage.setItem('sm_locale', c), code)
+    for (const [path, title] of [['/compose', words[code].app_compose.title], ['/queue', words[code].app_queue.title], ['/dashboard', words[code].app_dashboard.title]]) {
+      await reader.page.goto(SITE + path); await until(`${path} in ${code}`, 20, async () => (await text()).toLowerCase().includes(title.toLowerCase())).catch(() => odd.push(`${path} in ${code} never said “${title}”`))
+      if (path === '/compose') await until('the draft button', 15, async () => (await text()).toLowerCase().includes(words[code].app_compose.save_draft.toLowerCase())).catch(() => odd.push(`${path} in ${code} never said “${words[code].app_compose.save_draft}”`))
+      const names = raw(await text()); if (names.length) odd.push(`${path} in ${code} shows ${names.slice(0, 3)}`)
+    }
+    said.push(words[code].app_compose.title)
+  }
+  await reader.page.evaluate(() => localStorage.setItem('sm_locale', 'en')); await reader.page.goto(`${SITE}/dashboard`); await wait(1500)
+  same(odd, [], 'what was wrong'); same(errorsOnPages().slice(before), [], 'errors'); return said.join(' · ')
+})
 
 part('A team, and a phone')
 await check('A teammate joins with the invite meant for them, and nobody else can use it', async () => {
