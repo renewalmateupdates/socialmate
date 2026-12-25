@@ -12,7 +12,7 @@ import { createHash, generateKeyPairSync, sign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 const seen = [], rules = [], who = {}, subs = {}, sessions = {}
-let target = 3000, n = 1000
+let target = 3000, n = 1000, mails = 0
 const next = p => `${p}${++n}`
 const sha = b => createHash('sha256').update(b).digest('hex')
 const back = (q, platform) => { const u = new URL(q.get('redirect_uri')); u.searchParams.set('code', `${platform}-${who[platform] ?? 'ana'}`); if (q.get('state')) u.searchParams.set('state', q.get('state')); return [302, '', { location: u.href }] }
@@ -44,6 +44,7 @@ const services = {
     if (r.path.endsWith('finishUpload')) return [200, { jobId: 'job1', state: 'JOB_STATE_COMPLETED' }]
     return [200, { jobStatus: { jobId: 'job1', state: 'JOB_STATE_COMPLETED', blob: { $type: 'blob', ref: { $link: 'video' }, mimeType: 'video/mp4', size: 1 } } }]
   },
+  'public.api.bsky.app': r => [200, { posts: r.query.getAll('uris').map(uri => ({ uri, likeCount: 7, repostCount: 2, quoteCount: 1, replyCount: 1 })) }],
   'plc.directory': () => [200, { service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint: 'https://bsky.social' }] }],
   'api.telegram.org': r => {
     const [, bot, method] = r.path.split('/'), chat = r.json?.chat_id ?? r.form?.get('chat_id') ?? r.query.get('chat_id')
@@ -68,6 +69,7 @@ const services = {
     if (r.path === '/oauth/token') return token(r, 'mastodon')
     if (r.path.endsWith('verify_credentials')) return [200, { id: `m-${name(r)}`, username: name(r), acct: name(r), display_name: 'Ana', avatar: null }]
     if (r.path === '/api/v1/statuses') return [200, { id: next(''), url: 'https://mastodon.example/@ana/1' }]
+    if (r.path.startsWith('/api/v1/statuses/')) return [200, { id: r.path.split('/').pop(), favourites_count: 5, reblogs_count: 1, replies_count: 0 }]
     return [200, { id: next('m') }]
   },
   'twitter.com': r => back(r.query, 'twitter'),
@@ -104,7 +106,8 @@ const services = {
     return tiktok({ publish_id: next('pub') })
   },
   'generativelanguage.googleapis.com': r => [200, { candidates: [{ content: { role: 'model', parts: [{ text: 'Twelve mugs down. My shoulders have opinions.' }] }, finishReason: 'STOP', index: 0 }], usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 12, totalTokenCount: 132 }, modelVersion: 'pretend' }],
-  'api.resend.com': r => [200, r.path.endsWith('/batch') ? { data: (r.json ?? []).map(() => ({ id: next('e') })) } : { id: next('e') }, { 'x-resend-daily-quota': '12', 'x-resend-monthly-quota': '300' }],
+  // Its answer says how many emails have gone, this one included.
+  'api.resend.com': r => { const many = r.path.endsWith('/batch') ? r.json ?? [] : null; mails += many ? many.length : 1; return [200, many ? { data: many.map(() => ({ id: next('e') })) } : { id: next('e') }, { 'x-resend-daily-quota': String(mails), 'x-resend-monthly-quota': String(300 + mails) }] },
   'api.stripe.com': r => {
     const p = r.path.replace('/v1/', '')
     if (p === 'checkout/sessions' && r.method === 'POST') { const id = next('cs_test_'); sessions[id] = Object.fromEntries(r.form); return [200, { id, object: 'checkout.session', url: `https://checkout.stripe.com/c/pay/${id}`, status: 'open' }] }
@@ -132,6 +135,8 @@ const read = req => new Promise(ok => { const parts = []; req.on('data', c => pa
 https.createServer({ cert: readFileSync(process.argv[2]), key: readFileSync(process.argv[3]) }, async (req, res) => {
   const host = String(req.headers.host).split(':')[0]
   if (host.endsWith(SITE)) return passOn(req, res, target)
+  // Supabase's own numbers, which only its hosted projects answer with, and only to the service key.
+  if (host === BASE && req.url === '/customer/v1/privileged/metrics') { const ours = /^Basic c2VydmljZV9yb2xlOmV5/.test(String(req.headers.authorization)); res.writeHead(ours ? 200 : 401); return res.end(ours ? '# TYPE pg_database_size_mb gauge\npg_database_size_mb{service_type="db"} 52.66\nauth_users_user_count{service_type="gotrue"} 6\n' : '') }
   if (host === BASE) return passOn(req, res, 54321)
   const url = new URL(req.url, `https://${host}`), body = await read(req), type = String(req.headers['content-type'])
   const r = { at: Date.now(), host, method: req.method, path: url.pathname, query: url.searchParams, headers: req.headers, bytes: body.length, sha: sha(body) }
@@ -157,5 +162,6 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/session') out = sessions[url.searchParams.get('id')] ?? null
   if (url.pathname === '/google') out = { token: googleSays(b.who, b.nonce, { client: b.client, key: b.forged ? stranger.privateKey : undefined }) }
   if (url.pathname === '/target') target = b.port
+  if (url.pathname === '/mails') mails = b.n
   res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(out))
 }).listen(9999)

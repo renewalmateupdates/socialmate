@@ -74,7 +74,8 @@ change(`INSERT INTO public.connected_accounts (user_id, platform, account_name, 
   INSERT INTO public.tiktok_posts (user_id, workspace_id, video_url, post_caption, status, scheduled_at) SELECT '${people[45].id}', id, 'https://socialmate.studio/demo/hero.mp4', 'killed on its way', 'scheduled', '${soon}' FROM public.workspaces WHERE owner_id = '${people[45].id}'`)
 await fetch(`http://127.0.0.1:8288/e/${process.env.INNGEST_EVENT_KEY}`, { method: 'POST', body: JSON.stringify({ name: 'tiktok/scheduled', data: { scheduledAt: soon } }) })
 await until('the first to be on its way', 40, async () => (await sent(onItsWay.words)).length); const signIns = await asks('bsky.social', 'refreshSession')
-await outside('/rule', { host: 'bsky.social', path: 'refreshSession', ms: 9000 }); await until('the second to be signing in, and the video on its way', 40, async () => await asks('bsky.social', 'refreshSession') > signIns && await asks(...INIT))
+await outside('/rule', { host: 'bsky.social', path: 'refreshSession', ms: 9000 }); await until('the second to be signing in', 40, async () => await asks('bsky.social', 'refreshSession') > signIns)
+const videoLeft = await asks(...INIT) // 0 on today's code when its job woke a moment early and left it to the hourly sweep
 docker('kill', '--signal', 'KILL', 'app'); await wait(300); if (docker('inspect', '-f', '{{.State.Running}}', 'app') !== 'true') docker('start', 'app'); await until('it to answer', 60, up)
 // The job looks again after four minutes. Today's code leaves it to the sweep GitHub sends every few hours: here, a minute later.
 if (NEXT) await until('the job to look again', 480, () => [onItsWay, notYet].every(d => status(d.id).status !== 'scheduled'), 3000).catch(() => {})
@@ -90,7 +91,7 @@ await check('Killed with a post on its way: it is not sent again, and its author
 await check('Killed with a post about to leave: it goes out, once', async () => { const all = await sent(notYet.words); same([all.length, status(notYet.id).status], [1, 'published'], 'times sent, and its status'); return `${((all[0].at - notYet.due) / 60_000).toFixed(1)} minutes after its time` })
 await check('Killed with a TikTok video on its way: TikTok is asked once', async () => {
   const row = () => rows(`SELECT status, error_message FROM public.tiktok_posts WHERE user_id = '${people[45].id}'`)[0]; if (NEXT) await until('its row to say so', 120, () => row().status === 'failed'); else await wait(20_000)
-  same(await asks(...INIT), 1, 'times asked'); return row().error_message
+  must(videoLeft, `its job woke early, found nothing due yet and left it to the hourly sweep: ${JSON.stringify(row())}`); same(await asks(...INIT), 1, 'times asked'); return row().error_message
 })
 await check('Nothing was killed for memory, and nothing swapped out for good', () => { must(/oom_kill 0/.test(cgroup('memory.events')), cgroup('memory.events')); return `swap at most ${(Number(cgroup('memory.swap.peak')) / 1048576).toFixed(0)} MB since the last start` })
 finish()

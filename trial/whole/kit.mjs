@@ -49,6 +49,11 @@ export function finish() {
   process.exitCode = bad.length ? 1 : 0
 }
 export const errorsOnPages = () => pageErrors
+/** How often SocialMate's container tried to reach a place outside this machine, and where. The firewall refused each one. */
+export function triedToLeave() {
+  const tries = ['iptables', 'ip6tables'].map(t => sh('sudo', t, '-nvxL', 'OUTPUT').split('\n').filter(l => /REJECT/.test(l)).reduce((n, l) => n + Number(l.trim().split(/\s+/)[0]), 0)).reduce((a, b) => a + b)
+  return { tries, where: tries ? [...new Set([...sh('sudo', 'dmesg').matchAll(/left: .*? DST=(\S+) .*?DPT=(\d+)/g)].map(m => `${m[1]}:${m[2]}`))].slice(0, 8) : [] }
+}
 
 let browser
 export async function openBrowser() { browser = await chromium.launch({ channel: 'chrome', args: ['--host-resolver-rules=MAP * 127.0.0.1'] }) }

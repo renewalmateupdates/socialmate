@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import {
   BASE, CRON_SECRET, INNGEST_EVENT_KEY, NEXT, SERVICE, SITE, asked, auth, change, check, closeBrowser, database, errorsOnPages, finish, linkIn, mailTo, must,
-  openBrowser, outside, part, person, picture, rows, same, sh, sha, sixDigits, stripeSays, until, wait,
+  openBrowser, outside, part, person, picture, rows, same, sh, sha, sixDigits, stripeSays, triedToLeave, until, wait,
 } from './kit.mjs'
 
 const PRO = 'price_1U3jSI7OMwDowUuUm0oMEpiT', WHITE_LABEL = 'price_1TFMHt7OMwDowUuU56Fzw4fE'
@@ -25,7 +25,16 @@ const memory = () => { try { return Math.round(Number(/^anon (\d+)/m.exec(sh('do
 async function watched(run) { let most = 0, on = true; const watch = (async () => { while (on) { most = Math.max(most, memory()); await wait(300) } })(); try { return { got: await run(), get most() { return most } } } finally { on = false; await watch } }
 
 await openBrowser()
-const ana = await person('ana'), ben = await person('ben')
+const ana = await person('ana'), ben = await person('ben'), owner = await person('owner')
+/** The owner of SocialMate. Our own records, like how many emails are left, belong to this account. */
+owner.email = /SUPPORT_EMAIL\s*=\s*'([^']+)'/.exec(readFileSync('lib/contact.ts', 'utf8'))[1]
+owner.id = (await auth('admin/users', { email: owner.email, password: owner.password, email_confirm: true }, SERVICE)).body.id
+change(`INSERT INTO public.workspaces (owner_id, name, is_personal, plan) VALUES ('${owner.id}', 'Personal', true, 'free'); UPDATE public.user_settings SET is_admin = true, onboarding_completed = true WHERE user_id = '${owner.id}'`)
+/** Signs someone in without the form, which has its own checks. */
+async function signIn(who) {
+  const session = (await auth('token?grant_type=password', { email: who.email, password: who.password })).body, parts = `base64-${Buffer.from(JSON.stringify(session)).toString('base64url')}`.match(/.{1,3180}/g)
+  await who.ctx.addCookies(parts.map((value, i) => ({ name: `sb-pretend-auth-token${parts.length > 1 ? `.${i}` : ''}`, value, url: SITE })))
+}
 
 part('Accounts')
 async function signUp(who) {
@@ -294,6 +303,15 @@ await check('A TikTok video is scheduled, TikTok can fetch it, and it is marked 
   later.tiktok = rows(`SELECT id FROM public.tiktok_posts WHERE user_id = '${ana.id}'`)[0].id; return new URL(ask.json.source_info.video_url).host
 })
 
+part('Analytics')
+await check('It counts every post that went out and fetches its likes, for its owner only', async () => {
+  const [ws] = rows(`SELECT id FROM public.workspaces WHERE owner_id = '${ana.id}' AND is_personal`), path = `/api/analytics/stats?workspace=${ws.id}&range=7&tz=America/Los_Angeles&refresh=1`
+  const r = await ana.call('GET', path); same(r.status, 200, r.text)
+  const [had] = rows(`SELECT count(*)::int AS n, (count(*) FILTER (WHERE platform_post_ids->>'bluesky' LIKE 'at://%'))::int AS sky, (count(*) FILTER (WHERE platform_post_ids->>'mastodon' IS NOT NULL))::int AS masto FROM public.posts WHERE user_id = '${ana.id}' AND status IN ('published', 'partial')`)
+  const likes = had.sky * 7 + had.masto * 5; same([r.json.total, r.json.days.reduce((n, d) => n + d.count, 0), r.json.engagement.likes], [had.n, had.n, likes], 'posts, posts by day, likes'); same((await ben.call('GET', path)).status, 403, 'someone else asking')
+  await ana.page.goto(`${SITE}/analytics`); await until('the likes on the page', 20, async () => (await ana.page.locator('body').innerText()).includes(String(likes))); return `${had.n} posts, ${likes} likes`
+})
+
 part('Whose is it')
 await check("One person can't read, change, send or delete another's posts", async () => {
   const id = later.plain.id, before = post(id)
@@ -348,6 +366,35 @@ if (NEXT) await check('Past the plan, a file is refused before it is stored', as
   const r = await ben.call('POST', '/api/media/upload-url', { name: 'more.png', type: 'image/png', size: 900_000 }); same(r.status, 413, r.text); return r.json.error
 })
 
+if (NEXT) {
+  part('What it costs us')
+  const watch = async () => (await (await fetch(`${SITE}/api/cron/job-watch`, { headers: { authorization: `Bearer ${CRON_SECRET}` } })).json()).costs
+  const uploads = n => change(`INSERT INTO public.usage_events (user_id, event_type) SELECT '${ben.id}', 'youtube_upload' FROM generate_series(1, ${n})`)
+  const emails = async words => (await asked('api.resend.com', '/emails')).filter(r => words.test(r.json?.subject ?? '')).map(r => r.json.subject)
+  await check("The owner's Costs page reads every allowance, and is closed to everyone else", async () => {
+    same((await ben.call('GET', '/api/admin/costs')).status, 403, 'someone else asking'); await signIn(owner); await wait(1000)
+    const r = await owner.call('GET', '/api/admin/costs'); same(r.status, 200, r.text); same(r.json.allowances.filter(a => a.used === null).map(a => a.id), [], 'not read')
+    const by = Object.fromEntries(r.json.allowances.map(a => [a.id, a])), stored = Number(rows(`SELECT sum((metadata->>'size')::bigint) / 1048576.0 AS mb FROM storage.objects`)[0].mb)
+    must(Math.abs(by.files.used - stored) < 1, `files: it says ${by.files.used}, the database ${stored}`); same(by['emails-day'].used, (await emails(/./)).length, 'emails'); must(r.json.ai.reduce((sum, a) => sum + a.calls, 0) >= 2, r.json.ai)
+    await owner.page.goto(`${SITE}/admin/costs`); await owner.page.getByText('Stored files').first().waitFor(); await owner.page.screenshot({ path: 'costs.png', fullPage: true }); return r.json.allowances.map(a => `${a.name} ${a.text}`).join('; ')
+  })
+  await check('Crossing a line emails the owner once, and the next line again', async () => {
+    const first = await watch(), again = await watch(); uploads(55); const half = await watch(), still = await watch(); uploads(38); const nearly = await watch()
+    same([again, still], [[], []], 'told twice'); must(half.includes('youtube 50') && nearly.includes('youtube 90'), [first, half, nearly]); const all = await emails(/% used/); same(all.length, [first, half, nearly].filter(r => r.length).length, 'emails'); return all.join('; ')
+  })
+  await check('Past 80 emails in a day, "your post is live" is told in the app only', async () => {
+    await outside('/mails', { n: 84 }); uploads(10); same(await watch(), ['youtube 100'], 'the email that says how many have gone'); await wait(1000)
+    const told = () => rows(`SELECT count(*)::int AS n FROM public.notifications WHERE user_id = '${ana.id}' AND type = 'post_published'`)[0].n, before = [(await emails(/live/i)).length, told()]
+    const r = await ana.call('POST', '/api/posts/create', { content: 'Quiet, on a busy day', platforms: ['bluesky'], scheduledAt: at(8) }); same(r.status, 200, r.text); await until('it to go out', 60, () => post(r.json.postId).status === 'published'); await wait(4000)
+    same([(await emails(/live/i)).length, told()], [before[0], before[1] + 1], 'emails about posts, and notices in the app'); await outside('/mails', { n: 40 })
+  })
+  await check('After 500 AI calls in a day an account waits until tomorrow, and pays nothing for asking', async () => {
+    change(`INSERT INTO public.usage_events (user_id, event_type, metadata) SELECT '${ana.id}', 'ai_call', '{"feature":"made up","model":null,"in":0,"out":0,"ms":1,"ok":true}' FROM generate_series(1, 500)`)
+    const times = async () => (await asked('generativelanguage.googleapis.com')).length, before = [credits(ana), await times()], r = await ana.call('POST', '/api/ai', { tool: 'caption', content: 'twelve mugs', platform: 'bluesky' }); must(r.status >= 400, r.text)
+    same([credits(ana), await times()], before, 'credits, and times the AI was asked'); change(`DELETE FROM public.usage_events WHERE metadata->>'feature' = 'made up'`); return r.json?.message ?? r.json?.error
+  })
+}
+
 part('Money')
 await check('Checkout asks Stripe for the right price, for the right person', async () => {
   const r = await ana.call('POST', '/api/stripe/checkout', { priceId: PRO }); same(r.status, 200, r.text); const s = await outside(`/session?id=${r.json.url.split('/').pop()}`)
@@ -392,6 +439,6 @@ await check('Every main screen fits a phone and throws no error', async () => {
 })
 await check('TikTok saying "published" is what marks the video', async () => { await until('it to be marked', 240, () => rows(`SELECT status FROM public.tiktok_posts WHERE id = '${later.tiktok}'`)[0].status === 'published', 2000) })
 await check('No page threw an error on the way', () => { same(errorsOnPages(), [], 'errors') })
-await check('Nothing asked for a place this copy does not pretend to be', async () => { const known = sh('node', 'trial/whole/outside.mjs', '--names').split(' '), odd = (await outside('/hosts')).filter(h => !known.includes(h)); return odd.length ? `asked and answered 404: ${odd.join(', ')}` : 'none' })
+await check('It never tried to reach a place outside this copy', async () => { const { tries, where } = triedToLeave(); same(where, [], `${tries} tries`); return `${tries} tries` })
 console.log(`\nScheduled posts reached the first platform ${Math.min(...lateness).toFixed(1)} to ${Math.max(...lateness).toFixed(1)} seconds after their time.`)
 await closeBrowser(); finish()

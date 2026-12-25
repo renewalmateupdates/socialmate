@@ -65,6 +65,7 @@ jobs:
           openssl req -newkey rsa:2048 -nodes -keyout site.key -out site.csr -subj '/CN=socialmate.studio' 2> /dev/null
           openssl x509 -req -in site.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -out site.pem -extfile <(echo "subjectAltName=DNS:${names// /,DNS:}") 2> /dev/null
           sudo sysctl -q net.ipv4.ip_unprivileged_port_start=80
+          sudo ss -ltnp 'sport = :443' | tail -n +2; sudo fuser -s -k 443/tcp || true # one of these machines had a server of its own there
           nohup node trial/whole/outside.mjs site.pem site.key > outside.log 2>&1 &
           # Supabase's sign-in software asks Google by itself, from its own container.
           auth=$(docker ps --format '{{.Names}}' | grep supabase_auth); gate=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.Gateway}} {{end}}' "$auth" | cut -d' ' -f1)
@@ -138,6 +139,8 @@ jobs:
           docker run -d --init --restart on-failure:10 --name app --network host --memory 460m --memory-swap 972m --cpu-period 80000 --cpu-quota 80000 -v "$PWD/ca.pem:/ca.pem:ro" --env-file run.env socialmate
           for i in $(seq 100); do curl -sf http://127.0.0.1:3000/api/up > /dev/null && break; sleep 0.3; done
           docker exec app node -e "fetch('https://example.com').then(() => { console.log('it can reach the internet'); process.exit(1) }, () => console.log('It cannot reach the internet.'))"
+          # From here on every try to reach anywhere else is counted, and its address kept.
+          sudo iptables -I OUTPUT -m owner --uid-owner 1000 ! -d 127.0.0.0/8 -j LOG --log-prefix 'left: '; sudo iptables -Z OUTPUT; sudo ip6tables -Z OUTPUT
           docker exec app node -e "fetch('https://bsky.social/xrpc/x').then(r => console.log('The pretend Bluesky answers it:', r.status))"
 
       - name: Start Inngest's server, which finds every job by itself
@@ -174,5 +177,6 @@ jobs:
           path: |
             shots
             results.json
+            costs.png
             *.log
           retention-days: 7
