@@ -23,6 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { type: 'Improved', text: 'Your Media Library now shows every picture and video you have added, from Compose, Video Studio and everywhere else. It used to list only the files you added on that one page.' },
       { type: 'New',      text: 'You can put a file from your Media Library straight into a new post. Open it and press "Use in a post".' },
       { type: 'Fixed',    text: 'Deleting a file no longer breaks a post that still needs it. The Media Library tells you what uses the file and keeps it.' },
+      { type: 'Improved', text: 'Write with AI now answers sooner when Google\'s AI is busy. After four seconds of silence we ask a second model too, and you get whichever answers first. SOMA and campaign rewording do the same.' },
     ],
   },
   {

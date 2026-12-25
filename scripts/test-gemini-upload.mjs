@@ -128,7 +128,7 @@ test('an edit is always given back before anything in between hangs up, and the 
   // The last look at the file can start just before READY_BY_MS.
   const ready = Math.max(READ_MS + GIVE_MS, number('READY_BY_MS')) + 2_000 + number('FILE_CALL_MS')
   assert.ok(number('ANSWER_BY_MS') - ready >= 30_000, `${number('ANSWER_BY_MS') - ready} ms left to ask in`)
-  assert.match(source, /ANSWER_BY_MS - \(Date\.now\(\) - started\), ASK_ATTEMPT_MS/)
+  assert.match(source, /ANSWER_BY_MS - \(Date\.now\(\) - started\), ASK_ALONE_MS/)
   const most = number('ANSWER_BY_MS') + number('FILE_CALL_MS') // the copies are deleted before the answer goes out
   assert.ok(most < number('maxDuration') * 1000, `${most} ms of ${number('maxDuration')} s`)
 })
