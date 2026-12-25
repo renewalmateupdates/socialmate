@@ -58,6 +58,8 @@ explains why ("THE failure mode of this codebase").
   ([`docs/BACKUPS.md`](docs/BACKUPS.md)).
 - **Android:** a signed AAB builds on GitHub Actions when you push a `v*` tag
   (`.github/workflows/android-release.yml`). Setup: [`docs/GOOGLE_PLAY_SETUP.md`](docs/GOOGLE_PLAY_SETUP.md).
+- **Off Vercel:** the same site as one small container, ready but not switched on:
+  [`docs/RUN_ANYWHERE.md`](docs/RUN_ANYWHERE.md).
 
 ## Repository layout
 

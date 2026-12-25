@@ -290,6 +290,10 @@ whole blog from Supabase); check the rest in a local production build. The rules
 Environment variables live in Vercel and in your local `.env.local`, which is
 gitignored. Never commit or print them.
 
+SocialMate also runs off Vercel, as one 512 MB container that fits Fly.io's free $5 a month:
+`docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`, `fly.toml` or
+`proxy.ts` runs the container on GitHub.
+
 ## Where things live
 
 - `app/` pages and API routes (App Router). `components/`, `contexts/`, `hooks/`, `lib/` shared code.
