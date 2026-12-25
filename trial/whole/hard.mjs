@@ -1,0 +1,75 @@
+/** The same copy with fifty people in it at once, then with its machine dying at the worst moments. */
+import { SERVICE, SITE, asked, auth, change, check, finish, must, outside, part, rows, same, sh, until, wait } from './kit.mjs'
+
+const docker = (...args) => sh('docker', ...args), cgroup = file => docker('exec', 'app', 'cat', `/sys/fs/cgroup/${file}`)
+const memory = () => { try { return Math.round(Number(/^anon (\d+)/m.exec(cgroup('memory.stat'))[1]) / 1048576) } catch { return 0 } }
+const processor = () => Number(/^usage_usec (\d+)/m.exec(cgroup('cpu.stat'))[1]) / 1000
+const up = () => fetch(`${SITE}/api/up`, { signal: AbortSignal.timeout(2000) }).then(r => r.ok, () => false)
+const sent = async words => (await asked('bsky.social', 'createRecord')).filter(r => r.json.record.text === words)
+
+const people = []
+for (let i = 0; i < 50; i += 10) await Promise.all(Array.from({ length: 10 }, async (_, k) => {
+  const n = i + k, email = `crowd${n}@wholecopy.com`, password = 'Made-up-crowd-1'
+  const { id } = (await auth('admin/users', { email, password, email_confirm: true }, SERVICE)).body, session = (await auth('token?grant_type=password', { email, password })).body
+  const value = `base64-${Buffer.from(JSON.stringify(session)).toString('base64url')}`, parts = value.match(/.{1,3180}/g)
+  people.push({ n, id, cookie: parts.length === 1 ? `sb-pretend-auth-token=${value}` : parts.map((p, j) => `sb-pretend-auth-token.${j}=${p}`).join('; ') })
+}))
+change(people.map(p => `INSERT INTO public.workspaces (owner_id, name, is_personal, plan) VALUES ('${p.id}', 'Personal', true, 'free'); INSERT INTO public.user_settings (user_id, onboarding_completed) VALUES ('${p.id}', true) ON CONFLICT (user_id) DO NOTHING;
+  INSERT INTO public.connected_accounts (user_id, platform, account_name, platform_user_id, account_id, access_token, refresh_token) VALUES ('${p.id}', 'bluesky', 'crowd${p.n}.bsky.social', 'did:plc:crowd${p.n}', 'did:plc:crowd${p.n}', 'a', 'r');
+  INSERT INTO public.posts (user_id, workspace_id, content, platforms, status, scheduled_at) SELECT '${p.id}', id, 'waiting ' || n, '{bluesky}', 'scheduled', now() + n * interval '1 day' FROM public.workspaces, generate_series(1, 20) n WHERE owner_id = '${p.id}';`).join('\n'))
+const ask = (p, method, path, body) => fetch(SITE + path, { method, headers: { cookie: p.cookie, ...(body && { 'content-type': 'application/json' }) }, body: body && JSON.stringify(body), redirect: 'manual', signal: AbortSignal.timeout(60_000) })
+const schedule = async (p, words, seconds) => { const due = Date.now() + seconds * 1000, r = await ask(p, 'POST', '/api/posts/create', { content: words, platforms: ['bluesky'], scheduledAt: new Date(due).toISOString() }), j = await r.json(); same([r.status, j.status], [200, 'scheduled'], JSON.stringify(j)); return { id: j.postId, words, due } }
+const status = id => rows(`SELECT status, published_at, publish_claimed_at FROM public.posts WHERE id = '${id}'`)[0]
+
+part('Fifty people at once')
+const PAGES = ['/dashboard', '/queue', '/calendar', '/compose', '/accounts', '/api/workspaces/posts?view=queue', '/api/workspaces/posts?view=calendar', '/api/accounts/connected', '/api/notifications', '/api/notifications/count', '/api/streak', '/pricing', '/']
+/** Each of them asks for something, looks at it for a moment, and asks for the next. */
+async function crowd(who, seconds, pause) {
+  const times = [], wrong = [], end = Date.now() + seconds * 1000, from = processor(); let most = 0
+  const watch = (async () => { while (Date.now() < end) { most = Math.max(most, memory()); await wait(500) } })()
+  await Promise.all(who.map(async (p, i) => {
+    await wait(i * (pause / who.length))
+    for (let k = i; Date.now() < end; k++) {
+      const path = PAGES[k % PAGES.length], at = Date.now()
+      try { const r = await ask(p, 'GET', path); await r.arrayBuffer(); if (r.status !== 200) wrong.push(`${r.status} ${path}`) } catch (err) { wrong.push(`${err.name} ${path}`) }
+      times.push(Date.now() - at); await wait(pause * (0.5 + Math.random()))
+    }
+  })); await watch
+  times.sort((a, b) => a - b); const spot = q => times[Math.min(times.length - 1, Math.floor(times.length * q))]
+  return { asked: times.length, wrong, half: spot(0.5), slow: spot(0.95), worst: times.at(-1), most, each: (processor() - from) / times.length }
+}
+const say = r => `${r.asked} requests, half within ${r.half} ms, 95% within ${r.slow} ms, slowest ${r.worst} ms, ${r.each.toFixed(1)} ms of processor each, memory ${r.most} MB at most`
+await check('Fifty signed-in people for thirty seconds, one whole processor, with twenty posts due in the middle', async () => {
+  const due = await Promise.all(people.slice(0, 20).map(p => schedule(p, `busy moment ${p.n}`, 20)))
+  const r = await crowd(people, 30, 1500); same(r.wrong, [], 'refused'); await until('all twenty', 60, async () => (await Promise.all(due.map(d => sent(d.words)))).every(s => s.length))
+  await wait(4000); const late = []; for (const d of due) { const s = await sent(d.words); same(s.length, 1, `${d.words}, times sent`); late.push((s[0].at - d.due) / 1000) }
+  return `${say(r)}. The posts went out ${Math.min(...late).toFixed(1)} to ${Math.max(...late).toFixed(1)} s after their time, once each`
+})
+await check('Five people on a sixteenth of a processor, what the small machine keeps once its savings are spent', async () => {
+  docker('update', '--cpu-quota', '5000', 'app')
+  try { const [d] = await Promise.all([schedule(people[30], 'slow moment', 15)]), r = await crowd(people.slice(0, 5), 30, 3000); same(r.wrong, [], 'refused'); const s = await until('the post', 60, async () => (await sent(d.words))[0]); return `${say(r)}. The post went out ${((s.at - d.due) / 1000).toFixed(1)} s after its time` } finally { docker('update', '--cpu-quota', '80000', 'app') }
+})
+
+part('When the machine dies')
+await check('Killed while posts wait: it comes back by itself, and they go out once, on time', async () => {
+  const d = await schedule(people[40], 'killed while waiting', 20), from = Date.now()
+  docker('kill', '--signal', 'KILL', 'app'); await wait(300); if (docker('inspect', '-f', '{{.State.Running}}', 'app') !== 'true') docker('start', 'app') // a host starts it again; docker leaves one it was asked to kill
+  await until('it to answer', 60, up); const back = ((Date.now() - from) / 1000).toFixed(1)
+  const s = await until('the post', 60, async () => (await sent(d.words))[0]); await wait(4000); same((await sent(d.words)).length, 1, 'times sent'); return `answering again after ${back} s; the post went out ${((s.at - d.due) / 1000).toFixed(1)} s after its time`
+})
+await check('Down when a post is due: it goes out once, after the machine is back', async () => {
+  const d = await schedule(people[41], 'down at its time', 8); docker('stop', '--timeout', '60', 'app'); await wait(Math.max(0, d.due + 12_000 - Date.now())); docker('start', 'app'); const back = Date.now(); await until('it to answer', 60, up)
+  const s = await until('the post', 240, async () => (await sent(d.words))[0], 1000); await wait(5000); same((await sent(d.words)).length, 1, 'times sent'); await until('it to be marked', 20, () => status(d.id).status === 'published'); return `sent ${((s.at - d.due) / 1000).toFixed(0)} s after its time, ${((s.at - back) / 1000).toFixed(0)} s after the machine started`
+})
+await check('Updated in the middle of sending: the post finishes first, and is not sent again', async () => {
+  await outside('/rule', { host: 'bsky.social', path: 'createRecord', ms: 6000 }); const d = await schedule(people[42], 'updated mid-post', 4)
+  await until('it to be sending', 40, async () => (await sent(d.words)).length); const from = Date.now(); docker('stop', '--timeout', '110', 'app'); const took = ((Date.now() - from) / 1000).toFixed(1)
+  same(docker('inspect', '-f', '{{.State.ExitCode}}', 'app'), '0', 'how it ended'); same(status(d.id).status, 'published', 'the post'); docker('start', 'app'); await until('it to answer', 60, up); await wait(20_000); same((await sent(d.words)).length, 1, 'times sent'); return `it waited ${took} s for the post before stopping`
+})
+await check('Killed in the middle of sending, the worst case: what happens to that post', async () => {
+  await outside('/rule', { host: 'bsky.social', path: 'createRecord', ms: 8000 }); const d = await schedule(people[43], 'killed mid-post', 4)
+  await until('it to be sending', 40, async () => (await sent(d.words)).length); docker('kill', '--signal', 'KILL', 'app'); await wait(300); if (docker('inspect', '-f', '{{.State.Running}}', 'app') !== 'true') docker('start', 'app'); await until('it to answer', 60, up)
+  await wait(90_000); const now = status(d.id); return `a minute and a half later it was sent ${(await sent(d.words)).length} time(s), its status is "${now.status}", its claim ${now.publish_claimed_at ? 'still held' : 'let go'}`
+})
+await check('Nothing was killed for memory, and nothing swapped out for good', () => { must(/oom_kill 0/.test(cgroup('memory.events')), cgroup('memory.events')); return `swap at most ${(Number(cgroup('memory.swap.peak')) / 1048576).toFixed(0)} MB since the last start` })
+finish()
