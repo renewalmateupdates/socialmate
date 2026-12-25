@@ -1,4 +1,12 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "preview/**": true
+    }
+  },
+  "ignoreCommand": "test -n \"$VERCEL_GIT_PREVIOUS_SHA\" && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':!*.md' ':!docs' ':!supabase' ':!.github' ':!scripts/*.mjs' ':!scripts/*.py' || exit 1",
   "crons": [
     {
       "path": "/api/cron/reset-credits",

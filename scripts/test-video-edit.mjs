@@ -130,7 +130,7 @@ test('every page that sells the included edits reads the same number', () => {
 
 test('pricing shows the plans, the AI edits and the questions before the extras, and lost nothing', () => {
   const page = fs.readFileSync('app/pricing/page.tsx', 'utf8')
-  const at = ['PLAN CARDS', 'AI VIDEO EDITS', 'FAQ */', 'EXTRAS.', 'AI CREDIT COSTS', 'CREDIT PACKS */', 'X BOOSTER PACKS', 'TIKTOK PACK', 'WHITE LABEL ADD-ON', 'STUDIO STAX'].map(m => page.indexOf(`{/* ${m}`))
+  const at = ['PLAN CARDS', 'AI VIDEO EDITS', 'FAQ */', 'EXTRAS.', 'AI CREDIT COSTS', 'CREDIT PACKS */', 'X BOOSTER PACKS', 'TIKTOK PACK', 'STUDIO STAX'].map(m => page.indexOf(`{/* ${m}`))
   assert.ok(at.every(i => i > 0), at.join())
   assert.deepEqual(at, [...at].sort((a, b) => a - b))
   assert.match(page, /href="#extras"/)
@@ -203,7 +203,7 @@ test('fuzz: keep is always inside the video, ordered and non-overlapping', () =>
 test('the analysis route checks the allowance before calling Gemini and gives a failed edit back', () => {
   const route = fs.readFileSync('app/api/video-edit/analyze/route.ts', 'utf8')
   const reserve = route.indexOf('reserveVideoEdit(')
-  assert.ok(reserve > 0 && reserve < route.indexOf('uploadFile('), 'allowance after the Gemini upload')
+  assert.ok(reserve > 0 && reserve < route.indexOf('giveToGemini(apiKey'), 'allowance after the Gemini upload')
   assert.match(route, /release\(\)/)
   assert.match(route, /parseEditPlan\(/)
 })

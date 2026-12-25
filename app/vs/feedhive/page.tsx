@@ -24,7 +24,7 @@ const COMPARISON = [
   { feature: 'Competitor tracking',     feedhive: '❌',                          socialmate: '✅ Free (3 accounts)'    },
   { feature: 'Team seats',              feedhive: '1 user on Creator',          socialmate: '2 seats free'             },
   { feature: 'Client workspaces',       feedhive: 'Higher tier required',       socialmate: 'Pro+: from $8/mo'         },
-  { feature: 'White label',             feedhive: '❌',                          socialmate: '✅ Add-on available'      },
+  { feature: 'White label',             feedhive: '❌',                          socialmate: '❌'      },
 ]
 
 const FAQ = [

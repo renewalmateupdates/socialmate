@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'Starting price',           linktree: '$8/month (Pro)',              socialmate: '$0 — free forever'        },
   { feature: 'Link in bio page',         linktree: '✅ Core feature',             socialmate: '✅ SIGIL — free'           },
-  { feature: 'Custom domain',            linktree: '$9/month (Premium)',          socialmate: 'White Label Pro plan'     },
+  { feature: 'Custom domain',            linktree: '$9/month (Premium)',          socialmate: 'Pro, set up by hand'     },
   { feature: 'Analytics on links',       linktree: 'Paid (Pro+)',                 socialmate: '✅ Free with QR code'     },
   { feature: 'Social media scheduling',  linktree: '❌ Not included',             socialmate: '✅ 8 platforms'            },
   { feature: 'AI writing tools',         linktree: '❌',                           socialmate: '15+ tools, 50 credits/mo free'           },

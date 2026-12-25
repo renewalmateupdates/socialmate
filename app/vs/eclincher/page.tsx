@@ -23,7 +23,7 @@ const COMPARISON = [
   { feature: 'Bluesky / Mastodon',     eclincher: '❌',                     socialmate: '✅'                       },
   { feature: 'Discord / Telegram',     eclincher: '❌',                     socialmate: '✅'                       },
   { feature: 'Client workspaces',      eclincher: 'Agency plan ($425/mo)', socialmate: 'Pro+: from $8/mo'        },
-  { feature: 'White label',            eclincher: 'Agency plan only',       socialmate: '$20/mo add-on'           },
+  { feature: 'White label',            eclincher: 'Agency plan only',       socialmate: '❌'                       },
 ]
 
 const FAQ = [
@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: 'Is eClincher good for agencies?',
-    a: 'eClincher has an agency plan with white label and client management. However, at $425/month it\'s a significant commitment. SocialMate\'s Agency plan is $29/month with client workspaces, and white label starts at $20/month as an add-on.',
+    a: 'eClincher has an agency plan with white label and client management. However, at $425/month it\'s a significant commitment. SocialMate\'s Agency plan is $29/month with client workspaces. It has no white label.',
   },
   {
     q: 'Why is SocialMate so much cheaper than eClincher?',

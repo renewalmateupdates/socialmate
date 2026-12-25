@@ -7,8 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { countReferrals } from '@/lib/referral-stats'
 import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
 import {
-  CheckCircle2, Clock, CreditCard, DollarSign, Link2, PenLine, Plus,
-  Receipt, Repeat2, Target, Users, Video, XCircle, Zap,
+  CheckCircle2, Clock, CreditCard, DollarSign, Link2, PenLine,   Receipt, Repeat2, Target, Users, Video, XCircle, Zap,
 } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
 
@@ -621,7 +620,6 @@ export default function AffiliatePage() {
                 {[
                   { icon: CreditCard, label: 'Payouts',            value: PAYOUT_NOTE },
                   { icon: Repeat2,    label: 'Recurring?',          value: 'Yes — earn on every renewal, not just first payment' },
-                  { icon: Plus,       label: 'Add-on commissions',  value: 'White-label add-ons ($20–$40) also attributed to you' },
                   { icon: Link2,      label: 'Tracking methods',    value: 'Referral link OR promo code — both fully attributed' },
                 ].map(item => (
                   <div key={item.label} className="flex items-start gap-3 py-2.5 border-b border-gray-50 dark:border-gray-800 last:border-0">

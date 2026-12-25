@@ -3,7 +3,8 @@ import { DEFAULT_YOUTUBE_PRIVACY, youtubeDescription, youtubeTitle, type YouTube
 import { reserveYouTubeUpload } from '@/lib/youtube-limits'
 import { call, send } from './http'
 import { RetryablePublishError } from './retry'
-import { fetchVideo, firstVideo } from './video'
+import { firstVideo } from './video'
+import { fetchVideo } from './video-file'
 
 /**
  * YouTube publishing (Nov 2026): uploads the post's video to the connected
@@ -145,8 +146,8 @@ export async function publishToYouTube(
       headers: {
         Authorization:             `Bearer ${accessToken}`,
         'Content-Type':            'application/json; charset=UTF-8',
-        'X-Upload-Content-Type':   video.contentType,
-        'X-Upload-Content-Length': String(video.bytes.byteLength),
+        'X-Upload-Content-Type':   video.type,
+        'X-Upload-Content-Length': String(video.size),
       },
       body: JSON.stringify({
         snippet: {
@@ -173,10 +174,10 @@ export async function publishToYouTube(
       method:  'PUT',
       headers: {
         Authorization:    `Bearer ${accessToken}`,
-        'Content-Type':   video.contentType,
-        'Content-Length': String(video.bytes.byteLength),
+        'Content-Type':   video.type,
+        'Content-Length': String(video.size),
       },
-      body: video.bytes,
+      body: video,
     })
     if (!putRes.ok) throw await youtubeError(putRes)
 

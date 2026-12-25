@@ -20,7 +20,7 @@ const COMPARISON = [
   { feature: 'Bulk scheduling',              competitor: '✅ (paid)',                  socialmate: '✅ Free'                  },
   { feature: 'RSS / blog import',             competitor: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',           competitor: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'White label',                   competitor: '✅ (enterprise pricing)',     socialmate: '✅ $20 or $40/month'      },
+  { feature: 'White label',                   competitor: '✅ (enterprise pricing)',     socialmate: '❌'      },
   { feature: 'Link in bio',                   competitor: '❌',                          socialmate: '✅ Built in free'         },
   { feature: 'Analytics',                     competitor: '✅ Paid',                    socialmate: '✅ Free: Bluesky and Mastodon likes'  },
   { feature: 'Team collaboration',            competitor: '$79+/month',                 socialmate: 'Free (2 seats)'          },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Can SocialMate serve agency use cases like PromoRepublic?',
-    a: 'SocialMate\'s Agency plan ($29/month) includes client workspaces, 15 team seats, 2,000 AI credits/month, and white label options ($20–$40/month add-on). For agencies managing multiple client accounts across 8 platforms including TikTok and LinkedIn, SocialMate delivers enterprise-adjacent features at a fraction of PromoRepublic\'s pricing.',
+    a: 'SocialMate\'s Agency plan ($29/month) includes client workspaces, 15 team seats, and 2,000 AI credits/month. For agencies managing multiple client accounts across 8 platforms including TikTok and LinkedIn, SocialMate delivers enterprise-adjacent features at a fraction of PromoRepublic\'s pricing.',
   },
   {
     q: 'How does SocialMate\'s content creation compare to PromoRepublic\'s template library?',
@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: 'Is SocialMate suitable for franchises and multi-location businesses?',
-    a: 'SocialMate\'s client workspace system and team collaboration tools work for multi-location management. Each client workspace is isolated with its own connected accounts, posts, and analytics. White label options let agencies brand the tool for clients. For the specific franchise-network use cases PromoRepublic targets, SocialMate covers the core scheduling needs at dramatically lower cost.',
+    a: 'SocialMate\'s client workspace system and team collaboration tools work for multi-location management. Each client workspace is isolated with its own connected accounts, posts, and analytics. For the specific franchise-network use cases PromoRepublic targets, SocialMate covers the core scheduling needs at dramatically lower cost.',
   },
 ]
 
@@ -123,7 +123,6 @@ export default function VsPromoRepublicPage() {
               <li>✅ TikTok free (20 videos/mo) — PromoRepublic has none</li>
               <li>✅ X + LinkedIn + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ White label add-on from $20/month</li>
               <li>✅ Client workspaces on Agency plan</li>
               <li>✅ No credit card required to start</li>
             </ul>
@@ -163,7 +162,7 @@ export default function VsPromoRepublicPage() {
               {
                 n: '2',
                 title: 'A sixth of the price at the Pro tier',
-                desc: 'PromoRepublic starts at $49/month — nearly $600/year. SocialMate Pro is $8/month, or $96 a year ($80 billed yearly), for 8 platforms including TikTok and LinkedIn. That\'s about $490 less a year, with more platforms. Agency plan is $29/month with client workspaces and white label.',
+                desc: 'PromoRepublic starts at $49/month — nearly $600/year. SocialMate Pro is $8/month, or $96 a year ($80 billed yearly), for 8 platforms including TikTok and LinkedIn. That\'s about $490 less a year, with more platforms. Agency plan is $29/month with client workspaces.',
               },
               {
                 n: '3',

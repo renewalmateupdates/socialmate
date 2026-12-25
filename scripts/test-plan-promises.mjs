@@ -120,3 +120,12 @@ test('"Use best time" is the person’s own clock, with no fixed offset', () => 
   assert.doesNotMatch(compose, /etOffset|UTC-4/)
   assert.match(compose, /tomorrow\.setHours\(usualHour\(primaryPlatform\), 0, 0, 0\)/)
 })
+
+test('White Label is off sale: nothing offers it, and nobody can buy it', () => {
+  for (const file of ['app/pricing/page.tsx', 'app/features/page.tsx', 'app/for/agencies/page.tsx', 'app/for/agencies/layout.tsx', 'app/enterprise/page.tsx', 'app/enterprise/layout.tsx', 'app/affiliate/page.tsx', 'lib/site-facts.ts', 'lib/llms.ts']) {
+    assert.doesNotMatch(read(file).replace(/tool: '[^\n]*/g, '').replace(/comparison_col_wl/g, ''), /white[ -]label/i, file)
+  }
+  assert.match(read('app/api/stripe/whitelabel/route.ts'), /status: 410/)
+  assert.doesNotMatch(read('app/api/stripe/whitelabel/route.ts'), /checkout\.sessions/)
+  assert.match(read('app/settings/page.tsx'), /tab !== 'White Label' \|\| whiteLabelActive \|\| whiteLabelStatus === 'pending'/)
+})

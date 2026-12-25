@@ -18,8 +18,7 @@ export async function POST(request: NextRequest) {
   if (!postId) return NextResponse.json({ error: 'postId required' }, { status: 400 })
 
   try {
-    // The job writes its own notice, so this one only emails.
-    const status = await failPost(getSupabaseAdmin(), postId, event => inngest.send(event), { notice: false })
+    const status = await failPost(getSupabaseAdmin(), postId, event => inngest.send(event))
     return NextResponse.json({ success: true, status, ...(status === 'left' && { skipped: true }) })
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)

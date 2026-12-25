@@ -4,7 +4,7 @@ import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import { useI18n } from '@/contexts/I18nContext'
 import {
-  Users, FolderOpen, DollarSign, Rocket, Shield, Tag, Zap, FileText,
+  Users, FolderOpen, DollarSign, Rocket, Shield, Zap, FileText,
   PartyPopper,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -19,7 +19,6 @@ export default function EnterprisePage() {
     { icon: DollarSign, title: t('enterprise.feat3_title'), description: t('enterprise.feat3_desc') },
     { icon: Rocket,     title: t('enterprise.feat4_title'), description: t('enterprise.feat4_desc') },
     { icon: Shield,     title: t('enterprise.feat5_title'), description: t('enterprise.feat5_desc') },
-    { icon: Tag,        title: t('enterprise.feat6_title'), description: t('enterprise.feat6_desc') },
     { icon: Zap,        title: t('enterprise.feat7_title'), description: t('enterprise.feat7_desc') },
     { icon: FileText,   title: t('enterprise.feat8_title'), description: t('enterprise.feat8_desc') },
   ]
@@ -107,7 +106,6 @@ export default function EnterprisePage() {
             {[
               { label: t('enterprise.proof1'), icon: Users },
               { label: t('enterprise.proof2'), icon: Shield },
-              { label: t('enterprise.proof3'), icon: Tag },
               { label: t('enterprise.proof4'), icon: Zap },
             ].map(item => (
               <div key={item.label}

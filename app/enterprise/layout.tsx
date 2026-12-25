@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'Enterprise Plans for Agencies and Teams',
-  description: 'Custom pricing, unlimited seats, white label, dedicated onboarding and an SLA for agencies and larger teams. Talk to the founder directly.',
+  description: 'Custom pricing, unlimited seats, dedicated onboarding and an SLA for agencies and larger teams. Talk to the founder directly.',
   openGraph: {
     title:       'Enterprise Plans for Agencies and Teams',
-    description: 'Custom pricing, unlimited seats, white label, dedicated onboarding and an SLA for agencies and larger teams. Talk to the founder directly.',
+    description: 'Custom pricing, unlimited seats, dedicated onboarding and an SLA for agencies and larger teams. Talk to the founder directly.',
     url:         'https://socialmate.studio/enterprise',
     images:      OG_IMAGES,
   },

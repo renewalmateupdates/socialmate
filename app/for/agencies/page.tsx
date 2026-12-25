@@ -3,11 +3,11 @@
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import { useI18n } from '@/contexts/I18nContext'
-import { Banknote, BarChart3, Bot, Building2, Clapperboard, Globe, Package, Puzzle, Recycle, Satellite, Sparkles, Tag, Users } from 'lucide-react'
+import { Banknote, BarChart3, Bot, Building2, Clapperboard, Package, Puzzle, Recycle, Satellite, Sparkles, Users } from 'lucide-react'
 const PAIN_POINTS = [
   {
     before: 'Pay per seat, so every writer and client you add raises the bill.',
-    after:  'One flat $29 a month for 5 client workspaces and 15 seats. White label it if you want.',
+    after:  'One flat $29 a month for 5 client workspaces and 15 seats.',
     icon: Banknote,
   },
   {
@@ -33,18 +33,6 @@ const FEATURES = [
     desc:  '5 isolated client workspaces on the Agency plan. Each client sees only their data — no cross-contamination, no accidental posts.',
     icon:  Building2,
     badge: 'Agency',
-  },
-  {
-    title: 'White Label — Your Brand',
-    desc:  'Custom logo, colors, and brand name for $20/month add-on. Your clients never know what\'s powering it.',
-    icon:  Tag,
-    badge: 'Add-on',
-  },
-  {
-    title: 'White Label — Custom Domain',
-    desc:  'Go further: serve the platform from your own domain. app.youragency.com instead of socialmate.studio.',
-    icon:  Globe,
-    badge: 'Add-on',
   },
   {
     title: 'Monthly Client Reports',
@@ -102,30 +90,6 @@ const PRICING = [
     cta:     'Start Agency plan',
     href:    '/signup',
   },
-  {
-    name:    'White Label Basic',
-    price:   '+$20',
-    period:  '/month',
-    annual:  'Add-on to Agency plan',
-    credits: 'Custom logo + colors',
-    seats:   'Custom brand name',
-    workspaces: 'Your branding throughout',
-    highlight: false,
-    cta:     'Learn about white label',
-    href:    '/pricing',
-  },
-  {
-    name:    'White Label Pro',
-    price:   '+$40',
-    period:  '/month',
-    annual:  'Add-on to Agency plan',
-    credits: 'Everything in Basic',
-    seats:   'Custom domain',
-    workspaces: 'Full white label',
-    highlight: false,
-    cta:     'Learn about white label',
-    href:    '/pricing',
-  },
 ]
 
 const COMPARISON = [
@@ -133,7 +97,7 @@ const COMPARISON = [
   { tool: 'Hootsuite',     price: '$69–$399/user/mo', seats: '1, then per user', ai: '100 cr',  wl: '✗', reports: '$199/user plan+' },
   { tool: 'Buffer',        price: '$64–$124/mo (11 channels)', seats: '1 (Team: more)', ai: 'Included', wl: '✗', reports: 'Paid plans' },
   { tool: 'Sendible',      price: '$89–$299/mo',  seats: '3–7', ai: 'Limited',   wl: 'Paid', reports: 'Included' },
-  { tool: 'SocialMate',    price: '$29/mo',        seats: '15',  ai: '2,000 cr',  wl: '+$20', reports: 'Included (CSV)', highlight: true },
+  { tool: 'SocialMate',    price: '$29/mo',        seats: '15',  ai: '2,000 cr',  wl: '✗', reports: 'Included (CSV)', highlight: true },
 ]
 
 const FAQ = [
@@ -146,16 +110,8 @@ const FAQ = [
     a: 'Yes. Add a client as a team member to their workspace. They\'ll see only their workspace, nothing else. You control what they can access.',
   },
   {
-    q: 'What\'s the difference between white label Basic and Pro?',
-    a: 'Basic ($20/mo add-on) gives you custom logo, brand colors, and brand name — your clients see your brand, not SocialMate. Pro ($40/mo add-on) adds a custom domain so the platform runs on your own URL.',
-  },
-  {
     q: 'What platforms can I post to right now?',
     a: 'Bluesky, X/Twitter, Mastodon, Discord, Telegram, TikTok, YouTube and LinkedIn are live today: 8 platforms. Instagram, Facebook and Threads come next, once Meta approves SocialMate, with no fixed date. Pinterest and Reddit declined our applications. The roadmap shows the honest status.',
-  },
-  {
-    q: 'Can I resell SocialMate to my clients?',
-    a: 'Yes — with white label, you can package it under your own brand at whatever price point works for your agency. We don\'t restrict resale.',
   },
   {
     q: 'Is there a setup fee or long-term contract?',
@@ -299,7 +255,7 @@ export default function AgenciesPage() {
           <p className="text-ink-body text-sm mb-12 max-w-xl mx-auto">
             {t('for_agencies.pricing_desc')}
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <div className="grid grid-cols-1 gap-4 mb-8 max-w-sm mx-auto">
             {PRICING.map((tier) => (
               <div key={tier.name}
                 className={`rounded-2xl p-6 border text-left ${tier.highlight
@@ -331,29 +287,6 @@ export default function AgenciesPage() {
             ))}
           </div>
           <p className="text-ink-muted text-xs">{t('for_agencies.pricing_need_more')} <Link href="/support" className="text-amber hover:text-amber underline">{t('for_agencies.pricing_contact')}</Link></p>
-        </div>
-      </section>
-
-      {/* ─── WHITE LABEL CALLOUT ─── */}
-      <section className="bg-gradient-to-br from-amber-950 via-gray-950 to-black text-ink-high py-20 px-6">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="text-xs font-bold text-amber uppercase tracking-widest mb-3">{t('for_agencies.wl_eyebrow')}</p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold mb-4">
-            {t('for_agencies.wl_title_1')}<br />{t('for_agencies.wl_title_2')}
-          </h2>
-          <p className="text-ink-body text-sm mb-8 max-w-xl mx-auto leading-relaxed">
-            {t('for_agencies.wl_desc')}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/pricing"
-              className="bg-amber/10 hover:bg-amber/10 text-ink-high font-bold px-8 py-4 rounded-xl text-sm transition-all">
-              {t('for_agencies.wl_cta_primary')}
-            </Link>
-            <Link href="/signup"
-              className="border border-edge hover:border-edge text-ink-body hover:text-ink-high font-bold px-8 py-4 rounded-xl text-sm transition-all">
-              {t('for_agencies.wl_cta_secondary')}
-            </Link>
-          </div>
         </div>
       </section>
 
