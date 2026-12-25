@@ -52,7 +52,7 @@ jobs:
           fi
       - name: Build
         run: |
-          (POSTS=5 nohup node t/trial/stub.mjs > /dev/null 2>&1 &)
+          sed -i "s/const POSTS = 690/const POSTS = 5/" t/trial/stub.mjs; (nohup node t/trial/stub.mjs > /dev/null 2>&1 &)
           cd site; if [ ${{ matrix.name }} = vinext ]; then npx vite build 2>&1 | grep -v -E "^dist/.*(js|css|map) " | tail -20; else npx opennextjs-cloudflare build 2>&1 | grep -v "^[├└│┌]" | tail -8; fi
           npx wrangler deploy --dry-run --outdir ../dry 2>&1 | tail -8
       - name: Same site?
