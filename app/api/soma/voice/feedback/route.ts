@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { geminiLongModel } from '@/lib/gemini'
+import { VOICE_SUMMARIES_PER_DAY } from '@/lib/soma-voice'
 import { getSignedInUser } from '@/lib/mfa'
 
 async function getUser() {
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
 
     if (allFeedback?.length && (process.env.GOOGLE_AI_API_KEY || process.env.GEMINI_API_KEY)) {
       try {
-        const model = geminiLongModel(process.env.GOOGLE_AI_API_KEY || process.env.GEMINI_API_KEY!)
+        const model = geminiLongModel(process.env.GOOGLE_AI_API_KEY || process.env.GEMINI_API_KEY!, { feature: 'SOMA voice', userId: user.id, perDay: VOICE_SUMMARIES_PER_DAY })
 
         const { data: existingProfile } = await admin
           .from('soma_identity_profiles')
@@ -84,7 +85,7 @@ EXISTING VOICE DNA:
 ${existingProfile?.personality_summary ?? 'None yet.'}
 
 NEW FEEDBACK FROM USER (most recent first):
-${allFeedback.map(f => `- ${f.question_text}: ${f.answer}`).join('\n')}
+${allFeedback.map(f => `- ${String(f.question_text).slice(0, 300)}: ${String(f.answer).slice(0, 1_000)}`).join('\n')}
 
 Update the Voice DNA summary to incorporate what you learned. Keep it 150-200 words. Focus on HOW they sound, WHAT they talk about, WHO they talk to, and what to avoid. Write it as a clear instruction for an AI writing in their voice:`
 

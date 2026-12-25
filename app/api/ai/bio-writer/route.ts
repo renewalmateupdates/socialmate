@@ -99,7 +99,7 @@ ${keywordsLine}
 
 Return ONLY the bio text. No quotes around it. No explanations. No prefix like "Bio:" — just the raw bio text. Keep it within ${charLimit} characters.`
 
-    const model = geminiModel(apiKey)
+    const model = geminiModel(apiKey, { feature: 'bio-writer', userId: user.id })
 
     let bio: string
     try {

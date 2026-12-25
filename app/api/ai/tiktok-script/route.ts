@@ -83,7 +83,7 @@ Rules:
 - Write in a natural, conversational TikTok voice
 - No explanations outside the JSON`
 
-    const model = geminiModel(apiKey)
+    const model = geminiModel(apiKey, { feature: 'tiktok-script', userId: user.id })
 
     let script: { hook: string; body: string[]; cta: string }
     try {

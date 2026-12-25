@@ -25,6 +25,7 @@ async function getUser() {
 }
 
 async function generateIntro(params: {
+  userId: string
   campaignName: string
   goal: string | null
   personaDescription: string | null
@@ -60,7 +61,7 @@ Instructions:
   try {
     const model = geminiLongModel(process.env.GOOGLE_GENERATIVE_AI_API_KEY
       || process.env.GEMINI_API_KEY
-      || process.env.GOOGLE_AI_API_KEY!)
+      || process.env.GOOGLE_AI_API_KEY!, { feature: 'HERMES', userId: params.userId })
     const result = await model.generateContent(prompt)
     const raw = result.response.text().trim()
     const json = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim()
@@ -164,6 +165,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     existingEmails.add(person.email)
 
     const { subject, body: msgBody } = await generateIntro({
+      userId: user.id,
       campaignName: campaign.name,
       goal: campaign.goal,
       personaDescription: campaign.persona_description,

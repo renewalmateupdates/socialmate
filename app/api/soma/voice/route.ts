@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { MAX_RULES_CHARS, cleanExamples, houseRules } from '@/lib/soma-voice'
+import { MAX_RULES_CHARS, VOICE_SUMMARIES_PER_DAY, cleanExamples, houseRules } from '@/lib/soma-voice'
 import { geminiModel } from '@/lib/gemini'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -103,11 +103,11 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY
     if (apiKey) {
       try {
-        const model = geminiModel(apiKey, {}, 20_000)
+        const model = geminiModel(apiKey, { feature: 'SOMA voice', userId: user.id, perDay: VOICE_SUMMARIES_PER_DAY }, {}, 20_000)
         const prompt = `You are building a voice profile for an AI content agent. Based on these interview answers, write a concise 150-200 word Voice DNA summary that can be injected into any content generation prompt. Describe HOW this person sounds, WHAT they talk about, WHO they talk to, and WHAT to absolutely avoid. Write it as a clear instruction set for an AI writing in their voice.
 
 INTERVIEW ANSWERS:
-${Object.entries(answers).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : String(v)}`).join('\n')}${
+${Object.entries(answers).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : String(v)}`).join('\n').slice(0, 20_000)}${
   finalExamples.length ? `\n\nPOSTS THEY WROTE (match the voice; do not copy facts or numbers):\n${finalExamples.map(e => `- ${e}`).join('\n')}` : ''}${
   finalRules ? `\n\nHOUSE RULES (the summary must tell the AI to always follow these): ${finalRules}` : ''}
 

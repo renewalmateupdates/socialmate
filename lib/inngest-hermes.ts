@@ -9,6 +9,7 @@ const STEP_LABELS = ['Intro', 'Follow-up 1', 'Follow-up 2', 'Break-up']
 
 // Generates a message body via Gemini for a follow-up step
 async function generateFollowUp(params: {
+  userId: string
   campaignName: string
   goal: string | null
   personaDescription: string | null
@@ -49,7 +50,7 @@ ${!isEmail ? `- body must be under ${charLimit} characters.` : ''}
   try {
     const model = geminiLongModel(process.env.GOOGLE_GENERATIVE_AI_API_KEY
       || process.env.GEMINI_API_KEY
-      || process.env.GOOGLE_AI_API_KEY!)
+      || process.env.GOOGLE_AI_API_KEY!, { feature: 'HERMES', userId: params.userId })
     const result = await model.generateContent(prompt)
     const raw = result.response.text().trim()
     const jsonStr = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim()
@@ -103,6 +104,7 @@ export const hermesFollowUpCron = inngest.createFunction(
 
       await step.run(`process-prospect-${prospect.id}`, async () => {
         const { subject, body } = await generateFollowUp({
+          userId: prospect.user_id,
           campaignName: campaign.name,
           goal: campaign.goal,
           personaDescription: campaign.persona_description,
@@ -254,7 +256,7 @@ export const hermesAutoDiscoverCron = inngest.createFunction(
 
         const model = geminiLongModel(process.env.GOOGLE_GENERATIVE_AI_API_KEY
       || process.env.GEMINI_API_KEY
-      || process.env.GOOGLE_AI_API_KEY!)
+      || process.env.GOOGLE_AI_API_KEY!, { feature: 'HERMES', userId: campaign.user_id })
 
         for (const person of newPeople) {
           const prompt = `Write a short cold email intro from Joshua Bostic, founder of SocialMate (socialmate.studio). Goal: ${campaign.goal ?? 'get featured in their newsletter/blog'}. Prospect: ${person.name}${person.company ? `, runs "${person.company}"` : ''}. Keep it 3-4 sentences, human, no buzzwords. Output JSON: {"subject":"...","body":"..."}`

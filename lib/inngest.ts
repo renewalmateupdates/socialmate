@@ -3082,7 +3082,7 @@ export const irisAutoDispatch = inngest.createFunction(
     const draft = await step.run('generate-draft', async () => {
       let raw: string | null = null
       try {
-        const model = geminiLongModel(process.env.GEMINI_API_KEY!)
+        const model = geminiLongModel(process.env.GEMINI_API_KEY!, { feature: 'newsletter', userId: null })
         const result = await model.generateContent(irisPrompt(facts.changes, facts.numbers))
         raw = result.response.text()
       } catch (err) {

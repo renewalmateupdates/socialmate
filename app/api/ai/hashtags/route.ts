@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
 Platforms: ${platformList}
 Content: ${content}`
 
-    const model = geminiModel(apiKey)
+    const model = geminiModel(apiKey, { feature: 'hashtags', userId: user.id })
 
     let hashtags: string[]
     try {

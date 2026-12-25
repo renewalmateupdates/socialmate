@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     const formatInstruction = FORMAT_PROMPTS[format]
     const prompt = `You are a content repurposing expert. ${formatInstruction} Return only the repurposed content, nothing else.\n\nContent:\n${content}`
 
-    const model = geminiModel(apiKey)
+    const model = geminiModel(apiKey, { feature: 'repurpose', userId: user.id })
 
     let text: string
     try {
