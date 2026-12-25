@@ -37,10 +37,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { kind: Intel or AMD, machine: ubuntu-latest, built: with public values alone }
-          - { kind: ARM, machine: ubuntu-24.04-arm, built: with a settings file }
-    env:
-      MARKER: marker-that-must-not-be-in-the-container
+          - { kind: Intel or AMD, machine: ubuntu-latest }
+          - { kind: ARM, machine: ubuntu-24.04-arm }
     # Spelled out, so that a check that fails is not hidden by what its output is piped into.
     defaults:
       run:
@@ -53,28 +51,14 @@ jobs:
           nohup node server/check/stub-supabase.mjs > stub.log 2>&1 &
           for i in $(seq 20); do curl -sf http://localhost:54321/rest/v1/blog_posts?limit=1 > /dev/null && exit 0; sleep 1; done; cat stub.log; exit 1
 
-      # As Railway does it.
-      - name: Build the container with public values alone
-        if: matrix.built == 'with public values alone'
+      # With what every visitor can see and nothing else, as Railway does it.
+      - name: Build the container
         run: |
           docker build --network host --build-arg NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=stub \
             --build-arg NEXT_PUBLIC_APP_URL=https://socialmate.studio -t socialmate .
 
-      # As GitHub does it for Fly.io.
-      - name: Build the container with a settings file
-        if: matrix.built == 'with a settings file'
+      - name: No settings file is inside it, and neither is the whole project
         run: |
-          {
-            echo "NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321"
-            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=stub"
-            echo "NEXT_PUBLIC_APP_URL=https://socialmate.studio"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$MARKER"
-          } > "$RUNNER_TEMP/build.env"
-          docker build --network host --secret id=build_env,src="$RUNNER_TEMP/build.env" --build-arg APP_VERSION="$GITHUB_SHA" -t socialmate .
-
-      - name: The build's key is not inside it, and neither is the whole project
-        run: |
-          if docker run --rm --entrypoint grep socialmate -rl "$MARKER" /app; then echo "the key was kept in the files above"; exit 1; fi
           if docker run --rm --entrypoint sh socialmate -c 'find /app -name ".env*" | grep .'; then echo "an env file was kept"; exit 1; fi
           # A file read by a name the build can't work out makes it pack everything, on Vercel too.
           if docker run --rm --entrypoint ls socialmate /app | grep -x components; then echo "a build warning says which file is read by a name that isn't written out"; exit 1; fi

@@ -221,11 +221,11 @@ test('nothing private can get into the container', () => {
   const last = rules.slice(rules.lastIndexOf(rules.filter(r => r.startsWith('!')).at(-1)) + 1)
   assert.ok(last.includes('**/.env*') && last.includes('**/*.jks'), 'keys are ruled out last, so no line above can let one in')
   const docker = read('Dockerfile')
-  assert.match(docker, /--mount=type=secret,id=build_env,target=\/app\/\.env\.production\.local/)
+  assert.doesNotMatch(docker, /--mount/, "Railway's builder refuses a file handed over for one step")
   assert.doesNotMatch(docker, /^ENV .*(KEY|SECRET|TOKEN)/m, 'no secret is baked in')
+  assert.match(docker, /^RUN SUPABASE_SERVICE_ROLE_KEY="\$NEXT_PUBLIC_SUPABASE_ANON_KEY" npm run build$/m, 'a build never sees our key')
   const given = [...docker.replace(/\\\n/g, '').matchAll(/^ARG (.+)$/gm)].flatMap(([, names]) => names.trim().split(/\s+/)).filter(name => name !== 'APP_VERSION=""')
   assert.deepEqual(given.sort(), [...settingsRead.keys()].filter(name => name.startsWith('NEXT_PUBLIC_')).sort(), 'every setting that ends up in the pages, and no other')
-  assert.doesNotMatch(docker, /target=\/app\/\.env(\.production)?[\s,]/, 'Next copies .env and .env.production into its output')
   assert.match(docker, /^USER node$/m, 'it does not run as root')
 })
 
@@ -279,7 +279,7 @@ test('the settings come across whole, and the ones Vercel keeps back are named',
   assert.equal(settings.get('CRON_SECRET'), 'abc123', 'without the stray line break')
   const { run, build, empty, byHand } = splitSettings(settings)
   assert.deepEqual(run, ['CRON_SECRET=abc123', 'NEXT_PUBLIC_APP_URL=https://socialmate.studio', "WITH_HASH='a#b c'", 'QUOTE="it\'s"', 'SUPABASE_SERVICE_ROLE_KEY=ey.a-b_c'])
-  assert.deepEqual(build, ['NEXT_PUBLIC_APP_URL=https://socialmate.studio', 'SUPABASE_SERVICE_ROLE_KEY=ey.a-b_c'], 'no other key goes to a build')
+  assert.deepEqual(build, ['NEXT_PUBLIC_APP_URL=https://socialmate.studio'], 'no key of ours goes to a build')
   assert.deepEqual(empty, ['LOCKED'])
   assert.deepEqual(byHand, ['BOTH', 'LINES'])
   // Vercel exports a stand-in for a Secret. Its text isn't documented, so none is trusted.
@@ -313,7 +313,8 @@ test('the deploy step is off until it is switched on, and starts one machine', (
   assert.match(deploy, /registry\.fly\.io\/socialmate-studio:\$\{\{ github\.sha \}\}/)
   // Somebody else's step is pinned to the exact copy that was read.
   for (const [, who, ref] of deploy.matchAll(/uses: ([^@\s]+)@(\S+)/g)) if (!who.startsWith('actions/')) assert.match(ref, /^[0-9a-f]{40}$/, who)
-  assert.doesNotMatch(deploy, /echo[^\n]*(secrets\.|FLY_API_TOKEN|BUILD_ENV)/)
+  assert.doesNotMatch(deploy, /echo[^\n]*(secrets\.|FLY_API_TOKEN)/)
+  assert.deepEqual([...deploy.matchAll(/secrets\.(\w+)/g)].map(m => m[1]), ['FLY_API_TOKEN'], 'the one secret it needs')
   assert.match(read('fly.toml'), /^app = "socialmate-studio"$/m)
 })
 

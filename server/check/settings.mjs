@@ -8,9 +8,9 @@
  * locked.env in the same folder, one NAME=value line each, copied from the
  * service each belongs to, and what the export says about them is ignored.
  *
- * Writes run.env (what the server reads) and build.env (what a build reads)
- * beside them. Prints names, never a value. The folder has to be outside this
- * project, which is public.
+ * Writes run.env (every setting, for the host) and build.env (the ones that end
+ * up in the pages, for a host that doesn't build by itself) beside them. Prints
+ * names, never a value. The folder has to be outside this project, which is public.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
@@ -19,8 +19,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const project = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 /** Set by the host itself, and wrong anywhere else. */
 const HOST_ONLY = /^(VERCEL|TURBO|NX)_|^(NODE_ENV|PORT|SELF_HOSTED)$/
-/** What a build reads: the public values, which end up in the pages, and the key that fills in the blog. */
-const FOR_BUILD = /^NEXT_PUBLIC_|^SUPABASE_SERVICE_ROLE_KEY$/
+/** What a build may read: only what every visitor can see. */
+const FOR_BUILD = /^NEXT_PUBLIC_/
 
 export function readSettings(text) {
   const out = new Map()
@@ -57,7 +57,7 @@ export function splitSettings(exported, locked = new Map()) {
     const line = settingLine(name, value)
     if (line === null) { byHand.push(name); continue }
     run.push(line)
-    if (FOR_BUILD.test(name)) build.push(line)
+    if (FOR_BUILD.test(name)) build.push(`${name}=${value}`) // read as it stands, by no shell
   }
   return { run, build, empty, odd, byHand }
 }
