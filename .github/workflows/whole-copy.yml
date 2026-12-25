@@ -43,7 +43,7 @@ jobs:
         if: matrix.variant == 'next'
         run: |
           git config user.name trial; git config user.email trial@wholecopy.com
-          for branch in feat/ai-cost-records fix/storage-per-plan fix/first-paint-language fix/found-by-the-copy; do git merge --no-edit "origin/$branch" | tail -1; done
+          for branch in feat/ai-cost-records fix/storage-per-plan fix/first-paint-language fix/found-by-the-copy fix/never-sent-twice; do git merge --no-edit "origin/$branch" | tail -1; done
 
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:

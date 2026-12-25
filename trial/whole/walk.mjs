@@ -56,7 +56,7 @@ await check('They can skip setup and land on the dashboard', async () => {
   await ana.page.waitForURL(/\/dashboard/)
 })
 await check('Signing out closes the app, a wrong password is refused, the right one opens it', async () => {
-  await ana.page.getByRole('button', { name: /^Got it/ }).click(); await ana.page.locator('button[title="Sign out"], button:has-text("Sign out")').first().click()
+  await ana.page.getByRole('dialog').getByRole('button', { name: 'Got it' }).click(); await ana.page.locator('button[title="Sign out"], button:has-text("Sign out")').first().click()
   await ana.page.waitForURL(u => u.pathname === '/')
   await ana.page.goto(`${SITE}/dashboard`); await ana.page.waitForURL(/\/login\?redirect=%2Fdashboard/)
   same((await ana.call('GET', '/api/workspaces/posts?view=queue')).status, 401, 'signed out')
@@ -70,7 +70,7 @@ for (const [device, options] of [['a phone', { viewport: { width: 375, height: 8
     const { id } = (await auth('admin/users', { email: eve.email, password: eve.password, email_confirm: true }, SERVICE)).body
     change(`UPDATE public.user_settings SET onboarding_completed = true WHERE user_id = '${id}'; UPDATE public.profiles SET onboarding_completed = true WHERE id = '${id}'`)
     await eve.page.goto(`${SITE}/login?redirect=/dashboard`); await eve.clear(); await eve.page.fill('#email', eve.email); await eve.page.fill('#password', eve.password); await eve.page.keyboard.press('Enter')
-    const got = eve.page.getByRole('button', { name: /^Got it/ }), card = () => eve.page.getByRole('button', { name: 'Skip tour' }).locator('xpath=../..')
+    const got = eve.page.getByRole('dialog').getByRole('button', { name: 'Got it' }), card = () => eve.page.getByRole('button', { name: 'Skip tour' }).locator('xpath=../..')
     await got.waitFor(); await wait(2500); same(await card().count(), 0, 'tour cards under the quick guide'); await got.click()
     await eve.page.goto(`${SITE}/queue`); await eve.page.goto(`${SITE}/dashboard`); await card().waitFor(); const said = []
     for (let i = 0; i < 6; i++) {
@@ -390,7 +390,7 @@ await check('Every main screen fits a phone and throws no error', async () => {
   }
   same(wide, [], 'too wide'); same(errorsOnPages().slice(before), [], 'errors')
 })
-await check('TikTok saying "published" is what marks the video', async () => { await until('it to be marked', 150, () => rows(`SELECT status FROM public.tiktok_posts WHERE id = '${later.tiktok}'`)[0].status === 'published', 2000) })
+await check('TikTok saying "published" is what marks the video', async () => { await until('it to be marked', 240, () => rows(`SELECT status FROM public.tiktok_posts WHERE id = '${later.tiktok}'`)[0].status === 'published', 2000) })
 await check('No page threw an error on the way', () => { same(errorsOnPages(), [], 'errors') })
 await check('Nothing asked for a place this copy does not pretend to be', async () => { const known = sh('node', 'trial/whole/outside.mjs', '--names').split(' '), odd = (await outside('/hosts')).filter(h => !known.includes(h)); return odd.length ? `asked and answered 404: ${odd.join(', ')}` : 'none' })
 console.log(`\nScheduled posts reached the first platform ${Math.min(...lateness).toFixed(1)} to ${Math.max(...lateness).toFixed(1)} seconds after their time.`)

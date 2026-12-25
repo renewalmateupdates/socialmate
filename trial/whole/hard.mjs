@@ -1,5 +1,5 @@
 /** The same copy with fifty people in it at once, then with its machine dying at the worst moments. */
-import { SERVICE, SITE, asked, auth, change, check, finish, must, outside, part, rows, same, sh, until, wait } from './kit.mjs'
+import { NEXT, SERVICE, SITE, asked, auth, change, check, finish, must, outside, part, rows, same, sh, until, wait } from './kit.mjs'
 
 const docker = (...args) => sh('docker', ...args), cgroup = file => docker('exec', 'app', 'cat', `/sys/fs/cgroup/${file}`)
 const memory = () => { try { return Math.round(Number(/^anon (\d+)/m.exec(cgroup('memory.stat'))[1]) / 1048576) } catch { return 0 } }
@@ -19,7 +19,7 @@ change(people.map(p => `INSERT INTO public.workspaces (owner_id, name, is_person
   INSERT INTO public.posts (user_id, workspace_id, content, platforms, status, scheduled_at) SELECT '${p.id}', id, 'waiting ' || n, '{bluesky}', 'scheduled', now() + n * interval '1 day' FROM public.workspaces, generate_series(1, 20) n WHERE owner_id = '${p.id}';`).join('\n'))
 const ask = (p, method, path, body) => fetch(SITE + path, { method, headers: { cookie: p.cookie, ...(body && { 'content-type': 'application/json' }) }, body: body && JSON.stringify(body), redirect: 'manual', signal: AbortSignal.timeout(60_000) })
 const schedule = async (p, words, seconds) => { const due = Date.now() + seconds * 1000, r = await ask(p, 'POST', '/api/posts/create', { content: words, platforms: ['bluesky'], scheduledAt: new Date(due).toISOString() }), j = await r.json(); same([r.status, j.status], [200, 'scheduled'], JSON.stringify(j)); return { id: j.postId, words, due } }
-const status = id => rows(`SELECT status, published_at, publish_claimed_at FROM public.posts WHERE id = '${id}'`)[0]
+const status = id => rows(`SELECT status, published_at, publish_claimed_at, platform_errors FROM public.posts WHERE id = '${id}'`)[0]
 
 part('Fifty people at once')
 const PAGES = ['/dashboard', '/queue', '/calendar', '/compose', '/accounts', '/api/workspaces/posts?view=queue', '/api/workspaces/posts?view=calendar', '/api/accounts/connected', '/api/notifications', '/api/notifications/count', '/api/streak', '/pricing', '/']
@@ -66,14 +66,31 @@ await check('Updated in the middle of sending: the post finishes first, and is n
   await until('it to be sending', 40, async () => (await sent(d.words)).length); const from = Date.now(); docker('stop', '--timeout', '110', 'app'); const took = ((Date.now() - from) / 1000).toFixed(1)
   same(docker('inspect', '-f', '{{.State.ExitCode}}', 'app'), '0', 'how it ended'); same(status(d.id).status, 'published', 'the post'); docker('start', 'app'); await until('it to answer', 60, up); await wait(20_000); same((await sent(d.words)).length, 1, 'times sent'); return `it waited ${took} s for the post before stopping`
 })
-await check('Killed in the middle of sending, the worst case: what happens to that post', async () => {
-  await outside('/rule', { host: 'bsky.social', path: 'createRecord', ms: 8000 }); const d = await schedule(people[43], 'killed mid-post', 4)
-  await until('it to be sending', 40, async () => (await sent(d.words)).length); docker('kill', '--signal', 'KILL', 'app'); await wait(300); if (docker('inspect', '-f', '{{.State.Running}}', 'app') !== 'true') docker('start', 'app'); await until('it to answer', 60, up)
-  await wait(60_000); const now = status(d.id), first = (await sent(d.words)).length; same([first, now.status], [1, 'scheduled'], 'a minute later')
-  // The sweep GitHub sends every few hours looks at what is over ten minutes late, and by then the claim is over three minutes old.
-  change(`UPDATE public.posts SET scheduled_at = now() - interval '11 minutes', publish_claimed_at = now() - interval '4 minutes' WHERE id = '${d.id}'`)
-  const swept = await (await fetch(`${SITE}/api/cron/publish-scheduled`, { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } })).json(); await wait(2000)
-  return `one minute later it was sent once and still says scheduled. The next sweep (${JSON.stringify(swept)}) marks it ${status(d.id).status}, having sent it ${(await sent(d.words)).length} times in all`
+// The worst moment there is: one post on its way, one about to leave, and a TikTok video on its way.
+const asks = async (host, path) => (await asked(host, path)).length, INIT = ['open.tiktokapis.com', '/v2/post/publish/video/init/']
+await outside('/rule', { host: 'bsky.social', path: 'createRecord', ms: 9000 }); await outside('/rule', { host: INIT[0], path: INIT[1], ms: 12_000 })
+const onItsWay = await schedule(people[43], 'killed on its way', 5), notYet = await schedule(people[44], 'killed before it left', 8), soon = new Date(Date.now() + 5000).toISOString()
+change(`INSERT INTO public.connected_accounts (user_id, platform, account_name, platform_user_id, account_id, access_token, refresh_token, expires_at) VALUES ('${people[45].id}', 'tiktok', 'crowd45', 't-crowd45', 't-crowd45', 'a', 'r', now() + interval '1 day');
+  INSERT INTO public.tiktok_posts (user_id, workspace_id, video_url, post_caption, status, scheduled_at) SELECT '${people[45].id}', id, 'https://socialmate.studio/demo/hero.mp4', 'killed on its way', 'scheduled', '${soon}' FROM public.workspaces WHERE owner_id = '${people[45].id}'`)
+await fetch(`http://127.0.0.1:8288/e/${process.env.INNGEST_EVENT_KEY}`, { method: 'POST', body: JSON.stringify({ name: 'tiktok/scheduled', data: { scheduledAt: soon } }) })
+await until('the first to be on its way', 40, async () => (await sent(onItsWay.words)).length); const signIns = await asks('bsky.social', 'refreshSession')
+await outside('/rule', { host: 'bsky.social', path: 'refreshSession', ms: 9000 }); await until('the second to be signing in, and the video on its way', 40, async () => await asks('bsky.social', 'refreshSession') > signIns && await asks(...INIT))
+docker('kill', '--signal', 'KILL', 'app'); await wait(300); if (docker('inspect', '-f', '{{.State.Running}}', 'app') !== 'true') docker('start', 'app'); await until('it to answer', 60, up)
+// The job looks again after four minutes. Today's code leaves it to the sweep GitHub sends every few hours: here, a minute later.
+if (NEXT) await until('the job to look again', 480, () => [onItsWay, notYet].every(d => status(d.id).status !== 'scheduled'), 3000).catch(() => {})
+else {
+  await wait(60_000); change(`UPDATE public.posts SET scheduled_at = now() - interval '11 minutes', publish_claimed_at = now() - interval '4 minutes' WHERE id IN ('${onItsWay.id}', '${notYet.id}') AND status = 'scheduled'`)
+  await fetch(`${SITE}/api/cron/publish-scheduled`, { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } })
+}
+await wait(3000)
+await check('Killed with a post on its way: it is not sent again, and its author is asked to look', async () => {
+  const now = status(onItsWay.id), told = rows(`SELECT message FROM public.notifications WHERE user_id = '${people[43].id}'`).map(n => n.message)
+  same([(await sent(onItsWay.words)).length, now.status], [1, 'failed'], 'times sent, and its status'); must(/did not confirm.*Look at your Bluesky page first/.test(now.platform_errors?.bluesky), now); same(told.length, 1, 'notices'); return told[0]
+})
+await check('Killed with a post about to leave: it goes out, once', async () => { const all = await sent(notYet.words); same([all.length, status(notYet.id).status], [1, 'published'], 'times sent, and its status'); return `${((all[0].at - notYet.due) / 60_000).toFixed(1)} minutes after its time` })
+await check('Killed with a TikTok video on its way: TikTok is asked once', async () => {
+  const row = () => rows(`SELECT status, error_message FROM public.tiktok_posts WHERE user_id = '${people[45].id}'`)[0]; if (NEXT) await until('its row to say so', 120, () => row().status === 'failed'); else await wait(20_000)
+  same(await asks(...INIT), 1, 'times asked'); return row().error_message
 })
 await check('Nothing was killed for memory, and nothing swapped out for good', () => { must(/oom_kill 0/.test(cgroup('memory.events')), cgroup('memory.events')); return `swap at most ${(Number(cgroup('memory.swap.peak')) / 1048576).toFixed(0)} MB since the last start` })
 finish()
