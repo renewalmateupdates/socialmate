@@ -189,6 +189,18 @@ export function youtubeDetailsInto(
   return out
 }
 
+/**
+ * The platforms Compose shows as ticked. Everything connected starts ticked, and
+ * YouTube takes a video and nothing else, so a post of words alone was refused
+ * until it was unticked by hand (Dec 25, 2026). Its tick now waits for a video,
+ * until the person presses it themselves. With YouTube alone it stays, and the
+ * note under it says to add one.
+ */
+export function tickedFor(picked: string[], hasVideo: boolean, youtubePressed: boolean): string[] {
+  const others = picked.filter(p => p !== 'youtube')
+  return hasVideo || youtubePressed || others.length === 0 ? picked : others
+}
+
 /** The post's first non-empty line becomes the title. */
 export function youtubeTitle(content: string): string {
   const first = content.split('\n').map(l => l.trim()).find(Boolean) ?? ''

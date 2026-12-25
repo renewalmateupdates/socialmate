@@ -183,10 +183,17 @@ export async function readEverything(db, out, say = () => {}) {
 
 export async function seal(source, path, key) {
   const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', key, iv)
-  const file = createWriteStream(path, { flags: 'wx', mode: 0o600 })
-  file.write(Buffer.concat([MAGIC, iv]))
-  await pipeline(source, createGzip(), cipher, file, { end: false })
-  await new Promise((done, failed) => { file.on('error', failed); file.end(cipher.getAuthTag(), done) })
+  const file = createWriteStream(path, { flags: 'wx', mode: 0o600 }), closed = new Promise(done => file.once('close', done))
+  try {
+    file.write(Buffer.concat([MAGIC, iv]))
+    await pipeline(source, createGzip(), cipher, file, { end: false })
+    await new Promise((done, failed) => { file.on('error', failed); file.end(cipher.getAuthTag(), done) })
+  } catch (err) {
+    // On a busy computer the file can still be opening, and would turn up after it was removed.
+    file.destroy()
+    await closed
+    throw err
+  }
 }
 
 /** The lines of a backup. Throws on the wrong key, and on a file that was cut short or changed. */
@@ -484,8 +491,9 @@ async function main(args) {
   const said = [made.toLocaleString('en-US')]
   const say = line => { said.push(line); console.log(line); writeFileSync(join(folder, 'last-run.txt'), said.join('\n') + '\n') }
   let whole = true, who = null, size = 0
+  const sealing = seal(out, partial, key)
   try {
-    const [{ wrong, tables, rules, leftOut, unread, admin }] = await Promise.all([readEverything(db, out), seal(out, partial, key)])
+    const [{ wrong, tables, rules, leftOut, unread, admin }] = await Promise.all([readEverything(db, out), sealing])
     const counts = await verify(partial, key)
     if (wrong.length) throw new Error('These tables did not add up:\n  ' + wrong.join('\n  '))
     renameSync(partial, path)
@@ -497,6 +505,8 @@ async function main(args) {
     who = admin
     size = rows
   } catch (err) {
+    out.destroy()
+    await sealing.catch(() => {})
     rmSync(partial, { force: true })
     say(`No backup was made: ${err.message}`)
     process.exitCode = 1

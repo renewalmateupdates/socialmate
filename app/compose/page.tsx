@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useRef, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import Sidebar from '@/components/Sidebar'
@@ -31,7 +31,7 @@ import { useXBoosterBalance } from '@/hooks/useXBoosterBalance'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 import { listPlatformNames, missingConnections, platformDisplayName } from '@/lib/connected-platforms'
 import YouTubeVisibility from '@/components/YouTubeVisibility'
-import { DEFAULT_YOUTUBE_PRIVACY, youtubeDetailsOf, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
+import { DEFAULT_YOUTUBE_PRIVACY, tickedFor, youtubeDetailsOf, youtubePrivacyOf, type YouTubePrivacy } from '@/lib/youtube'
 import { postMediaUrls, withoutMediaFile } from '@/lib/publish/post-inputs'
 import { usualHour } from '@/lib/usual-hours'
 import { isVideoUrl } from '@/lib/publish/video'
@@ -262,7 +262,8 @@ function ComposeInner() {
   // ticked. Ten had never connected Discord at all, and were shown a warning
   // about a platform they never chose while the one they did connect sat
   // unticked. None of the sixteen ever created a post.
-  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([])
+  const [pickedPlatforms, setSelectedPlatforms] = useState<string[]>([])
+  const [youtubePressed, setYoutubePressed] = useState(false)
 
   // Post tags state
   const [postTags, setPostTags] = useState<string[]>([])
@@ -372,6 +373,9 @@ function ComposeInner() {
   // mediaItems file-upload pipeline entirely rather than needing a synthetic
   // File object.
   const [externalMediaUrls, setExternalMediaUrls] = useState<string[]>([])
+  const hasVideo = mediaItems.some(m => m.type === 'video')
+    || [...postMediaUrls(draftMediaUrls), ...externalMediaUrls].some(isVideoUrl)
+  const selectedPlatforms = useMemo(() => tickedFor(pickedPlatforms, hasVideo, youtubePressed), [pickedPlatforms, hasVideo, youtubePressed])
   const fileInputRef = useRef<HTMLInputElement>(null)
   // An image made in a free image tool (/tools/quote-card, /tools/image-resizer)
   // and kept in this browser by its "Use in a post" button (lib/tool-image.ts).
@@ -965,9 +969,10 @@ function ComposeInner() {
   }
 
   const togglePlatform = (id: string) => {
-    setSelectedPlatforms(prev =>
-      prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]
-    )
+    if (id === 'youtube') setYoutubePressed(true)
+    // By what the chip shows: YouTube can be waiting in the list, not ticked yet.
+    const on = selectedPlatforms.includes(id)
+    setSelectedPlatforms(prev => (on ? prev.filter(p => p !== id) : [...prev.filter(p => p !== id), id]))
   }
 
   const handleDateChange = (val: string) => {
@@ -1898,8 +1903,6 @@ function ComposeInner() {
   // X, LinkedIn and Bluesky process a video before it shows, and a publish
   // only waits so long (lib/publish/video.ts). Say so before they post, so a
   // Retry button on one of them later isn't a surprise.
-  const hasVideo = mediaItems.some(m => m.type === 'video')
-    || [...keptFiles, ...externalMediaUrls].some(isVideoUrl)
   const videoProcessedOn = hasVideo
     ? selectedPlatforms.filter(id => VIDEO_PROCESSED_ON[id]).map(id => VIDEO_PROCESSED_ON[id])
     : []

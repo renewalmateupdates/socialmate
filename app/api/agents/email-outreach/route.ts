@@ -81,7 +81,8 @@ ${context_notes ? `- Additional context: ${context_notes}` : ''}
 
 RULES:
 - Subject line: punchy, max 8 words, no clickbait
-- Opening: reference something specific about them (invent a plausible specific detail if needed — e.g. "saw your recent campaign on..." or "love what you're building with...")
+- Opening: something specific about them, taken only from DETAILS above. If DETAILS says nothing about them, open with why you are writing to them.
+- NEVER invent a fact. Do not claim to have seen, used or read anything, and do not name a campaign, product, post, number or result that is not in DETAILS.
 - Body: 4-6 sentences. What you do → why it's a fit → clear ask
 - CTA: one clear ask. Not "let me know if you're interested" — be specific (e.g. "open to a 15-min call this week?")
 - Closing: first-name sign-off only

@@ -13,13 +13,15 @@ export async function GET(
   const admin  = getSupabaseAdmin()
 
   // Fetch the listing URL
-  const { data: listing } = await admin
+  const { data: listing, error } = await admin
     .from('curated_listings')
     .select('url')
     .eq('id', id)
     .maybeSingle()
+  if (error) console.warn('[StaxClick] listing read failed:', error.message)
 
-  const destination = listing?.url ?? '/studio-stax'
+  // An old link to a listing that is gone. The whole address: a redirect refuses half of one.
+  if (!listing) return NextResponse.redirect(new URL('/studio-stax', request.url), { status: 302 })
 
   // Awaited: on Vercel the function can be frozen as soon as the response is
   // returned, so a fire-and-forget call could drop the click entirely. These
@@ -28,5 +30,5 @@ export async function GET(
   const { error: clickErr } = await admin.rpc('increment_stax_click', { p_listing_id: id, p_date: today })
   if (clickErr) console.warn('[StaxClick] increment failed:', clickErr.message)
 
-  return NextResponse.redirect(destination, { status: 302 })
+  return NextResponse.redirect(new URL(listing.url, request.url), { status: 302 })
 }

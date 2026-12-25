@@ -236,7 +236,7 @@ function LoginInner() {
         headline="Two-factor authentication"
         sub="Open your authenticator app and enter the six-digit code."
       >
-        <div className="space-y-5">
+        <form className="space-y-5" onSubmit={e => { e.preventDefault(); void handleMfaVerify() }}>
           <div>
             <Label htmlFor="mfa">Code</Label>
             <input
@@ -255,7 +255,7 @@ function LoginInner() {
           {error && <ErrorNote>{error}</ErrorNote>}
 
           <button
-            onClick={handleMfaVerify}
+            type="submit"
             disabled={mfaLoading || mfaCode.length !== 6}
             className="tap flex w-full items-center justify-center gap-2.5 rounded-xl bg-amber py-3.5 text-small font-semibold text-void transition-colors hover:bg-amber/90 disabled:opacity-50"
           >
@@ -266,6 +266,7 @@ function LoginInner() {
           </button>
 
           <button
+            type="button"
             onClick={() => { setMfaRequired(false); setMfaCode(''); setError('') }}
             className="text-small text-ink-muted transition-colors hover:text-ink-high"
           >
@@ -277,7 +278,7 @@ function LoginInner() {
             <a href={SUPPORT_MAILTO} className="text-ink-high underline underline-offset-2">{SUPPORT_EMAIL}</a>{' '}
             from your account&apos;s address and we&apos;ll help you back in.
           </p>
-        </div>
+        </form>
       </AuthShell>
     )
   }
