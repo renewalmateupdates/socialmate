@@ -24,6 +24,12 @@ export const WATCHED_JOBS: WatchedJob[] = [
   { id: 'daily-signup-check', label: 'Daily signup check', everyHours: 24, firstRun: '2026-12-23T10:15:00Z' },
 ]
 
+/**
+ * Not on our server but on Joshua's PC (docs/BACKUPS.md), which is off some days,
+ * so it has three days before anyone is told.
+ */
+export const BACKUP_JOB: WatchedJob = { id: 'database-backup', label: 'Database backup', everyHours: 72, firstRun: '2027-01-05T18:00:00Z' }
+
 /** Room for a late start and one retry. */
 const LATE_AFTER_HOURS = 3
 
@@ -41,7 +47,7 @@ export async function recordJobRan(db: SupabaseClient, ownerId: string, job: str
 
 /** The watched jobs that are late, with when each last ran. */
 export async function lateJobs(db: SupabaseClient, now: number = Date.now()): Promise<{ label: string; lastRan: string | null }[]> {
-  const rows = await Promise.all(WATCHED_JOBS.map(async job => {
+  const rows = await Promise.all([...WATCHED_JOBS, BACKUP_JOB].map(async job => {
     const { data, error } = await db.from('usage_events').select('created_at')
       .eq('event_type', JOB_RAN_EVENT).eq('metadata->>job', job.id)
       .order('created_at', { ascending: false }).limit(1)

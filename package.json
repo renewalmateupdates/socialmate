@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "node scripts/run-tests.mjs",
     "verify:content": "node scripts/verify-site-content.mjs",
+    "backup": "node scripts/backup-database.mjs",
     "gen:routes": "node scripts/gen-route-manifest.mjs"
   },
   "dependencies": {

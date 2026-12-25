@@ -194,3 +194,12 @@ test('one list of hours, one set of drafts, and a save that cannot take a post t
   assert.doesNotMatch(queue, /optimal times|peak engagement/)
   assert.match(source('app/api/notifications/send/route.ts'), /if \(await isQuietFor\(getSupabaseAdmin\(\), user_id, new Date\(\)\)\)/)
 })
+
+test('the Evergreen button shows what the route answered', () => {
+  // The column is `evergreen`. The Queue read `is_evergreen`, which no row has, so
+  // from April to December 2026 the button looked off whatever you pressed.
+  const queue = source('app/queue/page.tsx')
+  assert.doesNotMatch(queue, /is_evergreen/)
+  assert.match(source('app/api/posts/[id]/evergreen/route.ts'), /\.select\('id, evergreen'\)/)
+  assert.match(queue, /updated\.evergreen \? 'Marked as evergreen'/)
+})
