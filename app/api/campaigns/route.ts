@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json({ error: 'Could not check your credits. Try again in a minute.' }, { status: 500 })
     }
-    split = { monthly: deduct.monthly, earned: deduct.earned, paid: deduct.paid }
+    split = { monthly: deduct.monthly, earned: deduct.earned, paid: deduct.paid, tool: deduct.tool }
     charged = cost
 
     const apiKey = process.env.GEMINI_API_KEY
@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
       await refundAiCredits(supabase, user.id, split)
       return NextResponse.json({ error: 'Rewording is not available right now. Nothing was charged.' }, { status: 500 })
     }
-    const result = await writeVariants(apiKey, messages, check.value.platforms)
+    const result = await writeVariants(apiKey, user.id, messages, check.value.platforms)
     if (!result.ok) {
       await refundAiCredits(supabase, user.id, split)
       return NextResponse.json({ error: `${result.error} Nothing was charged.` }, { status: 502 })
@@ -138,8 +138,8 @@ export async function POST(req: NextRequest) {
     const undelivered = (messages.length - result.rewordedCount) * CAMPAIGN_REWORD_COST
     if (undelivered > 0) {
       const back = refundShare(split, undelivered)
-      await refundAiCredits(supabase, user.id, back)
-      split = { monthly: split.monthly - back.monthly, earned: split.earned - back.earned, paid: split.paid - back.paid }
+      await refundAiCredits(supabase, user.id, { ...back, tool: split.tool })
+      split = { ...split, monthly: split.monthly - back.monthly, earned: split.earned - back.earned, paid: split.paid - back.paid }
       charged -= undelivered
     }
   }

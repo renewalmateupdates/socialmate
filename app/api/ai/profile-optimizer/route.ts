@@ -85,7 +85,7 @@ Return a JSON object with this exact shape:
 Score labels: 0-49 = "Needs Work", 50-69 = "Getting There", 70-84 = "Strong", 85-100 = "Excellent".
 Return ONLY the JSON. No markdown fences, no explanations.`
 
-    const model = geminiModel(apiKey)
+    const model = geminiModel(apiKey, { feature: 'profile-optimizer', userId: user.id })
 
     let score: number
     let scoreLabel: string

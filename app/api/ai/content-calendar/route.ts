@@ -96,7 +96,7 @@ Return a JSON array of exactly 30 objects. Each object must have these exact fie
 
 Return ONLY the JSON array. No markdown fences, no explanations, no extra text.`
 
-    const model = geminiModel(apiKey)
+    const model = geminiModel(apiKey, { feature: 'content-calendar', userId: user.id })
 
     let calendar: CalendarDay[]
 

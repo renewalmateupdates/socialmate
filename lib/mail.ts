@@ -1,4 +1,5 @@
 import { SUPPORT_EMAIL } from '@/lib/contact'
+import { noteEmailQuota } from '@/lib/email-quota'
 import { Resend } from 'resend'
 
 /**
@@ -50,13 +51,15 @@ export interface SendMailOpts {
  * Check `error`, or use sendMailOrThrow.
  */
 export async function sendMail(opts: SendMailOpts) {
-  return resend().emails.send({
+  const result = await resend().emails.send({
     from: opts.from ?? FROM_JOSHUA,
     to: opts.to,
     subject: opts.subject,
     html: opts.html,
     replyTo: opts.replyTo ?? REPLY_TO,
   })
+  noteEmailQuota(result)
+  return result
 }
 
 /** A send Resend rejected. `code` is Resend's error name, e.g. daily_quota_exceeded. */
@@ -82,6 +85,7 @@ export async function logIfRejected<T extends { error?: { message?: string; name
   sending: Promise<T>,
 ): Promise<T> {
   const result = await sending
+  noteEmailQuota(result)
   if (result && result.error) {
     console.error(`[mail] ${label} rejected:`, result.error.name || '', result.error.message || '')
   }

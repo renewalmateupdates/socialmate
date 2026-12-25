@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const model = geminiModel(apiKey, { generationConfig: { responseMimeType: 'application/json', temperature: 0.5 } }, ASK_TOTAL_MS, ASK_ATTEMPT_MS)
+    const model = geminiModel(apiKey, { feature: 'clip picks', userId: user.id }, { generationConfig: { responseMimeType: 'application/json', temperature: 0.5 } }, ASK_TOTAL_MS, ASK_ATTEMPT_MS)
     const result = await model.generateContent([
       { text: picksPrompt(files.map(() => 0), about) },
       ...sounds.flatMap((s, i) => [{ text: `Clip ${i}:` }, { inlineData: { mimeType: 'audio/aac', data: s.toString('base64') } }]),

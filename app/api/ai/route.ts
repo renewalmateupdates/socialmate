@@ -279,7 +279,7 @@ Apply these guidelines to all content you generate.
       }
     } catch { /* non-fatal — proceed without brand voice */ }
 
-    const model = geminiModel(apiKey)
+    const model = geminiModel(apiKey, { feature: tool, userId: user.id })
     const basePrompt = buildPrompt(tool, content, platform || 'general', trendingContext)
     const prompt = brandVoicePrefix ? `${brandVoicePrefix}${basePrompt}` : basePrompt
 

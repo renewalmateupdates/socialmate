@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
     }
     if (file.state !== FileState.ACTIVE) throw new Error(`Gemini could not read the video (${file.state}).`)
 
-    const model = geminiModel(apiKey, { generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } }, ASK_TOTAL_MS, ASK_ATTEMPT_MS)
+    const model = geminiModel(apiKey, { feature: 'video edit', userId: user.id }, { generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } }, ASK_TOTAL_MS, ASK_ATTEMPT_MS)
     const result = await model.generateContent([
       { fileData: { mimeType: file.mimeType, fileUri: file.uri } },
       { text: editPrompt(duration) },

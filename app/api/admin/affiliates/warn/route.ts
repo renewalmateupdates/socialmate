@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { Resend } from 'resend'
-import { REPLY_TO } from '@/lib/mail'
+import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { getSignedInUser } from '@/lib/mfa'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
@@ -134,13 +134,13 @@ export async function POST(req: NextRequest) {
 
   // Send via Resend
   const resend = getResend()
-  const { error: emailError } = await resend.emails.send({
+  const { error: emailError } = await logIfRejected('affiliate warning', resend.emails.send({
     from: 'SocialMate <noreply@socialmate.studio>',
     replyTo: REPLY_TO,
     to: affiliate_email,
     subject: 'Action needed: Your SocialMate affiliate account',
     html: emailHtml,
-  })
+  }))
 
   if (emailError) {
     console.error('[warn] Resend error:', emailError)

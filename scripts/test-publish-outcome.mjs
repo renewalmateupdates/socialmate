@@ -49,11 +49,12 @@ function withKey(key, work) {
  * One account's world: its rows, what the platforms answer, and what came of it.
  * `server` is the key the two routes hold, when it isn't the one their callers have.
  */
-function world({ post = {}, prefs = {}, platforms = {}, fail, refuseKey = false, ...more } = {}) {
+function world({ post = {}, prefs = {}, platforms = {}, fail, refuseKey = false, events: used = [], email = 'u@example.com', ...more } = {}) {
   const db = fakeDb({
     posts: [{ ...POST, ...post }],
     notifications: [],
-    usage_events: [],
+    usage_events: used,
+    profiles: [{ id: 'admin', email: 'socialmatehq@gmail.com' }],
     user_settings: [{ user_id: 'u', notification_prefs: prefs }],
     connected_accounts: [
       { id: 'a1', user_id: 'u', platform: 'telegram', workspace_id: null, access_token: 'BOT' },
@@ -66,7 +67,7 @@ function world({ post = {}, prefs = {}, platforms = {}, fail, refuseKey = false,
       { id: 'd1', user_id: 'u', platform: 'telegram', workspace_id: null, destination_id: '-100' },
       { id: 'd2', user_id: 'u', platform: 'discord', workspace_id: null, destination_id: '123456789012345678' },
     ],
-  }, { users: { u: 'u@example.com' }, fail })
+  }, { users: { u: email }, fail })
 
   const mails = [], events = [], hooks = [], calls = []
   const stubs = {
@@ -192,6 +193,16 @@ test('emails follow the settings, and a failed read of them sends none', async (
   await blind.publish()
   assert.equal(blind.mails.length, 0)
   assert.equal(blind.notices().length, 1, 'the notice in the app is there either way')
+})
+
+test('good news stops being emailed when the day\u2019s emails run low, and never goes to our own accounts', async () => {
+  const lowOnEmail = { events: [{ user_id: 'admin', event_type: 'email_quota', metadata: { day: 85, month: 900 }, created_at: new Date().toISOString() }] }
+  for (const [more, status, count] of [[lowOnEmail, telegramOk, 0], [lowOnEmail, chatNotFound, 1], [{ email: 'socialmatehq@gmail.com' }, telegramOk, 0], [{ email: 'socialmatehq@gmail.com' }, chatNotFound, 1]]) {
+    const w = world({ ...more, platforms: { 'api.telegram.org': status } })
+    await w.publish()
+    assert.equal(w.mails.length, count, JSON.stringify([more, status === telegramOk ? 'sent' : 'refused']))
+    assert.equal(w.post().status, status === telegramOk ? 'published' : 'failed')
+  }
 })
 
 test('a busy platform puts the post back in line, and says nothing yet', async () => {

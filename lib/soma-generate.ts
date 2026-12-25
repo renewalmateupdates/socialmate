@@ -510,7 +510,7 @@ export async function latestInsights(
 
   let insights: SomaInsights
   try {
-    const model = geminiModel(apiKey, {}, GEMINI_TIMEOUT_MS, GEMINI_TIMEOUT_MS)
+    const model = geminiModel(apiKey, { feature: 'SOMA document', userId: project.user_id }, {}, GEMINI_TIMEOUT_MS, GEMINI_TIMEOUT_MS)
     insights = parseGeminiJson((await model.generateContent(prompt)).response.text()) as SomaInsights
   } catch (err) {
     console.warn(`[SOMA] reading the master doc failed for project ${project.id}:`, errorMessage(err, 'unknown error'))
@@ -688,7 +688,7 @@ Never state a price, plan limit or feature count unless it appears in the insigh
   // One hung request must not eat the function's whole time limit. Each call
   // writes about 14 posts, so a slow model is not cut off for the next one;
   // only a quick failure (503, 429, 404) moves down GEMINI_MODELS.
-  const model = geminiModel(opts.apiKey, {}, GEMINI_TIMEOUT_MS, GEMINI_TIMEOUT_MS)
+  const model = geminiModel(opts.apiKey, { feature: 'SOMA posts', userId: project.user_id }, {}, GEMINI_TIMEOUT_MS, GEMINI_TIMEOUT_MS)
   const overBudget = () => Date.now() - started > budgetMs
   const usedImages = usedPhotoKeys(pictured ?? [])
   const seen = new Set<string>()

@@ -8,6 +8,9 @@ export const MAX_EXAMPLES = 3
 export const MAX_EXAMPLE_CHARS = 1500
 export const MAX_RULES_CHARS = 500
 
+/** Writing the summary takes no credits, so one account gets this many new ones a day. Saving still works past it. */
+export const VOICE_SUMMARIES_PER_DAY = 20
+
 /** Up to three non-empty example posts, each trimmed and capped. */
 export function cleanExamples(raw: unknown): string[] {
   if (!Array.isArray(raw)) return []

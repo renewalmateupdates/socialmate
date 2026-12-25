@@ -1,12 +1,15 @@
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 import { NextRequest, NextResponse } from 'next/server'
+import { checkAllowances } from '@/lib/allowances'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { lateJobs, lateJobsEmail } from '@/lib/job-heartbeat'
 import { sendMailOrThrow } from '@/lib/mail'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 
 /**
- * Daily, from vercel.json: emails the admin when a watched job missed its run.
+ * Daily, from vercel.json: emails the admin when a watched job missed its run, and
+ * when a free allowance passed 50, 75, 90 or 100% (lib/allowances.ts).
  *
  * On Vercel's scheduler and not Inngest's on purpose, so Inngest being down
  * can't silence the warning about it. A check that can't read the heartbeats
@@ -28,6 +31,20 @@ export async function GET(req: NextRequest) {
     console.error('[job-watch] could not read the heartbeats:', problem)
   }
 
+  // On its own, so neither check can keep the other from being told.
+  let costs: string[] | null = null
+  try {
+    const check = await checkAllowances(getSupabaseAdmin(), appUrl)
+    if (check.unread.length) console.error('[job-watch] allowances not read:', check.unread.join(', '))
+    if (check.mail) {
+      await sendMailOrThrow({ to: SUPPORT_EMAIL, ...check.mail })
+      await check.remember()
+    }
+    costs = check.reached
+  } catch (err) {
+    console.error('[job-watch] allowance check failed:', err instanceof Error ? err.message : err)
+  }
+
   const mail = problem
     ? { subject: 'Could not check the daily jobs', html: `<p>The daily check could not read when the jobs last ran, so one may have been missed. See <a href="${appUrl}/admin">the admin page</a> and the Vercel logs for /api/cron/job-watch.</p>` }
     : lateJobsEmail(late, appUrl)
@@ -39,5 +56,5 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'warning email not sent', late: late.length }, { status: 500 })
     }
   }
-  return NextResponse.json({ late: late.map(j => j.label), checked: !problem, emailed: Boolean(mail) }, { status: problem ? 500 : 200 })
+  return NextResponse.json({ late: late.map(j => j.label), checked: !problem, emailed: Boolean(mail), costs }, { status: problem || costs === null ? 500 : 200 })
 }

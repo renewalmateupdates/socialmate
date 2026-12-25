@@ -88,7 +88,7 @@ ${!isEmail ? `- body must be under ${charLimit} characters.` : ''}
   try {
     const model = geminiLongModel(process.env.GOOGLE_GENERATIVE_AI_API_KEY
       || process.env.GEMINI_API_KEY
-      || process.env.GOOGLE_AI_API_KEY!)
+      || process.env.GOOGLE_AI_API_KEY!, { feature: 'HERMES', userId: user.id })
     const result = await model.generateContent(prompt)
     const raw = result.response.text().trim()
     const jsonStr = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim()
