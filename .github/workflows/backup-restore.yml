@@ -1,0 +1,34 @@
+name: Backup can be restored
+
+# Loses a made-up database and gets it back, with Supabase's own software, so the
+# steps in docs/BACKUPS.md are known to work before anyone needs them. No secrets and
+# nobody's data: the repo is public. Runs only when the backup itself changes.
+on:
+  pull_request:
+    paths:
+      - scripts/backup-database.mjs
+      - scripts/check-restore.mjs
+      - supabase/backup_definitions_dec2026.sql
+      - .github/workflows/backup-restore.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-restore-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+      - run: node scripts/check-restore.mjs

@@ -36,6 +36,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { type: 'New',      text: 'Video Studio can now post to any TikTok account you have connected. With more than one, pick it at the top of the post form.' },
       { type: 'Fixed',    text: 'A scheduled post now goes out from the account you picked for it. With two accounts on one platform, it used to go out from the one you connected last.' },
       { type: 'Fixed',    text: 'A draft now reopens with the account and channel you picked for it, and an evergreen post keeps its picture when it goes out again.' },
+      { type: 'Fixed',    text: 'The Evergreen button in the Queue now shows whether it is on. It used to say "Evergreen disabled" even when you had just turned it on.' },
       { type: 'Fixed',    text: 'Post now is a full-size button on phones again. Once you typed something in Compose, another button squeezed it down to a sliver.' },
       { type: 'Improved', text: 'Compose now opens on the box to write in, with where it goes right below. There is no more tour in the way.' },
       { type: 'New',      text: 'Compose now keeps what you were writing if you leave the page, for a day in the same tab. If you still need to connect an account, your post is saved as a draft on the way.' },
