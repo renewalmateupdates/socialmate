@@ -6,6 +6,45 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 25, 2026 (later): two sites off Vercel, one plan at a time, and a build that asks 28 questions
+
+- **Joshua approved all nine of that night's changes and the moves,** and asked for no cost but domains
+  and Stripe's fees. 1047 to 1052 went in the same morning, then what turned up on the way: 1053 to 1057.
+- **One person could end up paying for two plans.** Stripe can hold two customers for one person, and
+  checkout asked about neither. It looks up every record under their email now, says on the button why
+  it won't sell a second, and a daily check emails about anyone it finds (#1053).
+- **The tree service site and Sacred Shelves serve their own domains from Cloudflare's free plan.** The
+  name servers moved first, with every record compared and nothing else changed; then a Worker took the
+  addresses over while Vercel stayed behind it, so going back is taking one route away. That was done
+  for real on the tree service site: 134 requests in a row, none failed. Each site's addresses were
+  compared one by one (29, and 1,490 of 1,492).
+- **SocialMate ran at Railway** with made-up data: four updates without a failed visit, about $2.90 a
+  month of memory out of $5. The rehearsal on GitHub, at the free plan's size, passed 85 of 85 (#1054).
+- **Storage is an average, not a peak.** Supabase counts the mean over its month, which starts on the
+  26th, so a full bucket shows up as a limit about eighteen days in. The Costs page does the same sum
+  now (#1056). 128 of our own videos can be half the size with no difference you can see (#1055).
+- **Half of what Supabase sent went to our own builds.** Every page asked for its own blog post: 886
+  questions a build. Now 28, read in its own log after the first build on `main` (#1056).
+- **The Costs page has what we pay for,** from a private list, with Stripe's fees and an email a week
+  before a price changes (#1056).
+
+**Rules that follow**
+
+- **Ask about the person, not the record we stored.** A second Stripe customer, a second row, a second
+  login: the check that trusts our own id misses exactly the case it is for.
+- **Move the records first, the site second, and keep the old host behind the new one.** Then the way
+  back is one line and takes seconds. Try it while nothing is wrong.
+- **A quota has a shape.** Peak, sum, or average: read which on the vendor's page before saying how
+  full it is. We said 166% used, and it was an average that stood at 57%.
+- **Count what your own builds and checks use.** In one day our builds asked three times what the live
+  site did, and checking videos from one PC sent out 177 MB.
+- **A test that measures memory counts what is held,** not garbage nobody has cleared yet
+  (`scripts/lib/most-held.mjs`). It passed here and failed on GitHub's machine.
+- **After moving a static site, open every page in a real browser and look for files that fail.** An
+  export built on Windows names some of them wrong, and the page still looks fine.
+
+---
+
 ## December 25, 2026: nine changes live, and a whole copy of SocialMate off Vercel
 
 - **All nine reviewed pull requests are on `main`** (1036, 1037, 1039, 1041 to 1046), each

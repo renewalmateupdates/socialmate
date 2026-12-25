@@ -813,8 +813,8 @@ export default function StartingABusinessGuidePage() {
 
                 <h3 className="mb-3 mt-8 text-lg font-bold text-amber-400">Co-founded ventures done right</h3>
                 <p className="mb-4 leading-relaxed text-gray-300">
-                  One of the things under that umbrella is <strong className="text-white">Hearthforge</strong>, a
-                  3D-printing product company I co-founded 50/50 with a partner, Butch. He owns
+                  One of the things under that umbrella is <strong className="text-white">Raid Ready Labs</strong>, a
+                  3D-printing product company I co-founded with a partner, Butch. He owns
                   the manufacturing side: CAD design, the printer, the physical product. I own the
                   web, software, and business side. Neither of us could do what the other does as
                   well, and together it&apos;s a real product line.
