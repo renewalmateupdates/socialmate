@@ -2,15 +2,20 @@
 /**
  * Our own videos in storage: what could go, and doing it once someone has read the list.
  *
- *   node scripts/own-videos.mjs               looks, and writes two plans to SocialMate-backups/videos
- *   node scripts/own-videos.mjs --do PLAN     does what that plan says, and nothing else
- *   node scripts/own-videos.mjs --undo PLAN   puts back what it took away
+ *   node scripts/own-videos.mjs                    looks, and writes two plans to SocialMate-backups/videos
+ *   node scripts/own-videos.mjs --smaller FFMPEG   makes smaller copies there, and a third plan that uses them
+ *   node scripts/own-videos.mjs --do PLAN          does what that plan says, and nothing else
+ *   node scripts/own-videos.mjs --undo PLAN        puts back what it took away
  *
  * Supabase's free plan holds 1 GB of files, on average over a month, and most of what
  * was stored was our own promo videos (Dec 24, 2026). The first plan is the ones that
  * went out over three days ago. The second is a video stored more than once: our posts
  * point at one copy instead, and the others go. No file is in both, so either can be
  * done without the other.
+ *
+ * The third deletes nothing: what is left keeps its address and gets a smaller file, whose
+ * picture ffmpeg scored as the same (VMAF 93 of 100 or better) against the original. Its
+ * sound is untouched. Do it after the other two, because they know a file by its MD5.
  *
  * Only our own accounts (lib/internal-accounts.ts), never a customer's file, and never
  * one that something can still ask for (lib/media-in-use.ts). Nothing goes unless its
@@ -21,11 +26,13 @@
  * The second plan is only safe once the site itself asks lib/media-in-use.ts before it
  * clears TikTok's copies, because those are the ones it keeps.
  */
+import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { extname, join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import os, { homedir } from 'node:os'
+import { dirname, extname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 import { loadTs, repoRoot } from './lib/load-ts.mjs'
 
 const { filesStillNeeded, pathsIn, postIsOver, readMediaUse } = loadTs(join(repoRoot, 'lib/media-in-use.ts'))
@@ -35,6 +42,8 @@ const { listAllAuthUsers } = loadTs(join(repoRoot, 'lib/supabase-paging.ts'))
 /** A post this close to its time is left alone: it may be reading its file now. */
 const SOON_MS = 30 * 60_000
 const VIDEO = /\.(mp4|mov|m4v|webm)$/i
+/** Below this a video isn't worth touching, and a copy has to be a quarter smaller to be used. */
+const WORTH_BYTES = 2_000_000, SMALLER_BY = 0.75, SAME_PICTURE = 93
 
 const must = ({ data, error }) => { if (error) throw new Error(error.message); return data }
 const hash = (how, bytes) => createHash(how).update(bytes).digest('hex')
@@ -47,7 +56,7 @@ export async function look(db) {
   const files = []
   for (const owner of ours) for (const folder of [owner, `tiktok/${owner}`]) for (let offset = 0; ; offset += 1000) {
     const page = must(await db.storage.from('media').list(folder, { limit: 1000, offset }))
-    for (const f of page) if (f.id && f.metadata?.eTag && VIDEO.test(f.name)) files.push({ path: `${folder}/${f.name}`, owner, size: f.metadata.size, md5: f.metadata.eTag.replace(/"/g, '') })
+    for (const f of page) if (f.id && f.metadata?.eTag && VIDEO.test(f.name)) files.push({ path: `${folder}/${f.name}`, owner, size: f.metadata.size, md5: f.metadata.eTag.replace(/"/g, ''), type: f.metadata.mimetype })
     if (page.length < 1000) break
   }
   const use = await readMediaUse(db)
@@ -140,6 +149,44 @@ export async function makePlans(db, { address, folders, say = console.log }) {
   return { posted, twice }
 }
 
+/** Runs ffmpeg out of the way of whatever else this computer is doing. */
+const run = promisify(execFile)
+export const withFfmpeg = ffmpeg => async (original, out) => {
+  const score = async () => {
+    const { stderr } = await run(ffmpeg, ['-hide_banner', '-threads', '4', '-i', out, '-i', original, '-lavfi', '[0:v][1:v]libvmaf=n_threads=4:n_subsample=12', '-f', 'null', '-'], { maxBuffer: 1 << 26, windowsHide: true })
+    return Number(/VMAF score: ([\d.]+)/.exec(stderr)?.[1])
+  }
+  for (const crf of ['26', '23']) {
+    await run(ffmpeg, ['-y', '-v', 'error', '-i', original, '-map', '0:v:0', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'medium', '-crf', crf, '-pix_fmt', 'yuv420p', '-threads', '4', '-c:a', 'copy', '-movflags', '+faststart', '-f', 'mp4', out], { windowsHide: true })
+    const same = await score()
+    if (same >= SAME_PICTURE) return same
+  }
+  return 0
+}
+
+/** The third plan. `shrink(original, out)` writes a smaller copy and answers with how alike it is, out of 100. */
+export async function planSmaller(db, { address, folders, into, shrink, atOnce = 2, say = console.log }) {
+  const seen = await look(db), here = originals(seen.files, folders), done = new Set(postedAndDone(seen).map(f => f.path))
+  const { keepFor } = planOnce({ ...seen, files: seen.files.filter(f => here.has(f.path) && !done.has(f.path)), address })
+  // One that was made smaller before has its copy in `into` as its original. Never a copy of a copy.
+  const left = seen.files.filter(f => here.has(f.path) && !done.has(f.path) && !keepFor.has(f.path) && f.size >= WORTH_BYTES && dirname(here.get(f.path).original) !== into)
+  mkdirSync(into, { recursive: true })
+  const copies = new Map(), waiting = Array.from(new Set(left.map(f => f.md5))), many = waiting.length
+  await Promise.all(Array.from({ length: atOnce }, async () => {
+    for (let md5; (md5 = waiting.shift());) {
+      const { path } = left.find(f => f.md5 === md5), { original } = here.get(path), file = join(into, `${md5}.mp4`)
+      const score = await shrink(original, file).catch(err => { say(`Not made smaller, ${err.message.split('\n')[0]}: ${original}`); return 0 })
+      const bytes = score >= SAME_PICTURE && existsSync(file) ? readFileSync(file) : null
+      if (bytes && bytes.length <= statSync(original).size * SMALLER_BY) copies.set(md5, { file, size: bytes.length, md5: hash('md5', bytes), sha256: hash('sha256', bytes), score })
+      else rmSync(file, { force: true })
+      if (waiting.length % 20 === 0) say(`${many - waiting.length} of ${many} tried`)
+    }
+  }))
+  const files = left.filter(f => copies.has(f.md5)).map(({ path, size, md5, type }) => ({ path, size, md5, type, ...here.get(path), small: copies.get(md5) }))
+  say(`Smaller: ${files.length} of the ${left.length} left could be ${mb(files.map(f => f.small))} instead of ${mb(files)}.`)
+  return { made: new Date().toISOString(), what: 'smaller', files }
+}
+
 /** The original is still where the plan found it, and still the same. */
 const originalIsHere = f => existsSync(f.original) && hash('sha256', readFileSync(f.original)) === f.sha256
 
@@ -176,9 +223,48 @@ async function doTwice(db, plan, address, say) {
   say(`Done: ${moving.length} posts changed, ${go.length} second copies deleted, ${mb(go)}.`)
 }
 
+/** Files that a post or a TikTok is about to send, or is sending now. */
+function goingOut({ use }, now = Date.now()) {
+  const soon = row => ['publishing', 'processing'].includes(row.status) || (row.status === 'scheduled' && !(Date.parse(row.scheduled_at) - now > SOON_MS))
+  return new Set([...use.posts.filter(soon).flatMap(p => pathsIn(p.media_urls)), ...use.tiktok.filter(soon).flatMap(t => [t.video_storage_path, ...pathsIn(t.video_url)])])
+}
+
+/** Puts `bytes(f)` at each file's own address, then asks storage what it holds there. */
+async function replace(db, files, bytes, say) {
+  const media = db.storage.from('media'), waiting = [...files], changed = []
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let f; (f = waiting.shift());) {
+      const { error } = await media.update(f.path, bytes(f), { contentType: f.type, upsert: true })
+      if (error) say(`Not changed, ${error.message}: ${f.path}`)
+      else changed.push(f)
+    }
+  }))
+  const now = new Map((await look(db)).files.map(f => [f.path, f.md5])), arrived = f => now.get(f.path) === hash('md5', bytes(f))
+  return { changed: changed.filter(arrived), wrong: changed.filter(f => !arrived(f)) }
+}
+const smallOne = f => readFileSync(f.small.file), firstOne = f => readFileSync(f.original)
+
+async function doSmaller(db, plan, say) {
+  const seen = await look(db), stored = new Map(seen.files.map(f => [f.path, f.md5])), busy = goingOut(seen)
+  const copyIsHere = f => existsSync(f.small.file) && hash('sha256', readFileSync(f.small.file)) === f.small.sha256
+  const go = plan.files.filter(f => (stored.get(f.path) === f.md5 && !busy.has(f.path) && originalIsHere(f) && copyIsHere(f)) || say(`Left alone, it isn't as it was when the plan was made, or it goes out now: ${f.path}`))
+  const { changed, wrong } = await replace(db, go, smallOne, say)
+  say(`Done: ${changed.length} videos are ${mb(changed.map(f => f.small))} instead of ${mb(changed)}, at the same addresses. Nothing was deleted.`)
+  if (!wrong.length) return
+  const back = await replace(db, wrong, firstOne, say)
+  throw new Error(`storage held something else than it was given for ${wrong.length} more. ${back.changed.length} of those have their original again${back.wrong.length ? `, and these do not: ${back.wrong.map(f => f.path).join(', ')}` : ''}.`)
+}
+
 /** Puts the files back where they were, and then the posts that still are as the plan left them. */
 export async function undo(db, plan, { say = console.log } = {}) {
-  const media = db.storage.from('media'), { files, use } = await look(db), stored = new Set(files.map(f => f.path))
+  const media = db.storage.from('media'), seen = await look(db), { files, use } = seen, stored = new Set(files.map(f => f.path))
+  if (plan.what === 'smaller') {
+    const md5 = new Map(files.map(f => [f.path, f.md5])), busy = goingOut(seen)
+    const { changed, wrong } = await replace(db, plan.files.filter(f => md5.get(f.path) === f.small.md5 && !busy.has(f.path) && originalIsHere(f)), firstOne, say)
+    say(`Put back: ${changed.length} originals.`)
+    if (wrong.length) throw new Error(`storage holds something else than it was given: ${wrong.map(f => f.path).join(', ')}`)
+    return
+  }
   const gone = plan.files.filter(f => !stored.has(f.path))
   for (const f of gone) must(await (f.keep ? media.copy(f.keep, f.path) : media.upload(f.path, readFileSync(f.original), { contentType: /\.webm$/i.test(f.path) ? 'video/webm' : /\.mov$/i.test(f.path) ? 'video/quicktime' : 'video/mp4' })))
   const now = new Map(use.posts.map(p => [p.id, p.media_urls])), back = (plan.posts ?? []).filter(p => same(now.get(p.id), p.after))
@@ -186,7 +272,7 @@ export async function undo(db, plan, { say = console.log } = {}) {
   say(`Put back: ${gone.length} videos and ${back.length} posts.`)
 }
 
-export const carryOut = (db, plan, { address, say = console.log }) => (plan.what === 'posted' ? doPosted(db, plan, say) : doTwice(db, plan, address, say))
+export const carryOut = (db, plan, { address, say = console.log }) => (plan.what === 'posted' ? doPosted(db, plan, say) : plan.what === 'smaller' ? doSmaller(db, plan, say) : doTwice(db, plan, address, say))
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { createClient } = await import('@supabase/supabase-js')
@@ -195,10 +281,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const db = createClient(base, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
   const address = path => `${base}/storage/v1/object/public/media/${path.split('/').map(encodeURIComponent).join('/')}`
   try {
-    if (!command) {
-      const folder = join(homedir(), 'SocialMate-backups', 'videos')
-      const plans = await makePlans(db, { address, folders: ['Videos', 'Downloads', 'Desktop', 'Documents', 'Pictures', 'OneDrive'].map(f => join(homedir(), f)) })
+    if (!command || (command === '--smaller' && file)) {
+      const folder = join(homedir(), 'SocialMate-backups', 'videos'), smaller = join(folder, 'smaller')
+      // A smaller copy that is in use is that file's original from then on.
+      const folders = [...['Videos', 'Downloads', 'Desktop', 'Documents', 'Pictures', 'OneDrive'].map(f => join(homedir(), f)), smaller]
       mkdirSync(folder, { recursive: true })
+      if (command) os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL)
+      const plans = command ? { smaller: await planSmaller(db, { address, folders, into: smaller, shrink: withFfmpeg(file) }) } : await makePlans(db, { address, folders })
       for (const plan of Object.values(plans)) {
         const path = join(folder, `${plan.what}-${plan.made.slice(0, 16).replace(/[T:]/g, '-')}.json`)
         writeFileSync(path, JSON.stringify(plan, null, 1))

@@ -174,6 +174,9 @@ capped, the caps are above, and four blog posts had to be corrected in August fo
 claiming otherwise. Enterprise seats are the single exception.
 
 **Add-ons:**
+- **One plan at a time** (Dec 25, 2026): before every plan checkout `lib/one-plan.ts` asks Stripe about
+  every customer record under the person's email, not only the one we stored. The daily `job-watch`
+  emails while anyone pays for two.
 - One-month Pro pass (Dec 18, 2026): $8 once, 30 days of Pro, no renewal
   (`lib/pro-pass.ts`). It is a Pro Monthly subscription marked
   `metadata.pass = month`; `/api/stripe/pass-confirm` (dashboard) and the
@@ -272,11 +275,19 @@ claiming otherwise. Enterprise seats are the single exception.
   `AI_DAILY_BUDGET_USD` stops all AI at a dollar amount (unset while the key is on the free tier).
   Every email goes through `sendMail` or `logIfRejected` (`lib/mail.ts`), which keep Resend's own count.
   "Your post is live" emails stop at 80 a day and never go to our own accounts.
+  Stored files count the way Supabase counts them: the average over its month, which starts on the 26th.
+- **What we pay for is on `/admin/costs` too, from a private list** (`lib/paid-costs.ts`): the newest
+  `paid_costs` row in `usage_events`, changed with `node --env-file=.env.local scripts/paid-costs.mjs FILE`.
+  Never put its file in the repo. `job-watch` emails a week before a price changes or a yearly charge.
+- **A build reads the blog once** (`lib/blog/rows.ts`, Dec 25, 2026). Every page asking for its own post was
+  half of what Supabase sent on a day with many builds. A page that needs `blog_posts` reads through it.
 - **Our own videos leave storage from a list someone has read, never by themselves.**
   Supabase's free plan holds 1 GB of files, and most of it was ours. `node
   scripts/own-videos.mjs` only looks, and writes two plans: the ones posted over three days
-  ago, and second copies of the same video. `--do PLAN` does one, once Joshua has said yes
-  to that list, and `--undo PLAN` puts it back. A customer's file is never deleted for
+  ago, and second copies of the same video. `--smaller FFMPEG` writes a third, which deletes
+  nothing: it puts a smaller file at the same address, after the other two are done. `--do PLAN`
+  does one, once Joshua has said yes to that list, and `--undo PLAN` puts it back. Upload a new
+  promo video at that size (H.264, CRF 26, under 2 MB for a still background). A customer's file is never deleted for
   room. One file can be in several posts, so a job that deletes one asks `filesStillNeeded`
   (`lib/media-in-use.ts`) first.
 - **Each plan's storage is held on the server** (Dec 25, 2026). `whyNoRoom` in `lib/storage-room.ts`
@@ -1182,7 +1193,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 25, 2026).** Everything through PR 1054 is merged and live;
+**Pick up here (updated Dec 25, 2026).** Everything through PR 1057 is merged and live;
 `gh pr list` shows what was opened since. Never write "no signup" or
 "no account" about the clip maker, the free tools or the guide PDFs, in copy, posts or videos
 (PR 1022). Joshua's standing yes (Dec 21): fix any leak you find; the
@@ -1191,18 +1202,26 @@ ask-first list still holds.
 *Leaving Vercel for $0. Joshua approved it on Dec 25: spend on nothing but domains and Stripe's
 fees, and put no card anywhere without asking him.*
 - **SocialMate goes to Railway's free plan** (`docs/RUN_ANYWHERE.md`), which has no card and stops
-  at $5 of use. It passed a trial there with made-up data on Dec 25. Left: Joshua pastes the
-  settings, the site is tried under its own name, then one DNS record moves. Not before that
-  whole list passes. Fly.io is the fallback, and needs a card.
+  at $5 of use. It passed a trial there with made-up data on Dec 25, and the rehearsal passed 85 of
+  85. Left: Joshua pastes the settings into that trial project, the site is tried under its own
+  name, then one DNS record moves. Not before that whole list passes. Fly.io is the fallback, and
+  needs a card.
 - **Sacred Shelves and the tree service site moved to Cloudflare on Dec 25.** A merge there still
   deploys to Vercel only: run `wrangler deploy` from their repo too, until Cloudflare builds them.
-  What still answers at Vercel is in each README. The other two sites wait until SocialMate is done.
-- **Vercel's $20 ends only when every project has left,** after 30 days on the new hosts.
+  The tree service's form, Ask Shelby and membership still answer at Vercel until their keys are at
+  Cloudflare. GitHub asks both sites every six hours (`site-check.yml` in each repo).
+- **The other two have a checked copy and no domain yet:** Gilgamesh at Cloudflare, Raid Ready at
+  Netlify. Both wait for a sign-in where their domain is registered.
+- **Vercel's $20 ends only when every project has left,** after 30 days on the new hosts. The morning
+  brief counts the days, and a reminder is set for Jan 25.
 - **A whole copy to test big changes on:** the branch `try/whole-copy` starts the container,
   Supabase's own software, Inngest's own server, a real Chrome and pretend platforms on GitHub's
   free machines. Merge what you want to test into it and push. Don't merge it into `main`.
-- **Backups, partner payouts and clearing our own videos** each wait for a step or a yes in
-  `TODO.md`. Never call backups running before all four steps are done.
+- **Backups, partner payouts and our own videos** each wait for a step or a yes in `TODO.md`. Never
+  call backups running before all four steps are done. The videos are wanted well before Jan 13:
+  at today's size the month's free storage is used up by then, and past it Supabase answers 402.
+- **The newsletter takes 60 of the 100 emails a day** (`IRIS_PER_DAY`), so a busy day of sign-ups
+  could run out and nobody could confirm an account. Who still gets it is Joshua's call (`TODO.md`).
 
 *Clipping, shipped Dec 23 (PRs 1016, 1017 and Catch live):* AI picks answered for
 real on production that day (39 s for three clips). Still to prove: one Twitch clip made by

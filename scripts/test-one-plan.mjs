@@ -224,6 +224,7 @@ test('the morning watch emails about it by id, and a Stripe that is down is a fa
       '@/lib/supabase-admin': { getSupabaseAdmin: () => ({}) },
       '@/lib/job-heartbeat': { lateJobs: async () => [], lateJobsEmail: () => null },
       '@/lib/allowances': { checkAllowances: async () => ({ unread: [], reached: [], mail: null }) },
+      '@/lib/paid-costs': { checkPaidCosts: async () => ({ due: [], mail: null }) },
       '@/lib/mail': { sendMailOrThrow: async m => { mails.push(m) } },
       '@/lib/stripe': { stripe: fakeStripe(world) },
     }, { console: { ...console, error: () => {} } })

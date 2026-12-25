@@ -6,7 +6,11 @@ import type { Allowance } from '@/lib/allowances'
 import type { AiSpend } from '@/lib/ai-usage'
 
 type Row = Allowance & { percent: number | null; text: string | null }
-type Costs = { readAt: string; allowances: Row[]; ai: AiSpend[]; refunds: { times: number; credits: number } }
+type Costs = {
+  readAt: string; allowances: Row[]; ai: AiSpend[]; refunds: { times: number; credits: number }
+  paid: { costs: { name: string; price: string; note: string | null }[]; monthly: number } | null
+  fees: { taken: number; fees: number } | null
+}
 
 const whole = new Intl.NumberFormat('en-US')
 const dollars = (n: number) => (n > 0 && n < 0.01 ? 'under a cent' : `$${n.toFixed(2)}`)
@@ -15,7 +19,7 @@ const levelClass = (percent: number) => (percent >= 90 ? 'is-red' : percent >= 7
 /** The numbers no key of ours can read. Each is on the company's own page. */
 const ELSEWHERE = [
   { name: 'Vercel', href: 'https://vercel.com/dashboard', what: 'Usage: what hosting and builds cost this month' },
-  { name: 'Supabase', href: 'https://supabase.com/dashboard', what: 'Organization, Usage: traffic out, 5 GB a month' },
+  { name: 'Supabase', href: 'https://supabase.com/dashboard', what: 'Organization, Usage: traffic out (5 GB a month) and logs (1 GB)' },
   { name: 'Inngest', href: 'https://app.inngest.com', what: 'Billing: the exact number of runs' },
   { name: 'Google AI Studio', href: 'https://aistudio.google.com/rate-limit', what: 'Requests left on the free tier' },
   { name: 'X', href: 'https://console.x.com', what: 'Credits left, and the monthly spending limit' },
@@ -46,7 +50,7 @@ export default function AdminCostsPage() {
 
   return (
     <div>
-      <PageHeader sub="What is left of each free allowance. You get an email at 50, 75, 90 and 100%, checked once a day.">
+      <PageHeader sub="What is left of each free allowance. You get an email at 50, 75, 90 and 100%, and a week before a price changes or a year is charged.">
         <button className="cmd-btn" disabled={busy} onClick={() => void read()}>
           <RefreshCw size={14} className={busy ? 'cmd-turning' : ''} /> {busy ? 'Reading' : 'Refresh'}
         </button>
@@ -75,6 +79,26 @@ export default function AdminCostsPage() {
                 </li>
               ))}
             </ul>
+          </section>
+
+          <section className="cmd-panel" aria-labelledby="paid">
+            <div className="cmd-panel-head">
+              <h2 id="paid">Paid for</h2>
+              {costs.paid && <span className="cmd-note">{dollars(costs.paid.monthly)} a month in all</span>}
+            </div>
+            {costs.paid ? (
+              <ul className="cmd-paid">
+                {costs.paid.costs.map(c => (
+                  <li key={c.name}><b>{c.name}</b><span>{c.price}</span>{c.note && <p>{c.note}</p>}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="cmd-note">No list yet. scripts/paid-costs.mjs writes it.</p>
+            )}
+            <p className="cmd-note mt-3">
+              {costs.fees === null ? 'Stripe could not be asked about its fees just now.'
+                : `Stripe kept ${dollars(costs.fees.fees)} of the ${dollars(costs.fees.taken)} it took in this month.`}
+            </p>
           </section>
 
           <section className="cmd-panel" aria-labelledby="ai">

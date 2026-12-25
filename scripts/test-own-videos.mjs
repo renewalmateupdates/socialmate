@@ -9,12 +9,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadTs } from './lib/load-ts.mjs'
 import { fakeDb } from './lib/fake-db.mjs'
-import { carryOut, makePlans, originals, planOnce, postedAndDone, undo } from './own-videos.mjs'
+import { carryOut, makePlans, originals, planOnce, planSmaller, postedAndDone, undo } from './own-videos.mjs'
 
 const NOW = Date.now(), ago = days => new Date(NOW - days * 864e5).toISOString(), inHours = h => new Date(NOW + h * 36e5).toISOString()
 const address = path => `https://x.supabase.co/storage/v1/object/public/media/${path}`
@@ -157,12 +157,13 @@ function world({ fail, during = () => {} } = {}) {
     list: async folder => {
       during(++looks, stored, db)
       if (fail?.list && looks >= fail.list) return { data: null, error: { message: 'storage is down' } }
-      return { data: Object.keys(stored).filter(p => p.slice(0, p.lastIndexOf('/')) === folder).map(p => ({ id: p, name: p.split('/').pop(), metadata: { size: stored[p].length, eTag: `"${createHash('md5').update(stored[p]).digest('hex')}"` } })), error: null }
+      return { data: Object.keys(stored).filter(p => p.slice(0, p.lastIndexOf('/')) === folder).map(p => ({ id: p, name: p.split('/').pop(), metadata: { size: stored[p].length, mimetype: 'video/mp4', eTag: `"${createHash('md5').update(stored[p]).digest('hex')}"` } })), error: null }
     },
     download: async path => ({ data: new Blob([stored[path]]), error: null }),
     remove: async paths => { for (const p of paths) delete stored[p]; return { data: paths, error: null } },
     copy: async (from, to) => { stored[to] = stored[from]; return { data: {}, error: null } },
     upload: async (path, bytes) => { stored[path] = String(bytes); return { data: {}, error: null } },
+    update: async (path, bytes, { contentType }) => { const bad = fail?.update?.(path, String(bytes)); if (bad) return { data: null, error: { message: bad } }; assert.equal(contentType, 'video/mp4'); stored[path] = String(bytes); return { data: {}, error: null } },
   })
   const said = [], say = line => { said.push(line) }
   return { db, stored, said, media: id => db.tables.posts.find(p => p.id === id).media_urls, plans: () => makePlans(db, { address, folders: [join(home, 'Videos')], say }), run: p => carryOut(db, p, { address, say }), undo: p => undo(db, p, { say }) }
@@ -237,4 +238,85 @@ test('a failure on the way deletes nothing', async () => {
   delete fail['select tiktok_posts']; fail.list = 1
   await assert.rejects(w.run(posted), /storage is down/); await assert.rejects(w.run(twice), /storage is down/)
   assert.deepEqual(w.stored, all)
+})
+
+// ── Smaller, at the same address ─────────────────────────────────────────────
+
+const big = letter => letter.repeat(2_000_000), half = letter => letter.repeat(900_000)
+for (const letter of 'vwspk') writeFileSync(join(home, 'Videos', `big-${letter}.mp4`), big(letter))
+
+/** The world above with bigger videos in it: a verse, a TikTok, one going out in minutes, one posted, one kept twice. */
+function bigWorld({ score = () => 95, by = 0.45, ...opts } = {}) {
+  const w = world(opts), into = mkdtempSync(join(home, 'smaller-')), row = { published_at: null, evergreen: false, is_recurring: false, is_template: false, created_at: ago(9) }
+  Object.assign(w.stored, { 'us/verse.mp4': big('v'), 'tiktok/us/verse.webm': big('w'), 'us/soon.mp4': big('s'), 'us/over.mp4': big('p'), 'us/kept.mp4': big('k'), 'tiktok/us/kept.mp4': big('k'), 'us/not-here.mp4': big('n'), 'customer/verse.mp4': big('v') })
+  const due = (id, path, hours) => ({ ...post(id, [path]), ...row, scheduled_at: inHours(hours) })
+  w.db.tables.posts.push(due('verse', 'us/verse.mp4', 9), due('soon', 'us/soon.mp4', 0.2), out({ id: 'over', media_urls: [address('us/over.mp4')] }), due('kept', 'us/kept.mp4', 9), due('not-here', 'us/not-here.mp4', 9), { ...due('theirs2', 'customer/verse.mp4', 9), user_id: 'customer' })
+  w.db.tables.tiktok_posts.push({ ...tiktok('tiktok/us/verse.webm'), scheduled_at: inHours(9), created_at: ago(9) }, { ...tiktok('tiktok/us/kept.mp4'), scheduled_at: inHours(9), created_at: ago(9) })
+  const shrink = async (original, out) => { const all = readFileSync(original, 'utf8'); writeFileSync(out, all.slice(0, Math.round(all.length * by))); return score(all[0]) }
+  return { ...w, into, smaller: () => planSmaller(w.db, { address, folders: [join(home, 'Videos'), into], into, shrink, say: line => w.said.push(line) }) }
+}
+
+test('what is left gets a smaller file at its own address, and its original goes back byte for byte', async () => {
+  const w = bigWorld(), all = { ...w.stored }, posts = JSON.stringify(w.db.tables), p = await w.smaller()
+  assert.deepEqual(w.stored, all, 'making the plan changes nothing')
+  assert.deepEqual(p.files.map(f => f.path).sort(), ['tiktok/us/kept.mp4', 'tiktok/us/verse.webm', 'us/soon.mp4', 'us/verse.mp4'], 'no customer\'s, none that is over, no second copy, none without its original, none that is small already')
+  await w.run(p)
+  assert.deepEqual(Object.keys(w.stored), Object.keys(all), 'nothing is added or deleted')
+  for (const [path, was] of Object.entries(all)) assert.equal(w.stored[path] === (['tiktok/us/kept.mp4', 'tiktok/us/verse.webm', 'us/verse.mp4'].includes(path) ? half(was[0]) : was), true, path)
+  assert.equal(JSON.stringify(w.db.tables), posts, 'no post changes')
+  assert.match(w.said.join('\n'), /goes out now: us\/soon\.mp4/); assert.match(w.said.at(-1), /Done: 3 videos are .* Nothing was deleted/)
+
+  const again = await w.smaller()
+  assert.deepEqual(again.files.map(f => f.path).sort(), ['us/kept.mp4', 'us/soon.mp4'], 'never a copy of a copy, and a second copy whose twin is smaller now')
+  await w.run(p); assert.match(w.said.at(-1), /Done: 0 videos/)
+  // Done in the wrong order, the two are twins again after one more round.
+  await w.run(again); assert.equal(w.stored['us/kept.mp4'] === w.stored['tiktok/us/kept.mp4'], true)
+  const { twice } = await makePlans(w.db, { address, folders: [join(home, 'Videos'), w.into], say: () => {} })
+  assert.deepEqual(twice.files.filter(f => f.path === 'us/kept.mp4').map(f => f.keep), ['tiktok/us/kept.mp4'])
+  await w.undo(again); await w.undo(p)
+  assert.equal(JSON.stringify(w.stored), JSON.stringify(all)); assert.match(w.said.at(-1), /Put back: 3 originals/)
+})
+
+test('a copy that looks worse, or is hardly smaller, is thrown away', async () => {
+  const worse = bigWorld({ score: letter => (letter === 'v' ? 92.9 : 93) }), a = await worse.smaller()
+  assert.ok(!a.files.some(f => f.path === 'us/verse.mp4')); assert.equal(a.files.length, 3)
+  assert.equal(readdirSync(worse.into).length, 3, 'and not left on the disk')
+  assert.deepEqual((await bigWorld({ by: 0.76 }).smaller()).files, [])
+  const broken = bigWorld({ score: () => { throw new Error('ffmpeg fell over') } })
+  assert.deepEqual((await broken.smaller()).files, []); assert.match(broken.said.join('\n'), /Not made smaller, ffmpeg fell over/)
+})
+
+test('a smaller copy is only used while everything is as the plan left it', async () => {
+  const cases = {
+    'the stored file changed': (w, p) => { w.stored[p.path] = big('x') }, 'the original is gone': (w, p) => { p.original = join(home, 'nowhere.mp4') },
+    'the copy changed': (w, p) => writeFileSync(p.small.file, 'not it'), 'the copy is gone': (w, p) => rmSync(p.small.file),
+    'a TikTok with it is on its way': (w, p) => { w.db.tables.tiktok_posts.push({ ...tiktok(p.path, 'processing'), id: 'now', created_at: ago(1) }) },
+    'a post with it is being sent': (w, p) => { w.db.tables.posts.push(out({ id: 'now', status: 'publishing', media_urls: [address(p.path)] })) },
+  }
+  for (const [why, change] of Object.entries(cases)) {
+    const w = bigWorld(), p = await w.smaller(), one = p.files.find(f => f.path === 'us/verse.mp4')
+    change(w, one); const before = w.stored['us/verse.mp4']
+    await w.run({ ...p, files: [one] })
+    assert.equal(w.stored['us/verse.mp4'] === before, true, why); assert.match(w.said.at(-1), /Done: 0 videos/, why)
+  }
+})
+
+test('when storage refuses a file, or ends up holding something else, the original is what stays', async () => {
+  const refused = bigWorld({ fail: { update: path => (path === 'us/verse.mp4' ? 'too many requests' : null) } }), a = await refused.smaller()
+  await refused.run(a)
+  assert.equal(refused.stored['us/verse.mp4'] === big('v'), true); assert.match(refused.said.join('\n'), /Not changed, too many requests: us\/verse\.mp4/)
+
+  // Storage says yes and keeps half of it, the first time.
+  let once = true
+  const torn = bigWorld({ during: (n, stored) => { if (once && stored['us/verse.mp4'] === half('v')) { once = false; stored['us/verse.mp4'] = 'v'.repeat(10) } } }), b = await torn.smaller()
+  await assert.rejects(torn.run(b), /something else than it was given for 1 more\. 1 of those have their original again/)
+  assert.equal(torn.stored['us/verse.mp4'] === big('v'), true); assert.equal(torn.stored['tiktok/us/verse.webm'] === half('w'), true, 'the others are fine')
+})
+
+test('once a smaller video has gone out for good, it can still be cleared, by its smaller copy', async () => {
+  const w = bigWorld(), p = await w.smaller(); await w.run(p)
+  Object.assign(w.db.tables.posts.find(x => x.id === 'verse'), { status: 'published', published_at: ago(4) })
+  const { posted } = await makePlans(w.db, { address, folders: [join(home, 'Videos'), w.into], say: () => {} })
+  assert.equal(posted.files.find(f => f.path === 'us/verse.mp4').original, p.files.find(f => f.path === 'us/verse.mp4').small.file)
+  await w.run(posted); assert.ok(!('us/verse.mp4' in w.stored)); assert.ok(existsSync(join(home, 'Videos/big-v.mp4')))
 })

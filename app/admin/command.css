@@ -198,6 +198,12 @@
 .cmd .cmd-meter i.is-red { background: #FF5C52; }
 .cmd-meters p { font-size: 12.5px; line-height: 1.5; color: var(--color-ink-muted); }
 .cmd-meters .cmd-meter-from { color: var(--color-ink-faint); }
+.cmd-paid { display: grid; gap: 12px; font-size: 13.5px; }
+.cmd-paid li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-edge); }
+.cmd-paid li:last-child { padding-bottom: 0; border-bottom: 0; }
+.cmd-paid b { font-weight: 600; color: var(--color-ink-high); }
+.cmd-paid span { color: var(--color-ink-muted); }
+.cmd-paid p { flex-basis: 100%; font-size: 12.5px; line-height: 1.5; color: var(--color-ink-muted); }
 .cmd-elsewhere { display: grid; gap: 8px; }
 .cmd-elsewhere a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--color-edge); border-radius: 4px; font-size: 13.5px; }
 .cmd-elsewhere a:hover { border-color: var(--cy-lit); }
