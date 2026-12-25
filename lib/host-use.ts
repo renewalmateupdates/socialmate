@@ -42,8 +42,12 @@ export function sentBytes(table: string): number {
 
 /** The container's counters, or null where there are none, as on Vercel or a PC. */
 export async function readMachine(now: number = Date.now()): Promise<Reading | null> {
-  const files = ['/sys/fs/cgroup/memory.current', '/sys/fs/cgroup/cpu.stat', '/proc/net/dev']
-  const [memory, cpu, net] = await Promise.all(files.map(f => readFile(f, 'utf8').catch(() => '')))
+  // Each name written out: from a list, the build can't tell which files are meant and packs the whole project.
+  const [memory, cpu, net] = await Promise.all([
+    readFile('/sys/fs/cgroup/memory.current', 'utf8').catch(() => ''),
+    readFile('/sys/fs/cgroup/cpu.stat', 'utf8').catch(() => ''),
+    readFile('/proc/net/dev', 'utf8').catch(() => ''),
+  ])
   const reading = { machine: hostname(), at: now, up: process.uptime(), memory: Number(memory || NaN), cpu: Number(/^usage_usec (\d+)/m.exec(cpu)?.[1]) / 1e6, sent: net ? sentBytes(net) : NaN }
   return [reading.memory, reading.cpu, reading.sent].every(Number.isFinite) ? reading : null
 }
