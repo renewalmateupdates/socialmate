@@ -2,7 +2,9 @@
 # Supabase's own software on this machine, set up the way the real project is, with the shape of
 # the real database and none of its rows. Leaves its address and keys in base.env.
 set -euo pipefail
-mkdir -p base && cd base && supabase init > /dev/null
+repo=$PWD
+# Outside the project, whose own supabase folder the command would take for its home.
+work=$(mktemp -d) && cd "$work" && supabase init > /dev/null
 mkdir -p supabase/templates
 page() { echo "<p><a id=\"ours\" href=\"https://socialmate.studio/auth/confirm?token_hash={{ .TokenHash }}&type=$1&redirect_to={{ .RedirectTo }}\">Go on</a></p><p><a id=\"theirs\" href=\"{{ .ConfirmationURL }}\">The other way</a></p>"; }
 page email > supabase/templates/confirmation.html
@@ -38,7 +40,7 @@ supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,v
 said() { supabase status -o env | sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p"; }
 DB=$(said DB_URL); ANON=$(said ANON_KEY); SERVICE=$(said SERVICE_ROLE_KEY)
 [ -n "$DB" ] && [ -n "$ANON" ] && [ -n "$SERVICE" ]
-cd ..
+cd "$repo"
 psql "$DB" -q -v ON_ERROR_STOP=1 -f trial/whole/schema.sql -f trial/whole/rules.sql -f supabase/two_factor_dec2026.sql > /dev/null
 psql "$DB" -q -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO public.blog_posts (slug, title, excerpt, content, category, author, published_at)
