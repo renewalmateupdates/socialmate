@@ -41,8 +41,8 @@ export default function PartnersHeader({ email }: { email?: string }) {
             </div>
           </Link>
 
-          {/* Nav */}
-          <nav style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          {/* On a phone there is no room for it: the logo leads to the same page. */}
+          <nav className="hidden sm:flex" style={{ alignItems: 'center', gap: 4 }}>
             {navLinks.map(link => (
               <Link
                 key={link.href}
@@ -65,14 +65,14 @@ export default function PartnersHeader({ email }: { email?: string }) {
           {/* User */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {email && (
-              <span style={{ fontSize: 12, color: '#6b7280' }}>{email}</span>
+              <span className="hidden sm:inline" style={{ fontSize: 12, color: '#6b7280' }}>{email}</span>
             )}
             <button
               onClick={handleSignOut}
               style={{
                 fontSize: 12, fontWeight: 600, color: '#9ca3af',
                 background: 'transparent', border: '1px solid #333',
-                borderRadius: 8, padding: '6px 12px', cursor: 'pointer',
+                borderRadius: 8, padding: '6px 12px', cursor: 'pointer', whiteSpace: 'nowrap',
               }}
             >
               Sign out
