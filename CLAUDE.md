@@ -645,9 +645,11 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   3.8 Flash answered 503 "high demand", then took 12 s for one word, then said
   nothing for 20 s, while 3.6 Flash (the model that hung all day) answered in
   about a second. Google sheds load per model, free tier first. Every Gemini
-  call now goes through `GEMINI_MODELS` in `lib/gemini.ts`, tried in order:
-  `geminiModel()` for a person waiting (10 s a model, 40 s in all) and
-  `geminiLongModel()` for longer answers and background work. `scripts/test-gemini.mjs`
+  call now goes through `GEMINI_MODELS` in `lib/gemini.ts`, in order:
+  `geminiModel()` for a person waiting (40 s in all) and
+  `geminiLongModel()` for longer answers and background work. Since Dec 25 a model that
+  has said nothing for 4 s (15 on long answers) is joined by the next, and the first answer
+  wins. `scripts/test-gemini.mjs`
   fails if anything builds its own model. A model that failed is asked last
   for the next 3 minutes on that function instance, so one busy model costs
   one slow request, not every request.
@@ -1173,6 +1175,12 @@ Collected verbatim from the "Rules that follow" in each dated entry of
   ratio out again; `scripts/test-locale-prices.mjs` holds every translated price to the English one.
 - **An answer added on a press is not on the page.** /faq sent 39 questions and no answers to every
   search engine and AI assistant. Render it and hide it (`hidden={!open}`).
+
+**From: December 25, 2026: every first AI answer took over 20 seconds**
+
+- **Ask the next one while you wait, not after you give up.** Both big Flash models said nothing all
+  day and Flash-Lite answered in three seconds, after two waits of ten. And a fallback with no time left
+  is no fallback: SOMA and campaign rewording gave the first model all of theirs.
 
 ## Pending / In Progress
 

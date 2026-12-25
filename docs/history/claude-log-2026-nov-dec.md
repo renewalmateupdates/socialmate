@@ -2893,3 +2893,22 @@ day (December 14), and never tried again. Its author was told it had been publis
 
 **Rule:** a chain that is only continued on success ends on its first failure. Continue it where the
 turn is settled, whatever came of it.
+
+## December 25, 2026: AI answers waited on models that said nothing
+
+Asking Shelby one question on sacredshelves.com took 22 seconds, and so did the next two.
+`/api/admin/health` said why: `gemini-3.8-flash` gave no answer in 20 seconds, `gemini-3.6-flash` a 503
+after 18, and `gemini-3.5-flash-lite` answered in three. SocialMate asked the same models one at a
+time, ten seconds each, and remembers a failure only on the server instance that saw it.
+
+- **`geminiModel()`** (`lib/gemini.ts`): after `aloneMs` with no answer the next model is asked as well.
+  The first answer wins, the others are stopped, and one that was overtaken is asked last for three
+  minutes. 4 s for a person waiting, 6 for a batch of SOMA posts, 8 for campaign rewording, 15 for long
+  answers, 20 for clip picks, 40 for a video.
+- **SOMA's posts and document reading, and campaign rewording,** gave the first model their whole time
+  limit, so a silent one meant no answer at all, and the second and third press failed too.
+- `scripts/test-gemini.mjs` runs three silent and slow models, and reads every caller's two numbers. It
+  takes 4 seconds instead of 40, because an answer no longer leaves a clock running.
+- Ask Shelby got the same rule: 21 to 24 seconds before, 4.8 and 1.0 after.
+
+**Rule:** ask the next one while you wait, not after you give up.

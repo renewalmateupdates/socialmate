@@ -205,14 +205,14 @@ Do NOT repeat or re-extract themes, wins, or angles that are already in SOMA's m
     // controls reasoning differently, and the real cause of the earlier failures
     // was a dead API key + a retired model, not a thinking budget.
     // Up to 50 s across the models in GEMINI_MODELS, leaving the 60 s function
-    // time to save. Only a quick failure (503, 429, 404) moves to the next
-    // model: a long document can take a while to write.
+    // time to save. A long document can take a while to write, so the next model
+    // joins only after 15 s.
     const model = geminiModel(apiKey, { feature: 'SOMA document', userId: user.id }, {
       generationConfig: {
         responseMimeType: 'application/json',
         maxOutputTokens: 65536,
       },
-    }, 50_000, 50_000)
+    }, 50_000, 15_000)
 
     const prompt = prevDoc
       ? `You are SOMA, a Self-Optimizing Media Agent acting as a professional social media manager.
