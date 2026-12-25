@@ -283,7 +283,7 @@ async function out(key, platforms = ['bluesky'], seconds = 90) {
 }
 const once = async (key, platforms) => { for (const p of platforms) same((await sent(p, later[key].words)).length, 1, `${p}, times sent`) }
 await check('A scheduled post goes out by itself, on time, once on each of five platforms', async () => { const note = await out('plain', FIVE); await until('it to be marked', 20, () => post(later.plain.id).status === 'published'); await once('plain', FIVE)
-  await outside('/rule', { host: 'api.linkedin.com', path: '/v2/ugcPosts', status: 422, body: { message: 'Content is a duplicate' } }); return note })
+  await outside('/rule', { host: 'api.linkedin.com', path: '/v2/ugcPosts', says: 'the platform says no', status: 422, body: { message: 'Content is a duplicate' } }); return note })
 await check('The same post handed to the job twice goes out once', async () => { const note = await out('twice'); await wait(4000); await once('twice', ['bluesky']); return note })
 await check('The backup sweep and the job at the same second send it once', async () => {
   while (Date.now() < later.raced.due - 300) await wait(50)
@@ -365,6 +365,12 @@ await check('When every model fails, the credits come back', async () => {
   const before = credits(ana); await outside('/rule', { host: 'generativelanguage.googleapis.com', status: 503, times: 9, body: { error: { code: 503, message: 'high demand', status: 'UNAVAILABLE' } } })
   const r = await ana.call('POST', '/api/ai', { tool: 'caption', content: 'twelve mugs', platform: 'bluesky' }); await outside('/no-rules'); must(r.status >= 400, r.text)
   same(credits(ana), before, 'credits'); return `${r.status}: ${r.json?.message ?? r.json?.error}`
+})
+await check('Two models that say nothing cost seconds, and the next person does not wait for them', async () => {
+  for (const path of ['gemini-3.8-flash', 'gemini-3.6-flash']) await outside('/rule', { host: 'generativelanguage.googleapis.com', path, ms: 25_000 })
+  const time = async () => { const t = Date.now(), r = await ana.call('POST', '/api/ai', { tool: 'caption', content: 'twelve mugs', platform: 'bluesky' }); same(r.status, 200, r.text); return (Date.now() - t) / 1000 }
+  const first = await time(), second = await time(); await outside('/no-rules')
+  must(first > 7 && first < 14, `the first took ${first} s`); must(second < 3, `the second took ${second} s`); return `${first.toFixed(1)} s, then ${second.toFixed(1)} s`
 })
 await check('Someone with no credits left is refused before any AI runs', async () => {
   change(`UPDATE public.user_settings SET monthly_credits_remaining = 0, ai_credits_remaining = 0 WHERE user_id = '${ben.id}'`); const before = (await asked('generativelanguage.googleapis.com')).length

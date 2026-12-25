@@ -168,7 +168,7 @@ async function reply(req, res) {
   if (type.includes('urlencoded')) r.form = new URLSearchParams(body.toString())
   if (type.includes('multipart/form-data')) { const f = await new Response(body, { headers: { 'content-type': type } }).formData(); r.form = new URLSearchParams(); r.files = []; for (const [k, v] of f) typeof v === 'string' ? r.form.set(k, v) : r.files.push({ name: k, bytes: v.size, sha: sha(Buffer.from(await v.arrayBuffer())) }) }
   seen.push({ at: r.at, host, method: r.method, path: r.path, query: url.search, bytes: r.bytes, sha: r.sha, json: r.json, form: r.form && Object.fromEntries(r.form), files: r.files })
-  const rule = rules.find(x => x.host === host && r.path.includes(x.path) && x.times > 0)
+  const rule = rules.find(x => x.host === host && r.path.includes(x.path) && x.times > 0 && (!x.says || JSON.stringify(r.json ?? '').includes(x.says)))
   if (rule) { rule.times--; if (rule.ms) await new Promise(ok => setTimeout(ok, rule.ms)) }
   const [status, answer, headers] = rule?.status ? [rule.status, rule.body ?? {}] : services[host]?.(r) ?? [404, { error: `nobody pretends to be ${host}` }]
   res.writeHead(status, { 'content-type': 'application/json', ...headers }); res.end(typeof answer === 'string' ? answer : JSON.stringify(answer))
