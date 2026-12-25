@@ -1129,6 +1129,10 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A sender reaches its platform only through `call` and `send`** (`lib/publish/http.ts`): `send`
   is the one call that makes the post public, and when it gets no answer it is never repeated by
   itself. A file it can't use fails that platform with the reason; never post the words alone.
+- **Say it before you do it** (Dec 25, 2026). A server killed while a platform was taking a post left
+  nothing behind, and the backup sent it twice. So `send` first writes on the post that this platform
+  never confirmed it (`lib/publish/sent-ids.ts`), and the answer takes that back. Whoever takes over a
+  dead run's post (`lib/publish/claim.ts`) never sends there again by itself.
 
 **From: December 24, 2026: one 50 MB video took 265 MB of memory to post**
 

@@ -18,10 +18,11 @@
  * Nothing needs flipping when the audit passes: the direct post starts
  * succeeding and the fallback simply stops running.
  *
- * Pure on purpose (fetch is injected, no database) so it can be exercised
+ * Pure on purpose (fetch and the database are handed in) so it can be exercised
  * against fake TikTok responses.
  */
 
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { ownsMediaPath } from '@/lib/media-paths'
 
 export interface ScheduledTiktokPost {
@@ -132,6 +133,20 @@ export function friendlyTiktokError(code: string, message: string, when: 'schedu
       if (!message || message === code) return `TikTok refused the post (${code}).`
       return `TikTok refused the post: ${message}`
   }
+}
+
+export const TIKTOK_NOT_CONFIRMED = 'TikTok did not confirm this video. Look at your TikTok profile and inbox first. If it isn\'t there, schedule it again.'
+
+/**
+ * Says on the row that the video is about to go to TikTok. False when it said so
+ * already: the run that wrote it died, and TikTok may have the video, so it is not
+ * sent twice. The claim empties `error_message` first, and the outcome replaces it.
+ */
+export async function firstTiktokSend(db: SupabaseClient, id: string): Promise<boolean> {
+  const { data, error } = await db.from('tiktok_posts').update({ error_message: TIKTOK_NOT_CONFIRMED }).eq('id', id).is('error_message', null).select('id')
+  // A note that can't be written never stops a video.
+  if (error) console.warn(`[tiktok-scheduled] could not note that ${id} is being sent:`, error.message)
+  return !!error || (data?.length ?? 0) > 0
 }
 
 export async function sendScheduledTiktok(

@@ -21,7 +21,7 @@ const SEND_MS = 45_000
 /** One platform's share of a publish. The scheduled job waiting on the route stops at 60 seconds. */
 export const PLATFORM_LIMIT_MS = 50_000
 
-type Turn = { sending: boolean; over: boolean }
+type Turn = { sending: boolean; over: boolean; starting?: () => Promise<void> }
 const turns = new AsyncLocalStorage<Turn>()
 
 const tooSlow = (platform: string) => new RetryablePublishError(`${platform} took too long to answer, so this was not sent.`)
@@ -78,6 +78,9 @@ const NEVER_LEFT = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_C
 
 export async function send(platform: string, url: string, init: RequestInit = {}, ms = SEND_MS): Promise<Response> {
   const turn = turns.getStore()
+  // Written down before it leaves: if this server dies in the next second, whoever
+  // picks the post up knows it may be out there already (lib/publish/claim.ts).
+  if (turn && !turn.sending && !turn.over) await turn.starting?.()
   // Its time ran out while it was still uploading, and the person has been told
   // it was not sent. So it isn't.
   if (turn?.over) throw tooSlow(platform)
@@ -94,9 +97,9 @@ export async function send(platform: string, url: string, init: RequestInit = {}
   return res
 }
 
-/** Runs one platform's publish and answers for it when its time is up. */
-export async function withinLimit<T>(platform: string, work: () => Promise<T>, ms = PLATFORM_LIMIT_MS): Promise<T> {
-  const turn: Turn = { sending: false, over: false }
+/** Runs one platform's publish and answers for it when its time is up. `starting` runs right before the post itself leaves. */
+export async function withinLimit<T>(platform: string, work: () => Promise<T>, ms = PLATFORM_LIMIT_MS, starting?: () => Promise<void>): Promise<T> {
+  const turn: Turn = { sending: false, over: false, starting }
   let timer: ReturnType<typeof setTimeout> | undefined
   const limit = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {

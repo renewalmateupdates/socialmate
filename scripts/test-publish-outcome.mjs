@@ -109,10 +109,10 @@ function world({ post = {}, prefs = {}, platforms = {}, fail, refuseKey = false,
     publish: (key = 'secret') => route.POST({ headers: { get: k => (k === 'x-internal-key' ? key : null) }, json: async () => ({ postId: 'p1' }) }),
     send: async e => { events.push(e) },
     backup: (auth = 'Bearer secret') => load('app/api/cron/publish-scheduled/route.ts').GET({ headers: { get: k => (k === 'authorization' ? auth : null) } }),
-    /** The scheduled job, start to end, as Inngest runs it. */
-    runJob: () => load('lib/inngest.ts').publishScheduledPost.run({
+    /** The scheduled job, start to end, as Inngest runs it. `meanwhile` happens while it waits. */
+    runJob: (meanwhile = () => {}) => load('lib/inngest.ts').publishScheduledPost.run({
       event: { data: { postId: 'p1', scheduledAt: PAST } },
-      step: { sleepUntil: async () => {}, run: async (_name, work) => work() },
+      step: { sleepUntil: async () => {}, sleep: async () => { meanwhile(db.tables.posts[0]) }, run: async (_name, work) => work() },
     }),
   }
 }
@@ -383,6 +383,117 @@ test('the backstop counts what really happened', async () => {
     const { published, failed, retrying } = await (await GET({ headers: { get: () => 'Bearer secret' } })).json()
     assert.deepEqual({ published, failed, retrying }, expected)
   }
+})
+
+// ── A server that dies with a post on its way (Dec 25, 2026) ─────────────────
+//
+// A whole copy of the app, killed while Bluesky was taking a post, sent it a
+// second time from the backup sweep: nothing said the first had been on its way.
+
+const { notConfirmed } = loadWith('lib/publish/retry.ts')
+const ago = minutes => new Date(Date.now() - minutes * 60_000).toISOString()
+/** What a run leaves behind when it dies this many minutes ago, having started on these platforms. */
+const died = (minutes, ...startedOn) => ({
+  publish_claimed_at: ago(minutes),
+  platform_errors: startedOn.length ? Object.fromEntries(startedOn.map(p => [p, notConfirmed(p === 'telegram' ? 'Telegram' : 'Discord')])) : null,
+})
+
+test('before a post leaves, it says where it is going; the answer takes that back', async () => {
+  let said
+  const w = world({ platforms: { 'api.telegram.org': () => { said = { ...w.post().platform_errors }; return telegramOk() } } })
+  await w.publish()
+  assert.deepEqual(said, { telegram: notConfirmed('Telegram') })
+  assert.equal(w.post().status, 'published')
+  assert.equal(w.post().platform_errors, null)
+  assert.equal(w.post().publish_claimed_at, null)
+})
+
+test('a note that cannot be written never holds a post back', async () => {
+  const w = world({ platforms: { 'api.telegram.org': telegramOk } })
+  const from = w.db.from
+  w.db.from = table => { const q = from(table), { update } = q; q.update = row => { if (row.platform_errors?.telegram) throw new Error('database is away'); return update(row) }; return q }
+  await w.publish()
+  assert.equal(w.calls.length, 1)
+  assert.equal(w.post().status, 'published')
+})
+
+test('a post that died on its way is not sent again: its author is asked to look', async () => {
+  for (const by of ['job', 'backup']) {
+    const w = world({ post: died(4, 'telegram'), platforms: { 'api.telegram.org': telegramOk } })
+    if (by === 'job') await w.runJob()
+    else assert.equal((await (await w.backup()).json()).failed, 1)
+    assert.equal(w.calls.length, 0, by)
+    assert.equal(w.post().status, 'failed')
+    assert.equal(w.post().publish_claimed_at, null)
+    assert.match(w.notices()[0].message, /Look at your Telegram page first/)
+    assert.equal(w.mails.length, 1)
+  }
+})
+
+test('one platform had it, one was on its way, one had not begun: only the last is sent', async () => {
+  const w = world({ post: { platforms: ['telegram', 'discord'], ...died(4, 'telegram') }, platforms: { 'discord.com': discordOk } })
+  await w.publish()
+  assert.equal(w.post().status, 'partial')
+  assert.deepEqual(w.post().platform_post_ids, { discord: 'm9' })
+  assert.deepEqual(w.post().platform_errors, { telegram: notConfirmed('Telegram') })
+  assert.equal(w.events.filter(e => e.name === 'post/retry-failed').length, 0, 'and nothing tries Telegram again by itself')
+  const had = world({ post: { platforms: ['telegram', 'discord'], ...died(4, 'telegram'), platform_post_ids: { discord: 'm9' } } })
+  await had.publish()
+  assert.equal(had.calls.length, 0)
+  assert.equal(had.post().status, 'partial')
+  assert.deepEqual(had.post().platform_errors, { telegram: notConfirmed('Telegram') })
+})
+
+test('a run that died before anything left: the job sends the post minutes later, not hours', async () => {
+  const w = world({ post: died(0), platforms: { 'api.telegram.org': telegramOk } })
+  await w.runJob(post => { assert.equal(w.calls.length, 0); post.publish_claimed_at = ago(4) })
+  assert.equal(w.calls.filter(c => c.url.includes('telegram')).length, 1)
+  assert.equal(w.post().status, 'published')
+})
+
+test('a run that is still going is left alone, and so is the post it finished', async () => {
+  const w = world({ post: died(0, 'telegram'), platforms: { 'api.telegram.org': telegramOk } })
+  const result = await w.runJob(post => { Object.assign(post, { status: 'published', platform_post_ids: { telegram: '7' }, platform_errors: null, publish_claimed_at: null }) })
+  assert.equal(result.skipped, true)
+  assert.equal(w.calls.length + w.notices().length, 0)
+  const slow = world({ post: died(1, 'telegram') })
+  assert.equal((await (await slow.publish()).json()).status, 'sending')
+  assert.equal(slow.post().status, 'scheduled')
+})
+
+test('put back in line for a busy platform, a post still goes out on its next turn', async () => {
+  const w = world({ post: { ...died(11), platform_errors: { telegram: 'Telegram: Too Many Requests' }, metadata: { publish_attempts: 1 } }, platforms: { 'api.telegram.org': telegramOk } })
+  await w.publish()
+  assert.equal(w.calls.length, 1)
+  assert.equal(w.post().status, 'published')
+})
+
+test('after a retry that died, only a person sends it there again', async () => {
+  const left = { status: 'partial', platforms: ['telegram', 'discord'], platform_post_ids: { discord: 'm9' }, ...died(4, 'telegram') }
+  for (const [person, sends, status] of [[undefined, 0, 'partial'], ['u', 1, 'published']]) {
+    const w = world({ post: left, platforms: { 'api.telegram.org': telegramOk } })
+    const r = await w.load('lib/publish/retry-failed.ts').retryFailedPlatforms(w.db, 'p1', person)
+    assert.equal(w.calls.length, sends)
+    assert.equal(r.status, status)
+    assert.equal(r.allRetryable, false)
+    assert.deepEqual(w.post().platform_errors, sends ? null : { telegram: notConfirmed('Telegram') })
+  }
+})
+
+test('a scheduled TikTok video is asked for once, even when its step runs again', async () => {
+  const w = world({ platforms: { 'open.tiktokapis.com': () => reply({ data: { publish_id: 'v1' }, error: { code: 'ok' } }) } })
+  w.db.tables.tiktok_posts = [{ id: 't1', user_id: 'u', workspace_id: null, status: 'scheduled', scheduled_at: PAST, video_url: 'https://app.test/v.mp4', post_caption: 'Kiln', privacy_level: 'PUBLIC_TO_EVERYONE', error_message: 'an old reason' }]
+  const { firstTiktokSend, TIKTOK_NOT_CONFIRMED } = w.load('lib/tiktok-scheduled.ts')
+  const row = w.db.tables.tiktok_posts[0]
+  row.error_message = null // as the claim leaves it
+  assert.equal(await firstTiktokSend(w.db, 't1'), true)
+  assert.equal(row.error_message, TIKTOK_NOT_CONFIRMED)
+  assert.equal(await firstTiktokSend(w.db, 't1'), false, 'the run before it died')
+  const off = world({ fail: { 'update tiktok_posts': true } })
+  assert.equal(await off.load('lib/tiktok-scheduled.ts').firstTiktokSend(off.db, 't1'), true, 'a failed note never stops a video')
+  const src = readFileSync(join(repoRoot, 'lib/inngest.ts'), 'utf8')
+  assert.match(src, /update\(\{ status: 'publishing', error_message: null \}\)/)
+  assert.ok(src.indexOf('firstTiktokSend(getSupabaseAdmin()') < src.indexOf('await sendScheduledTiktok(post'), 'noted before it is sent')
 })
 
 // ── Telegram ─────────────────────────────────────────────────────────────────

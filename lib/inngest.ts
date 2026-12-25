@@ -42,7 +42,7 @@ import {
 } from '@/lib/tiktok-publish-status'
 import { createNotification } from '@/lib/notify'
 import { givePackVideoBack } from '@/lib/tiktok-pack'
-import { sendScheduledTiktok, draftsNotice, stagedFilesToClean, isStagedVideoUrl, type TiktokSendOutcome, type StagedTiktokRow } from '@/lib/tiktok-scheduled'
+import { sendScheduledTiktok, firstTiktokSend, TIKTOK_NOT_CONFIRMED, draftsNotice, stagedFilesToClean, isStagedVideoUrl, type TiktokSendOutcome, type StagedTiktokRow } from '@/lib/tiktok-scheduled'
 import { filesStillNeeded, readMediaUse } from '@/lib/media-in-use'
 import { listAllAuthUsers, oldestFirst, selectAll } from '@/lib/admin-metrics'
 import { geminiLongModel } from '@/lib/gemini'
@@ -115,8 +115,8 @@ export const publishScheduledPost = inngest.createFunction(
       return { skipped: true, reason: 'already_processed', status: postCheck.status }
     }
 
-    // Publish the post (wrapped in step for retry isolation)
-    const result = await step.run('publish-post', async () => {
+    // Publish the post (run as a step, for retry isolation)
+    const publishOnce = async () => {
       // ── IDEMPOTENCY GUARD ─────────────────────────────────────────────────
       // Check DB state before doing ANYTHING. If Inngest retries after a
       // transient error, this guard prevents the post from being sent twice.
@@ -174,7 +174,7 @@ export const publishScheduledPost = inngest.createFunction(
       // 409 = already published (idempotency) — treat as success, don't retry
       if (res.status === 409) {
         console.log(`[PUBLISH-GUARD] Post ${postId} already published (409) — treating as success`)
-        return { skipped: true, status: 'already_published' }
+        return { skipped: true, status: data.status === 'sending' ? 'sending' : 'already_published' }
       }
 
       // Our own key was refused, which says nothing about the post. It stays
@@ -248,9 +248,15 @@ export const publishScheduledPost = inngest.createFunction(
       }
 
       return data
-    })
+    }
 
-    return result
+    const result = await step.run('publish-post', publishOnce)
+    if (result?.status !== 'sending') return result
+
+    // Another run has it. If that one died, nothing settles the post until the
+    // backup sweep, hours later. So look again once a live one would be done.
+    await step.sleep('let-the-other-run-finish', '4m')
+    return step.run('publish-post-again', publishOnce)
   }
 )
 
@@ -2464,7 +2470,7 @@ export const publishScheduledTiktokPosts = inngest.createFunction(
       const claimed = await step.run(`claim-tiktok-${post.id}`, async () => {
         const { data, error } = await getSupabaseAdmin()
           .from('tiktok_posts')
-          .update({ status: 'publishing' })
+          .update({ status: 'publishing', error_message: null })
           .eq('id', post.id)
           .eq('status', 'scheduled')
           .select('id')
@@ -2480,6 +2486,8 @@ export const publishScheduledTiktokPosts = inngest.createFunction(
         try {
           const auth = await getValidAccessToken(post.user_id, post.workspace_id ?? null, post.tiktok_account_open_id)
           if (!auth.ok) return { kind: 'failed', code: auth.reason, message: auth.message, openId: null }
+          // This step runs again if the server dies in it, and TikTok may have the video by then.
+          if (!await firstTiktokSend(getSupabaseAdmin(), post.id)) return { kind: 'failed', code: 'not_confirmed', message: TIKTOK_NOT_CONFIRMED, openId: null }
           const result = await sendScheduledTiktok(post, auth.token)
           return { ...result, openId: auth.openId }
         } catch (err) {

@@ -121,6 +121,7 @@ machine loses only time.
 | What happens | By itself | What we do |
 |---|---|---|
 | The server crashes | Fly.io starts it again. In GitHub's check it was back in 2 seconds | |
+| It dies while a post is going out | The rest of the post goes out about five minutes later. A platform that was taking it at that second may have it, so it isn't sent there again: the post says so, and its author looks before pressing Retry | |
 | It hangs | A failed check at Fly.io only stops visitors being sent to it; nothing restarts it. So the server asks itself twice a minute from a thread of its own, and ends itself after four without an answer. In GitHub's check it was back in two and a half minutes | |
 | A new version doesn't start | It never gets visitors. The old one stays | Fix it, merge again |
 | A new version starts and is wrong | | Put an earlier one back, without a build: `fly deploy --image registry.fly.io/socialmate-studio:<full commit> --ha=false` |
