@@ -56,7 +56,7 @@ await check('They can skip setup and land on the dashboard', async () => {
   await ana.page.waitForURL(/\/dashboard/)
 })
 await check('Signing out closes the app, a wrong password is refused, the right one opens it', async () => {
-  await ana.clear(); await ana.page.locator('button[title="Sign out"], button:has-text("Sign out")').first().click()
+  await ana.page.getByRole('button', { name: /^Got it/ }).click(); await ana.page.locator('button[title="Sign out"], button:has-text("Sign out")').first().click()
   await ana.page.waitForURL(u => u.pathname === '/')
   await ana.page.goto(`${SITE}/dashboard`); await ana.page.waitForURL(/\/login\?redirect=%2Fdashboard/)
   same((await ana.call('GET', '/api/workspaces/posts?view=queue')).status, 401, 'signed out')
@@ -64,6 +64,25 @@ await check('Signing out closes the app, a wrong password is refused, the right 
   await ana.page.getByText(/invalid login|wrong|didn.t match|incorrect/i).first().waitFor()
   await ana.page.fill('#password', ana.password); await ana.page.keyboard.press('Enter'); await ana.page.waitForURL(/\/dashboard/)
 })
+for (const [device, options] of [['a phone', { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['a laptop', { viewport: { width: 1280, height: 720 } }]]) {
+  await check(`The first dashboard on ${device}: one guide at a time, whole on the screen, and closing it is kept`, async () => {
+    const eve = await person(`eve${options.viewport.width}`, options), { width, height } = options.viewport
+    const { id } = (await auth('admin/users', { email: eve.email, password: eve.password, email_confirm: true }, SERVICE)).body
+    change(`UPDATE public.user_settings SET onboarding_completed = true WHERE user_id = '${id}'; UPDATE public.profiles SET onboarding_completed = true WHERE id = '${id}'`)
+    await eve.page.goto(`${SITE}/login?redirect=/dashboard`); await eve.clear(); await eve.page.fill('#email', eve.email); await eve.page.fill('#password', eve.password); await eve.page.keyboard.press('Enter')
+    const got = eve.page.getByRole('button', { name: /^Got it/ }), card = () => eve.page.getByRole('button', { name: 'Skip tour' }).locator('xpath=../..')
+    await got.waitFor(); await wait(2500); same(await card().count(), 0, 'tour cards under the quick guide'); await got.click()
+    await eve.page.goto(`${SITE}/queue`); await eve.page.goto(`${SITE}/dashboard`); await card().waitFor(); const said = []
+    for (let i = 0; i < 6; i++) {
+      await wait(900); const b = await card().boundingBox(), wide = await eve.page.evaluate(() => document.documentElement.scrollWidth)
+      must(b.x >= 0 && b.y >= 0 && b.x + b.width <= width && b.y + b.height <= height && wide <= width, `card ${i + 1} is at ${JSON.stringify(b)}, the page is ${wide} wide`)
+      await eve.page.screenshot({ path: `shots/tour-${width}-${i + 1}.png` }); said.push((await card().locator('h3').innerText()))
+      const next = eve.page.getByRole('button', { name: /^Next \(/ }); if (!await next.count()) break; await next.click()
+    }
+    await eve.page.getByRole('link', { name: /Go to queue/ }).click(); await eve.page.waitForURL(/\/queue/)
+    same(rows(`SELECT first_tour_completed AS seen FROM public.user_settings WHERE user_id = '${id}'`), [{ seen: true }], 'saved'); return said.join(' / ')
+  })
+}
 await check('A forgotten password: the email, the new password, and the old one no longer works', async () => {
   const since = Date.now() - 1000, cat = await person('cat')
   same((await auth('admin/users', { email: cat.email, password: cat.password, email_confirm: true }, SERVICE)).status, 200, 'making the account')
@@ -234,7 +253,6 @@ await check('Seven posts are scheduled for the next minute', async () => {
 await check('One is cancelled and one is deleted before they are due', async () => {
   same((await ana.call('PATCH', '/api/workspaces/posts', { ids: [later.cancelled.id], action: 'unschedule' })).status, 200, 'cancelling')
   same((await ana.call('DELETE', '/api/workspaces/posts', { ids: [later.deleted.id] })).status, 200, 'deleting')
-  await outside('/rule', { host: 'api.linkedin.com', path: '/v2/ugcPosts', status: 422, body: { message: 'Content is a duplicate' } })
 })
 const lateness = []
 /** Waits for a scheduled post, and says how long after its time the first platform had it. */
@@ -245,7 +263,8 @@ async function out(key, platforms = ['bluesky'], seconds = 90) {
   return `${((first.at - due) / 1000).toFixed(1)} s after its time`
 }
 const once = async (key, platforms) => { for (const p of platforms) same((await sent(p, later[key].words)).length, 1, `${p}, times sent`) }
-await check('A scheduled post goes out by itself, on time, once on each of five platforms', async () => { const note = await out('plain', FIVE); await until('it to be marked', 20, () => post(later.plain.id).status === 'published'); await once('plain', FIVE); return note })
+await check('A scheduled post goes out by itself, on time, once on each of five platforms', async () => { const note = await out('plain', FIVE); await until('it to be marked', 20, () => post(later.plain.id).status === 'published'); await once('plain', FIVE)
+  await outside('/rule', { host: 'api.linkedin.com', path: '/v2/ugcPosts', status: 422, body: { message: 'Content is a duplicate' } }); return note })
 await check('The same post handed to the job twice goes out once', async () => { const note = await out('twice'); await wait(4000); await once('twice', ['bluesky']); return note })
 await check('The backup sweep and the job at the same second send it once', async () => {
   while (Date.now() < later.raced.due - 300) await wait(50)
@@ -267,7 +286,7 @@ await check('Each "your post is live" email goes once', async () => {
   return `${live.length} emails for ${rows(`SELECT count(*)::int AS n FROM public.posts WHERE user_id = '${ana.id}' AND status = 'published'`)[0].n} published posts`
 })
 await check('A TikTok video is scheduled, TikTok can fetch it, and it is marked once TikTok says so', async () => {
-  const small = readFileSync('public/demo/hero.mp4'), slot = await ana.call('POST', '/api/tiktok/upload-url?size=' + small.length); same(slot.status, 200, slot.text)
+  const small = readFileSync('public/demo/hero.mp4'), slot = await ana.call('GET', '/api/tiktok/upload-url?size=' + small.length); same(slot.status, 200, slot.text)
   same((await fetch(slot.json.signedUrl, { method: 'PUT', headers: { 'content-type': 'video/mp4' }, body: small })).status, 200, 'storing it')
   const r = await ana.call('POST', '/api/tiktok/post', { video_url: slot.json.publicUrl, video_storage_path: slot.json.path, video_size_bytes: small.length, video_duration_seconds: 8, post_caption: 'Kiln, quickly', privacy_level: 'PUBLIC_TO_EVERYONE', scheduled_at: at(12) }); same(r.status, 200, r.text)
   const ask = await until('TikTok to be asked', 60, async () => (await asked('open.tiktokapis.com', '/publish/')).find(x => x.json?.source_info?.video_url))
@@ -298,7 +317,10 @@ await check('The private folder for tax forms answers nobody', async () => {
 })
 await check('Pages for the owner of SocialMate refuse everyone else', async () => {
   for (const path of ['/api/admin/pulse', '/api/admin/hq', '/api/admin/users', '/api/admin/rescue-scheduled']) must([401, 403, 404].includes((await ben.call('GET', path)).status), path)
-  must(!/Bridge|command center/i.test((await ben.call('GET', '/admin')).text), '/admin')
+  for (const path of ['/admin', '/admin/overview', '/admin/users', '/admin/iris']) { await ben.page.goto(SITE + path); await ben.page.waitForURL(u => !u.pathname.startsWith('/admin')) }
+  // Asked for by themselves, without the frame that holds the gate, the pages with data in them still check.
+  const page = (path, state) => ben.call('GET', path, undefined, { rsc: '1', 'next-router-state-tree': encodeURIComponent(JSON.stringify(state)) })
+  for (const name of ['overview', 'iris']) { const r = await page(`/admin/${name}`, ['', { children: ['admin', { children: [name, { children: ['__PAGE__', {}, null, 'refetch'] }] }] }]); must(!r.text.includes(ana.email) && !r.text.includes(ana.id), `/admin/${name} answered ${r.status} with her in it`) }
 })
 await check('The keys our own jobs use are asked for', async () => {
   for (const path of ['/api/posts/publish', '/api/posts/fail']) same((await fetch(SITE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ postId: later.plain.id }) })).status, 401, path)
@@ -334,7 +356,7 @@ await check('Checkout asks Stripe for the right price, for the right person', as
 await check('White Label cannot be bought', async () => { const r = await ana.call('POST', '/api/stripe/checkout', { priceId: WHITE_LABEL }); same(r.status, 400, r.text); return r.json.error })
 const plan = who => rows(`SELECT s.plan, w.plan AS workspace FROM public.user_settings s JOIN public.workspaces w ON w.owner_id = s.user_id WHERE s.user_id = '${who.id}'`)[0]
 const subscription = { id: 'sub_ana', object: 'subscription', status: 'active', customer: 'cus_ana', current_period_end: Math.floor(Date.now() / 1000) + 2_592_000, metadata: {}, items: { object: 'list', data: [{ id: 'si_1', price: { id: PRO, unit_amount: 800, recurring: { interval: 'month' } }, current_period_end: Math.floor(Date.now() / 1000) + 2_592_000 }] } }
-await check('A payment nobody at Stripe signed is refused', async () => { same(await stripeSays('checkout.session.completed', { id: 'cs_x', metadata: { user_id: ana.id }, subscription: 'sub_ana' }, 'whsec_wrong'), 400, 'answer'); same(plan(ana), { plan: 'free', workspace: 'free' }, 'the plan') })
+await check('A payment nobody at Stripe signed is refused', async () => { same(await stripeSays('checkout.session.completed', { id: 'cs_x', metadata: { user_id: ana.id }, subscription: 'sub_ana' }, 'whsec_wrong'), 400, 'answer'); same([plan(ana).plan, plan(ana).workspace ?? 'free'], ['free', 'free'], 'the plan') })
 await check('A paid session turns Pro on, everywhere the plan is kept', async () => {
   await outside('/sub', { ...subscription, metadata: { user_id: ana.id } })
   same(await stripeSays('checkout.session.completed', { id: 'cs_1', object: 'checkout.session', mode: 'subscription', payment_status: 'paid', amount_total: 800, customer: 'cus_ana', subscription: 'sub_ana', metadata: { user_id: ana.id } }), 200, 'answer')

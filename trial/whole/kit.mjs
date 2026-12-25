@@ -64,8 +64,8 @@ export async function person(name, options = {}) {
   const who = {
     name, ctx, page, email: `${name}@wholecopy.com`, password: `Made-up-${name}-1`,
     /** Asks SocialMate the way the page would, signed in as them. */
-    async call(method, path, data) {
-      const res = await ctx.request.fetch(SITE + path, { method, ...(data !== undefined && { data }), failOnStatusCode: false, timeout: 170_000, maxRedirects: 0 })
+    async call(method, path, data, headers) {
+      const res = await ctx.request.fetch(SITE + path, { method, ...(headers && { headers }), ...(data !== undefined && { data }), failOnStatusCode: false, timeout: 170_000, maxRedirects: 0 })
       const text = await res.text()
       let json = null; try { json = JSON.parse(text) } catch { /* a page, not data */ }
       return { status: res.status(), json, text, headers: res.headers() }

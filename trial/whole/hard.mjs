@@ -69,7 +69,11 @@ await check('Updated in the middle of sending: the post finishes first, and is n
 await check('Killed in the middle of sending, the worst case: what happens to that post', async () => {
   await outside('/rule', { host: 'bsky.social', path: 'createRecord', ms: 8000 }); const d = await schedule(people[43], 'killed mid-post', 4)
   await until('it to be sending', 40, async () => (await sent(d.words)).length); docker('kill', '--signal', 'KILL', 'app'); await wait(300); if (docker('inspect', '-f', '{{.State.Running}}', 'app') !== 'true') docker('start', 'app'); await until('it to answer', 60, up)
-  await wait(90_000); const now = status(d.id); return `a minute and a half later it was sent ${(await sent(d.words)).length} time(s), its status is "${now.status}", its claim ${now.publish_claimed_at ? 'still held' : 'let go'}`
+  await wait(60_000); const now = status(d.id), first = (await sent(d.words)).length; same([first, now.status], [1, 'scheduled'], 'a minute later')
+  // The sweep GitHub sends every few hours looks at what is over ten minutes late, and by then the claim is over three minutes old.
+  change(`UPDATE public.posts SET scheduled_at = now() - interval '11 minutes', publish_claimed_at = now() - interval '4 minutes' WHERE id = '${d.id}'`)
+  const swept = await (await fetch(`${SITE}/api/cron/publish-scheduled`, { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } })).json(); await wait(2000)
+  return `one minute later it was sent once and still says scheduled. The next sweep (${JSON.stringify(swept)}) marks it ${status(d.id).status}, having sent it ${(await sent(d.words)).length} times in all`
 })
 await check('Nothing was killed for memory, and nothing swapped out for good', () => { must(/oom_kill 0/.test(cgroup('memory.events')), cgroup('memory.events')); return `swap at most ${(Number(cgroup('memory.swap.peak')) / 1048576).toFixed(0)} MB since the last start` })
 finish()

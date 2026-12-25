@@ -83,6 +83,7 @@ const services = {
   'accounts.google.com': r => {
     if (r.path === '/.well-known/openid-configuration') return [200, { issuer: 'https://accounts.google.com', authorization_endpoint: 'https://accounts.google.com/o/oauth2/v2/auth', token_endpoint: 'https://oauth2.googleapis.com/token', jwks_uri: 'https://www.googleapis.com/oauth2/v3/certs', userinfo_endpoint: 'https://www.googleapis.com/userinfo/v2/me', response_types_supported: ['code'], subject_types_supported: ['public'], id_token_signing_alg_values_supported: ['RS256'] }]
     if (r.path === '/o/oauth2/v2/auth') return back(r.query, r.query.get('redirect_uri')?.includes('/auth/v1/') ? 'google' : 'youtube')
+    if (r.path === '/gsi/client') return [404, 'no button of its own here'] // the page then shows ours
     return [200, 'pretend Google', { 'content-type': 'text/html' }]
   },
   'oauth2.googleapis.com': r => token(r, 'youtube'),
