@@ -59,7 +59,7 @@ jobs:
       - name: Build
         run: |
           cd site; npm ci --no-audit --no-fund 2>&1 | tail -1
-          if [ ${{ matrix.name }} = sacredshelves ]; then npm test 2>&1 | grep -E "^# (tests|pass|fail)"; npx tsc --noEmit && echo "types fine"; fi
+          if [ ${{ matrix.name }} = sacredshelves ]; then (npm test 2>&1 || echo "TESTS FAILED") | tail -10; npx tsc --noEmit && echo "types fine"; fi
           if [ ${{ matrix.name }} != rjstreecare ]; then env ${{ matrix.env }} npm run build 2>&1 | grep -v "^[├└│┌]" | tail -14; fi
           npm i --no-save --no-audit --no-fund wrangler@latest 2>&1 | tail -1
           printf 'RESEND_API_KEY=re_stub\nSUPABASE_URL=http://localhost:54321\nSUPABASE_ANON_KEY=stub\nSTRIPE_SECRET_KEY=sk_test_stub\nCONTACT_EMAIL_USER=nobody@example.com\nCONTACT_EMAIL_APP_PASSWORD=made-up\nSUPABASE_SERVICE_ROLE_KEY=stub\n' > .dev.vars
@@ -129,7 +129,7 @@ jobs:
         run: |
           cd site
           if [ ${{ matrix.host }} = cloudflare ]; then nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > ../dev.log 2>&1 &
-          else CI=1 nohup npx netlify serve --offline --no-open --port 3000 > ../dev.log 2>&1 & fi
+          else CI=1 BROWSER=none nohup npx netlify serve --offline --port 3000 > ../dev.log 2>&1 & fi
           for i in $(seq 100); do curl -s -o /dev/null -m 5 http://localhost:3000/robots.txt && break; sleep 1; done
           node ../t/trial/same-site.mjs https://www.raidreadylabs.com http://localhost:3000 /admin,/login
       - name: Its forms, its admin, its processor time

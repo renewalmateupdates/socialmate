@@ -17,7 +17,7 @@ createServer((req, res) => {
     const body = sent ? JSON.parse(sent) : null
     if (req.method === 'PATCH' && table === 'products') { Object.assign(products[0], body); return send(200, String(req.headers.accept).includes('object') ? products[0] : [products[0]]) }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(201, String(req.headers.accept).includes('object') ? body : [body])
-    let rows = table === 'products' ? products : table === 'profiles' && known ? [{ id: me, email: 'sam@example.com', full_name: 'Sam', role: 'admin' }] : null
+    let rows = table === 'products' ? products : table === 'profiles' && known ? [{ id: me, email: 'sam@example.com', full_name: 'Sam', role: 'admin', created_at: '2026-01-01T00:00:00Z' }] : null
     if (!rows && !known) { const r = await fetch(url + req.url, { method: req.method, headers: { apikey: key, authorization: `Bearer ${key}`, accept: req.headers.accept ?? '*/*' } }); return send(r.status, await r.json().catch(() => null)) }
     rows ??= []
     for (const [k, v] of u.searchParams) if (v.startsWith('eq.') && k !== 'select') rows = rows.filter(r => String(r[k]) === v.slice(3))

@@ -5,7 +5,7 @@ name: Cloudflare trial
 on:
   push:
     branches: [try/cloudflare]
-    paths-ignore: ['trial/sites/**', 'trial/same-site.mjs', '.github/workflows/sites-trial.yml', '.github/workflows/cloudflare-trial.yml']
+    paths-ignore: ['trial/sites/**', 'trial/same-site.mjs', 'trial/shop-*.mjs', '.github/workflows/sites-trial.yml', '.github/workflows/cloudflare-trial.yml']
 
 permissions:
   contents: read
