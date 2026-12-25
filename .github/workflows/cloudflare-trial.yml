@@ -1,0 +1,155 @@
+name: Cloudflare trial
+
+# An experiment on its own branch: does SocialMate run on Cloudflare Workers?
+# Pretend database, no secrets, nothing deployed.
+on:
+  push:
+    branches: [try/cloudflare]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-trial
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  WRANGLER_SEND_METRICS: false
+
+jobs:
+  opennext:
+    name: OpenNext
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - name: Packages
+        run: |
+          npm ci --no-audit --no-fund
+          npm i --no-save --no-audit --no-fund next@16.5.3 @opennextjs/cloudflare@latest wrangler@latest 2>&1 | tail -5
+          npx wrangler --version
+      - name: Settings
+        run: |
+          nohup node trial/stub.mjs > stub.log 2>&1 &
+          printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nNEXT_PUBLIC_APP_URL=https://socialmate.studio\nSUPABASE_SERVICE_ROLE_KEY=stub\nCRON_SECRET=stub\n' > .env.production.local
+          printf 'NEXTJS_ENV=production\nNEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nNEXT_PUBLIC_APP_URL=https://socialmate.studio\nSUPABASE_SERVICE_ROLE_KEY=stub\nCRON_SECRET=stub\n' > .dev.vars
+          cat > open-next.config.ts <<'X'
+          import { defineCloudflareConfig } from '@opennextjs/cloudflare'
+          import r2IncrementalCache from '@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache'
+          import doQueue from '@opennextjs/cloudflare/overrides/queue/do-queue'
+          import d1NextTagCache from '@opennextjs/cloudflare/overrides/tag-cache/d1-next-tag-cache'
+          export default defineCloudflareConfig({ incrementalCache: r2IncrementalCache, queue: doQueue, tagCache: d1NextTagCache })
+          X
+          cat > wrangler.jsonc <<'X'
+          {
+            "main": ".open-next/worker.js",
+            "name": "socialmate-trial",
+            "compatibility_date": "2026-11-01",
+            "compatibility_flags": ["nodejs_compat"],
+            "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+            "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "socialmate-trial" }],
+            "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "trial" }],
+            "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_id": "trial", "database_name": "trial" }],
+            "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+            "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }]
+          }
+          X
+      - name: Build
+        run: SELF_HOSTED=1 npx opennextjs-cloudflare build 2>&1 | grep -v "^[├└│┌]" | tail -60
+      - name: Size
+        if: always()
+        run: |
+          npx wrangler deploy --dry-run --outdir dry 2>&1 | tail -25
+          du -sh .open-next/assets dry; find .open-next/assets -type f | wc -l; find .open-next/assets -type f -size +25M
+      - name: Startup
+        if: always()
+        run: |
+          npx wrangler check startup --outfile startup.cpuprofile 2>&1 | tail -8 || true
+          ls *.cpuprofile && node trial/startup.mjs $(ls *.cpuprofile | head -1) || true
+      - name: Run it in Cloudflare's own runtime
+        if: always()
+        run: |
+          npx opennextjs-cloudflare populateCache local 2>&1 | tail -3
+          nohup npx wrangler dev --port 3000 --ip 127.0.0.1 --show-interactive-dev-session=false > dev.log 2>&1 &
+          for i in $(seq 90); do curl -sf -o /dev/null http://localhost:3000/api/up && break; sleep 1; done
+          curl -s -i http://localhost:3000/api/up | head -12
+      - name: What goes wrong on a move
+        if: always()
+        run: node server/check/check.mjs http://localhost:3000 400
+      - name: Processor time by kind of request
+        if: always()
+        run: node trial/cpu.mjs http://localhost:3000
+      - name: Its log
+        if: always()
+        run: grep -v "GET \|HEAD " dev.log | tail -60 | cut -c1-400
+
+  vinext:
+    name: vinext
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - name: Packages
+        run: |
+          npm ci --no-audit --no-fund
+          npm i --no-audit --no-fund --legacy-peer-deps next@16.5.3 react@latest react-dom@latest vinext@latest 2>&1 | tail -5
+      - name: What it says about our code
+        run: npx vinext check 2>&1 | tail -70
+      - name: Set it up
+        if: always()
+        run: |
+          nohup node trial/stub.mjs > stub.log 2>&1 &
+          printf 'NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321\nNEXT_PUBLIC_SUPABASE_ANON_KEY=stub\nNEXT_PUBLIC_APP_URL=https://socialmate.studio\nSUPABASE_SERVICE_ROLE_KEY=stub\nCRON_SECRET=stub\nSELF_HOSTED=1\n' | tee .env.production.local > .dev.vars
+          npx vinext init --platform=cloudflare --legacy-wrangler-cloudflare-init --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender --skip-check --force 2>&1 | tail -40
+          git status --short | head -30; cat vite.config.* ; cat wrangler.jsonc 2>/dev/null || cat cloudflare.config.ts
+      - name: Build
+        if: always()
+        run: SELF_HOSTED=1 npx vite build 2>&1 | grep -v -E "^dist/.*(js|css|map) " | tail -60
+      - name: Size
+        if: always()
+        run: |
+          find dist .cloudflare -maxdepth 3 2>/dev/null | head -30; du -sh dist 2>/dev/null
+          npx wrangler deploy --dry-run --outdir dry 2>&1 | tail -20
+      - name: Run it in Cloudflare's own runtime
+        if: always()
+        run: |
+          nohup npx vite preview --port 3000 --host 127.0.0.1 > dev.log 2>&1 &
+          for i in $(seq 90); do curl -sf -o /dev/null http://localhost:3000/api/up && break; sleep 1; done
+          curl -s -i http://localhost:3000/api/up | head -12
+      - name: What goes wrong on a move
+        if: always()
+        run: node server/check/check.mjs http://localhost:3000 400
+      - name: Processor time by kind of request
+        if: always()
+        run: node trial/cpu.mjs http://localhost:3000
+      - name: Its log
+        if: always()
+        run: tail -60 dev.log | cut -c1-400
+
+  video:
+    name: A 50 MB video
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Send one the way a post does, inside Cloudflare's runtime
+        run: |
+          mkdir ../w && cp trial/disk-worker.mjs trial/files.mjs ../w && cd ../w && npm init -y > /dev/null && npm i --no-audit --no-fund wrangler@latest 2>&1 | tail -2
+          nohup node files.mjs > files.log 2>&1 &
+          nohup npx wrangler dev disk-worker.mjs --port 8787 --ip 127.0.0.1 --compatibility-date 2026-11-01 --compatibility-flags nodejs_compat --show-interactive-dev-session=false > dev.log 2>&1 &
+          for i in $(seq 60); do curl -s -o /dev/null "http://127.0.0.1:8787/stream?mb=1" && break; sleep 1; done
+          most() { for p in $(pgrep workerd); do grep -E "VmHWM|VmRSS" /proc/$p/status | tr '\n' ' '; echo; done; }
+          echo "at rest:"; most
+          curl -s -m 60 "http://127.0.0.1:8787/stream?mb=50"; echo; echo "after passing 50 MB straight through:"; most
+          curl -s -m 60 "http://127.0.0.1:8787/disk?mb=50"; echo; echo "after saving 50 MB to /tmp first:"; most
+          tail -15 dev.log | cut -c1-300
