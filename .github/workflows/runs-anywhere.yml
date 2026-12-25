@@ -12,7 +12,6 @@ on:
       - Dockerfile
       - .dockerignore
       - fly.toml
-      - railway.json
       - next.config.ts
       - proxy.ts
       - vercel.json

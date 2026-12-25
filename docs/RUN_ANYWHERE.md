@@ -29,10 +29,10 @@ which is roomier:
 - *Where the server stands.* On the free plan Railway picks the region. Our database is in
   Ohio and the trial ran in Virginia, 20 ms away. From Europe every question to it would
   take about 100.
-- *Our own domain.* Railway's pages disagree. Its guide says a website includes one
-  [even on the free plan](https://docs.railway.com/websites), and its
-  [price table](https://railway.com/pricing) says none. If it is none, the choices are the
-  $5 plan or Fly.io, below.
+- *Our own domain.* The free plan gives [one to each Website and none to a plain
+  container](https://docs.railway.com/pricing/free-plan). Ours counts as a Website: Railway's page
+  for it says "Server Website". Its [price table](https://railway.com/pricing) still says none. If
+  that turns out to be right, the choices are the $5 plan or Fly.io, below.
 - *The day the trial ends.* Everything stops until someone picks the free plan and deploys
   again. Put the record back to Vercel for that hour ("To undo it").
 
@@ -103,7 +103,7 @@ A copy at any other address can't finish these: the sign-in ends on the live sit
 | Never hands out the last version's pages | `server/fresh-pages.mjs`. Next tells whatever stands in front to keep a page for a year |
 | Tells browsers to use https only | `next.config.ts` sends the same line |
 | Builds with every key | A build gets only what visitors can see. Three pages need more, and are made again when the server starts (`app/api/cron/refresh-pages`) |
-| Builds and deploys a merge | Railway does, from `railway.json`, once its GitHub app may read this repository |
+| Builds and deploys a merge | Railway does, once its GitHub app may read this repository, the way its Settings page says (step 2 of "Before moving day") |
 | Lets work finish during an update | The old version gets up to 110 seconds, longer than any post takes |
 | Replaces a server that stops answering | `server/self-watch.mjs` |
 
@@ -137,7 +137,7 @@ machine loses only time.
 | It dies while a post is going out | The rest of the post goes out about five minutes later. A platform that was taking it at that second may have it, so it isn't sent there again: the post says so, and its author looks before pressing Retry | |
 | It hangs | The server asks itself twice a minute from a thread of its own, and ends itself after four without an answer. Back in under three minutes | |
 | A new version doesn't start | It never gets visitors. The old one stays | Fix it, merge again |
-| Railway can't store a new version | The old one stays, and every visit is answered. On Dec 25, 2026 one of its own servers didn't take our files, and it gave up after 18 minutes | Deploy latest commit, from the magnifying glass. A fix we need live at once can't be promised there |
+| Railway can't store a new version | The old one stays, and every visit is answered. Each try gives up after 15 to 18 minutes | Wait, then Deploy latest commit, from the magnifying glass. If the fix can't wait, put the record back to Vercel while it is still paid for |
 | A new version starts and is wrong | | On the service's Deployments page, the three dots beside the last good one, Rollback. [For 24 hours](https://docs.railway.com/pricing/plans#image-retention-policy); after that Redeploy, which builds it again |
 | The month's $5 is used up | The site is down | Put the record back to Vercel while it is still paid for, or upgrade |
 | Railway is down | The site is down | Put the record back to Vercel |
@@ -149,9 +149,13 @@ account and have it ask `https://socialmate.studio/api/up` every 5 minutes. Its
 ## What we lose
 
 - **One machine is one point of failure.** Vercel moves by itself.
-- **An update can wait on their side.** Over 90 days [Railway counts](https://status.railway.com/)
-  98.2% for building and deploying and 98.3% for reaching a site from outside (read Dec 25, 2026).
-  In [a slowdown](https://status.railway.com/cmi7pwzhe00hywh17pqrexpf8) free accounts wait first.
+- **An update can wait on their side.** On Dec 25, 2026 updates hung for over an hour, ours and
+  [another customer's](https://station.railway.com/questions/static-website-deploys-stuck-repeating-7ce346db),
+  while the status page said all was well. The running version answered every visit. The step that
+  hung belongs to Websites, [new there since Dec 10](https://railway.com/changelog/2026-12-11-railway-websites),
+  and it can't be skipped: our free domain depends on being one.
+  Over 90 days [Railway counts](https://status.railway.com/) 98.2% for building and deploying and 98.3%
+  for reaching a site from outside. In [a slowdown](https://status.railway.com/cmi7pwzhe00hywh17pqrexpf8) free accounts wait first.
 - Vercel's own visitor and speed charts. Google Analytics stays.
 - Preview links for a branch.
 - Log lines older than a few days.
@@ -174,8 +178,8 @@ account and have it ask `https://socialmate.studio/api/up` every 5 minutes. Its
 
 **The trial at Railway, Dec 25, 2026**, with made-up data: every check passed and all 1,011
 pages came at 63 a second. Killed, it was back in 3.5 seconds; hung, in 163. Three updates went
-by without one failed visit, with requests of 90 seconds open across them, once
-`railway.json` said how long the old version may finish. Its own count of memory agreed
+by without one failed visit, with requests of 90 seconds open across them, once its
+Settings page said how long the old version may finish. Its own count of memory agreed
 with Railway's chart. The trial's machine is twice the free plan's size, so the free size is
 proven by GitHub's check and not yet at Railway.
 
@@ -186,19 +190,32 @@ proven by GitHub's check and not yet at Railway.
 1. **(You)** Export the settings to a folder outside this project:
 
    ```powershell
-   npx vercel link
-   npx vercel env pull ..\socialmate-settings\vercel.env --environment=production
+   npx vercel login
+   npx vercel env pull ..\socialmate-settings\vercel.env --environment=production --project socialmate
    node server/check/settings.mjs ..\socialmate-settings\vercel.env
    ```
 
+   Always name the file: without a name, that command writes into `.env.local`, which holds our keys.
    Vercel never gives back a setting marked Secret: the export holds a stand-in for it.
    So those go in `locked.env` in the same folder, one `NAME=value` line each, copied
    again from the service each belongs to. Run the last command until it names nothing.
+   Meta's two, RenewalMate's and Shopify's can wait: nobody can connect Meta yet, and the others only feed `/admin/hq`.
    If a service shows a secret only once, make a new one there, and remember that the
    live site needs the new one too.
-2. **(You)** At Railway, make a project from this repository. On the service: Variables, Raw
-   Editor, paste all of `run.env`, Update Variables, Deploy. `railway.json` says the rest.
-   Generate an address under Settings, Networking.
+2. **(You)** At Railway, open the trial's project, or make one from this repository. On the service:
+   Variables, Raw Editor, paste all of `run.env`, Update Variables, Deploy. A new project also needs an
+   address (Settings, Networking) and these, all on that Settings page. The trial's has them. They can't
+   come from a file: for a service made after August 28, 2026 Railway
+   [doesn't read `railway.json`](https://docs.railway.com/infrastructure-as-code). What a version was really
+   started with is on its Details, under Code.
+
+   | Setting | Value | Without it |
+   |---|---|---|
+   | Website type | Server | Nothing says it is a Website, and only a Website gets a free domain |
+   | Healthcheck path | `/api/up` | A new version gets visitors before it can answer them |
+   | Overlap | 10 seconds | The old version stops taking visitors the moment the new one starts |
+   | Draining | 120 seconds | Every update cuts off whoever is still waiting for an answer |
+   | Watch paths | `**` `!**/*.md` `!/docs/**` `!/supabase/**` `!/.github/**` `!/scripts/*.mjs` `!/scripts/*.py` | A change to a note starts an update |
 3. **Look at that address, and don't post.** It is the real site on the real database. Signing
    in there sends you to the live site; that is expected. Then:
 
