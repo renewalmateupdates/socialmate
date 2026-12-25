@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { adminAccountId } from '@/lib/admin-account'
 import { EMAILS_PER_DAY, EMAILS_PER_MONTH, emailsUsed } from '@/lib/email-quota'
+import { HOST_FREE_DOLLARS, hostDollars } from '@/lib/host-use'
 import { selectAll } from '@/lib/supabase-paging'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { YOUTUBE_UPLOAD_EVENT } from '@/lib/youtube-limits'
@@ -125,7 +126,8 @@ export async function readAllowances(db: SupabaseClient, now: Date = new Date())
     return count ?? 0
   }
   const admin = await read('admin account', () => adminAccountId(db))
-  const [metrics, files, emails, samples, uploads, x] = await Promise.all([
+  const onRailway = Boolean(process.env.RAILWAY_PROJECT_ID)
+  const [metrics, files, emails, samples, uploads, x, server] = await Promise.all([
     read('database', databaseMetrics),
     read('files', () => storedMb(db)),
     read('emails', () => emailsUsed(db, now)),
@@ -133,6 +135,7 @@ export async function readAllowances(db: SupabaseClient, now: Date = new Date())
     read('YouTube uploads', count(YOUTUBE_UPLOAD_EVENT, new Date(now.getTime() - 86_400_000).toISOString())),
     read('X posts', async () => xDollars(await selectAll('posts (X this month)', () => db.from('posts')
       .select('id, content, platform_post_ids').contains('platforms', ['twitter']).gte('published_at', monthStart(now)).order('id')))),
+    onRailway ? read('server', () => hostDollars(db, now)) : null,
   ])
   const from = { supabase: 'Supabase, read just now', resend: 'Resend\u2019s own count, from the last email sent' }
   return [
@@ -169,6 +172,10 @@ export async function readAllowances(db: SupabaseClient, now: Date = new Date())
       id: 'accounts', name: 'Accounts', used: metrics === null ? null : metric(metrics, 'auth_users_user_count'), limit: 50_000, unit: 'people', renews: 'none', from: from.supabase,
       ends: 'Supabase counts only people who sign in during the month, so the real number is lower.',
     },
+    ...(onRailway ? [{
+      id: 'server', name: 'The server, last 31 days', used: server, limit: HOST_FREE_DOLLARS, unit: 'dollars', renews: 'month' as const, from: 'Read from the server every hour, at Railway\u2019s prices. Its Usage page has the exact number',
+      ends: 'Railway stops the whole site until its month turns. It never bills. What to do then is in docs/RUN_ANYWHERE.md.',
+    }] : []),
   ]
 }
 

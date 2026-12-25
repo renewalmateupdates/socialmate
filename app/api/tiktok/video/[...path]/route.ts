@@ -28,7 +28,8 @@ export async function GET(
       'Content-Type':   res.headers.get('content-type')   || 'video/webm',
       'Content-Length': res.headers.get('content-length') || '',
       'Accept-Ranges':  'bytes',
-      'Cache-Control':  'public, max-age=3600',
+      // For TikTok only. A shared cache in front would go on handing out a video its owner deleted.
+      'Cache-Control':  'private, max-age=3600',
     },
   })
 }

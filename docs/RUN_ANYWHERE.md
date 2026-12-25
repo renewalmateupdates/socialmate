@@ -1,71 +1,77 @@
 # Running SocialMate off Vercel
 
-SocialMate runs on Vercel. It can also run as one container on any host, and it is
-sized to fit Fly.io's free amount. Nothing here is switched on until moving day:
-without `SELF_HOSTED=1` the site builds and behaves exactly as it does on Vercel, and
-the deploy step does nothing until the repository variable `DEPLOY_TO_FLY` is 1.
+SocialMate runs on Vercel. It can also run as one container on any host, and it fits
+[Railway's free plan](https://docs.railway.com/pricing/free-plan). Nothing here is switched
+on until moving day: without `SELF_HOSTED=1` the site builds and behaves exactly as it does
+on Vercel.
 
 ## What it costs
 
-A 31-day month at Fly.io, at the traffic of December 2026. Prices were read on
-Dec 24, 2026: [pricing](https://docs.fly.io/about/pricing),
-[free plan](https://docs.fly.io/about/free-plan), [billing](https://docs.fly.io/about/billing).
+A month at Railway, modeled from the trial of Dec 25, 2026 and December's traffic, at
+[its prices](https://railway.com/pricing):
 
 | | How much | A month |
 |---|---|---|
-| The machine: 1 shared processor, 512 MB, never stops | $3.69 for 30 days | $3.81 |
-| A second one while an update goes out | about 2 minutes each, 100 updates | $0.02 |
-| Data sent out | about 16 GB at $0.02 | $0.32 |
-| Storage | none: nothing is kept on the machine, and keeping the container's image there is free for now | $0 |
-| Addresses and certificates | a shared IPv4, an IPv6 and two of the ten free certificates | $0 |
-| **Total** | | **$4.15** |
-| Free every month, with a card on file | | $5.00 |
+| Memory, all month | 220 MB just started, 290 MB after every page was read, at $10 a GB | $2.20 to $2.90 |
+| Processor | about 4 hours at $20 a month | $0.10 |
+| Data sent out | up to 16 GB at $0.05. What Railway's edge answers from its own copy [is free](https://docs.railway.com/networking/cdn) | up to $0.80 |
+| **Total** | | **$2.30 to $3.80** |
+| Free every month | | $5.00 |
 
-So we would pay nothing, with room for about 42 GB more. The 16 GB is modeled: Vercel
-counted 3 GB in 5.8 days for every site on the account, and the server itself sent about
-0.3 GB of videos to the platforms in a month.
+**It can't send a bill.** There is no card on file. When the $5 is used up the site stops,
+until the next month starts there or until someone upgrades to the $5 plan. So the server
+reads its own counters every hour (`lib/host-use.ts`), `/admin/costs` shows what is used,
+and an email goes out at 50, 75, 90 and 100%.
 
-**Past $5 the whole month is billed, from the first cent, and nothing stops by itself.**
-A spend alert emails; it is not a limit. What would do it:
+**Three things only the free plan itself can show.** The account starts on a 30-day trial,
+which is roomier:
 
-| | The month would cost |
-|---|---|
-| Four times the traffic (64 GB) | $5.11 |
-| A machine with 1 GB of memory | $7.26 |
-| Two machines, so one can fail | $7.96 |
-| Fly.io ending its free amount | $4.15 |
+- *Where the server stands.* On the free plan Railway picks the region. Our database is in
+  Ohio and the trial ran in Virginia, 20 ms away. From Europe every question to it would
+  take about 100.
+- *Our own domain.* Railway's pages disagree. Its guide says a website includes one
+  [even on the free plan](https://docs.railway.com/websites), and its
+  [price table](https://railway.com/pricing) says none. If it is none, the choices are the
+  $5 plan or Fly.io, below.
+- *The day the trial ends.* Everything stops until someone picks the free plan and deploys
+  again. Put the record back to Vercel for that hour ("To undo it").
 
-This is an offer that Fly.io can change, not free hosting for good. The machine's size,
-the number of machines and the deploy command are held by tests, because each of them
-decides the bill. Fly.io also gives self-funded companies with an EIN
-[up to $1,000 of credit for a year](https://fly.io/startups); that has to be applied for.
+This is an offer Railway can change, not free hosting for good. **Vercel's $20 a month ends
+only when every site on that account has left.** Its free plan is for personal,
+non-commercial use ([terms](https://vercel.com/terms)).
 
-**Vercel's $20 a month ends only when every site on that account has left.** Its free plan
-is for personal, non-commercial use ([terms](https://vercel.com/terms)). Moving SocialMate
-alone saves only what goes past the $20 of use the plan includes.
-
-### The processor
-
-A shared processor gets 5 ms of every 80, or 6.25%, and saves up what it doesn't use, to
-500 seconds it can spend at full speed ([how](https://docs.fly.io/machines/cpu-performance)).
-SocialMate used about 3 hours in 30 days on Vercel, which is 0.4%. GitHub's check runs the
-container with nothing saved up. Pages asked for one at a time still came in under a tenth
-of a second, eight at once came at 7 a second, and the health check waited 1.8 seconds at
-most, of the 5 it may take. Starting took under 2 seconds of the 5 a new machine begins with.
-
-### Where else it could live for $0
+### If Railway falls through
 
 | | Can it send a bill? | What it takes |
 |---|---|---|
-| **Fly.io** | Yes, past $5 of use | Nothing to look after. Built, and checked on every change |
-| **[Oracle Cloud Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)**, an ARM machine with 2 processors and 12 GB | No, unless the account is upgraded | A bare server: its updates, firewall and certificate are ours to run. It can be out of stock, and a machine idle for 7 days can be taken back. The container already passes on ARM |
-| **A PC at home** behind a [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel) | No, but 30 to 50 W all month is $4 to $7 of electricity at 18 cents | It may never sleep, restart or lose its connection. A spare, not the site's home |
+| **[Fly.io](https://docs.fly.io/about/free-plan)** | Yes. A month comes to about $4.15 and $5 is free, but it needs a card, and past $5 the whole month is billed. An alert emails; nothing stops | Ready: `fly.toml` and `.github/workflows/deploy-off-vercel.yml`, off until the repository variable `DEPLOY_TO_FLY` is 1 |
+| **[Oracle Cloud Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)** | No, unless the account is upgraded | A bare server: its updates, firewall and certificate are ours to run. A machine idle for 7 days can be taken back |
+| **A PC at home** behind a [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel) | No, but the electricity is $4 to $7 a month | It may never sleep, restart or lose its connection. A spare, not the site's home |
 
-Ruled out: [Cloudflare Workers](https://developers.cloudflare.com/workers/platform/limits/)
-(10 ms of processor time and 50 outgoing requests per visit), [Render](https://render.com/docs/free)
-(its own docs say not for production), [Koyeb](https://www.koyeb.com/docs/faqs/pricing) (a tenth
-of a processor) and Google Cloud (its outside address costs about
-[$3.65 a month](https://cloud.google.com/vpc/network-pricing)).
+Ruled out: Cloudflare alone (the site used 120 of the 128 MB
+[every plan gives](https://developers.cloudflare.com/workers/platform/limits/), and checkout
+and 50 MB videos failed), [Render](https://render.com/docs/free) (its own docs say not for
+production), [Northflank](https://northflank.com/pricing) (needs a payment method),
+[Koyeb](https://www.koyeb.com/docs/faqs/pricing) (a tenth of a processor), and Google Cloud
+(its outside address costs about [$3.65 a month](https://cloud.google.com/vpc/network-pricing)).
+
+## What Cloudflare is for
+
+It holds the domain's records, free, and **stands in front only while the site moves**:
+
+- **No gap.** Railway makes a certificate only after the domain points at it,
+  ["within an hour"](https://docs.railway.com/networking/domains/working-with-domains). Until
+  then every visitor would see a warning. Behind Cloudflare they see its certificate.
+- **Moving and undoing take seconds**, because only Cloudflare has to know.
+- `www` goes to the bare name there. Railway's free plan has room for one name.
+
+Then it steps aside. Its free plan [may not carry video](https://www.cloudflare.com/service-specific-terms-application-services/#content-delivery-network-free-pro-or-business)
+that it doesn't host itself, and TikTok pulls every video through our domain. If the data sent
+out ever nears the $5, it could stay in front, once those videos have another way.
+
+While it is in front, it gives up on an answer after
+[125 seconds](https://developers.cloudflare.com/fundamentals/reference/connection-limits/).
+A test holds every page and route a person waits on under that.
 
 ## What stays the same
 
@@ -90,13 +96,21 @@ A copy at any other address can't finish these: the sign-in ends on the live sit
 | Vercel | Off Vercel |
 |---|---|
 | Runs the code | `server/start.mjs`, inside the container (`Dockerfile`) |
-| Knows the site's real address | The same file. Next's own start script would send every sign-in back to `0.0.0.0:3000` |
+| Starts it again when it ends | `server/keep-running.sh`. Railway's free plan does it ten times and no more |
+| Knows the site's real address | `server/start.mjs`. Next's own start script would send every sign-in back to `0.0.0.0:3000` |
 | Runs the daily jobs in `vercel.json` | `server/timed-jobs.mjs` reads the same list, in UTC. Off until `RUN_TIMED_JOBS=1` |
 | Refuses uploads over 4.5 MB | `server/body-limit.mjs` |
+| Never hands out the last version's pages | `server/fresh-pages.mjs`. Next tells whatever stands in front to keep a page for a year |
 | Tells browsers to use https only | `next.config.ts` sends the same line |
-| Builds and deploys a merge | `.github/workflows/deploy-off-vercel.yml`, off until `DEPLOY_TO_FLY` is 1 |
+| Builds with every key | A build gets only what visitors can see. Three pages need more, and are made again when the server starts (`app/api/cron/refresh-pages`) |
+| Builds and deploys a merge | Railway does, from `railway.json`, once its GitHub app may read this repository |
 | Lets work finish during an update | The old version gets up to 110 seconds, longer than any post takes |
 | Replaces a server that stops answering | `server/self-watch.mjs` |
+
+On Railway only, which the server sees by itself: it asks for its own address every four
+minutes, because a free server that sends nothing [is put to sleep](https://docs.railway.com/deployments/serverless)
+(`server/stay-awake.mjs`), and it gives back the memory Linux keeps for files, which Railway
+charges for (`server/trim-cache.pl`).
 
 **Jobs on a timer.** Inngest runs the scheduled posts and more than 30 timed jobs from its
 own cloud, so they follow the domain. GitHub's backstop for late posts does too. Only the
@@ -104,10 +118,9 @@ seven in `vercel.json` move. An update in the very minute one of them is due cou
 twice, and the worst of that is one email sent twice. A restart in that minute skips it
 until the next day.
 
-**Videos.** Editing, clips and captions run in the visitor's browser, and an upload goes
-from the browser straight to Supabase. The server copies a post's video to its own disk,
-sends it on and deletes the copy ("A post's video is sent from disk"), and hands one to
-Gemini the same way.
+**Videos.** Editing, clips and captions run in the visitor's browser. The server copies a
+post's video to its own disk, sends it on and deletes the copy, and hands one to Gemini the
+same way.
 
 **Settings.** `.env.example` names every one the code reads, and a test keeps it complete.
 `CRON_SECRET` has to be the same here, on Vercel and in GitHub's secrets: with two
@@ -120,98 +133,53 @@ machine loses only time.
 
 | What happens | By itself | What we do |
 |---|---|---|
-| The server crashes | Fly.io starts it again. In GitHub's check it was back in 2 seconds | |
+| The server crashes | It is back in 4 seconds | |
 | It dies while a post is going out | The rest of the post goes out about five minutes later. A platform that was taking it at that second may have it, so it isn't sent there again: the post says so, and its author looks before pressing Retry | |
-| It hangs | A failed check at Fly.io only stops visitors being sent to it; nothing restarts it. So the server asks itself twice a minute from a thread of its own, and ends itself after four without an answer. In GitHub's check it was back in two and a half minutes | |
+| It hangs | The server asks itself twice a minute from a thread of its own, and ends itself after four without an answer. Back in under three minutes | |
 | A new version doesn't start | It never gets visitors. The old one stays | Fix it, merge again |
-| A new version starts and is wrong | | Put an earlier one back, without a build: `fly deploy --image registry.fly.io/socialmate-studio:<full commit> --ha=false` |
-| The machine's hardware fails | The site is down: there is only one | Run the deploy again. It makes a new machine |
-| Fly.io is down | The site is down | Put the two DNS records back, while Vercel is still paid for. About 10 minutes |
+| A new version starts and is wrong | | On the service's Deployments page, the three dots beside the last good one, Rollback. [For 24 hours](https://docs.railway.com/pricing/plans#image-retention-policy); after that Redeploy, which builds it again |
+| The month's $5 is used up | The site is down | Put the record back to Vercel while it is still paid for, or upgrade |
+| Railway is down | The site is down | Put the record back to Vercel |
 
-**Someone has to notice.** Nothing at Fly.io emails about a failed check. **(You)** make a
-free [UptimeRobot](https://uptimerobot.com/pricing/) account and have it ask
-`https://socialmate.studio/api/up` every 5 minutes. Its
+**Someone has to notice.** **(You)** make a free [UptimeRobot](https://uptimerobot.com/pricing/)
+account and have it ask `https://socialmate.studio/api/up` every 5 minutes. Its
 [terms](https://uptimerobot.com/terms/) allow business use.
 
 ## What we lose
 
 - **One machine is one point of failure.** Vercel moves by itself.
-- **Pages come from Virginia only.** Vercel keeps copies around the world. A free CDN
-  in front could bring that back later.
 - Vercel's own visitor and speed charts. Google Analytics stays.
 - Preview links for a branch.
+- Log lines older than a few days.
+- Room for other names. Pro promises a domain of your own for a Link in Bio, and Railway's
+  free plan has one. Nobody has set one up (Dec 25, 2026). The first would go through
+  [Cloudflare](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/),
+  which includes 100, and that isn't built.
 
 ## How it is checked
 
-- `npm test` runs `scripts/test-runs-anywhere.mjs`: the daily jobs keep their times,
-  nothing private gets into the container, no setting is forgotten, a server that hangs is
-  ended, and the machine stays the free size.
-- `.github/workflows/runs-anywhere.yml` builds the container against a pretend database,
-  on Intel and ARM, and starts it with what a 512 MB machine has left. It reads every page
-  in the sitemap, reads more on a sixteenth of a processor, crashes it, hangs it and stops it.
+- `npm test` runs `scripts/test-runs-anywhere.mjs` and `scripts/test-host-use.mjs`: the daily
+  jobs keep their times, nothing private gets into the container or a build, no setting is
+  forgotten, a server that hangs is ended, and the hourly count adds up.
+- `.github/workflows/runs-anywhere.yml` builds the container against a pretend database, on
+  Intel and ARM, and starts it with half a gigabyte, no swap and one processor. It reads every
+  page in the sitemap, reads more on a sixteenth of a processor, crashes it, hangs it and
+  stops it.
 - `node server/check/check.mjs <address> [pages]` asks a running copy the questions
   that go wrong on a move. It only reads.
 
-None of this has run at Fly.io yet. That is what the rehearsal is for.
-
-## The rehearsal, with made-up data
-
-A week on a separate copy that can't reach a customer: its own app, its own database, test
-keys, and no email. Do this before planning a moving day. **(You)** is a step only the
-owner can do: an account, a card, a password, a key.
-
-1. **(You)** Make a Fly.io account and add a card, install its tool, and sign in:
-
-   ```powershell
-   powershell -Command "iwr https://fly.io/install.ps1 -useb | iex"
-   fly auth login
-   fly apps create socialmate-rehearsal
-   ```
-
-2. **(You)** Make a free Supabase project for it. The free plan runs
-   [two at a time](https://supabase.com/pricing), so there has to be room. Build it from a
-   backup's two SQL files (`npm run backup -- --sql`), which hold the tables and rules and
-   nobody's rows. In its sign-in settings, the site address is
-   `https://socialmate-rehearsal.fly.dev`.
-3. **(You)** Give it settings of its own, never the live ones: that project's address and
-   keys, `NEXT_PUBLIC_APP_URL=https://socialmate-rehearsal.fly.dev`, a new `CRON_SECRET`,
-   Stripe's test keys, and `INNGEST_ENV=rehearsal` with Inngest's branch keys, which keep
-   its jobs [apart from the live ones](https://www.inngest.com/docs/platform-and-operations/environments-and-branch-deploys).
-   Leave `RESEND_API_KEY` out, and every platform's keys but the ones being tested.
-   `RUN_TIMED_JOBS` is 1: nothing else runs this copy's jobs.
-4. Deploy it with the same `fly.toml`, named `socialmate-rehearsal`, on one machine.
-5. Leave it up for 7 days, and on it:
-   - run `node server/check/check.mjs https://socialmate-rehearsal.fly.dev 1000` every day
-   - post now, and schedule posts, to a Bluesky and a Telegram account made for this
-   - post a 50 MB video, then five at once
-   - deploy while a video is going out, put the earlier version back, and end the server
-     by hand
-
-It passes when:
-
-| | |
-|---|---|
-| Restarts nobody asked for | none |
-| Memory at its highest | under 400 MB |
-| Scheduled posts | all out within a minute of their time, none twice |
-| The seven daily jobs | one line each a day in `fly logs` |
-| The post going out during an update | arrives once |
-| An earlier version back | in under 5 minutes |
-| The week's use | under $1.10, which is $5 a month |
-
-Then remove it: `fly apps destroy socialmate-rehearsal`, and delete that Supabase project.
+**The trial at Railway, Dec 25, 2026**, with made-up data: every check passed and all 1,011
+pages came at 63 a second. Killed, it was back in 3.5 seconds; hung, in 163. Three updates went
+by without one failed visit, with requests of 90 seconds open across them, once
+`railway.json` said how long the old version may finish. Its own count of memory agreed
+with Railway's chart. The trial's machine is twice the free plan's size, so the free size is
+proven by GitHub's check and not yet at Railway.
 
 ## Before moving day
 
-Only after the rehearsal passed, and the owner said yes.
+**(You)** is a step only the owner can do: an account, a password, a key.
 
-1. **Merge "A post's video is sent from disk".** Without it, a few videos posted in the
-   same minute need more memory than the machine has.
-2. **(You)** `fly apps create socialmate-studio`. If the name is taken, pick another and
-   change it in `fly.toml` and `.github/workflows/deploy-off-vercel.yml`. Then set a spend
-   alert at $5 (Billing, Spend Alert). It emails at 90% and at the full amount; it doesn't
-   stop anything.
-3. **(You)** Export the settings to a folder outside this project:
+1. **(You)** Export the settings to a folder outside this project:
 
    ```powershell
    npx vercel link
@@ -224,70 +192,82 @@ Only after the rehearsal passed, and the owner said yes.
    again from the service each belongs to. Run the last command until it names nothing.
    If a service shows a secret only once, make a new one there, and remember that the
    live site needs the new one too.
-4. **(You)** Hand them over. Neither command shows a value:
+2. **(You)** At Railway, make a project from this repository. On the service: Variables, Raw
+   Editor, paste all of `run.env`, Update Variables, Deploy. `railway.json` says the rest.
+   Generate an address under Settings, Networking.
+3. **Look at that address, and don't post.** It is the real site on the real database. Signing
+   in there sends you to the live site; that is expected. Then:
 
    ```powershell
-   Get-Content ..\socialmate-settings\run.env | fly secrets import --stage --app socialmate-studio
-   Get-Content -Raw ..\socialmate-settings\build.env | gh secret set BUILD_ENV
-   fly tokens create deploy --app socialmate-studio --expiry 8760h | gh secret set FLY_API_TOKEN
+   node server/check/check.mjs https://<name>.up.railway.app 1100
    ```
 
-   The deploy token lasts a year. After that a deploy fails and the old version stays up.
-5. Switch the deploy step on and run it once:
+4. Put the domain's records at Cloudflare, still naming Vercel. Visitors notice nothing:
+   - Add the domain on the Free plan, every record **DNS only**. Compare each with the ones where
+     it is registered (Porkbun), and only then change the name servers there. **Keep the mail
+     records** (`MX`, `send`, `resend._domainkey`, `_dmarc`) and the `TXT` records that prove
+     the domain to Google and to TikTok. Without TikTok's, it refuses to pull our videos.
+   - The bare name: 1 minute to live.
+   - For the hours it will be in front: SSL on Full, TLS 1.2 at least. Off: Always Use HTTPS,
+     because both hosts do that themselves and Railway's certificate is proven over plain http;
+     Email Address Obfuscation, which rewrites our pages; Bot Fight Mode; Speed Brain; and
+     anything that blocks AI crawlers. A security rule that skips every check for `/api/`:
+     Stripe, Inngest and TikTok aren't browsers.
+   - Once its certificate is active, `www` on Proxied, with the redirect rule to the bare name.
+5. At Railway, add `socialmate.studio` to the service. It shows a target and a `TXT` record. Add
+   the `TXT` where the records are, and keep it. It proves the domain is ours, and a minute later
+   Railway answers for the name while everyone else is still at Vercel (tried on Dec 25, 2026).
+6. See the new copy under its real name, in a browser of its own:
 
    ```powershell
-   gh variable set DEPLOY_TO_FLY --body 1
-   gh workflow run deploy-off-vercel.yml
+   & "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="$env:TEMP\try-railway" --ignore-certificate-errors --host-resolver-rules="MAP socialmate.studio <the target>" https://socialmate.studio
    ```
 
-6. **Look at `https://socialmate-studio.fly.dev`, and don't post.** The deploy ends by
-   checking it. It is the real site on the real database. Signing in there sends you to the
-   live site; that is expected. `fly scale show` must say one machine, shared-cpu-1x, 512 MB.
-7. Get the certificates ready, so nobody ever sees a warning:
-
-   ```powershell
-   fly certs add socialmate.studio
-   fly certs add www.socialmate.studio
-   fly certs setup socialmate.studio
-   ```
-
-   Add the `_acme-challenge` records it shows, for both names, where the domain is
-   registered, then wait until `fly certs check` says each one is issued. The site still
-   runs on Vercel through all of this.
+   Here a sign-in finishes. Go through all of it: sign up, sign in with and without Google and
+   with a code, reset a password, connect an account, save a draft, move a post on the calendar,
+   post now and scheduled, a 50 MB video, the AI tools, checkout, a teammate, a phone's width.
 
 ## Moving day
 
-Pick an hour with no post due for a while on either side.
+Pick an hour with no post due for a while on either side, and no TikTok at all.
 
 1. On Vercel: Observability, Schedules, Cron Jobs, **Disable Cron Jobs**. Both on would
    run every daily job twice.
-2. Merge a one-line change to `fly.toml`: `RUN_TIMED_JOBS = "1"`. Wait for the deploy.
-3. **(You)** Where the domain is registered (Porkbun), change two records and no others:
+2. At Railway: `RUN_TIMED_JOBS` is `1`, Deploy. Wait until it is live.
+3. At Cloudflare, one record and no other, one step at a time:
 
-   | Record | Now, at Vercel | After |
+   | | The bare name | What visitors get |
    |---|---|---|
-   | The bare name | `A 76.76.21.21` | the `A` and `AAAA` that `fly certs setup` shows |
-   | `www` | `CNAME cname.vercel-dns.com` | the `CNAME` it shows |
+   | Now | `A 76.76.21.21`, DNS only | Vercel |
+   | First, and wait 5 minutes | the same, **Proxied** | Vercel, through Cloudflare |
+   | Then | `CNAME <the target>`, Proxied | Railway, through Cloudflare |
+   | Last, after step 5 | the same, **DNS only** | Railway |
 
-   Both are remembered for 10 minutes, so visitors move over within about that. **Leave the
-   rest:** the mail records (`MX`, `send`, `resend._domainkey`, `_dmarc`) and the `TXT`
-   records that prove the domain to Google and to TikTok. Without TikTok's, it refuses to
-   pull our videos.
-4. `node server/check/check.mjs https://socialmate.studio 1000`
-5. Sign in. Post one video to one platform, and schedule one post five minutes out.
-   Both have to go out.
-6. The next day: every daily job shows a line in `fly logs`, and `/admin` has no red light.
+4. `node server/check/check.mjs https://socialmate.studio 1100`, then
+   `curl -X PUT https://socialmate.studio/api/inngest`. Sign in, post one video to one platform
+   other than TikTok, and schedule one post five minutes out. Both have to go out.
+5. Wait for the check mark on Railway's Networking page, and ask Railway itself. It has to
+   answer without a complaint about the certificate:
 
-**To undo it:** put the two records back, turn Vercel's Cron Jobs back on, and set
-`RUN_TIMED_JOBS` to `"0"`. Keep the Vercel project for as long as it is paid for.
+   ```powershell
+   curl.exe --connect-to socialmate.studio:443:<the target>:443 https://socialmate.studio/api/up
+   ```
+
+   Then the last line of the table. If the mark never comes, Railway
+   [says](https://docs.railway.com/networking/troubleshooting/ssl) to turn the proxy off and wait
+   for it: do that at the quietest hour, because visitors see a warning until it is there. After
+   ten minutes without it, turn the proxy back on and look for the reason.
+6. Post one TikTok. The next day: every daily job shows a line in the service's log, and
+   `/admin` has no red light.
+
+**To undo it:** the table from the bottom up, Vercel's Cron Jobs back on, and `RUN_TIMED_JOBS`
+to `0`. Keep the Vercel project for as long as it is paid for.
 
 ## After the move
 
 - Every merge to `main` deploys by itself, except one that changed only notes, tests or
   SQL. A build that fails leaves the old version running.
-- A setting changes with `fly secrets set NAME=value`, which restarts the machine. One
-  that starts with `NEXT_PUBLIC_` is part of the pages, so it goes in `BUILD_ENV` too and
-  needs a deploy.
-- Somebody's own domain for their Link in Bio is added with `fly certs add`, not on Vercel.
+- A setting changes under Variables, and takes a deploy. One that starts with `NEXT_PUBLIC_` is
+  part of the pages, and Railway builds them again.
 - Never deploy from a PC: the project folder there holds private files.
-- Look at the month's use on the 1st.
+- Look at the month's use on `/admin/costs`.

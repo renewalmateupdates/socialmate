@@ -41,10 +41,14 @@ jobs:
         with:
           version: 0.5.41
 
+      # One NAME=value a line, every one of them in the pages anyway, so none is a secret.
       - name: Build the container
         env:
-          BUILD_ENV: ${{ secrets.BUILD_ENV }}
-        run: docker build --secret id=build_env,env=BUILD_ENV --build-arg APP_VERSION="$GITHUB_SHA" -t "$IMAGE" .
+          BUILD_ENV: ${{ vars.BUILD_ENV }}
+        run: |
+          values=()
+          while IFS= read -r line; do [ -z "$line" ] || values+=(--build-arg "$line"); done <<< "$BUILD_ENV"
+          docker build "${values[@]}" --build-arg APP_VERSION="$GITHUB_SHA" -t "$IMAGE" .
 
       - name: Send it to Fly.io
         run: |
