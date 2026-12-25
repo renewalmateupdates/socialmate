@@ -371,5 +371,4 @@ REVOKE ALL ON FUNCTION public.increment_login_count(uuid), public.increment_coup
 GRANT EXECUTE ON FUNCTION public.increment_login_count(uuid), public.increment_coupon_redemptions(uuid) TO service_role;
 
 INSERT INTO storage.buckets (id, name, public) VALUES ('media', 'media', true), ('affiliate-tax-docs', 'affiliate-tax-docs', false) ON CONFLICT DO NOTHING;
-CREATE POLICY "own files in" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'media' AND (storage.foldername(name))[1] = auth.uid()::text);
-CREATE POLICY "own files out" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'media' AND (storage.foldername(name))[1] = auth.uid()::text);
+-- No browser has a right of its own to files here: every upload goes through our server and its signed link.
