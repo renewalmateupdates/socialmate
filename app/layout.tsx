@@ -246,7 +246,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </WorkspaceProvider>
         </ThemeProvider>
         <LazyClientComponents />
-        <VercelInsights />
+        {process.env.SELF_HOSTED !== '1' && <VercelInsights />}
         <GoogleAnalytics />
       </body>
     </html>

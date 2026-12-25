@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { givePackVideoBack } from '@/lib/tiktok-pack'
 import { getSignedInUser } from '@/lib/mfa'
 import { ownsMediaPath } from '@/lib/media-paths'
+import { filesStillNeeded, readMediaUse } from '@/lib/media-in-use'
 
 // Cancels a TikTok post that is still waiting on the scheduled-post cron.
 // Scoped to `scheduled` only -- a post already publishing/published/failed
@@ -74,9 +75,16 @@ export async function DELETE(
   }
 
   // Best-effort storage cleanup -- non-fatal, the row is already gone either way.
+  // A post to another platform can use the same file, so it stays while one does.
   if (ownsMediaPath(user.id, row.video_storage_path)) {
-    const { error: storageErr } = await db.storage.from('media').remove([row.video_storage_path])
-    if (storageErr) console.warn('[tiktok/scheduled] storage cleanup failed:', storageErr.message)
+    try {
+      if (!filesStillNeeded(await readMediaUse(db, user.id)).has(row.video_storage_path)) {
+        const { error: storageErr } = await db.storage.from('media').remove([row.video_storage_path])
+        if (storageErr) console.warn('[tiktok/scheduled] storage cleanup failed:', storageErr.message)
+      }
+    } catch (err) {
+      console.warn('[tiktok/scheduled] kept the file, could not tell whether another post needs it:', (err as Error).message)
+    }
   }
 
   return NextResponse.json({ success: true })

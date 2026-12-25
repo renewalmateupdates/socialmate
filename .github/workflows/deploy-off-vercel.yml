@@ -1,0 +1,60 @@
+name: Deploy off Vercel
+
+# Puts main live on Fly.io (docs/RUN_ANYWHERE.md). SWITCHED OFF: it does nothing
+# until the repository variable DEPLOY_TO_FLY is 1, which is set on moving day.
+# GitHub builds the container on purpose. A build on a PC would also pack the
+# private files that sit in public/ there and are kept out of the repository.
+on:
+  push:
+    branches: [main]
+    # Nothing the site is made of, so nothing to deploy.
+    paths-ignore:
+      - '**.md'
+      - docs/**
+      - supabase/**
+      - .github/**
+      - scripts/*.mjs
+      - scripts/*.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time. A merge that arrives meanwhile waits its turn.
+concurrency:
+  group: deploy-off-vercel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_TO_FLY == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      IMAGE: registry.fly.io/socialmate-studio:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # An exact copy of this step, not whatever its owner publishes next: it sees the token.
+      - uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa
+        with:
+          version: 0.5.41
+
+      - name: Build the container
+        env:
+          BUILD_ENV: ${{ secrets.BUILD_ENV }}
+        run: docker build --secret id=build_env,env=BUILD_ENV --build-arg APP_VERSION="$GITHUB_SHA" -t "$IMAGE" .
+
+      - name: Send it to Fly.io
+        run: |
+          flyctl auth docker
+          docker push "$IMAGE"
+
+      # Fly.io starts two machines unless told not to, and two go past what the
+      # free plan covers. Past it, the whole month is billed.
+      - name: Put it live, on one machine
+        run: flyctl deploy --image "$IMAGE" --ha=false --wait-timeout 10m
+
+      - name: Ask it what goes wrong on a move, then read 100 pages
+        run: node server/check/check.mjs https://socialmate-studio.fly.dev 100

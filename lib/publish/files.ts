@@ -8,8 +8,8 @@ import { RetryablePublishError } from './retry'
  * without its picture and nobody was told.
  */
 
-const READ_MS = 30_000
-/** How long a file stays in memory for the other platforms getting the same post. */
+export const READ_MS = 30_000
+/** How long a file is kept for the other platforms getting the same post. */
 const KEEP_MS = 20_000
 
 const reads = new Map<string, Promise<unknown>>()
@@ -33,7 +33,7 @@ export function readOnce<T>(key: string, read: () => Promise<T>): Promise<T> {
   return reading
 }
 
-const unreadable = (what: string) => new RetryablePublishError(`The ${what} on this post could not be read just now, so this was not sent.`)
+export const unreadable = (what: string) => new RetryablePublishError(`The ${what} on this post could not be read just now, so this was not sent.`)
 
 /** Opens a stored file. Only a file that is gone is worth telling the person to add again. */
 export async function openFile(url: string, what: 'video' | 'picture'): Promise<Response> {
@@ -48,12 +48,12 @@ export async function openFile(url: string, what: 'video' | 'picture'): Promise<
   throw new Error(`The ${what} on this post could not be read (HTTP ${res.status}). Add it again, then press Retry.`)
 }
 
-/** What openFile opened, read to the end. */
-export async function bytesOf(res: Response, what: 'video' | 'picture'): Promise<Uint8Array<ArrayBuffer>> {
+/** A picture, read to the end. A video stays on disk (video-file.ts). */
+async function bytesOf(res: Response): Promise<Uint8Array<ArrayBuffer>> {
   try {
     return new Uint8Array(await res.arrayBuffer())
   } catch {
-    throw unreadable(what)
+    throw unreadable('picture')
   }
 }
 
@@ -71,7 +71,7 @@ export function fetchImage(url: string): Promise<FetchedImage> {
     if (!contentType || said === 'text/html') {
       throw new Error('A picture on this post is no longer an image file. Add it again, then press Retry.')
     }
-    return { bytes: await bytesOf(res, 'picture'), contentType, ext: contentType.split('/')[1].replace('jpeg', 'jpg').split('+')[0] }
+    return { bytes: await bytesOf(res), contentType, ext: contentType.split('/')[1].replace('jpeg', 'jpg').split('+')[0] }
   })
 }
 

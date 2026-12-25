@@ -255,6 +255,13 @@ claiming otherwise. Enterprise seats are the single exception.
 - **Feature flags table** in Supabase — admin-only write, for kill switches.
 - **Inngest cron `'0 6 * * *'`** — evergreen recycling runs daily.
 - **Enki's Inngest jobs are not registered** (wound down Oct 2026; see the note in `app/api/inngest/route.ts`). Don't re-register them in SocialMate.
+- **Our own videos leave storage from a list someone has read, never by themselves.**
+  Supabase's free plan holds 1 GB of files, and most of it was ours. `node
+  scripts/own-videos.mjs` only looks, and writes two plans: the ones posted over three days
+  ago, and second copies of the same video. `--do PLAN` does one, once Joshua has said yes
+  to that list, and `--undo PLAN` puts it back. A customer's file is never deleted for
+  room. One file can be in several posts, so a job that deletes one asks `filesStillNeeded`
+  (`lib/media-in-use.ts`) first.
 - If a feature could have API costs, gate it like AI credits. Build for free-tier sustainability first.
 
 ---
@@ -275,12 +282,19 @@ claiming otherwise. Enterprise seats are the single exception.
 | Blog reader check | `node scripts/check-blog-render.mjs` (read-only, needs the service-role key in `.env.local`; reads every `blog_posts` row through the post page's two readers and exits 1 on a row that would still show markup or lose a word. Run it after inserting blog rows, before anyone visits the page) |
 | Logged-out site crawl | `node scripts/crawl-site.mjs` (read-only, GET only, five at a time, 2 to 3 minutes for the sitemap's ~900 URLs). Reads each page the way a visitor and a search engine do: title, canonical, noindex, meta description length, `<h1>` count, visible text for markup showing through (`**`, `###`, `[x](/y)`, escaped tags, `{{ }}`, retired prices), then what a search engine and a link preview read: every JSON-LD block parses, an Article has its headline, description and an ISO date that is a real day, a FAQPage has its questions and answers, `og:image` and `twitter:image` are there and each distinct image answers 200 as an image, and a page's X card, link preview and `og:url` belong to the page and not to the home page. Exits 1 when a sitemap URL doesn't answer 200; the rest is a list to read. `--base http://localhost:3000` crawls a local `npm start`, `--json file` keeps the records, `--limit n` stops early. Run it after anything that changes what many pages print (the blog, `/for`, `/vs`, pricing copy) and before calling a content source checked |
 | Site claims check | `npm run verify:content` (about 5 s, no network; `npm test` runs it and fails on any open finding or stale allow entry). Fix the copy, or add an entry with its reason to `scripts/verify-content-allow.json`. `-- --db` also reads `blog_posts` |
+| Back up the database | `npm run backup` (about 12 s; Supabase's free plan makes none). Every table and the account list, encrypted, in `SocialMate-backups` in the home folder, opened again and counted. It writes one row, the note that it ran. Run it before any SQL that changes or deletes rows. `docs/BACKUPS.md` has the daily run, the key, and how to put back a few rows or all of it. After changing how it works, GitHub loses a made-up database and restores it (`scripts/check-restore.mjs`) |
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
 
-Deploys: Vercel builds every push to `main` (production) and every branch (preview).
+Deploys: Vercel builds every push to `main` that changed something the site is made of. Another branch
+gets a preview only when its name starts with `preview/` (Dec 24, 2026: each build costs money and reads the
+whole blog from Supabase); check the rest in a local production build. The rules are in `vercel.json`.
 Environment variables live in Vercel and in your local `.env.local`, which is
 gitignored. Never commit or print them.
+
+SocialMate also runs off Vercel, as one 512 MB container that fits Fly.io's free $5 a month:
+`docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`, `fly.toml` or
+`proxy.ts` runs the container on GitHub.
 
 ## Where things live
 
@@ -1105,6 +1119,14 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A sender reaches its platform only through `call` and `send`** (`lib/publish/http.ts`): `send`
   is the one call that makes the post public, and when it gets no answer it is never repeated by
   itself. A file it can't use fails that platform with the reason; never post the words alone.
+
+**From: December 24, 2026: one 50 MB video took 265 MB of memory to post**
+
+- **Fetch holds what it sends.** It reads a form's files whole, and keeps a second copy of any body in
+  case of a redirect: five videos at once took over 1 GB. A post's video stays on disk
+  (`fetchVideo` in `lib/publish/video-file.ts`) and goes out through `call` or `send`, which avoid both.
+- **Two checks need the real thing.** `node scripts/check-gemini-upload.mjs VIDEO SECONDS` runs one real AI
+  edit through the route (about a cent). For a platform, send a private video to our own YouTube channel.
 
 **From: December 24, 2026: "5x cheaper" was still counted from $5**
 

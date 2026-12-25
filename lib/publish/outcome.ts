@@ -68,25 +68,16 @@ export async function noteNotEverywhere(db: SupabaseClient, post: Told, { ids, e
 
 const NO_REASON = 'Something went wrong on our side while this post was going out. Look at your pages first. If it isn\'t there, press Retry in the Queue.'
 
-type FailedOptions = {
-  /** False when the caller writes its own notice. */
-  notice?: boolean
-  /** What became of the next turn, for a post that repeats. */
-  next?: NextTurn | null
-}
-
-/** Tells the author a scheduled post went nowhere. */
+/** Tells the author a scheduled post went nowhere. `next` is what became of the turn after it, for one that repeats. */
 export async function tellFailed(
-  db: SupabaseClient, post: Told, errors: Record<string, string>, { notice = true, next }: FailedOptions = {},
+  db: SupabaseClient, post: Told, errors: Record<string, string>, next?: NextTurn | null,
 ): Promise<void> {
   const lines = reasonLines(errors)
   if (lines.length === 0) lines.push(NO_REASON)
   lines.push(...nextTurnLines(next))
-  if (notice) {
-    await createNotification(db, {
-      userId: post.user_id, type: 'post_failed', title: 'A scheduled post did not go out', message: lines.join(' '), href: '/queue',
-    })
-  }
+  await createNotification(db, {
+    userId: post.user_id, type: 'post_failed', title: 'A scheduled post did not go out', message: lines.join(' '), href: '/queue',
+  })
   await email(db, post, ['post_failed'], { good: false, title: 'Your scheduled post did not go out', lines })
 }
 
@@ -97,7 +88,7 @@ export async function tellFailed(
  * next turn, queued through `send`.
  */
 export async function failPost(
-  db: SupabaseClient, postId: string, send: SendEvent, opts: { notice?: boolean } = {},
+  db: SupabaseClient, postId: string, send: SendEvent,
 ): Promise<'failed' | 'published' | 'partial' | 'left'> {
   const { data: post, error } = await db
     .from('posts')
@@ -121,7 +112,7 @@ export async function failPost(
     .select('id')
   if (writeError) throw new Error(`Could not mark post ${postId} failed: ${writeError.message}`)
   if (!rows?.length) return 'left'
-  await tellFailed(db, post, post.platform_errors ?? {}, { ...opts, next: await scheduleNextTurn(db, post, send) })
+  await tellFailed(db, post, post.platform_errors ?? {}, await scheduleNextTurn(db, post, send))
   return 'failed'
 }
 

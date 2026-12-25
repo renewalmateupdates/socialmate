@@ -2,7 +2,8 @@ import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { call, send } from './http'
 import { UnconfirmedPublishError } from './retry'
-import { fetchVideo, isVideoUrl } from './video'
+import { isVideoUrl, videoExt } from './video'
+import { fetchVideo } from './video-file'
 
 
 const MAX_TELEGRAM_LENGTH      = PLATFORM_TEXT_LIMITS.telegram
@@ -153,8 +154,7 @@ export async function publishToTelegram(
     // videos are uploaded, and photos stay by address.
     const videoFile = async (url: string) => {
       const video = await fetchVideo(url)
-      const ext   = video.contentType === 'video/quicktime' ? 'mov' : video.contentType === 'video/webm' ? 'webm' : 'mp4'
-      return { blob: new Blob([video.bytes], { type: video.contentType }), name: `video.${ext}` }
+      return { blob: video, name: `video.${videoExt(video.type)}` }
     }
 
     if (files.length === 1) {

@@ -3,10 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 /**
  * The next turn of a repeating post (Dec 24, 2026).
  *
- * The scheduled job adds one after a turn goes out (lib/inngest.ts). A turn that
- * every platform refused, or that the backup had to send, left nothing behind it,
- * so the series ended without a word: a daily post meant to run for weeks stopped
- * on its first day. The publish route adds the next turn for those two.
+ * The publish route adds it whenever a turn is settled, whatever came of it. The
+ * scheduled job used to, and only after a turn that went out, so one refusal ended
+ * the series without a word: a daily post meant to run for weeks stopped on its
+ * first day.
  */
 
 /** A series stops by itself once this many turns in a row went nowhere. */
@@ -35,7 +35,7 @@ export type RepeatingPost = {
 
 export type SendEvent = (event: { name: string; data: Record<string, unknown> }) => Promise<unknown>
 
-/** One step of a repeat rule, the same as the job's own (scripts/test-publish-outcome.mjs holds them together). */
+/** One step of a repeat rule. */
 export function nextOccurrence(from: Date, rule: string): Date {
   const next = new Date(from)
   if (rule === 'daily') next.setUTCDate(next.getUTCDate() + 1)
