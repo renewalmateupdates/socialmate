@@ -65,7 +65,6 @@ function SettingsInner() {
   const [pushTest, setPushTest] = useState<{ busy: boolean; ok: boolean; text: string } | null>(null)
 
   // Tabs depend on plan — computed inside component
-  const TABS = plan === 'free' ? FREE_TABS : ALL_TABS
 
   const TAB_LABELS: Record<string, string> = {
     'Profile':     tSettings('app_settings_tabs.profile'),
@@ -92,7 +91,7 @@ function SettingsInner() {
   // "credits running low" notices stored before Dec 5, 2026 say ?tab=Credits.
   const rawTab      = searchParams.get('tab')?.toLowerCase()
   const tabFromUrl  = rawTab === 'credits' ? 'plan' : rawTab
-  const [activeTab, setActiveTab] = useState(
+  const [pickedTab, setActiveTab] = useState(
     ALL_TABS.find(tab => tab.toLowerCase() === tabFromUrl) ?? 'Profile'
   )
 
@@ -163,8 +162,12 @@ function SettingsInner() {
   const [wlSaving, setWlSaving]                 = useState(false)
   const [wlLogoUploading, setWlLogoUploading]   = useState(false)
   const [wlLogoError, setWlLogoError]           = useState<string | null>(null)
-  const [wlCheckoutLoading, setWlCheckoutLoading] = useState(false)
-  const [wlActivated, setWlActivated]           = useState(false)
+  
+  // White Label is off sale (Dec 24, 2026): it changed nothing a customer or a
+  // client could see. The tab stays for an account that has it or asked for it.
+  const TABS = (plan === 'free' ? FREE_TABS : ALL_TABS)
+    .filter(tab => tab !== 'White Label' || whiteLabelActive || whiteLabelStatus === 'pending')
+  const activeTab = pickedTab === 'White Label' && !TABS.includes(pickedTab) ? 'Profile' : pickedTab
 
   const [creditPref, setCreditPref] = useState<'monthly_first' | 'bank_first'>('monthly_first')
   const [irisOptIn, setIrisOptIn]   = useState(true)
@@ -222,7 +225,6 @@ function SettingsInner() {
       if (!user) { router.push('/login'); return }
       setUserEmail(user.email || '')
       setUserId(user.id)
-      if (searchParams.get('white_label') === 'activated') setWlActivated(true)
       // The page is already on screen (rendered on the server since Nov 20,
       // 2026); the settings fill in as the data arrives.
 
@@ -507,17 +509,6 @@ function SettingsInner() {
       if (data.error === 'Unauthorized') router.push('/login')
     } catch { console.error('Checkout failed') }
     finally { setCheckoutLoading(false) }
-  }
-
-  const handleWhiteLabelCheckout = async (tier: 'basic' | 'pro') => {
-    setWlCheckoutLoading(true)
-    try {
-      const res  = await fetch('/api/stripe/whitelabel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier }) })
-      const data = await res.json()
-      if (data.url) window.location.href = data.url
-      if (data.error) alert(data.error)
-    } catch { console.error('White label checkout failed') }
-    finally { setWlCheckoutLoading(false) }
   }
 
   const handleCreditPack = async (priceId: string) => {
@@ -1428,21 +1419,6 @@ function SettingsInner() {
           {activeTab === 'White Label' && (
             <div className="space-y-4">
 
-              {/* Free plan — fully locked */}
-              {plan === 'free' && (
-                <div className="bg-surface border border-theme rounded-2xl p-8 text-center">
-                  <Tag className="w-8 h-8 mx-auto mb-3 text-gray-300 dark:text-gray-600" strokeWidth={1.5} />
-                  <h2 className="text-base font-extrabold mb-2">{tSettings('app_settings.white_label_tab.locked_title')}</h2>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mb-5 max-w-sm mx-auto leading-relaxed">
-                    {tSettings('app_settings.white_label_tab.locked_desc')}
-                  </p>
-                  <button onClick={() => handleCheckout(STRIPE_PRO_PRICE_ID)} disabled={checkoutLoading}
-                    className="bg-black text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:opacity-80 transition-all disabled:opacity-60">
-                    {checkoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.white_label_tab.upgrade_btn')}
-                  </button>
-                </div>
-              )}
-
               {/* Pending review state */}
               {plan !== 'free' && !whiteLabelActive && whiteLabelStatus === 'pending' && (
                 <div className="bg-amber-50 border border-amber-200 dark:bg-amber-900/10 dark:border-amber-800 rounded-2xl px-5 py-4 flex items-start gap-3">
@@ -1452,70 +1428,6 @@ function SettingsInner() {
                     <p className="text-xs text-amber-600 dark:text-amber-500 mt-1 leading-relaxed">
                       {tSettings('app_settings.white_label_tab.review_desc')}
                     </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Pro or Agency — not yet purchased */}
-              {plan !== 'free' && !whiteLabelActive && whiteLabelStatus !== 'pending' && (
-                <div className="space-y-4">
-                  {wlActivated && (
-                    <div className="bg-green-50 border border-green-200 rounded-2xl px-5 py-4">
-                      <p className="text-sm font-extrabold text-green-700">{tSettings('app_settings.white_label_tab.activated')}</p>
-                    </div>
-                  )}
-                  <div className="bg-surface border border-theme rounded-2xl p-6">
-                    <h2 className="text-base font-extrabold mb-1">{tSettings('app_settings.white_label_tab.title')}</h2>
-                    <p className="text-xs text-gray-400 dark:text-gray-500 mb-6 leading-relaxed">
-                      {tSettings('app_settings.white_label_tab.addon_sub')}
-                    </p>
-                    <div className="grid grid-cols-2 gap-4">
-
-                      {/* Basic */}
-                      <div className="border border-gray-200 dark:border-gray-600 rounded-2xl p-5">
-                        <p className="text-sm font-extrabold mb-1">{tSettings('app_settings.white_label_tab.basic_title')}</p>
-                        <p className="text-2xl font-extrabold mb-1">$20<span className="text-sm font-semibold text-gray-400 dark:text-gray-500">/mo</span></p>
-                        <ul className="space-y-1.5 mb-5">
-                          {[
-                            'Remove SocialMate branding',
-                            'Add your custom logo',
-                            'Set your brand colors',
-                            'Your brand name throughout the app',
-                          ].map(f => (
-                            <li key={f} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                              <span className="text-green-500 font-bold">✓</span>{f}
-                            </li>
-                          ))}
-                        </ul>
-                        <button onClick={() => handleWhiteLabelCheckout('basic')} disabled={wlCheckoutLoading}
-                          className="w-full py-2.5 bg-black text-white text-xs font-bold rounded-xl hover:opacity-80 transition-all disabled:opacity-50">
-                          {wlCheckoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.white_label_tab.add_basic_btn')}
-                        </button>
-                      </div>
-
-                      {/* Pro */}
-                      <div className="border-2 border-black rounded-2xl p-5 relative">
-                        <span className="absolute -top-2.5 left-4 text-xs font-bold bg-black text-white px-2 py-0.5 rounded-full">{tSettings('app_settings.white_label_tab.best_for_agencies')}</span>
-                        <p className="text-sm font-extrabold mb-1">{tSettings('app_settings.white_label_tab.pro_title')}</p>
-                        <p className="text-2xl font-extrabold mb-1">$40<span className="text-sm font-semibold text-gray-400 dark:text-gray-500">/mo</span></p>
-                        <ul className="space-y-1.5 mb-5">
-                          {[
-                            'Everything in Basic',
-                            'Custom domain (app.yourbrand.com)',
-                            'Full rebrand — clients never see SocialMate',
-                            'Priority support',
-                          ].map(f => (
-                            <li key={f} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                              <span className="text-green-500 font-bold">✓</span>{f}
-                            </li>
-                          ))}
-                        </ul>
-                        <button onClick={() => handleWhiteLabelCheckout('pro')} disabled={wlCheckoutLoading}
-                          className="w-full py-2.5 bg-black text-white text-xs font-bold rounded-xl hover:opacity-80 transition-all disabled:opacity-50">
-                          {wlCheckoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.white_label_tab.add_pro_btn')}
-                        </button>
-                      </div>
-                    </div>
                   </div>
                 </div>
               )}
@@ -1621,7 +1533,7 @@ function SettingsInner() {
                         <div className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-800 text-gray-400 dark:text-gray-500">
                           app.yourbrand.com
                         </div>
-                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Upgrade to White Label Pro to use a custom domain.</p>
+                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Not part of White Label Basic.</p>
                       </div>
                     )}
 
@@ -1657,7 +1569,7 @@ function SettingsInner() {
                         <p className="text-xs text-gray-400 dark:text-gray-500">
                           {whiteLabelTier === 'pro'
                             ? 'Hides the "Powered by SocialMate" footer and removes SocialMate attribution from your white-labeled app.'
-                            : 'Upgrade to White Label Pro to fully remove SocialMate branding for your clients.'}
+                            : 'Not part of White Label Basic.'}
                         </p>
                       </div>
                       <button
@@ -1669,18 +1581,6 @@ function SettingsInner() {
                         <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white dark:bg-gray-900 shadow transition-transform ${wlRemoveBranding && whiteLabelTier === 'pro' ? 'translate-x-5' : 'translate-x-0.5'}`} />
                       </button>
                     </div>
-
-                    {/* Upgrade from Basic to Pro */}
-                    {whiteLabelTier === 'basic' && (
-                      <div className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-4">
-                        <p className="text-xs font-bold mb-1">{tSettings('app_settings.white_label_tab.upgrade_to_pro_hint')}</p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500 mb-3">{tSettings('app_settings.white_label_tab.upgrade_to_pro_hint_sub')}</p>
-                        <button onClick={() => handleWhiteLabelCheckout('pro')} disabled={wlCheckoutLoading}
-                          className="text-xs font-bold px-4 py-2 bg-black text-white rounded-xl hover:opacity-80 transition-all disabled:opacity-50">
-                          {wlCheckoutLoading ? tSettings('app_settings.plan_tab.loading') : tSettings('app_settings.white_label_tab.upgrade_to_pro_btn')}
-                        </button>
-                      </div>
-                    )}
 
                     <button
                       onClick={() => handleSave('WhiteLabel')}
