@@ -497,13 +497,14 @@ function tiktokWorld(more = {}) {
 }
 
 test('a TikTok job that wakes a moment early still sends the video it woke for', async () => {
-  const w = tiktokWorld(), early = tiktokWorld()
+  const w = tiktokWorld()
   w.row.scheduled_at = new Date(Date.now() + 1000).toISOString() // set last: loading the job takes a while
   assert.equal((await w.runTiktok()).sent, 1)
   assert.equal(w.asked(), 1)
   assert.equal(w.row.status, 'publishing')
   assert.equal(w.row.tiktok_post_id, 'v1')
   assert.equal(w.row.error_message, null, 'the note is gone once TikTok answered')
+  const early = tiktokWorld()
   early.row.scheduled_at = new Date(Date.now() + 60_000).toISOString()
   assert.equal((await early.runTiktok()).total, 0, 'one due in a minute is not due')
 })
