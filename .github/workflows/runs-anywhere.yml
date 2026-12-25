@@ -72,10 +72,12 @@ jobs:
           } > "$RUNNER_TEMP/build.env"
           docker build --network host --secret id=build_env,src="$RUNNER_TEMP/build.env" --build-arg APP_VERSION="$GITHUB_SHA" -t socialmate .
 
-      - name: The build's key is not inside it
+      - name: The build's key is not inside it, and neither is the whole project
         run: |
           if docker run --rm --entrypoint grep socialmate -rl "$MARKER" /app; then echo "the key was kept in the files above"; exit 1; fi
           if docker run --rm --entrypoint sh socialmate -c 'find /app -name ".env*" | grep .'; then echo "an env file was kept"; exit 1; fi
+          # A file read by a name the build can't work out makes it pack everything, on Vercel too.
+          if docker run --rm --entrypoint ls socialmate /app | grep -x components; then echo "a build warning says which file is read by a name that isn't written out"; exit 1; fi
 
       # Railway's free plan gives half a gigabyte and no swap, and starts the container's own
       # command as process 1.
