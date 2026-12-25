@@ -1,10 +1,12 @@
 'use client'
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 import {
   loadMessages,
   englishMessages,
   translate,
   detectLocale,
+  localeFromPath,
   type Locale,
   type Messages,
 } from '@/lib/i18n'
@@ -23,20 +25,19 @@ const I18nContext = createContext<I18nContextValue>({
 })
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  // Lazy initializer: read locale synchronously from URL/localStorage on mount.
-  // This eliminates the English flash on locale pages (e.g. /es) because the
-  // locale is correct from the very first render, not after a useEffect tick.
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    if (typeof window === 'undefined') return 'en'
-    return detectLocale()
-  })
+  // The first render has to be the one the server made, or React throws the whole page
+  // away and draws it again. The server knows the address and nothing about this browser,
+  // so a saved choice and the browser's own language are read right after it.
+  const fromPath = localeFromPath(usePathname() ?? '')
+  const [locale, setLocaleState] = useState<Locale>(fromPath ?? 'en')
   // Start with English — non-English bundles load async after mount.
   const [messages, setMessages] = useState<Messages>(englishMessages)
 
   useEffect(() => {
-    // Load non-English message bundle if needed
-    if (locale !== 'en') {
-      loadMessages(locale).then(setMessages)
+    const here = detectLocale()
+    // English is already on the page. Any other language brings its words with it.
+    if (here !== 'en') {
+      loadMessages(here).then(words => { setLocaleState(here); setMessages(words) })
     }
 
     // Also sync with DB preference for logged-in users (non-blocking).
@@ -59,13 +60,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         .then(({ data }) => {
           if (!data?.locale) return
           const dbLocale = data.locale as Locale
-          if (dbLocale === locale) return
+          if (dbLocale === here) return
 
           if (hasLocalPref) {
             // Local choice wins — sync it up to the DB (non-fatal)
             supabase
               .from('user_settings')
-              .upsert({ user_id: user.id, locale }, { onConflict: 'user_id' })
+              .upsert({ user_id: user.id, locale: here }, { onConflict: 'user_id' })
               .then(() => {})
           } else {
             // No local preference yet (fresh device) — adopt the DB value
@@ -75,7 +76,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
           }
         })
     })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const setLocale = useCallback(async (newLocale: Locale) => {

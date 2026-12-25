@@ -10,7 +10,13 @@ import { recordUsage } from './usage'
 // Deploy order: the SQL migration MUST be applied before this code ships, or the
 // rpc call 404s and every AI tool breaks.
 
-export type CreditSplit = { monthly: number; earned: number; paid: number }
+export type CreditSplit = {
+  monthly: number
+  earned: number
+  paid: number
+  /** What they were spent on, so giving them back can say so. */
+  tool?: string
+}
 
 export type DeductResult =
   | ({ ok: true; newTotal: number; newMonthly: number; newEarned: number; newPaid: number } & CreditSplit)
@@ -48,6 +54,7 @@ export async function deductAiCredits(
 
   return {
     ok: true,
+    tool,
     monthly: data.monthly_deduct ?? 0,
     earned: data.earned_deduct ?? 0,
     paid: data.paid_deduct ?? 0,
@@ -58,16 +65,32 @@ export async function deductAiCredits(
   }
 }
 
+/** usage_events type: credits given back after a failure. */
+export const AI_REFUND_EVENT = 'ai_refund'
+
 // Restore a previously deducted split (call when the AI call fails afterward).
+// Awaited to the end, record included: the answer goes out right after this, and
+// the function can be frozen before a write nobody waited for.
 export async function refundAiCredits(
   supabase: SupabaseClient,
   userId: string,
   split: CreditSplit
 ): Promise<void> {
-  await supabase.rpc('refund_ai_credits', {
+  const { error } = await supabase.rpc('refund_ai_credits', {
     p_user_id: userId,
     p_monthly: split.monthly,
     p_earned: split.earned,
     p_paid: split.paid,
   })
+  const { monthly, earned, paid } = split
+  const tool = split.tool ?? 'unknown'
+  if (error) {
+    // The person was told their credits came back, so this one needs a human.
+    console.error(`[credits] ${monthly + earned + paid} for ${tool} not given back to ${userId}: ${error.message}`)
+    return
+  }
+  const { error: recordError } = await supabase.from('usage_events').insert({
+    user_id: userId, event_type: AI_REFUND_EVENT, metadata: { tool, cost: monthly + earned + paid, monthly, earned, paid },
+  })
+  if (recordError) console.warn('[credits] refund not recorded:', recordError.message)
 }

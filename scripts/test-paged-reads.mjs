@@ -31,7 +31,7 @@ export const ALLOWED = {
   'lib/hq/renewalmate.ts': "RenewalMate's own database, not SocialMate's; a handful of rows",
 }
 
-const NARROWING = /\.(eq|neq|in|is|not|or|gt|gte|lt|lte|like|ilike|match|contains|containedBy|filter|textSearch|single|maybeSingle|limit|range|csv|insert|upsert|update|delete)\(|head:\s*true/
+const NARROWING = /\.(eq|neq|in|is|not|or|gt|gte|lt|lte|like|ilike|match|contains|containedBy|overlaps|filter|textSearch|single|maybeSingle|limit|range|csv|insert|upsert|update|delete)\(|head:\s*true/
 
 /** The chained calls that follow a `.from('table')`, up to the end of the statement. */
 function chainAt(src, index) {

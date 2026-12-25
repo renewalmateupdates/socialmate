@@ -53,6 +53,17 @@ test('nothing is kept from an empty box, and old, broken or future values are re
 const page = read('app/compose/page.tsx')
 const at = marker => { const i = page.indexOf(marker); assert.ok(i > 0, `"${marker}" is not in Compose`); return i }
 
+test('a post of words alone is never ticked for YouTube by itself, and a video brings the tick back', () => {
+  const { tickedFor } = loadTs('lib/youtube.ts'), all = ['bluesky', 'youtube', 'discord']
+  assert.deepEqual(tickedFor(all, false, false), ['bluesky', 'discord'])
+  assert.deepEqual(tickedFor(all, true, false), all, 'with a video')
+  assert.deepEqual(tickedFor(all, false, true), all, 'pressed by hand, so the note under it can say what it needs')
+  assert.deepEqual(tickedFor(['bluesky'], true, false), ['bluesky'], 'never added where it was not picked')
+  assert.deepEqual(tickedFor(['youtube'], false, false), ['youtube'], 'on its own, so the note can ask for the video')
+  assert.ok(at('const selectedPlatforms = useMemo(() => tickedFor(') > 0)
+  assert.equal((page.match(/pickedPlatforms/g) ?? []).length, 3, 'everything else in Compose reads what is shown, not what is waiting')
+})
+
 test('the box to write in comes before everything that asks for something else', () => {
   const box = at('{/* TEXT AREA / THREAD BUILDER */}')
   for (const later of ['{/* PLATFORM SELECTOR */}', '{/* STARTER TEMPLATES QUICK STRIP', '{showStarter && (', '{/* AI TOOLS: one', '{/* SCHEDULE */}']) assert.ok(box < at(later), later)

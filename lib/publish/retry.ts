@@ -27,10 +27,13 @@ export class RetryablePublishError extends Error {
  */
 export class UnconfirmedPublishError extends Error {
   constructor(platform: string) {
-    super(`${platform} did not confirm this post. Look at your ${platform} page first: if the post is there, leave it. If it isn't, press Retry.`)
+    super(notConfirmed(platform))
     this.name = 'UnconfirmedPublishError'
   }
 }
+
+export const notConfirmed = (platform: string) =>
+  `${platform} did not confirm this post. Look at your ${platform} page first: if the post is there, leave it. If it isn't, press Retry.`
 
 // Message patterns that mean "the platform was unwilling right now", for
 // publishers that throw plain Errors. Deliberately conservative: anything not

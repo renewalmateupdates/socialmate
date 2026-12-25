@@ -265,6 +265,13 @@ claiming otherwise. Enterprise seats are the single exception.
 - **Feature flags table** in Supabase — admin-only write, for kill switches.
 - **Inngest cron `'0 6 * * *'`** — evergreen recycling runs daily.
 - **Enki's Inngest jobs are not registered** (wound down Oct 2026; see the note in `app/api/inngest/route.ts`). Don't re-register them in SocialMate.
+- **What is left of each free allowance is on `/admin/costs`** (Dec 25, 2026). `lib/allowances.ts`
+  reads them and `/api/cron/job-watch` emails at 50, 75, 90 and 100%. Every Gemini call names its
+  `{ feature, userId }` and leaves an `ai_call` row with its tokens; `lib/ai-usage.ts` holds Google's
+  prices by date, and a new model needs one there. An account may make 500 AI calls a day, and
+  `AI_DAILY_BUDGET_USD` stops all AI at a dollar amount (unset while the key is on the free tier).
+  Every email goes through `sendMail` or `logIfRejected` (`lib/mail.ts`), which keep Resend's own count.
+  "Your post is live" emails stop at 80 a day and never go to our own accounts.
 - **Our own videos leave storage from a list someone has read, never by themselves.**
   Supabase's free plan holds 1 GB of files, and most of it was ours. `node
   scripts/own-videos.mjs` only looks, and writes two plans: the ones posted over three days
@@ -272,6 +279,10 @@ claiming otherwise. Enterprise seats are the single exception.
   to that list, and `--undo PLAN` puts it back. A customer's file is never deleted for
   room. One file can be in several posts, so a job that deletes one asks `filesStillNeeded`
   (`lib/media-in-use.ts`) first.
+- **Each plan's storage is held on the server** (Dec 25, 2026). `whyNoRoom` in `lib/storage-room.ts`
+  counts everything in the person's folders before any file is stored, and the Media Library lists and
+  deletes the same files. A page never writes to storage by itself: it goes through `uploadMediaFile`.
+  A place that keeps a stored picture's address goes in `whatNeeds`, or that picture can be deleted.
 - If a feature could have API costs, gate it like AI credits. Build for free-tier sustainability first.
 
 ---
@@ -302,9 +313,11 @@ whole blog from Supabase); check the rest in a local production build. The rules
 Environment variables live in Vercel and in your local `.env.local`, which is
 gitignored. Never commit or print them.
 
-SocialMate also runs off Vercel, as one 512 MB container that fits Fly.io's free $5 a month:
-`docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`, `fly.toml` or
-`proxy.ts` runs the container on GitHub.
+SocialMate also runs off Vercel, as one container that fits half a gigabyte, for Railway's free
+plan: `docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`,
+`railway.json` or `proxy.ts` runs the container on GitHub. A build there gets no secret, so a
+finished page that needs our key goes in `PAGES` in `app/api/cron/refresh-pages`, and a file is read
+by a name written out in full, or the build packs the whole project.
 
 ## Where things live
 
@@ -1129,6 +1142,10 @@ Collected verbatim from the "Rules that follow" in each dated entry of
 - **A sender reaches its platform only through `call` and `send`** (`lib/publish/http.ts`): `send`
   is the one call that makes the post public, and when it gets no answer it is never repeated by
   itself. A file it can't use fails that platform with the reason; never post the words alone.
+- **Say it before you do it** (Dec 25, 2026). A server killed while a platform was taking a post left
+  nothing behind, and the backup sent it twice. So `send` first writes on the post that this platform
+  never confirmed it (`lib/publish/sent-ids.ts`), and the answer takes that back. Whoever takes over a
+  dead run's post (`lib/publish/claim.ts`) never sends there again by itself.
 
 **From: December 24, 2026: one 50 MB video took 265 MB of memory to post**
 
@@ -1165,10 +1182,27 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 24, 2026).** Everything through PR 1040 is merged, the account
-rule (PR 1022) included. Never write "no signup" or "no account" about the clip maker, the
-free tools or the guide PDFs again, in copy, posts or videos. Joshua's standing yes
-(Dec 21): fix any leak you find; the ask-first list still holds.
+**Pick up here (updated Dec 25, 2026).** Everything through PR 1054 is merged and live;
+`gh pr list` shows what was opened since. Never write "no signup" or
+"no account" about the clip maker, the free tools or the guide PDFs, in copy, posts or videos
+(PR 1022). Joshua's standing yes (Dec 21): fix any leak you find; the
+ask-first list still holds.
+
+*Leaving Vercel for $0. Joshua approved it on Dec 25: spend on nothing but domains and Stripe's
+fees, and put no card anywhere without asking him.*
+- **SocialMate goes to Railway's free plan** (`docs/RUN_ANYWHERE.md`), which has no card and stops
+  at $5 of use. It passed a trial there with made-up data on Dec 25. Left: Joshua pastes the
+  settings, the site is tried under its own name, then one DNS record moves. Not before that
+  whole list passes. Fly.io is the fallback, and needs a card.
+- **Sacred Shelves and the tree service site moved to Cloudflare on Dec 25.** A merge there still
+  deploys to Vercel only: run `wrangler deploy` from their repo too, until Cloudflare builds them.
+  What still answers at Vercel is in each README. The other two sites wait until SocialMate is done.
+- **Vercel's $20 ends only when every project has left,** after 30 days on the new hosts.
+- **A whole copy to test big changes on:** the branch `try/whole-copy` starts the container,
+  Supabase's own software, Inngest's own server, a real Chrome and pretend platforms on GitHub's
+  free machines. Merge what you want to test into it and push. Don't merge it into `main`.
+- **Backups, partner payouts and clearing our own videos** each wait for a step or a yes in
+  `TODO.md`. Never call backups running before all four steps are done.
 
 *Clipping, shipped Dec 23 (PRs 1016, 1017 and Catch live):* AI picks answered for
 real on production that day (39 s for three clips). Still to prove: one Twitch clip made by
@@ -1219,6 +1253,8 @@ Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/googl
 
 *Dates:*
 - Scheduled SocialMate posts and Sacred Shelves verses run to about Jan 12, 2027.
+- Jan 1: Google's paid Gemini prices double (`lib/ai-usage.ts` has both). Jan 5: `/admin` turns
+  red if no backup ran in 3 days. Jan 8: the partner commission check runs for the first time.
 - The PR 1000 note and homepage badge end by themselves on Jan 19, 2027
   (`lib/milestone-1000.ts`).
 - Early March 2027: import the content calendar rows that were past the scheduling window.

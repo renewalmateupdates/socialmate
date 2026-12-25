@@ -34,7 +34,7 @@ test('the publish job is where we expect it', () => {
 })
 
 test('the first check reads with maybeSingle and retries on a read error', () => {
-  const check = job.slice(job.indexOf("step.run('check-post-status'"), job.indexOf("step.run('publish-post'"))
+  const check = job.slice(job.indexOf("step.run('check-post-status'"), job.indexOf('const publishOnce = async'))
   assert.match(check, /\.maybeSingle\(\)/, 'zero rows is not an error')
   assert.doesNotMatch(check, /\.single\(\)/, 'no .single(): it turns a deleted row into an error')
   assert.match(check, /if \(error\) throw/, 'a failed read throws so the step retries')
@@ -49,11 +49,17 @@ test('a deleted post is skipped before anything is sent', () => {
 })
 
 test('the second read skips a missing row but never skips on a read error', () => {
-  const inner = job.slice(job.indexOf("step.run('publish-post'"), job.indexOf('/api/posts/publish'))
+  const inner = job.slice(job.indexOf('const publishOnce = async'), job.indexOf('/api/posts/publish'))
   assert.match(inner, /\.maybeSingle\(\)/)
   assert.doesNotMatch(inner, /\.single\(\)/)
   assert.match(inner, /if \(innerReadErr\)[\s\S]*?else if \(!innerPostCheck\)[\s\S]*?reason: 'post_deleted'/,
     'skip only when there was no error and no row')
+})
+
+test('the second try, after another run held the post, goes through every guard again', () => {
+  assert.match(job, /step\.run\('publish-post', publishOnce\)/)
+  assert.match(job, /step\.run\('publish-post-again', publishOnce\)/)
+  assert.equal(job.split('/api/posts/publish').length, 2, 'one place asks for the publish')
 })
 
 test('the idempotency guards are still there', () => {

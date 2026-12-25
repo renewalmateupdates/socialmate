@@ -207,7 +207,7 @@ Do NOT repeat or re-extract themes, wins, or angles that are already in SOMA's m
     // Up to 50 s across the models in GEMINI_MODELS, leaving the 60 s function
     // time to save. Only a quick failure (503, 429, 404) moves to the next
     // model: a long document can take a while to write.
-    const model = geminiModel(apiKey, {
+    const model = geminiModel(apiKey, { feature: 'SOMA document', userId: user.id }, {
       generationConfig: {
         responseMimeType: 'application/json',
         maxOutputTokens: 65536,

@@ -14,7 +14,7 @@ export type VariantResult =
   | { ok: true; messages: CampaignMessage[]; rewordedCount: number }
   | { ok: false; error: string }
 
-export async function writeVariants(apiKey: string, messages: CampaignMessage[], platforms: string[]): Promise<VariantResult> {
+export async function writeVariants(apiKey: string, userId: string, messages: CampaignMessage[], platforms: string[]): Promise<VariantResult> {
   const maxChars = charLimitFor(platforms)
   const list = messages.map((m, i) => `[${i}] ${m.text}`).join('\n\n')
   const prompt = `You rewrite social media posts for a campaign that repeats on a schedule, so the same message never goes out word for word twice.
@@ -37,7 +37,7 @@ Return ONLY valid JSON in this shape:
   let parsed: unknown
   try {
     // One call writes every message's rewrites, so only a quick failure moves to the next model.
-    const model = geminiModel(apiKey, {}, TIMEOUT_MS, TIMEOUT_MS)
+    const model = geminiModel(apiKey, { feature: 'campaign rewording', userId }, {}, TIMEOUT_MS, TIMEOUT_MS)
     const text = (await model.generateContent(prompt)).response.text()
     parsed = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim())
   } catch (err) {

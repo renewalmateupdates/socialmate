@@ -25,8 +25,19 @@ const read = rel => readFileSync(join(root, rel), 'utf8')
 const { outputText } = ts.transpileModule(read('lib/gemini.ts'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 })
+// Stands in for lib/ai-usage.ts (scripts/test-ai-usage.mjs has that file's own tests).
+const records = []
+let refuse = null
+class AiLimitError extends Error {}
+const usage = {
+  AiLimitError,
+  checkAiLimits: async () => { if (refuse) throw refuse },
+  recordAiCall: async (use, call) => { records.push({ ...use, ...call }) },
+  tokensOf: u => ({ in: u?.promptTokenCount ?? 0, out: (u?.candidatesTokenCount ?? 0) + (u?.thoughtsTokenCount ?? 0) }),
+}
+const USE = { feature: 'test', userId: 'u1' }
 const mod = { exports: {} }
-new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
+new Function('module', 'exports', 'require', outputText)(mod, mod.exports, id => id === '@/lib/ai-usage' ? usage : require(id))
 const {
   GEMINI_MODEL, GEMINI_MODELS, GEMINI_TIMEOUT_MS, GEMINI_ATTEMPT_MS, GEMINI_LONG_MS, GEMINI_LONG_ATTEMPT_MS, GEMINI_COOLDOWN_MS,
   geminiModel, modelsInOrder, forgetGeminiFailures, shouldTryNextModel, describeGeminiError, isGeminiTimeout, aiFailureMessage,
@@ -52,13 +63,51 @@ test('a Gemini call that never answers gives up at the time limit with an error 
   forgetGeminiFailures()
   try {
     const started = Date.now()
-    const err = await geminiModel('test-key', {}, 60).generateContent('hi').then(() => null, e => e)
+    const err = await geminiModel('test-key', USE, {}, 60).generateContent('hi').then(() => null, e => e)
     assert.ok(err, 'the call should fail, not hang')
     assert.ok(Date.now() - started < 2000, 'it gave up near the limit')
     assert.ok(isGeminiTimeout(err), String(err))
     assert.match(aiFailureMessage(err), /took too long.*refunded/i)
   } finally {
     globalThis.fetch = realFetch
+  }
+})
+
+test('every call is recorded once: the tokens of the model that answered, and who was asked first', async () => {
+  const [first, second] = GEMINI_MODELS
+  const fake = fakeGemini({ [first]: 503, [second]: 'ok' })
+  records.length = 0
+  try {
+    await geminiModel('test-key', { feature: 'caption', userId: 'u1' }).generateContent('hi')
+    const { ms, ...said } = records[0]
+    assert.deepEqual(said, { feature: 'caption', userId: 'u1', model: second, in: 120, out: 80, ok: true, missed: [`${first}: 503`] })
+    assert.ok(ms >= 0 && records.length === 1)
+  } finally {
+    fake.restore()
+  }
+  const down = fakeGemini({})
+  records.length = 0
+  try {
+    await geminiModel('test-key', USE).generateContent('hi').catch(() => null)
+    assert.equal(records.length, 1)
+    assert.equal(records[0].ok, false)
+    assert.deepEqual(records[0].missed, GEMINI_MODELS.map(m => `${m}: 503`))
+  } finally {
+    down.restore()
+  }
+})
+
+test('an account over its limit is stopped before Google is asked, and is told why', async () => {
+  const fake = fakeGemini({ [GEMINI_MODELS[0]]: 'ok' })
+  records.length = 0
+  refuse = new AiLimitError('You have reached today\u2019s limit for this.')
+  try {
+    const err = await geminiModel('test-key', USE).generateContent('hi').then(() => null, e => e)
+    assert.equal(aiFailureMessage(err), refuse.message)
+    assert.deepEqual([fake.asked.length, records.length], [0, 0])
+  } finally {
+    refuse = null
+    fake.restore()
   }
 })
 
@@ -92,6 +141,7 @@ function fakeGemini(behave) {
     const how = behave[model] ?? 503
     const ok = () => new Response(JSON.stringify({
       candidates: [{ content: { role: 'model', parts: [{ text: `hello from ${model}` }] }, finishReason: 'STOP', index: 0 }],
+      usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 30, thoughtsTokenCount: 50, totalTokenCount: 200 },
     }), { status: 200, headers: { 'Content-Type': 'application/json' } })
     if (how === 'ok') return Promise.resolve(ok())
     if (typeof how === 'object') {
@@ -116,7 +166,7 @@ test('a busy model hands the request to the next one, as on the evening of Nov 1
   const [first, second] = GEMINI_MODELS
   const fake = fakeGemini({ [first]: 503, [second]: 'ok' })
   try {
-    const result = await geminiModel('test-key').generateContent('hi')
+    const result = await geminiModel('test-key', USE).generateContent('hi')
     assert.equal(result.response.text(), `hello from ${second}`)
     assert.deepEqual(fake.asked, [first, second])
   } finally {
@@ -129,7 +179,7 @@ test('a model that says nothing within its share of the time hands over, as 3.6 
   const fake = fakeGemini({ [first]: 'hang', [second]: 'ok' })
   try {
     const started = Date.now()
-    const result = await geminiModel('test-key', {}, 3_000, 200).generateContent('hi')
+    const result = await geminiModel('test-key', USE, {}, 3_000, 200).generateContent('hi')
     assert.equal(result.response.text(), `hello from ${second}`)
     assert.ok(Date.now() - started < 1_500, 'it moved on after the first model\'s share, not the whole limit')
     assert.deepEqual(fake.asked, [first, second])
@@ -142,13 +192,13 @@ test('a model that just failed is asked last for a few minutes, then first again
   const [first, second] = GEMINI_MODELS
   const fake = fakeGemini({ [first]: 503, [second]: 'ok' })
   try {
-    await geminiModel('test-key').generateContent('hi')
+    await geminiModel('test-key', USE).generateContent('hi')
     assert.deepEqual(fake.asked, [first, second])
 
     // The next request skips the busy model, so it takes as long as the one
     // that answers: on Nov 20, 2026 every Write with AI waited 15 s on 3.8 first.
     fake.asked.length = 0
-    const result = await geminiModel('test-key').generateContent('hi again')
+    const result = await geminiModel('test-key', USE).generateContent('hi again')
     assert.equal(result.response.text(), `hello from ${second}`)
     assert.deepEqual(fake.asked, [second])
     assert.equal(modelsInOrder().at(-1), first)
@@ -164,7 +214,7 @@ test('a slow answer inside the model\'s share is kept, not thrown away for the n
   const [first] = GEMINI_MODELS
   const fake = fakeGemini({ [first]: { delay: 150 } })
   try {
-    const result = await geminiModel('test-key', {}, 3_000, 1_000).generateContent('hi')
+    const result = await geminiModel('test-key', USE, {}, 3_000, 1_000).generateContent('hi')
     assert.equal(result.response.text(), `hello from ${first}`)
     assert.deepEqual(fake.asked, [first])
   } finally {
@@ -175,7 +225,7 @@ test('a slow answer inside the model\'s share is kept, not thrown away for the n
 test('a refused key is not asked of every model, and every model failing still reaches the refund', async () => {
   const refused = fakeGemini({ [GEMINI_MODELS[0]]: 403 })
   try {
-    const err = await geminiModel('test-key').generateContent('hi').then(() => null, e => e)
+    const err = await geminiModel('test-key', USE).generateContent('hi').then(() => null, e => e)
     assert.equal(err?.status, 403)
     assert.deepEqual(refused.asked, [GEMINI_MODELS[0]])
     assert.equal(shouldTryNextModel(err), false)
@@ -187,7 +237,7 @@ test('a refused key is not asked of every model, and every model failing still r
 
   const allBusy = fakeGemini({})
   try {
-    const err = await geminiModel('test-key').generateContent('hi').then(() => null, e => e)
+    const err = await geminiModel('test-key', USE).generateContent('hi').then(() => null, e => e)
     assert.equal(err?.status, 503)
     assert.deepEqual(allBusy.asked, [...GEMINI_MODELS])
     assert.equal(aiFailureMessage(err), 'AI generation failed — credits refunded')
@@ -239,7 +289,8 @@ test('anything shaped like an API key is removed from text shown to an admin', (
 
 test('the model name is written in one place: lib/gemini.ts', () => {
   const offenders = [...walk('app'), ...walk('lib')]
-    .filter(f => f !== 'lib/gemini.ts')
+    // The price list names them too, and scripts/test-ai-usage.mjs holds it to the same models.
+    .filter(f => f !== 'lib/gemini.ts' && f !== 'lib/ai-usage.ts')
     .filter(f => /['"`]gemini-\d/.test(read(f)))
   assert.deepEqual(offenders, [], 'models are named in GEMINI_MODELS in lib/gemini.ts')
 })

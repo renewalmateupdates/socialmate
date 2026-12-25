@@ -11,6 +11,7 @@ import { emailLive, noteNotEverywhere, outcomeOf, tellFailed } from '@/lib/publi
 import { reasonLines } from '@/lib/publish/reasons'
 import { scheduleNextTurn } from '@/lib/publish/series'
 import { sentIdSaver } from '@/lib/publish/sent-ids'
+import { claimPost, mayBeOut } from '@/lib/publish/claim'
 import { inngest } from '@/lib/inngest'
 import { logActivity } from '@/lib/workspace-activity'
 import { dispatchWebhook } from '@/lib/webhooks'
@@ -41,35 +42,23 @@ export async function POST(request: NextRequest) {
 
   // Atomic claim. Two independent schedulers can call this with the same
   // postId around the same moment (Inngest's own publishScheduledPost, and
-  // the GitHub Actions backstop cron) -- `if (post.published_at) return 409`
-  // was a read-then-act check, not a lock, so both could read null before
-  // either wrote and both would call publishToAll for the same post. This
-  // is a conditional UPDATE instead: only the caller whose UPDATE actually
-  // matches a row gets to proceed. A short staleness window lets a
-  // genuinely abandoned claim (the process that claimed it crashed before
-  // finishing) be retried rather than stuck forever, without reopening the
-  // race for two callers arriving within the same moment.
-  const staleBefore = new Date(Date.now() - 3 * 60_000).toISOString()
-  const { data: claimedRows, error: claimError } = await getSupabaseAdmin()
-    .from('posts')
-    .update({ publish_claimed_at: new Date().toISOString() })
-    .eq('id', postId)
-    .eq('status', 'scheduled')
-    .or(`publish_claimed_at.is.null,publish_claimed_at.lt.${staleBefore}`)
-    .select('id, user_id, content, platforms, destinations, status, published_at, workspace_id, media_urls, scheduled_at, metadata, platform_post_ids, recurrence_parent_id, is_recurring, recurrence_rule, recurrence_end_date')
-
+  // the GitHub Actions backstop cron), and only the one that gets the row goes
+  // on. A claim whose run died is taken over after 3 minutes, `cutOff` then.
+  const { post, error: claimError, cutOff } = await claimPost(getSupabaseAdmin(), postId, ['scheduled'])
   if (claimError) {
     console.error('[PUBLISH-CLAIM] claim query failed:', claimError.message)
     return NextResponse.json({ error: 'Claim failed' }, { status: 500 })
   }
-  if (!claimedRows || claimedRows.length === 0) {
-    // Not in 'scheduled' state (already published/failed/partial) or
-    // another caller claimed it within the staleness window. Either way,
-    // this call must not publish again -- callers already treat 409 as
-    // "someone else handled it."
-    return NextResponse.json({ error: 'Already published' }, { status: 409 })
+  if (!post) {
+    // Settled already, or another caller has it. Either way this call must not
+    // publish it: callers treat a 409 as "someone else handled it". The job looks
+    // at a post still being sent again later, in case that run has died.
+    const { data: there, error: lookError } = await getSupabaseAdmin().from('posts').select('status').eq('id', postId).maybeSingle()
+    if (lookError) console.warn('[PUBLISH-CLAIM] could not see who has it:', lookError.message)
+    return there?.status === 'scheduled'
+      ? settled({ error: 'Another run is sending it', status: 'sending' })
+      : settled({ error: 'Already published' })
   }
-  const post = claimedRows[0]
 
   // Moved later since this run was queued. Every caller of this branch only
   // means to publish a post that is due, so a post that isn't is released
@@ -121,11 +110,13 @@ export async function POST(request: NextRequest) {
   // The post's own choices, such as YouTube's visibility (lib/publish/post-inputs.ts).
   const publishOptions = await publishOptionsFor(getSupabaseAdmin(), post, { ownerId: accountOwnerId, accountWorkspaceId })
 
-  // Actually publish to platforms. Each id is saved as its platform answers.
+  // Actually publish to platforms. Each id is saved as its platform answers. A run
+  // that died left word of the platforms it had started on: those may have the post,
+  // so the person is asked to look instead of it going out twice.
   const sentIds = sentIdSaver(getSupabaseAdmin(), postId)
   const results = await publishToAll(
     accountOwnerId, post.platforms, post.content, post.destinations || {}, accountWorkspaceId, {}, postMediaUrls(post.media_urls),
-    { ...publishOptions, onSent: sentIds.save },
+    { ...publishOptions, onSent: sentIds.save, onStarting: sentIds.starting, mayBeOut: cutOff ? mayBeOut(post) : [] },
   )
   const outcome   = outcomeOf(results)
   const allFailed = outcome.status === 'failed'

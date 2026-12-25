@@ -7,7 +7,7 @@
  *
  *   node scripts/test-backup-database.mjs
  */
-import { randomBytes } from 'node:crypto'
+import { pbkdf2, randomBytes } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { spawn } from 'node:child_process'
@@ -159,6 +159,18 @@ const run = (db, args, env = {}, file = script) => new Promise(done => {
   let said = ''
   child.stdout.on('data', d => { said += d }); child.stderr.on('data', d => { said += d })
   child.on('close', code => done({ code, said }))
+})
+
+test('a backup that stops early has let go of its file by the time it says so', async () => {
+  // Node opens files on four threads. With those busy, as on a busy computer, the file is still to be opened when it stops.
+  const busy = Promise.all(Array.from({ length: 8 }, () => new Promise(done => pbkdf2('x', 'y', 100_000, 64, 'sha512', done))))
+  const path = join(own, 'early.partial'), source = new PassThrough(), sealing = seal(source, path, randomBytes(32))
+  source.destroy()
+  await assert.rejects(sealing)
+  rmSync(path, { force: true })
+  await busy
+  await new Promise(done => setTimeout(done, 100))
+  assert.equal(existsSync(path), false, 'it turned up after it was removed')
 })
 
 test('run for real: makes a key once, keeps fourteen, and leaves nothing half made', async t => {

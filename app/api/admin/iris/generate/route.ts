@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     const apiKey = process.env.GEMINI_API_KEY
     if (apiKey) {
       try {
-        const result = await geminiLongModel(apiKey).generateContent(irisPrompt(changes, numbers, prevSubjects))
+        const result = await geminiLongModel(apiKey, { feature: 'newsletter', userId: null }).generateContent(irisPrompt(changes, numbers, prevSubjects))
         raw = result.response.text()
       } catch (err) {
         console.error('[IRIS Generate] the model did not answer:', err)

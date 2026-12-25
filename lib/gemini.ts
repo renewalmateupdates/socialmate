@@ -5,12 +5,13 @@ import {
   type GenerativeModel,
   type ModelParams,
 } from '@google/generative-ai'
+import { AiLimitError, checkAiLimits, recordAiCall, tokensOf, type AiUse } from '@/lib/ai-usage'
 
 /**
  * The Gemini models every AI feature uses, tried in this order: the first is
  * the one we want, the others answer while it is overloaded. Every call goes
  * through geminiModel() or geminiLongModel() below, so this list is the only
- * place a model is named. (It used to be written out at 25 call sites in 20
+ * place a model is chosen; what each costs is in lib/ai-usage.ts. (It used to be written out at 25 call sites in 20
  * files, so a retired model meant editing all of them: July 2026, PR #530.)
  *
  * One model was not enough. On Nov 19, 2026 gemini-3.6-flash hung all day with
@@ -100,7 +101,10 @@ export type GeminiModel = {
 }
 
 /**
- * A model handle for a request a person is waiting on. Each model in
+ * A model handle for a request a person is waiting on. `use` says what the call
+ * is for and whose it is: every call is recorded with the tokens it took
+ * (lib/ai-usage.ts), and an account past its daily limit is stopped here, before
+ * Google is asked. Each model in
  * GEMINI_MODELS gets up to `attemptMs`, all of them together `timeoutMs`, and a
  * quick failure (503, 429, 404) moves on at once. A model that failed in the
  * last GEMINI_COOLDOWN_MS is asked last. When every model fails, the last error
@@ -109,6 +113,7 @@ export type GeminiModel = {
  */
 export function geminiModel(
   apiKey: string,
+  use: AiUse,
   params: Omit<ModelParams, 'model'> = {},
   timeoutMs: number = GEMINI_TIMEOUT_MS,
   attemptMs: number = GEMINI_ATTEMPT_MS,
@@ -116,35 +121,49 @@ export function geminiModel(
   const client = new GoogleGenerativeAI(apiKey)
   return {
     async generateContent(...args: GenerateArgs) {
+      await checkAiLimits(use)
       const started = Date.now()
       const order = modelsInOrder(started)
+      const missed: string[] = []
       let lastErr: unknown = new Error('No Gemini model was asked')
       for (let i = 0; i < order.length; i++) {
         const model = order[i]
         const left = timeoutMs - (Date.now() - started)
         const isLast = i === order.length - 1
         const limit = Math.max(1, isLast ? left : Math.min(attemptMs, left))
+        let result: GenerateContentResult
         try {
-          const result = await client.getGenerativeModel({ ...params, model }, { timeout: limit }).generateContent(...args)
-          coolingUntil.delete(model)
-          return result
+          result = await client.getGenerativeModel({ ...params, model }, { timeout: limit }).generateContent(...args)
         } catch (err) {
           lastErr = err
-          if (!shouldTryNextModel(err)) throw err
+          missed.push(`${model}: ${shortReason(err)}`)
+          if (!shouldTryNextModel(err)) break
           coolingUntil.set(model, Date.now() + GEMINI_COOLDOWN_MS)
           const next = order[i + 1]
           if (!next || timeoutMs - (Date.now() - started) < MIN_ATTEMPT_MS) break
           console.warn(`[gemini] ${model} did not answer (${describeGeminiError(err)}); asking ${next}`)
+          continue
         }
+        coolingUntil.delete(model)
+        await recordAiCall(use, { model, ...tokensOf(result.response.usageMetadata), ms: Date.now() - started, ok: true, ...(missed.length ? { missed } : {}) })
+        return result
       }
+      await recordAiCall(use, { model: null, in: 0, out: 0, ms: Date.now() - started, ok: false, missed })
       throw lastErr
     },
   }
 }
 
+/** The status Google answered with, or that it didn't: enough to count failures by kind. */
+function shortReason(err: unknown): string {
+  if (isGeminiTimeout(err)) return 'no answer in time'
+  const status = (err as { status?: unknown } | null | undefined)?.status
+  return typeof status === 'number' ? String(status) : 'could not reach it'
+}
+
 /** The same chain for longer answers and background work, with the longer limits above. */
-export function geminiLongModel(apiKey: string, params: Omit<ModelParams, 'model'> = {}): GeminiModel {
-  return geminiModel(apiKey, params, GEMINI_LONG_MS, GEMINI_LONG_ATTEMPT_MS)
+export function geminiLongModel(apiKey: string, use: AiUse, params: Omit<ModelParams, 'model'> = {}): GeminiModel {
+  return geminiModel(apiKey, use, params, GEMINI_LONG_MS, GEMINI_LONG_ATTEMPT_MS)
 }
 
 /**
@@ -184,6 +203,7 @@ export function isGeminiTimeout(err: unknown): boolean {
 
 /** What the person sees when generation failed. The routes refund credits before answering. */
 export function aiFailureMessage(err: unknown): string {
+  if (err instanceof AiLimitError) return err.message
   return isGeminiTimeout(err)
     ? 'The AI took too long to answer. Your credits were refunded, so try again in a minute.'
     : 'AI generation failed — credits refunded'

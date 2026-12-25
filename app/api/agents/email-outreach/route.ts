@@ -42,15 +42,16 @@ export async function POST(req: NextRequest) {
     // the spend shows up in /admin/usage instead of being invisible.
     //
     // Deducted before the Gemini call so an empty balance cannot burn a
-    // generation, and refunded below if the model fails.
+    // generation, and refunded below if the model fails. The key is looked for
+    // first: with none set, five credits were taken and never given back.
+    const apiKey = process.env.GOOGLE_AI_API_KEY || process.env.GEMINI_API_KEY
+    if (!apiKey) return NextResponse.json({ error: 'AI service not configured' }, { status: 500 })
+
     const deducted = await deductAiCredits(supabase, user.id, CREDIT_COST, 'email_outreach')
     if (!deducted.ok) {
       const status = deducted.reason === 'insufficient' ? 402 : 500
       return NextResponse.json({ error: deducted.reason === 'insufficient' ? 'insufficient_credits' : 'credit_error' }, { status })
     }
-
-    const apiKey = process.env.GOOGLE_AI_API_KEY || process.env.GEMINI_API_KEY
-    if (!apiKey) return NextResponse.json({ error: 'AI service not configured' }, { status: 500 })
 
     const GOAL_LABELS: Record<string, string> = {
       brand_deal:    'a brand deal / sponsorship',
@@ -81,7 +82,8 @@ ${context_notes ? `- Additional context: ${context_notes}` : ''}
 
 RULES:
 - Subject line: punchy, max 8 words, no clickbait
-- Opening: reference something specific about them (invent a plausible specific detail if needed — e.g. "saw your recent campaign on..." or "love what you're building with...")
+- Opening: something specific about them, taken only from DETAILS above. If DETAILS says nothing about them, open with why you are writing to them.
+- NEVER invent a fact. Do not claim to have seen, used or read anything, and do not name a campaign, product, post, number or result that is not in DETAILS.
 - Body: 4-6 sentences. What you do → why it's a fit → clear ask
 - CTA: one clear ask. Not "let me know if you're interested" — be specific (e.g. "open to a 15-min call this week?")
 - Closing: first-name sign-off only
@@ -93,7 +95,7 @@ Return ONLY valid JSON:
   "body": "the full email body (use \\n for line breaks)"
 }`
 
-    const model = geminiLongModel(apiKey)
+    const model = geminiLongModel(apiKey, { feature: 'outreach email', userId: user.id })
 
     // Credits are already spent, so any failure past this point refunds them
     // rather than charging for nothing.
@@ -103,13 +105,13 @@ Return ONLY valid JSON:
       const text   = result.response.text().replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim()
       parsed = JSON.parse(text)
     } catch (genErr) {
-      await refundAiCredits(supabase, user.id, { monthly: deducted.monthly, earned: deducted.earned, paid: deducted.paid })
+      await refundAiCredits(supabase, user.id, deducted)
       console.error('[EmailOutreach] generation failed, credits refunded:', genErr)
       return NextResponse.json({ error: 'AI generation failed' }, { status: 502 })
     }
 
     if (!parsed.subject || !parsed.body) {
-      await refundAiCredits(supabase, user.id, { monthly: deducted.monthly, earned: deducted.earned, paid: deducted.paid })
+      await refundAiCredits(supabase, user.id, deducted)
       return NextResponse.json({ error: 'AI returned invalid response' }, { status: 500 })
     }
 

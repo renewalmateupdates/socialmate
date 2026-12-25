@@ -3,10 +3,10 @@
  * or a helper. Holds real filters, so a query that forgets one finds the row it
  * should not have. `fail` names calls that answer with an error, as 'update posts',
  * and `unique` the columns a table holds only once, as { posts: ['id'] }.
- * Every call lands in `log` in order; `files` is what each storage bucket holds, and
- * `users` maps a user id to an email address.
+ * Every call lands in `log` in order; `files` is what each storage bucket holds, `sizes`
+ * how big a file is by its path, and `users` maps a user id to an email address.
  */
-export function fakeDb(tables = {}, { fail = {}, files = {}, users = {}, unique = {} } = {}) {
+export function fakeDb(tables = {}, { fail = {}, files = {}, sizes = {}, users = {}, unique = {} } = {}) {
   const log = []
   const from = table => {
     const where = []
@@ -60,6 +60,7 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {}, unique 
       delete: () => { op = 'delete'; return q },
       eq: (k, v) => { where.push(r => r[k] === v); return q },
       neq: (k, v) => { where.push(r => r[k] !== v); return q },
+      ilike: (k, v) => { where.push(r => String(r[k] ?? '').toLowerCase() === v.toLowerCase()); return q }, // whole words only: no % here
       match: all => { for (const [k, v] of Object.entries(all)) where.push(r => r[k] === v); return q },
       is: (k, v) => { where.push(r => (r[k] ?? null) === v); return q },
       in: (k, list) => { where.push(r => list.includes(r[k])); return q },
@@ -67,6 +68,7 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {}, unique 
       lte: (k, v) => { where.push(r => r[k] <= v); return q },
       lt: (k, v) => { where.push(r => r[k] < v); return q },
       contains: (k, list) => { where.push(r => list.every(v => (r[k] ?? []).includes(v))); return q },
+      overlaps: (k, list) => { where.push(r => list.some(v => (r[k] ?? []).includes(v))); return q },
       // 'a.is.null,a.lt.2026-01-01': true when any one of them is.
       or: list => {
         const tests = list.split(',').map(part => {
@@ -95,8 +97,14 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, users = {}, unique 
         log.push({ op: 'list', table: `storage:${bucket}`, folder })
         if (fail[`list ${bucket}`]) return { data: null, error: { message: 'list failed' } }
         const names = (files[bucket] ?? []).filter(p => p.startsWith(`${folder}/`)).map(p => p.slice(folder.length + 1))
-        return { data: names.map(name => ({ name, id: name.includes('/') ? null : `f-${name}` })).slice(offset, offset + size), error: null }
+        return { data: names.map(name => ({
+          name, id: name.includes('/') ? null : `f-${name}`, created_at: '2026-12-01T00:00:00Z',
+          metadata: { size: sizes[`${folder}/${name}`] ?? 0, mimetype: /\.(png|jpg)$/.test(name) ? 'image/png' : 'video/mp4' },
+        })).slice(offset, offset + size), error: null }
       },
+      getPublicUrl: path => ({ data: { publicUrl: `https://x.supabase.co/storage/v1/object/public/${bucket}/${path}` } }),
+      createSignedUploadUrl: async path => { log.push({ op: 'sign', table: `storage:${bucket}`, path }); return { data: { signedUrl: `https://put/${path}` }, error: null } },
+      upload: async path => { log.push({ op: 'upload', table: `storage:${bucket}`, path }); (files[bucket] ??= []).push(path); return { data: { path }, error: null } },
       remove: async paths => {
         log.push({ op: 'remove', table: `storage:${bucket}`, paths })
         files[bucket] = (files[bucket] ?? []).filter(p => !paths.includes(p))

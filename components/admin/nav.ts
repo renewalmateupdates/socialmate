@@ -1,5 +1,5 @@
 import {
-  Activity, AlertTriangle, BarChart3, Crown, Filter, Flag, Gauge, HandCoins, Lock, MessageSquare, Orbit, Radar, Send, Share2, Store, Tag, Ticket, Users,
+  Activity, AlertTriangle, BarChart3, Crown, CircleDollarSign, Filter, Flag, Gauge, HandCoins, Lock, MessageSquare, Orbit, Radar, Send, Share2, Store, Tag, Ticket, Users,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -34,6 +34,7 @@ export const ADMIN_NAV: AdminGroup[] = [
   ] },
   { name: 'Systems', screens: [
     { href: '/admin/failure-log',    label: 'Failure Log',     sub: 'Failed posts with each platform\u2019s error',  icon: AlertTriangle, keywords: 'errors failed' },
+    { href: '/admin/costs',          label: 'Costs',           sub: 'What is left of each free allowance',           icon: CircleDollarSign, keywords: 'limits quota emails storage ai gemini x hosting spend' },
     { href: '/admin/usage',          label: 'Usage & Errors',  sub: 'AI tools, agents and grouped errors',           icon: Activity,      keywords: 'ai credits' },
     { href: '/admin/feature-flags',  label: 'Feature Flags',   sub: 'Turn features on and off',                      icon: Flag,          keywords: 'kill switch' },
   ] },

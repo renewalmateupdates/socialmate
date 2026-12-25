@@ -9,7 +9,8 @@ import { recordCodeReferral } from '@/lib/partner-commission'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { paidWithCode, schoolEmailProblem, worksAtCheckout } from '@/lib/coupon-redemption'
 import { getSignedInUser } from '@/lib/mfa'
-import { PRO_PASS, PRO_PASS_CHECKOUT_TEXT } from '@/lib/pro-pass'
+import { closeOpenCheckouts, soldAs, switchPage, whatTheyHave, whyNot, type Buyer } from '@/lib/one-plan'
+import { isPassSubscription, PRO_PASS, PRO_PASS_CHECKOUT_TEXT } from '@/lib/pro-pass'
 import { normalizePlan } from '@/lib/plan'
 import { STRIPE_PLAN_PRICE_IDS, SUBSCRIPTIONS_ON_SALE } from '@/lib/site-facts'
 
@@ -19,6 +20,8 @@ function getSupabaseAdmin() {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
 }
+
+const PASS_OVERLAPS = 'You already have a paid plan, so a pass would only overlap it.'
 
 export async function POST(req: NextRequest) {
   const cookieStore = await cookies()
@@ -46,7 +49,7 @@ export async function POST(req: NextRequest) {
     const { data: s, error: sErr } = await getSupabaseAdmin().from('user_settings').select('plan').eq('user_id', user.id).maybeSingle()
     if (sErr) console.warn('[Checkout] pass plan lookup failed:', sErr.message)
     if (normalizePlan((s?.plan as string) ?? null) !== 'free') {
-      return NextResponse.json({ error: 'You already have a paid plan, so a pass would only overlap it.' }, { status: 400 })
+      return NextResponse.json({ error: PASS_OVERLAPS }, { status: 400 })
     }
   }
 
@@ -56,10 +59,11 @@ export async function POST(req: NextRequest) {
   // authenticated user could pay for their own subscription and have it
   // activate on someone else's workspace.
   let verifiedWorkspaceId: string | undefined
+  let somaSubscription: string | null = null
   if (workspaceId) {
     const db = getSupabaseAdmin()
-    const { data: ws } = await db.from('workspaces').select('id').eq('id', workspaceId).eq('owner_id', user.id).maybeSingle()
-    if (ws) verifiedWorkspaceId = ws.id
+    const { data: ws } = await db.from('workspaces').select('id, soma_addon_subscription_id').eq('id', workspaceId).eq('owner_id', user.id).maybeSingle()
+    if (ws) { verifiedWorkspaceId = ws.id; somaSubscription = ws.soma_addon_subscription_id ?? null }
   }
 
   // Detect user's locale from cookie for Stripe checkout page translation
@@ -135,6 +139,36 @@ export async function POST(req: NextRequest) {
     couponRecord = found
   }
 
+  // ── One plan at a time (lib/one-plan.ts) ─────────────────────────────────
+  const { data: mine, error: mineError } = await getSupabaseAdmin()
+    .from('user_settings')
+    .select('stripe_customer_id, stripe_subscription_id, hermes_subscription_id')
+    .eq('user_id', user.id)
+    .maybeSingle()
+  if (mineError) console.warn('[Checkout] billing ids not read, asking Stripe by email:', mineError.message)
+  const buyer: Buyer = {
+    userId: user.id,
+    email: user.email,
+    customerId: mine?.stripe_customer_id,
+    subscriptionId: { plan: mine?.stripe_subscription_id, hermes: mine?.hermes_subscription_id, soma: somaSubscription }[soldAs(priceId)!.kind],
+    workspaceId: verifiedWorkspaceId,
+  }
+  let customer: string | null
+  try {
+    await closeOpenCheckouts(stripe, buyer, priceId)
+    const theirs = await whatTheyHave(stripe, buyer, priceId)
+    customer = theirs.customer
+    if (theirs.held && isPass) return NextResponse.json({ error: PASS_OVERLAPS }, { status: 400 })
+    // A pass never renews, so someone on one can start a plan whenever they like.
+    if (theirs.held && !isPassSubscription(theirs.held)) {
+      const url = await switchPage(stripe, theirs.held, priceId, `${appUrl}/settings?tab=Plan`, couponRecord?.stripe_promo_id)
+      return url ? NextResponse.json({ url }) : NextResponse.json(whyNot(theirs.held, priceId), { status: 409 })
+    }
+  } catch (err) {
+    console.error('[Checkout] could not check what they already have:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: "We couldn't check the plan you have now, so nothing was charged. Please try again in a minute." }, { status: 503 })
+  }
+
   // ── Build Stripe session params ──────────────────────────────────────────
   const metadata: Record<string, string> = {
     user_id: user.id,
@@ -159,7 +193,8 @@ export async function POST(req: NextRequest) {
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     payment_method_types: ['card'],
-    customer_email: user.email,
+    // The record their other purchases are on, so the billing page shows all of them.
+    ...(customer ? { customer, customer_update: { address: 'auto' as const, name: 'auto' as const } } : { customer_email: user.email }),
     line_items: [{ price: priceId, quantity: 1 }],
     locale: stripeLocale,
     metadata,

@@ -14,6 +14,7 @@ import { useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { fetchJsonShared } from '@/lib/shared-fetch'
 import { X_BOOSTER_HREF } from '@/lib/x-posting'
 import UpgradeNudge from '@/components/UpgradeNudge'
+import PlanNotice, { type PlanProblem } from '@/components/PlanNotice'
 import { useI18n } from '@/contexts/I18nContext'
 import { SUPPORTED_LOCALES } from '@/lib/i18n'
 import { track } from '@/lib/analytics'
@@ -315,6 +316,7 @@ function SidebarContent({
   const [wsOpen, setWsOpen]                     = useState(false)
   const [showUpgradeNudge, setShowUpgradeNudge] = useState(false)
   const [checkoutLoading, setCheckoutLoading]   = useState(false)
+  const [planNotice, setPlanNotice]             = useState<PlanProblem | null>(null)
   const [collapsed, setCollapsed]               = useState<Record<string, boolean>>({})
   const [sectionOrder, setSectionOrder]         = useState<string[]>(NAV_BASE.map(g => g.section))
   const [statsVisible, setStatsVisible]         = useState(true)
@@ -608,7 +610,7 @@ function SidebarContent({
   }
 
   const handleCheckout = async (priceId: string) => {
-    setCheckoutLoading(true)
+    setCheckoutLoading(true); setPlanNotice(null)
     try {
       const res  = await fetch('/api/stripe/checkout', {
         method: 'POST',
@@ -618,9 +620,10 @@ function SidebarContent({
       })
       const data = await res.json()
       if (data.url) window.location.href = data.url
-      if (data.error === 'Unauthorized') router.push('/login')
+      else if (data.error === 'Unauthorized') router.push('/login')
+      else setPlanNotice({ ...data, error: data.error || 'Checkout did not open. Please try again.' })
     } catch {
-      console.error('Checkout failed')
+      setPlanNotice({ error: 'Network error. Please try again.' })
     } finally {
       setCheckoutLoading(false)
     }
@@ -1337,6 +1340,7 @@ function SidebarContent({
               {checkoutLoading ? 'Loading...' : <><Building2 className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />Upgrade to Agency</>}
             </button>
           )}
+          {planNotice && <PlanNotice {...planNotice} />}
 
           {/* STUDIO STAX SUGGESTIVE — pro & agency only */}
           {(plan === 'pro' || plan === 'agency') && (

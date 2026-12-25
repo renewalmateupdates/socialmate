@@ -3,7 +3,9 @@ export const dynamic = 'force-dynamic'
 // model calls at 30s (lib/soma-generate.ts) and need the rest of the minute to
 // finish; without this the route ran on Vercel's default, which can be 10s.
 export const maxDuration = 60
+import { after } from 'next/server'
 import { serve } from 'inngest/next'
+import { sampleJobRun } from '@/lib/allowances'
 import {
   inngest,
   publishScheduledPost,
@@ -43,7 +45,7 @@ import { dailySignupCheck } from '@/lib/inngest-signup-check'
 import { partnerCommissionCheck } from '@/lib/inngest-partner-check'
 import { remindTiktokSlot, sweepMissedTiktokSlots } from '@/lib/inngest-tiktok-slots'
 
-export const { GET, POST, PUT } = serve({
+const handlers = serve({
   client: inngest,
   // Enki's four jobs (paper trading and truth mode scans every 15 minutes,
   // cloud runner hourly, weekly report) were unregistered on Oct 22, 2026:
@@ -98,3 +100,11 @@ export const { GET, POST, PUT } = serve({
     sweepMissedTiktokSlots,
   ],
 })
+
+export const { GET, PUT } = handlers
+
+/** One POST is one run of a job or of one of its steps, which is what Inngest counts against the month. */
+export const POST: typeof handlers.POST = (...args) => {
+  after(() => sampleJobRun())
+  return handlers.POST(...args)
+}

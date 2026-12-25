@@ -17,6 +17,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 25, 2026',
+    version: 'A Media Library that shows everything',
+    changes: [
+      { type: 'Improved', text: 'Your Media Library now shows every picture and video you have added, from Compose, Video Studio and everywhere else. It used to list only the files you added on that one page.' },
+      { type: 'New',      text: 'You can put a file from your Media Library straight into a new post. Open it and press "Use in a post".' },
+      { type: 'Fixed',    text: 'Deleting a file no longer breaks a post that still needs it. The Media Library tells you what uses the file and keeps it.' },
+    ],
+  },
+  {
     date: 'December 24, 2026',
     version: 'Link in Bio works, and Compose is easier on a phone',
     changes: [

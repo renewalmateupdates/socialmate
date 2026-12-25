@@ -72,7 +72,7 @@ export function openableUrl(raw: unknown): string | null {
 export function cleanDomain(raw: unknown): string | null {
   const host = (typeof raw === 'string' ? raw : '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/?#].*$/, '').replace(/\.$/, '')
   if (host.length > 253 || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(host)) return null
-  return /(^|\.)(socialmate\.studio|vercel\.app|vercel\.com|fly\.dev)$/.test(host) ? null : host
+  return /(^|\.)(socialmate\.studio|vercel\.app|vercel\.com|fly\.dev|up\.railway\.app)$/.test(host) ? null : host
 }
 
 /** The host a request came in on, when it is somebody's own domain and not ours. */

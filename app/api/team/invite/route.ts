@@ -8,7 +8,8 @@ import { logActivity } from '@/lib/workspace-activity'
 import { Resend } from 'resend'
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 import crypto from 'crypto'
-import { REPLY_TO } from '@/lib/mail'
+import { escapeHtml } from '@/lib/iris-email'
+import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { getSignedInUser } from '@/lib/mfa'
 
 
@@ -155,7 +156,7 @@ export async function POST(request: NextRequest) {
 
   const inviterName = inviterSettings?.display_name || user.email
 
-  const { error: emailError } = await getResend().emails.send({
+  const { error: emailError } = await logIfRejected('team invite', getResend().emails.send({
     from:    'SocialMate <hello@socialmate.studio>',
     replyTo: REPLY_TO,
     to:      email.trim(),
@@ -167,7 +168,7 @@ export async function POST(request: NextRequest) {
           <div style="max-width: 480px; margin: 0 auto; background: white; border-radius: 16px; padding: 40px; border: 1px solid #e5e7eb;">
             <h1 style="font-size: 24px; font-weight: 800; margin: 0 0 8px; color: #111827;">You're invited 🎉</h1>
             <p style="color: #6b7280; font-size: 15px; margin: 0 0 24px;">
-              <strong style="color: #111827;">${inviterName}</strong> has invited you to join their SocialMate workspace as a <strong style="color: #111827;">${role}</strong>.
+              <strong style="color: #111827;">${escapeHtml(inviterName ?? '')}</strong> has invited you to join their SocialMate workspace as a <strong style="color: #111827;">${escapeHtml(role)}</strong>.
             </p>
             <a href="${inviteUrl}"
               style="display: block; background: #111827; color: white; text-align: center; padding: 14px 24px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 15px; margin-bottom: 24px;">
@@ -180,7 +181,7 @@ export async function POST(request: NextRequest) {
         </body>
       </html>
     `,
-  })
+  }))
 
   if (emailError) {
     console.error('Email send error:', emailError)
