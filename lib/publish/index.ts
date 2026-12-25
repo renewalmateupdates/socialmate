@@ -10,7 +10,7 @@ import { publishToInstagram } from './instagram'
 import { publishToFacebook }  from './facebook'
 import { publishToThreads }   from './threads'
 import { withinLimit } from './http'
-import { isRetryablePublishError } from './retry'
+import { isRetryablePublishError, notConfirmed } from './retry'
 import { accountGoneMessage } from '@/lib/post-accounts'
 import { platformDisplayName } from '@/lib/connected-platforms'
 import type { YouTubeDetails, YouTubePrivacy } from '@/lib/youtube'
@@ -34,6 +34,10 @@ export type PublishOptions = {
    * partway never sends to that platform again (lib/publish/sent-ids.ts).
    */
   onSent?: (platform: string, postId: string) => Promise<void>
+  /** Told right before the post itself leaves for a platform. */
+  onStarting?: (platform: string) => Promise<void>
+  /** Platforms a run that died had started on (lib/publish/claim.ts). They are not sent to again. */
+  mayBeOut?: string[]
 }
 
 export type PublishResult = {
@@ -110,13 +114,17 @@ export async function publishToAll(
       const message = accountGoneMessage(platform)
       return { platform, success: false, error: message, userError: message }
     }
+    if (options.mayBeOut?.includes(platform)) {
+      const message = notConfirmed(platformDisplayName(platform))
+      return { platform, success: false, error: message, userError: message }
+    }
     try {
       const postId = await withinLimit(platformDisplayName(platform), async () => {
         const id = await publishTo(platform)
         // Written down even when it lands after its time was up.
         if (id) saving.push(options.onSent?.(platform, id))
         return id
-      })
+      }, undefined, async () => { await options.onStarting?.(platform) })
       if (postId === null) {
         return {
           platform,

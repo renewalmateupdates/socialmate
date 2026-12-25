@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { countPublished } from '@/lib/post-activation'
 import { publishToAll, type PublishResult } from '@/lib/publish'
+import { claimPost, mayBeOut } from '@/lib/publish/claim'
 import { outcomeOf } from '@/lib/publish/outcome'
 import { postMediaUrls, publishOptionsFor } from '@/lib/publish/post-inputs'
 import { sentIdSaver } from '@/lib/publish/sent-ids'
@@ -17,26 +18,19 @@ import { accountScopeFor } from '@/lib/team-workspaces'
  * sent twice. One retry runs at a time: it takes the post the way the scheduled
  * publish does, so a second press, or a press while the automatic retry is
  * running, finds it busy instead of sending it again.
+ *
+ * A retry that died may have left a post on a platform without its id. Only a
+ * person (`actingUserId`), who has been asked to look first, sends it there again.
  */
 export type RetryOutcome =
   | { ok: false; reason: 'not_found' | 'nothing_to_retry' | 'busy' | 'read_failed' | 'write_failed'; message?: string }
   | { ok: true; status: 'published' | 'partial' | 'failed'; results: PublishResult[]; allRetryable: boolean; /** On every platform, from this time and before. */ ids: Record<string, string> }
 
-/** A retry that never finished lets go of the post after this long. */
-const CLAIM_STALE_MS = 3 * 60_000
 const CAN_RETRY = ['partial', 'failed']
 
 export async function retryFailedPlatforms(db: SupabaseClient, postId: string, actingUserId?: string): Promise<RetryOutcome> {
-  const stale = new Date(Date.now() - CLAIM_STALE_MS).toISOString()
-  const { data: claimed, error } = await db
-    .from('posts')
-    .update({ publish_claimed_at: new Date().toISOString() })
-    .eq('id', postId)
-    .in('status', CAN_RETRY)
-    .or(`publish_claimed_at.is.null,publish_claimed_at.lt.${stale}`)
-    .select('id, user_id, platforms, platform_post_ids, platform_errors, content, scheduled_at, destinations, workspace_id, media_urls, metadata, recurrence_parent_id, status, published_at')
+  const { post, error, cutOff } = await claimPost(db, postId, CAN_RETRY)
   if (error) return { ok: false, reason: 'read_failed', message: error.message }
-  const post = claimed?.[0]
   if (!post) {
     const { data: there, error: lookError } = await db.from('posts').select('status').eq('id', postId).maybeSingle()
     if (lookError) return { ok: false, reason: 'read_failed', message: lookError.message }
@@ -50,12 +44,15 @@ export async function retryFailedPlatforms(db: SupabaseClient, postId: string, a
   // None left when a platform confirmed late, after its time was up: the post is
   // out everywhere and only its status is behind.
   let results: PublishResult[] = []
-  const sentIds = sentIdSaver(db, postId, existing)
+  const sentIds = sentIdSaver(db, postId, existing, post.platform_errors ?? {})
   if (failed.length > 0) {
     const { ownerId, accountWorkspaceId } = await accountScopeFor(db, post.workspace_id, actingUserId ?? post.user_id)
     results = await publishToAll(
       ownerId, failed, post.content, post.destinations ?? {}, accountWorkspaceId, {}, postMediaUrls(post.media_urls),
-      { ...await publishOptionsFor(db, post, { ownerId, accountWorkspaceId }), onSent: sentIds.save },
+      {
+        ...await publishOptionsFor(db, post, { ownerId, accountWorkspaceId }),
+        onSent: sentIds.save, onStarting: sentIds.starting, mayBeOut: cutOff && !actingUserId ? mayBeOut(post) : [],
+      },
     )
   }
 

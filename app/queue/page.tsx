@@ -243,8 +243,9 @@ function SortablePostCard({ post, unconnected, isHighlighted, confirmCancel, set
               </span>
               {unconnected.length > 0 && <NotConnectedBadge platforms={unconnected} />}
               {/* Still scheduled, but the last attempt failed and the publisher
-                  will try again. Without this it looked like any other post. */}
-              {post.platform_errors && Object.keys(post.platform_errors).length > 0 && (
+                  will try again. Without this it looked like any other post. A post
+                  on its way out right now has reasons too, and no attempt behind it. */}
+              {post.metadata?.publish_attempts > 0 && Object.keys(post.platform_errors ?? {}).length > 0 && (
                 <span
                   title={Object.entries(post.platform_errors as Record<string, string>).map(([p, e]) => `${PLATFORM_NAMES[p] ?? p}: ${e}`).join('\n')}
                   className="text-xs font-bold text-red-700 bg-red-50 dark:bg-red-900/30 dark:text-red-300 px-2 py-0.5 rounded-full cursor-help">
