@@ -217,7 +217,9 @@ test('an empty database gets every account and row back, and any other is left a
     totals: { key: [], rows: [{ id: 1, posts: 1250 }] },
   }, { users, definitions })
   t.after(source.close)
-  const { path, key } = await backUp(source)
+  const { path, key, tables: saved } = await backUp(source)
+  assert.equal(saved, 2)
+  assert.deepEqual(Object.keys(await rowsIn({ path, key })).sort(), ['auth.users', 'pairs', 'posts'], 'a view is not saved: its rows are in its tables')
 
   const empty = () => ({ posts: { key: ['id'], rows: [], columns: ['id', 'text', 'tags', 'length'] }, pairs: { key: ['who', 'what'], rows: [], columns: ['who', 'what', 'n'] }, totals: { key: [], rows: [], columns: ['id', 'posts'] } })
   const tables = empty(), made = [], fresh = await database(tables, { users: made, definitions })

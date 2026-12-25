@@ -92,11 +92,11 @@ async function api(db, path, { key = db.service, token = key, body, method = bod
 }
 const person = async (db, body) => { const r = await api(db, '/auth/v1/admin/users', { body }); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body.id }
 const definitions = db => JSON.parse(sql(db, 'SELECT public.backup_definitions();'))
-/** The API reads the tables again a moment after they change. */
-async function seen(db, table) {
+/** The API reads the database again a moment after it changes, so this waits for the last thing that was made. */
+async function seen(db, what) {
   // The first call after a restart can still go down the old connection.
-  for (let i = 0; i < 60; i++) { if ((await api(db, `/rest/v1/${table}?limit=1`).catch(() => ({}))).status === 200) return; await new Promise(r => setTimeout(r, 500)) }
-  throw new Error(`The API never saw ${table}.`)
+  for (let i = 0; i < 60; i++) { if ((await api(db, `/rest/v1/${what}?limit=1`).catch(() => ({}))).status === 200) return; await new Promise(r => setTimeout(r, 500)) }
+  throw new Error(`The API never saw ${what}.`)
 }
 const step = text => console.log(`\n── ${text}`)
 
@@ -107,7 +107,7 @@ const ana = await person(db, { email: 'ana@example.com', password: 'made-up-Pass
 const ben = await person(db, { email: 'ben@example.com', email_confirm: false, app_metadata: { provider: 'google', providers: ['google'] } })
 await person(db, { phone: '15555550100', phone_confirm: true })
 sql(db, MADE_UP + readFileSync(join(here, '../supabase/backup_definitions_dec2026.sql'), 'utf8') + `\nUPDATE auth.users SET created_at = '2026-01-02T03:04:05Z' WHERE id = '${ana}';`)
-await seen(db, 'posts')
+await seen(db, 'rpc/backup_definitions')
 
 const folder = join(work, 'backups'), key = join(work, 'the.key')
 const backup = (...args) => {
@@ -135,7 +135,7 @@ await seen(db, 'posts')
 assert.match(backup('--fill', file).said, /Nothing was changed/)
 assert.equal(backup('--fill', file, '--yes').status, 0)
 sql(db, readFileSync(join(build, '2-after.sql'), 'utf8'))
-await seen(db, 'posts')
+await seen(db, 'rpc/backup_definitions')
 assert.equal(backup('--compare', file).status, 0)
 
 step('Is it the same database?')

@@ -145,6 +145,8 @@ async function* accounts(db) {
  */
 export async function readEverything(db, out, say = () => {}) {
   const [layout, definitions] = [await readLayout(db), await readDefinitions(db)]
+  // A view only shows rows its tables already hold.
+  for (const view of definitions?.views ?? []) delete layout[view]
   let admin = null
   const write = line => (out.write(line) ? undefined : new Promise(r => out.once('drain', r)))
   await write(JSON.stringify({ made: new Date().toISOString(), layout, definitions }) + '\n')
