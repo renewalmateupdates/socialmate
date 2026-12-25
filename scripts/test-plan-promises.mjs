@@ -87,7 +87,7 @@ test('the plan cards take analytics, storage, X and video numbers from lib/plan.
   for (const tier of ['free', 'pro', 'agency']) {
     assert.equal(PLANS[tier].analyticsDays, plan.PLAN_ANALYTICS_DAYS[tier]); assert.equal(PLANS[tier].storageGb, plan.PLAN_STORAGE_GB[tier])
   }
-  assert.match(read('app/media/page.tsx'), /PLAN_STORAGE_GB/)
+  assert.match(read('lib/storage-room.ts'), /PLAN_STORAGE_GB/)
 })
 
 test('approvals are listed where they work: Pro and up', () => {
