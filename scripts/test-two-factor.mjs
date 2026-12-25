@@ -199,3 +199,14 @@ test('after the code, the app loads afresh; a password reset asks for the code f
   const code = submit.indexOf('mfa.challengeAndVerify(')
   assert.ok(code > -1 && code < submit.indexOf('updateUser('), 'the code is checked before the password changes')
 })
+
+test('Enter sends the code, on the sign-in screen and in Settings', () => {
+  for (const [file, send] of [['app/login/page.tsx', 'handleMfaVerify'], ['app/settings/page.tsx', 'handleVerify2FA']]) {
+    const src = readFileSync(join(root, file), 'utf8'), form = src.slice(src.indexOf(`onSubmit={e => { e.preventDefault(); void ${send}() }}`)), inside = form.slice(0, form.indexOf('</form>'))
+    assert.ok(inside.length > 200 && inside.length < 4000, `${file}: the code box is not in a form that sends it`)
+    assert.match(inside, /inputMode="numeric"/)
+    const buttons = inside.match(/<button[^>]*?(?=>|onClick)/g)
+    assert.equal(buttons.filter(b => /type="submit"/.test(b)).length, 1, file)
+    assert.ok(buttons.every(b => /type="(submit|button)"/.test(b)), `${file}: a button with no type would send the form`)
+  }
+})

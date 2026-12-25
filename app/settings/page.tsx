@@ -1234,7 +1234,7 @@ function SettingsInner() {
                   </button>
                 )}
                 {mfaStep === 'enroll' && (
-                  <div className="space-y-5">
+                  <form className="space-y-5" onSubmit={e => { e.preventDefault(); void handleVerify2FA() }}>
                     <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl p-5">
                       <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wide">{tSettings('app_settings.security_tab.step1')}</p>
                       <div className="flex justify-center mb-4">
@@ -1252,17 +1252,17 @@ function SettingsInner() {
                         className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-3 text-sm text-center font-mono tracking-widest outline-none focus:border-black dark:focus:border-gray-400 transition-all" />
                     </div>
                     <div className="flex gap-3">
-                      <button onClick={() => { setMfaStep('idle'); setMfaCode(''); setMfaError('') }}
+                      <button type="button" onClick={() => { setMfaStep('idle'); setMfaCode(''); setMfaError('') }}
                         className="px-5 py-2.5 border border-gray-200 text-xs font-bold rounded-xl hover:border-gray-400 transition-all">
                         {tSettings('app_settings.security_tab.cancel')}
                       </button>
-                      <button onClick={handleVerify2FA} disabled={mfaLoading || mfaCode.length !== 6}
+                      <button type="submit" disabled={mfaLoading || mfaCode.length !== 6}
                         className="flex-1 py-2.5 bg-black text-white text-xs font-bold rounded-xl hover:opacity-80 transition-all disabled:opacity-50 flex items-center justify-center gap-2">
                         {mfaLoading && <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
                         {tSettings('app_settings.security_tab.verify_btn')}
                       </button>
                     </div>
-                  </div>
+                  </form>
                 )}
                 {mfaStep === 'idle' && mfaEnabled && (
                   <button onClick={() => setMfaStep('disable_confirm')}
