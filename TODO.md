@@ -28,10 +28,9 @@ replies expired long ago.)
    file into a password manager, and start OneDrive so a copy leaves the PC.
 5. **Run `supabase/partner_payment_keys_dec2026.sql`** (three unique indexes on empty tables). It has
    to be in before the first partner is paid. Inngest already knows the new daily check (Dec 25).
-6. **Three lists of our own videos** wait for a yes each: the ones already posted, second copies, and
-   smaller files at the same address (deletes nothing). Together they bring storage under the free
-   limit. `node scripts/own-videos.mjs` makes them again; nothing happens without `--do`. Wanted
-   well before Jan 13.
+6. **Smaller files for our own videos** (`own-videos.mjs --smaller`, deletes nothing) still wait for a
+   yes, wanted well before Jan 13. Second copies and the ones already posted went on Dec 30. The daily
+   tidy of posted ones is built: `scripts\schedule-tidy.ps1` turns it on.
 7. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
 8. **Keys for the two sites that moved** (Dec 25), each pasted on its Worker's page at Cloudflare:
    the tree service form's mail password, and Sacred Shelves' three (Gemini, Stripe, Supabase).

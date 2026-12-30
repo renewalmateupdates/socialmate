@@ -281,7 +281,9 @@ claiming otherwise. Enterprise seats are the single exception.
   Never put its file in the repo. `job-watch` emails a week before a price changes or a yearly charge.
 - **A build reads the blog once** (`lib/blog/rows.ts`, Dec 25, 2026). Every page asking for its own post was
   half of what Supabase sent on a day with many builds. A page that needs `blog_posts` reads through it.
-- **Our own videos leave storage from a list someone has read, never by themselves.**
+- **Our own videos leave storage three days after they went out; anything else needs a list someone has read.**
+  Joshua asked for the first part on Dec 30: `scripts/schedule-tidy.ps1` runs `own-videos.mjs --tidy` once a
+  day on his PC, because only there can each file be checked against its original (`-Check` says how it went).
   Supabase's free plan holds 1 GB of files, and most of it was ours. `node
   scripts/own-videos.mjs` only looks, and writes two plans: the ones posted over three days
   ago, and second copies of the same video. `--smaller FFMPEG` writes a third, which deletes

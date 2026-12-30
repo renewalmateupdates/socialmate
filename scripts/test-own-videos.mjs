@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadTs } from './lib/load-ts.mjs'
 import { fakeDb } from './lib/fake-db.mjs'
-import { carryOut, makePlans, originals, planOnce, planSmaller, postedAndDone, undo } from './own-videos.mjs'
+import { carryOut, makePlans, originals, planOnce, planSmaller, postedAndDone, tidy, undo } from './own-videos.mjs'
 
 const NOW = Date.now(), ago = days => new Date(NOW - days * 864e5).toISOString(), inHours = h => new Date(NOW + h * 36e5).toISOString()
 const address = path => `https://x.supabase.co/storage/v1/object/public/media/${path}`
@@ -198,6 +198,18 @@ test('looking changes nothing, each plan does only its own part, and both can be
   await w.undo(posted); await w.undo(twice)
   assert.deepEqual(Object.entries(w.stored).sort(), Object.entries(all).sort())
   assert.deepEqual(w.media('w'), [address('us/waiting.mp4')])
+})
+
+test('the daily run removes only what is out for good, keeps its plan first, and can be undone', async () => {
+  const w = world(), all = { ...w.stored }, kept = [], go = keep => tidy(w.db, { address, folders: [join(home, 'Videos')], keep, say: line => w.said.push(line) })
+  await assert.rejects(go(() => { throw new Error('disk is full') }), /disk is full/)
+  assert.deepEqual(w.stored, all, 'no plan kept, nothing removed')
+  await go(plan => { kept.push(plan); assert.deepEqual(w.stored, all, 'kept before anything goes'); return 'plan.json' })
+  assert.deepEqual(Object.keys(w.stored), Object.keys(all).filter(p => !p.startsWith('us/fox')), 'second copies and customers stay')
+  await go(() => assert.fail('nothing left'))
+  assert.equal(w.said.at(-1), 'Nothing to remove today.')
+  await w.undo(kept[0])
+  assert.deepEqual(Object.entries(w.stored).sort(), Object.entries(all).sort())
 })
 
 test('what changed since the plan was made is left alone', async () => {
