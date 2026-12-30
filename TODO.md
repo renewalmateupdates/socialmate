@@ -34,8 +34,8 @@ replies expired long ago.)
 7. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
 8. **Keys for the two sites that moved** (Dec 25), each pasted on its Worker's page at Cloudflare:
    the tree service form's mail password, and Sacred Shelves' three (Gemini, Stripe, Supabase).
-9. **SocialMate's settings for Railway:** "Before moving day" in `docs/RUN_ANYWHERE.md`, steps 1 and 2,
-   into the trial project that is already there.
+9. **SocialMate's settings for Railway, before about Jan 2.** Vercel won't be paid (Joshua, Dec 30), so its
+   sites may pause then. One run: `server\check\get-settings.ps1`, then paste into the trial project.
 
 ## Waiting on a decision
 
