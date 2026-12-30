@@ -7,7 +7,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { loadAccountFacts, selectAll, oldestFirst } from '@/lib/admin-metrics'
 import {
-  GROWTH_KPIS, growthCampaign, parseGrowthPartners, partnerForEmail, summarizeGrowth, type GrowthPartner,
+  GROWTH_KPIS, growthCampaign, parseGrowthPartners, partnerForEmail, summarizeGrowth, trialIsOpen, type GrowthPartner,
 } from '@/lib/growth-partners'
 
 /**
@@ -27,9 +27,10 @@ export async function GET() {
 
   const partners = parseGrowthPartners(process.env.GROWTH_PARTNERS)
   const admin = await requireAdmin()
-  const mine = partnerForEmail(partners, user.email)
+  const found = partnerForEmail(partners, user.email)
+  const mine = trialIsOpen(found) ? found : null
   const visible: GrowthPartner[] = admin ? partners : mine ? [mine] : []
-  if (!admin && !mine) return NextResponse.json({ error: 'This page is for growth partners.' }, { status: 403 })
+  if (!admin && !mine) return NextResponse.json({ error: found ? 'This trial has ended. Thank you for the work you put in.' : 'This page is for growth partners.' }, { status: 403 })
 
   const db = getSupabaseAdmin()
   type SettingsRow = { user_id: string; signup_source: string | null; signup_campaign: string | null }

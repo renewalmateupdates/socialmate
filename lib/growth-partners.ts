@@ -19,6 +19,17 @@ export const GROWTH_KPIS = { signups: 30, connectRate: 0.4, firstPost24hRate: 0.
 
 export const GROWTH_CHANNELS = ['reddit', 'bluesky', 'x', 'linkedin', 'tiktok', 'youtube', 'other'] as const
 
+/**
+ * Trials that are over, by link code. The page closes for that person; the
+ * admin still sees the numbers. Old links keep opening the site, so a post that
+ * is already out there never leads to a dead page.
+ */
+export const ENDED_CODES: readonly string[] = ['ace']
+
+export function trialIsOpen(partner: GrowthPartner | null): partner is GrowthPartner {
+  return !!partner && !ENDED_CODES.includes(partner.code)
+}
+
 const CODE = /^[a-z0-9-]{2,30}$/
 
 export function parseGrowthPartners(raw: string | undefined): GrowthPartner[] {

@@ -11,6 +11,8 @@
  *     (Video Studio for a TikTok lead, which shows TikTok's connect screen)
  *   - connected, nothing posted: the first post, in Studio for TikTok-only
  *     accounts and in Compose for everyone else
+ *   - their post was refused: what the platform said, and where to fix it. Until
+ *     Dec 29, 2026 they were told their first post was waiting to be written
  *
  * Pure, so scripts/test-day1-nudge.mjs can hold it.
  */
@@ -22,10 +24,12 @@ export type Day1Facts = {
   clickedPlatform?: string | null
   /** Whether they first landed on a TikTok page. */
   tiktokLead?: boolean
+  /** Their latest post that failed, when nothing has gone out: the platform and what it said. */
+  refused?: { platform: string; reason?: string | null } | null
 }
 
 export type Day1Nudge = {
-  step: 'connect' | 'post'
+  step: 'connect' | 'post' | 'fix'
   path: string
   title: string
   message: string
@@ -62,6 +66,23 @@ export function day1Nudge(f: Day1Facts): Day1Nudge {
         ? `You signed up yesterday, but ${name} is not connected yet, so nothing can go out. Connecting takes about a minute, and then you can post or schedule right away.`
         : 'You signed up yesterday, but no account is connected yet, so nothing can go out. Pick the one platform you use most. Connecting takes about a minute, and then you can post or schedule right away.',
       cta: name ? `Connect ${name} →` : 'Connect an account →',
+    }
+  }
+  if (f.refused) {
+    const name = platformName(f.refused.platform)
+    const path = f.refused.platform === 'tiktok' ? '/tiktok/studio?from=day1' : '/queue?from=day1'
+    const reason = f.refused.reason?.trim()
+    return {
+      step: 'fix',
+      path,
+      title: name ? `${name} didn't take your first post` : 'Your first post did not go out',
+      message: `${reason || 'The post is saved with the reason it was refused.'} Fix that, then ${f.refused.platform === 'tiktok' ? 'post it again' : 'press Retry on the post'}.`,
+      subject: name ? `${name} didn't take your first post` : 'Your first post did not go out',
+      headline: 'Your first post is written. One thing stopped it.',
+      body: f.refused.platform === 'tiktok'
+        ? 'TikTok refused the video. The reason is in your SocialMate notifications. Fix that, then post it again from Video Studio. If you get stuck, reply to this email and I will help.'
+        : `${name ?? 'The platform'} refused the post, and the reason is next to it in your Queue. Fix that, then press Retry. You don't have to write it again. If you get stuck, reply to this email and I will help.`,
+      cta: f.refused.platform === 'tiktok' ? 'Open Video Studio →' : 'See what stopped it →',
     }
   }
   const tiktokOnly = f.connected.every(p => p === 'tiktok')

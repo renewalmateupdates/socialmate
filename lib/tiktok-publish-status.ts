@@ -50,6 +50,25 @@ export const NEVER_CONFIRMED =
 
 const REJECTED_NO_REASON = 'TikTok rejected the video without giving a reason.'
 
+/**
+ * TikTok's reason is a code ("frame_rate_check_failed"). What the person can do
+ * about it, in words. A code we don't know is shown as TikTok gave it.
+ */
+const REASON_WORDS: Record<string, string> = {
+  file_format_check_failed:  'TikTok can\'t read this file type. Save the video as MP4 or MOV and post it again.',
+  duration_check_failed:     'The video is too short or too long for this TikTok account. Trim it and post it again.',
+  frame_rate_check_failed:   'The video\'s frame rate is outside what TikTok takes (23 to 60 frames a second). Export it at 30 and post it again.',
+  picture_size_check_failed: 'The picture is too small or too large for TikTok. Export it at 1080 x 1920 and post it again.',
+  video_pull_failed:         'TikTok could not download the video. Post it again in a few minutes.',
+  internal:                  'TikTok had a problem on its side. Post it again in a few minutes.',
+  auth_removed:              'SocialMate lost its permission to post while TikTok was working on the video. Reconnect TikTok on the Accounts page.',
+  spam_risk_too_many_posts:  'TikTok says this account has reached its posts for the day. Try again tomorrow.',
+}
+
+export function tiktokReasonInWords(reason: string): string {
+  return Object.hasOwn(REASON_WORDS, reason) ? REASON_WORDS[reason] : `TikTok gave this reason: ${reason}`
+}
+
 /** What one status check found. */
 export type TiktokPublishCheck =
   | { kind: 'published'; publicPostId: string | null }
@@ -159,7 +178,7 @@ export async function recordTiktokPublishCheck(
   } else if (check.kind === 'failed') {
     status = 'failed'
     reason = check.reason
-    patch.error_message = check.reason || REJECTED_NO_REASON
+    patch.error_message = check.reason ? tiktokReasonInWords(check.reason) : REJECTED_NO_REASON
   } else {
     status = 'in_drafts'
     patch.error_message = null
@@ -235,7 +254,7 @@ export function settledNotice(
         type:    'post_failed',
         title:   'TikTok rejected your video',
         message: reason
-          ? `TikTok did not publish your video${which}. The reason TikTok gave: ${reason}`
+          ? `TikTok did not publish your video${which}. ${tiktokReasonInWords(reason)}`
           : `TikTok did not publish your video${which} and gave no reason. Common causes are length, an unsupported format, or copyrighted audio.`,
       }
     case 'unconfirmed':
