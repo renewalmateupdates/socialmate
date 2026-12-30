@@ -6,6 +6,8 @@
  *   node scripts/own-videos.mjs --smaller FFMPEG   makes smaller copies there, and a third plan that uses them
  *   node scripts/own-videos.mjs --do PLAN          does what that plan says, and nothing else
  *   node scripts/own-videos.mjs --undo PLAN        puts back what it took away
+ *   node scripts/own-videos.mjs --tidy             the first plan, made and done at once, for the daily run
+ *                                                  (scripts/schedule-tidy.ps1). Its plan is kept for --undo
  *
  * Supabase's free plan holds 1 GB of files, on average over a month, and most of what
  * was stored was our own promo videos (Dec 24, 2026). The first plan is the ones that
@@ -272,6 +274,17 @@ export async function undo(db, plan, { say = console.log } = {}) {
   say(`Put back: ${gone.length} videos and ${back.length} posts.`)
 }
 
+/**
+ * The daily run: ours that went out over three days ago, and nothing else. `keep` saves the plan
+ * before anything goes, so a run that can't be undone doesn't start.
+ */
+export async function tidy(db, { address, folders, keep, say = console.log }) {
+  const { posted } = await makePlans(db, { address, folders, say: () => {} })
+  if (!posted.files.length) return say('Nothing to remove today.')
+  say(`Plan: ${keep(posted)}`)
+  await doPosted(db, posted, say)
+}
+
 export const carryOut = (db, plan, { address, say = console.log }) => (plan.what === 'posted' ? doPosted(db, plan, say) : plan.what === 'smaller' ? doSmaller(db, plan, say) : doTwice(db, plan, address, say))
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -280,23 +293,30 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL, [command, file] = process.argv.slice(2)
   const db = createClient(base, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
   const address = path => `${base}/storage/v1/object/public/media/${path.split('/').map(encodeURIComponent).join('/')}`
+  const folder = join(homedir(), 'SocialMate-backups', 'videos'), smaller = join(folder, 'smaller')
+  // A smaller copy that is in use is that file's original from then on.
+  const folders = [...['Videos', 'Downloads', 'Desktop', 'Documents', 'Pictures', 'OneDrive'].map(f => join(homedir(), f)), smaller]
+  const save = plan => {
+    const path = join(folder, `${plan.what}-${plan.made.slice(0, 16).replace(/[T:]/g, '-')}.json`)
+    writeFileSync(path, JSON.stringify(plan, null, 1))
+    return path
+  }
+  const lines = [], note = line => { lines.push(line); console.log(line) }
   try {
-    if (!command || (command === '--smaller' && file)) {
-      const folder = join(homedir(), 'SocialMate-backups', 'videos'), smaller = join(folder, 'smaller')
-      // A smaller copy that is in use is that file's original from then on.
-      const folders = [...['Videos', 'Downloads', 'Desktop', 'Documents', 'Pictures', 'OneDrive'].map(f => join(homedir(), f)), smaller]
+    if (command === '--tidy') {
+      mkdirSync(folder, { recursive: true })
+      os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL)
+      await tidy(db, { address, folders, keep: save, say: note })
+    } else if (!command || (command === '--smaller' && file)) {
       mkdirSync(folder, { recursive: true })
       if (command) os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL)
       const plans = command ? { smaller: await planSmaller(db, { address, folders, into: smaller, shrink: withFfmpeg(file) }) } : await makePlans(db, { address, folders })
-      for (const plan of Object.values(plans)) {
-        const path = join(folder, `${plan.what}-${plan.made.slice(0, 16).replace(/[T:]/g, '-')}.json`)
-        writeFileSync(path, JSON.stringify(plan, null, 1))
-        console.log(`Plan: ${path}`)
-      }
+      for (const plan of Object.values(plans)) console.log(`Plan: ${save(plan)}`)
       console.log('Nothing was changed. Read a plan, then give it to --do.')
     } else if (['--do', '--undo'].includes(command) && file) {
       const plan = JSON.parse(readFileSync(file, 'utf8'))
       await (command === '--do' ? carryOut(db, plan, { address }) : undo(db, plan))
     } else throw new Error('See the top of this file for what it can do.')
-  } catch (err) { console.error(`Stopped: ${err.message}`); process.exitCode = 1 }
+  } catch (err) { lines.push(`Stopped: ${err.message}`); console.error(lines.at(-1)); process.exitCode = 1 }
+  if (command === '--tidy') writeFileSync(join(folder, 'last-tidy.txt'), `${new Date().toLocaleString('en-US')}\n${lines.join('\n')}\n`)
 }
