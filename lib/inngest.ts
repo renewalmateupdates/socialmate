@@ -1037,9 +1037,9 @@ export const onboardingSequence = inngest.createFunction(
       }
       if (!profile?.id) return
 
-      const [postsRes, tiktokRes, accountsRes, clickRes, signupRes] = await Promise.all([
+      const [postsRes, tiktokRes, accountsRes, clickRes, signupRes, failedRes, tiktokFailedRes] = await Promise.all([
         db.from('posts').select('id', { count: 'exact', head: true })
-          .eq('user_id', profile.id).in('status', ['scheduled', 'published']),
+          .eq('user_id', profile.id).in('status', ['scheduled', 'published', 'partial']),
         // A TikTok sent from Studio is a tiktok_posts row; it reaches posts
         // only once TikTok publishes it, so count it here too.
         db.from('tiktok_posts').select('id', { count: 'exact', head: true })
@@ -1049,8 +1049,12 @@ export const onboardingSequence = inngest.createFunction(
           .eq('event_type', 'funnel_connect_clicked').order('created_at', { ascending: false }).limit(1),
         db.from('usage_events').select('metadata').eq('user_id', profile.id)
           .eq('event_type', 'funnel_signup_completed').order('created_at', { ascending: true }).limit(1),
+        db.from('posts').select('platforms, platform_errors').eq('user_id', profile.id)
+          .eq('status', 'failed').order('updated_at', { ascending: false }).limit(1),
+        db.from('tiktok_posts').select('error_message').eq('user_id', profile.id)
+          .eq('status', 'failed').order('created_at', { ascending: false }).limit(1),
       ])
-      for (const [label, r] of [['posts', postsRes], ['tiktok_posts', tiktokRes], ['accounts', accountsRes], ['click', clickRes], ['signup', signupRes]] as const) {
+      for (const [label, r] of [['posts', postsRes], ['tiktok_posts', tiktokRes], ['accounts', accountsRes], ['click', clickRes], ['signup', signupRes], ['failed', failedRes], ['tiktok failed', tiktokFailedRes]] as const) {
         if (r.error) console.warn(`[onboarding] day1 ${label} read failed:`, r.error.message)
       }
       // Without the post counts we can't tell whether they already posted:
@@ -1060,7 +1064,12 @@ export const onboardingSequence = inngest.createFunction(
 
       const clicked = (clickRes.data?.[0]?.metadata as { platform?: string } | null)?.platform ?? null
       const landing = (signupRes.data?.[0]?.metadata as { landing?: string } | null)?.landing
+      const failed = failedRes.data?.[0] as { platforms: string[] | null; platform_errors: Record<string, string> | null } | undefined
+      const [failedOn, failedWhy] = Object.entries(failed?.platform_errors ?? {})[0] ?? [failed?.platforms?.[0], null]
+      const tiktokFailed = tiktokFailedRes.data?.[0] as { error_message: string | null } | undefined
       const nudge = day1Nudge({
+        refused: failedOn ? { platform: failedOn, reason: failedWhy }
+          : tiktokFailed ? { platform: 'tiktok', reason: tiktokFailed.error_message } : null,
         connected: (accountsRes.data ?? []).map(a => String(a.platform)),
         clickedPlatform: clicked,
         tiktokLead: landedOnTiktok(landing),

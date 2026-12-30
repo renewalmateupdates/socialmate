@@ -163,7 +163,7 @@ test('failed keeps TikTok\'s reason, or says it gave none', async () => {
   const r = await recordTiktokPublishCheck(fakeDb(rows), ROW, { kind: 'failed', reason: 'duration_check_failed' }, null, async () => {})
   assert.equal(r.status, 'failed')
   assert.equal(r.reason, 'duration_check_failed')
-  assert.equal(rows[0].error_message, 'duration_check_failed')
+  assert.match(rows[0].error_message, /too short or too long/)
 
   const rows2 = [freshRow()]
   const r2 = await recordTiktokPublishCheck(fakeDb(rows2), ROW, { kind: 'failed', reason: null }, null, async () => {})
@@ -281,7 +281,9 @@ test('notifications say what happened and which video', () => {
 
   const rejected = settledNotice('failed', 'duration_check_failed', null)
   assert.equal(rejected.type, 'post_failed')
-  assert.match(rejected.message, /duration_check_failed/)
+  assert.match(rejected.message, /too short or too long/)
+  assert.match(settledNotice('failed', 'frame_rate_check_failed', null).message, /23 to 60/)
+  assert.match(settledNotice('failed', 'a_new_code', null).message, /TikTok gave this reason: a_new_code/)
   assert.doesNotMatch(rejected.message, /\(""\)/)
 
   const noReason = settledNotice('failed', null, '')

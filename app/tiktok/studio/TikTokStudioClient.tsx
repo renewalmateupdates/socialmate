@@ -17,7 +17,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import { track, type TrackParams } from '@/lib/analytics'
 import { tiktokChunkRanges } from '@/lib/tiktok-chunks'
-import { STUDIO_POLL_MS } from '@/lib/tiktok-publish-status'
+import { STUDIO_POLL_MS, tiktokReasonInWords } from '@/lib/tiktok-publish-status'
 import { confirmTiktokUpload, putStagedVideo, uploadToTiktok } from '@/lib/tiktok-upload'
 import {
   cannotPostDirect, defaultCoverTime, fullTikTokCaption, postBlocker, tagsToAppend, type PostBlocker,
@@ -2176,7 +2176,7 @@ export default function TikTokStudioClient({ initialConnected }: {
                   ? 'Open the TikTok app on your phone and tap the notification in your inbox to finish it. You can add a sound from their library, then post. TikTok holds at most 5 unposted videos from apps in any 24 hours, so post them as you go.'
                 : publishState === 'rejected'
                   ? (publishReason
-                      ? `TikTok gave this reason: ${publishReason}`
+                      ? tiktokReasonInWords(publishReason)
                       : 'TikTok rejected it without giving a reason. Common causes are length, an unsupported format, or copyrighted audio.')
                 : publishState === 'unknown'
                   ? "TikTok has not finished processing yet. It will usually still appear. You can leave this page: we'll keep checking and send you a notification here when TikTok answers."

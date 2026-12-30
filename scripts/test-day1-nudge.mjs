@@ -42,12 +42,29 @@ test('connected: the first post, in Studio when TikTok is all they have', () => 
   assert.equal(day1Nudge({ connected: ['bluesky'] }).step, 'post')
 })
 
+test('a refused first post: what stopped it, not "write your first post"', () => {
+  const n = day1Nudge({ connected: ['telegram'], refused: { platform: 'telegram', reason: 'Telegram: Bot was kicked from the chat.' } })
+  assert.equal(n.step, 'fix')
+  assert.equal(n.path, '/queue?from=day1')
+  assert.match(n.title, /Telegram/)
+  assert.match(n.message, /Bot was kicked.*press Retry/)
+  assert.doesNotMatch(JSON.stringify(n), /first post is waiting|undefined|null/)
+  // The email is HTML: a platform's own words stay out of it.
+  assert.doesNotMatch(n.body, /kicked/)
+  const t = day1Nudge({ connected: ['tiktok'], refused: { platform: 'tiktok', reason: null } })
+  assert.equal(t.path, '/tiktok/studio?from=day1')
+  assert.doesNotMatch(JSON.stringify(t), /Retry|undefined|null/)
+  assert.equal(day1Nudge({ connected: [], refused: { platform: 'telegram' } }).step, 'connect')
+})
+
 test('the onboarding sequence uses it and counts TikTok Studio posts', () => {
   const src = read('lib/inngest.ts')
   const day1 = src.slice(src.indexOf("step.run('send-day1-nudge'"), src.indexOf("step.sleep('wait-3-days'"))
   assert.match(day1, /day1Nudge\(/)
   assert.match(day1, /tiktok_posts/)
   assert.match(day1, /connected_accounts/)
+  assert.match(day1, /refused: failedOn/)
+  assert.match(day1, /'partial'/)
   assert.match(day1, /hasOptedOut/)
   assert.doesNotMatch(day1, /href="\$\{appUrl\}\/compose"/)
 })

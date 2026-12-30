@@ -14,7 +14,7 @@ const { outputText } = ts.transpileModule(readFileSync(join(root, 'lib/growth-pa
 })
 const mod = { exports: {} }
 new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
-const { parseGrowthPartners, partnerForEmail, trackedLink, summarizeGrowth, growthCampaign } = mod.exports
+const { parseGrowthPartners, partnerForEmail, trackedLink, summarizeGrowth, growthCampaign, trialIsOpen } = mod.exports
 
 test('parses partners and ignores bad entries', () => {
   const p = parseGrowthPartners(' A@x.com=Ace@2026-12-15 , bad, b@y.com=bo , c@z.com=no spaces, d@w.com=dd@notaday')
@@ -49,6 +49,16 @@ test('counts connected, first post within a day, and leaves young signups out of
   assert.equal(s.firstPost24h, 1)
   assert.equal(s.publishedEver, 3)
   assert.deepEqual(s.bySource.map(r => [r.source, r.signups]), [['reddit', 2], ['bluesky', 1], ['(none)', 1]])
+})
+
+test('a trial that is over closes the page for that person and nobody else', () => {
+  const [ace, bo] = parseGrowthPartners('a@x.com=ace@2026-12-15,b@y.com=bo')
+  assert.equal(trialIsOpen(ace), false)
+  assert.equal(trialIsOpen(bo), true)
+  assert.equal(trialIsOpen(null), false)
+  const src = readFileSync(new URL('../app/api/growth/route.ts', import.meta.url), 'utf8')
+  assert.match(src, /const mine = trialIsOpen\(found\) \? found : null/)
+  assert.match(src, /admin \? partners : mine/)
 })
 
 test('the route never returns who signed up', () => {

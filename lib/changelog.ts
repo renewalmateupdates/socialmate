@@ -17,6 +17,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 29, 2026',
+    version: 'Clearer answers when a post is refused',
+    changes: [
+      { type: 'Improved', text: 'When TikTok refuses a video, SocialMate now says why in plain words and what to change. It used to show TikTok\'s own code.' },
+      { type: 'Fixed',    text: 'If your first post was refused, our next-day note now says what stopped it. It used to tell you to write your first post.' },
+    ],
+  },
+  {
     date: 'December 25, 2026',
     version: 'A Media Library that shows everything',
     changes: [
