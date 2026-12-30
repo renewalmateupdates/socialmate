@@ -17,6 +17,10 @@ async function telegramProblem(res: Response, chatId: string): Promise<Error> {
   if (said.includes('chat not found')) {
     return new Error(`Telegram: Chat not found. Verify the chat ID "${chatId}" is correct and the bot has been added to the chat.`)
   }
+  // The saved channel is the bot itself (lib/telegram-chat.ts, isTheBotItself).
+  if (/messages to (the |other )?bots?\b/i.test(said)) {
+    return new Error("Telegram: Posts are set to go to your bot itself, and a bot can't message itself. In Accounts, open Destinations and add your channel or group instead, then remove the bot's entry.")
+  }
   if (res.status === 403 || /administrator rights|not enough rights/i.test(said)) {
     return new Error('Telegram: Bot was kicked from the chat or lacks permission to post. Re-add the bot and grant it admin rights.')
   }

@@ -3,13 +3,13 @@
  * Shared by the connect form and the Destinations page, so a channel the bot
  * can't post to is refused where it is typed, not at the post's time.
  */
-import { addedChats, botCanPost, type TelegramChat } from '@/lib/telegram-chat'
+import { addedChats, botCanPost, isTheBotItself, type TelegramChat } from '@/lib/telegram-chat'
 
 // Telegram answers in well under a second; a person is waiting on this.
 export const TELEGRAM_TIMEOUT_MS = 8000
 
 /** The chat's name, or why the bot can't post there. */
-export async function checkChat(botToken: string, chatId: string, botId: number): Promise<{ title: string | null } | { error: string; code: 'chat_not_found' | 'not_admin' | 'unreachable' }> {
+export async function checkChat(botToken: string, chatId: string, botId: number): Promise<{ title: string | null } | { error: string; code: 'chat_not_found' | 'is_the_bot' | 'not_admin' | 'unreachable' }> {
   const api = async (method: string, query: string) => {
     const res = await fetch(`https://api.telegram.org/bot${botToken}/${method}?${query}`, { signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS) })
     return res.json()
@@ -18,6 +18,9 @@ export async function checkChat(botToken: string, chatId: string, botId: number)
     const chat = await api('getChat', `chat_id=${encodeURIComponent(chatId)}`)
     if (!chat.ok) return { error: "Telegram can't find that chat. Check the name, and add your bot to it first.", code: 'chat_not_found' }
     const { type, title, username } = chat.result
+    if (isTheBotItself(chat.result, botId)) {
+      return { error: "That's your bot, not a channel. Add the bot to your channel or group first, then enter the channel's own @name.", code: 'is_the_bot' }
+    }
     if (type !== 'private') {
       const member = await api('getChatMember', `chat_id=${encodeURIComponent(chatId)}&user_id=${botId}`)
       if (!botCanPost(type, member.ok ? member.result : null)) {

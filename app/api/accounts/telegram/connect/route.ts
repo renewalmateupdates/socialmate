@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
-import { normalizeTelegramChat } from '@/lib/telegram-chat'
+import { chatFormatProblem, normalizeTelegramChat } from '@/lib/telegram-chat'
 import { checkChat, findChats, TELEGRAM_TIMEOUT_MS } from '@/lib/telegram-chat-check'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   }
   const chatId = typedChat ? normalizeTelegramChat(typedChat) : null
   if (typedChat && !chatId) {
-    return NextResponse.json({ error: "That doesn't look like a channel name. Use @yourchannel or a numeric chat ID (private ones start with -100).", code: 'bad_chat_format' }, { status: 400 })
+    return NextResponse.json({ error: chatFormatProblem(typedChat), code: 'bad_chat_format' }, { status: 400 })
   }
 
   // Verify token against Telegram API

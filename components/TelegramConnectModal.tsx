@@ -5,7 +5,7 @@ import { X as CloseIcon, Check } from 'lucide-react'
 import PlatformIcon from '@/components/landing/PlatformIcon'
 import { track } from '@/lib/analytics'
 import {
-  looksLikeBotToken, extractBotToken, addToChannelLink, addToGroupLink, failCode,
+  looksLikeBotToken, extractBotToken, tokenFormatProblem, addToChannelLink, addToGroupLink, failCode,
   saveTelegramDraft, readTelegramDraft, clearTelegramDraft,
   type TelegramFailCode,
 } from '@/lib/telegram-setup'
@@ -58,7 +58,7 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId, 
     if (token !== botToken) setBotToken(token)
     if (!token) return fail('empty_token', 'Paste the token @BotFather sent you.', 1)
     if (!looksLikeBotToken(token)) {
-      return fail('bad_token_format', "That doesn't look like a bot token. It's a number, a colon, then a long code, like 123456789:ABCdef...", 1)
+      return fail('bad_token_format', tokenFormatProblem(token), 1)
     }
     setLoading(true)
     try {
@@ -117,8 +117,9 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId, 
       if (!res.ok) {
         const code = failCode(data.code)
         // A bot that isn't in the channel yet is a step 2 problem: send them back.
-        if (code === 'not_admin' || code === 'chat_not_found') setStep(2)
-        return fail(code, data.error || 'Connection failed. Try again.', code === 'not_admin' || code === 'chat_not_found' ? 2 : 3)
+        const notAdded = code === 'not_admin' || code === 'chat_not_found' || code === 'is_the_bot'
+        if (notAdded) setStep(2)
+        return fail(code, data.error || 'Connection failed. Try again.', notAdded ? 2 : 3)
       }
       onSuccess(data.username, data.channelSaved === true)
     } catch {
@@ -245,7 +246,7 @@ export default function TelegramConnectModal({ onSuccess, onClose, workspaceId, 
                     onKeyDown={e => e.key === 'Enter' && connect()}
                     className={input}
                   />
-                  <p className="text-xs text-gray-500 mt-1.5">A public channel&apos;s @name, or a private one&apos;s ID (starts with -100).</p>
+                  <p className="text-xs text-gray-500 mt-1.5">A public channel&apos;s @name. For a private one, open any post in it, choose Copy Link, and paste that. Not your bot&apos;s name.</p>
                 </div>
                 <button type="button" onClick={findChannel} disabled={loading} className={`${linkButton} w-full disabled:opacity-50`}>Look again</button>
               </>

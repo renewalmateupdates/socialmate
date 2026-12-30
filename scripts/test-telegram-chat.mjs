@@ -26,7 +26,7 @@ const { outputText } = ts.transpileModule(read('lib/telegram-chat.ts'), {
 })
 const mod = { exports: {} }
 new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
-const { normalizeTelegramChat, botCanPost, addedChats } = mod.exports
+const { normalizeTelegramChat, botCanPost, addedChats, chatFormatProblem, isTheBotItself } = mod.exports
 
 test('what people type becomes a chat_id Telegram takes', () => {
   for (const typed of ['@mychannel', 'mychannel', ' https://t.me/mychannel ', 't.me/mychannel/', 'telegram.me/s/mychannel']) {
@@ -115,4 +115,28 @@ test('looking for channels changes nothing in the bot, and nothing is saved', ()
   const route = read('app/api/accounts/telegram/connect/route.ts')
   const look = route.indexOf("body.check === 'chats'")
   assert.ok(look > 0 && look < route.indexOf('checkReconnect(') && look < route.indexOf('.insert('))
+})
+
+test('a copied post link gives the channel, private or public', () => {
+  for (const typed of ['https://t.me/c/1234567890/5', 't.me/c/1234567890/12/5', 'https://t.me/c/1234567890/5?single', 'https://web.telegram.org/a/#-1001234567890', 'https://web.telegram.org/k/#-1234567890']) {
+    assert.equal(normalizeTelegramChat(typed), '-1001234567890', typed)
+  }
+  for (const typed of ['https://t.me/mychannel/42', 't.me/mychannel/42?single', 'https://web.telegram.org/k/#@mychannel']) {
+    assert.equal(normalizeTelegramChat(typed), '@mychannel', typed)
+  }
+})
+
+test("the bot's own address is not a channel", () => {
+  assert.equal(isTheBotItself({ id: 77, type: 'private' }, 77), true)
+  assert.equal(isTheBotItself({ id: 78, type: 'private' }, 77), false, 'a person who started the bot can get posts')
+  assert.equal(isTheBotItself({ id: -10077, type: 'channel' }, 77), false)
+  const check = read('lib/telegram-chat-check.ts')
+  assert.ok(check.indexOf('isTheBotItself(chat.result, botId)') < check.indexOf("if (type !== 'private')"), 'asked before private chats are let through')
+})
+
+test('a refused address says what it was', () => {
+  assert.match(chatFormatProblem('https://t.me/+AbCdEf'), /invite link/)
+  assert.match(chatFormatProblem('My Channel'), /title/)
+  assert.match(chatFormatProblem('123456789:AAFakeTokenForTestsOnly_abcdefghij12'), /token/)
+  assert.match(chatFormatProblem('x'), /Copy Link/)
 })

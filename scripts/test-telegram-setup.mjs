@@ -21,7 +21,7 @@ const { outputText } = ts.transpileModule(read('lib/telegram-setup.ts'), {
 })
 const mod = { exports: {} }
 new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
-const { looksLikeBotToken, extractBotToken, addToChannelLink, addToGroupLink, failCode, saveTelegramDraft, readTelegramDraft, clearTelegramDraft, TELEGRAM_DRAFT_MAX_AGE_MS } = mod.exports
+const { tokenFormatProblem, looksLikeBotToken, extractBotToken, addToChannelLink, addToGroupLink, failCode, saveTelegramDraft, readTelegramDraft, clearTelegramDraft, TELEGRAM_DRAFT_MAX_AGE_MS } = mod.exports
 
 const TOKEN = '123456789:AAFakeTokenForTestsOnly_abcdefghij12'
 
@@ -104,4 +104,11 @@ test('the token stays in this tab, and both pages reopen the form', () => {
   assert.match(read('app/onboarding/OnboardingClient.tsx'), /readTelegramDraft\(authUser\.id, null\)\) setInlineModal\('telegram'\)/)
   assert.match(read('app/accounts/page.tsx'), /readTelegramDraft\(user\.id, scopeId\)\) setShowTelegramModal\(true\)/)
   assert.match(modal, /reason: 'closed', step/)
+})
+
+test('what was pasted in place of the token is named', () => {
+  for (const name of ['@my_bot', 't.me/my_bot', 'https://t.me/my_bot', 'MyPostsBot']) assert.match(tokenFormatProblem(name), /bot's name/, name)
+  assert.match(tokenFormatProblem('123456789:short'), /missing/)
+  assert.match(tokenFormatProblem('hello'), /newbot/)
+  assert.equal(failCode('is_the_bot'), 'is_the_bot')
 })

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSignedInUser } from '@/lib/mfa'
-import { normalizeTelegramChat } from '@/lib/telegram-chat'
+import { chatFormatProblem, normalizeTelegramChat } from '@/lib/telegram-chat'
 import { checkChat } from '@/lib/telegram-chat-check'
 
 /**
@@ -38,11 +38,7 @@ export async function POST(request: NextRequest) {
 
   const chatId = normalizeTelegramChat(typed)
   if (!chatId) {
-    return NextResponse.json({
-      error: typed.includes('+')
-        ? "A private invite link can't be used by a bot. Use the channel's @name, or its numeric chat ID (private ones start with -100)."
-        : "That doesn't look like a channel name. Use @yourchannel or a numeric chat ID (private ones start with -100).",
-    }, { status: 400 })
+    return NextResponse.json({ error: chatFormatProblem(typed) }, { status: 400 })
   }
 
   // The bot connected in this same scope is the one that will post.
