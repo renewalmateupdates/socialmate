@@ -1217,6 +1217,8 @@ ask-first list still holds.
 
 *Leaving Vercel for $0. Joshua approved it on Dec 25: spend on nothing but domains and Stripe's
 fees, and put no card anywhere without asking him.*
+- **Joshua won't pay Vercel's overdue bill** (Dec 30), so its sites may pause from about Jan 2. Don't ask him
+  to pay it. SocialMate can go without Cloudflare: "Without Cloudflare" in `docs/RUN_ANYWHERE.md`.
 - **SocialMate goes to Railway's free plan** (`docs/RUN_ANYWHERE.md`), which has no card and stops
   at $5 of use. It passed a trial there with made-up data on Dec 25, and the rehearsal passed 85 of
   85. Left: Joshua pastes the settings into that trial project, the site is tried under its own

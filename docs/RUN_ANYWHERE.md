@@ -187,13 +187,16 @@ proven by GitHub's check and not yet at Railway.
 
 **(You)** is a step only the owner can do: an account, a password, a key.
 
-1. **(You)** Export the settings to a folder outside this project:
+1. **(You)** Get the settings ready. One run signs in to Vercel, asks for the four keys it won't
+   give back (LinkedIn's and TikTok's), and copies everything for the next step:
 
    ```powershell
-   npx vercel login
-   npx vercel env pull ..\socialmate-settings\vercel.env --environment=production --project socialmate
-   node server/check/settings.mjs ..\socialmate-settings\vercel.env
+   powershell -ExecutionPolicy Bypass -File server\check\get-settings.ps1
    ```
+
+   It has to happen while the Vercel account still opens. By hand it is `npx vercel login`,
+   `npx vercel env pull ..\socialmate-settings\vercel.env --environment=production --project socialmate`
+   and `node server/check/settings.mjs ..\socialmate-settings\vercel.env`.
 
    Always name the file: without a name, that command writes into `.env.local`, which holds our keys.
    Vercel never gives back a setting marked Secret: the export holds a stand-in for it.
@@ -250,6 +253,16 @@ proven by GitHub's check and not yet at Railway.
    Here a sign-in finishes. Go through all of it: sign up, sign in with and without Google and
    with a code, reset a password, connect an account, save a draft, move a post on the calendar,
    post now and scheduled, a 50 MB video, the AI tools, checkout, a teammate, a phone's width.
+
+## Without Cloudflare
+
+Joshua isn't paying Vercel's overdue bill (Dec 30, 2026), so its sites may pause from about
+January 2, and a move can't wait for every step above. Railway already answers for the name: the
+`TXT` record that proves it is at Porkbun. So the bare name can change at Porkbun, in one step:
+delete `A 76.76.21.21` and add `ALIAS <the target>`, with `www` as a URL forward to the bare name.
+The price is the gap Cloudflare was there to hide: visitors see a certificate warning until Railway
+has made one, usually minutes and by its own word up to an hour. Do it at the quietest hour, or
+at once if Vercel has already paused. Steps 1, 2, 4 and 6 below stay the same.
 
 ## Moving day
 
