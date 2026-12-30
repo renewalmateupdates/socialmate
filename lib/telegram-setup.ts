@@ -19,6 +19,7 @@ export type TelegramFailCode =
   | 'empty_chat'
   | 'bad_chat_format'
   | 'chat_not_found'
+  | 'is_the_bot'
   | 'not_admin'
   | 'save_failed'
   | 'unknown'
@@ -34,6 +35,16 @@ export function extractBotToken(raw: string): string {
   return found ? found[0] : raw.trim()
 }
 
+/** What was pasted where the token goes, when it isn't one. */
+export function tokenFormatProblem(raw: string): string {
+  const s = raw.trim()
+  if (/^(@|(https?:\/\/)?t\.me\/)/i.test(s) || /^\w+bot$/i.test(s)) {
+    return "That's the bot's name. The token is in the same @BotFather message, under \"Use this token to access the HTTP API\"."
+  }
+  if (/^\d{5,15}:/.test(s)) return 'Part of the token is missing. In @BotFather, tap the token once to copy all of it, then paste it here.'
+  return "That doesn't look like a bot token. In @BotFather, send /newbot and pick a name. Its last reply has the token: a number, a colon, then a long code."
+}
+
 /** Telegram's own link that opens "add this bot to a channel" with posting rights. */
 export function addToChannelLink(botUsername: string): string {
   return `https://t.me/${encodeURIComponent(botUsername.replace(/^@/, ''))}?startchannel&admin=post_messages`
@@ -46,7 +57,7 @@ export function addToGroupLink(botUsername: string): string {
 
 /** A code from the route, or `unknown`, so the event never carries free text. */
 export function failCode(value: unknown): TelegramFailCode {
-  const codes: TelegramFailCode[] = ['empty_token', 'bad_token_format', 'invalid_token', 'unreachable', 'bot_taken', 'bot_cooldown', 'plan_limit', 'empty_chat', 'bad_chat_format', 'chat_not_found', 'not_admin', 'save_failed']
+  const codes: TelegramFailCode[] = ['empty_token', 'bad_token_format', 'invalid_token', 'unreachable', 'bot_taken', 'bot_cooldown', 'plan_limit', 'empty_chat', 'bad_chat_format', 'chat_not_found', 'is_the_bot', 'not_admin', 'save_failed']
   return codes.includes(value as TelegramFailCode) ? (value as TelegramFailCode) : 'unknown'
 }
 

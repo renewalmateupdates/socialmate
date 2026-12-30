@@ -17,6 +17,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 30, 2026',
+    version: 'Connecting Telegram is harder to get wrong',
+    changes: [
+      { type: 'Fixed',    text: 'Telegram setup no longer accepts your bot\'s own name as the channel. Posts sent there could never arrive.' },
+      { type: 'Improved', text: 'For a private Telegram channel, you can now paste the link of any post in it. You no longer have to find its ID number.' },
+      { type: 'Improved', text: 'When something pasted into Telegram setup isn\'t right, the form now says what it is and where to find the right thing.' },
+    ],
+  },
+  {
     date: 'December 29, 2026',
     version: 'Clearer answers when a post is refused',
     changes: [

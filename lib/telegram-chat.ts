@@ -15,11 +15,43 @@
 export function normalizeTelegramChat(input: string): string | null {
   let s = (input ?? '').trim()
   if (!s) return null
+  // "Copy link" on any post in a private channel gives t.me/c/<id>/<post>, and
+  // Telegram Web shows the id after the #. Both are the only id people can see.
+  const inside = s.match(/^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/c\/(\d+)(?:\/\d+)*\/?(?:\?.*)?$/i)
+  if (inside) return `-100${inside[1]}`
+  const web = s.match(/^(?:https?:\/\/)?web\.telegram\.org\/[ak]\/#(-?\d+|@\w+)$/i)
+  if (web) s = web[1].startsWith('-') && !web[1].startsWith('-100') ? `-100${web[1].slice(1)}` : web[1]
+  // A link to one post in a public channel names the channel too.
+  s = s.replace(/^((?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/[A-Za-z][A-Za-z0-9_]+)\/\d+\/?(?:\?.*)?$/i, '$1')
   const link = s.match(/^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z0-9_]+)\/?$/i)
   if (link) s = link[1]
   if (/^-?\d+$/.test(s)) return s
   s = s.replace(/^@/, '')
   return /^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(s) ? `@${s}` : null
+}
+
+/**
+ * What was wrong with an address normalizeTelegramChat refused, in words that
+ * say what to do next. One person met the same "doesn't look like a channel
+ * name" 17 times in 20 minutes (Dec 26, 2026).
+ */
+export function chatFormatProblem(input: string): string {
+  const s = (input ?? '').trim()
+  if (/(t\.me|telegram\.me)\/(\+|joinchat)/i.test(s)) {
+    return "That's an invite link, and bots can't use those. Open any post in the channel, choose Copy Link, and paste that here."
+  }
+  if (/\d{5,15}:[A-Za-z0-9_-]{20,}/.test(s)) return "That's your bot's token. This box needs the channel or group your bot posts to."
+  if (/\s/.test(s)) return "That's the channel's title. Paste its @name, or open any post in it, choose Copy Link, and paste that."
+  return "That doesn't look like a channel. Use its @name, or open any post in it, choose Copy Link, and paste that."
+}
+
+/**
+ * Is this the bot's own address? Telegram finds it and calls it a private chat,
+ * so it passed the check, and every post to it was refused: a bot can't message
+ * itself. Three people's first post was lost that way in December 2026.
+ */
+export function isTheBotItself(chat: { id?: number; type?: string }, botId: number): boolean {
+  return chat.type === 'private' && Number(chat.id) === Number(botId)
 }
 
 export type TelegramMember = { status: string; can_post_messages?: boolean; can_send_messages?: boolean }
