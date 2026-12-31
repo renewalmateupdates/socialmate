@@ -44,9 +44,10 @@ non-commercial use ([terms](https://vercel.com/terms)).
 [free page](https://docs.railway.com/pricing/free-trial) says custom domains: "container services: No", and our
 service is marked "Server". The trial ends about January 24, 2027, or when its $5 is used. Decide before then:
 
-- **$0, not built or tried:** the free plan does give each service an `up.railway.app` address. A small Cloudflare
-  Worker on our domain could pass every request to it: 100,000 a day free, 100 MB a request. Read both companies'
-  terms first, and TikTok's videos need another way out (see "What Cloudflare is for").
+- **$0: ask Railway** whether our service, which its own page called a "Server Website", keeps its domain on the
+  free plan. Don't pass visitors from our domain to the free `up.railway.app` address with a Cloudflare Worker:
+  [Railway's rules](https://railway.com/legal/fair-use) name "evading usage or billing limits" as abuse, and
+  the live site would be what they switch off.
 - **$5 a month:** Railway's Hobby plan, which includes $5 of use. It needs a card.
 
 ### If Railway falls through
