@@ -1270,9 +1270,10 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
    `starter_saved` by `source` (own, starter, starter_edited) and whether own posts go up.
    Count those three groups apart: a fix that works on the 9 looks like a failure on 25.
 
-3. **Let people bring in an old post** (a Reddit idea, Dec 31). Of 139 connected people with nothing
-   published, 9 had a post fail, 14 hold a draft, and the rest never tried: an empty box is the problem.
-   Bluesky and Mastodon can list a person's own posts for free.
+3. **TikTok people with no video.** Of 139 connected people with nothing published, 94 connected TikTok, 9
+   had a post fail and most never tried. In December 18 of 36 left Video Studio without adding one, so its
+   empty screen offers words, photos, a long recording or a plan (Dec 31). Read `studio_no_video` by `choice`,
+   and `words_video_made`, about Jan 7. Bringing in old posts (a Reddit idea) would reach 5 people: Bluesky's.
 
 *To read:*
 - About Jan 7: `clip_to_post` by `after` (saved, next). It was 0 for all time before Dec 31, while people
