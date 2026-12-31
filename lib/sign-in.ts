@@ -14,7 +14,7 @@ import {
 import { beforeSetup } from '@/lib/account-first'
 import { inngest } from '@/lib/inngest'
 import { REFERRAL_COOKIE, referralCodeCandidates } from '@/lib/referral-code'
-import { NEWSLETTER_NO_COOKIE, isFirstSignIn, safeRedirectPath } from '@/lib/new-account'
+import { NEWSLETTER_COOKIE, isFirstSignIn, safeRedirectPath } from '@/lib/new-account'
 
 /**
  * What app/auth/callback does around a sign-in, split by whether the next page
@@ -116,15 +116,19 @@ export async function finishLinkSignIn(args: {
   const isNewAccount = isFirstSignIn(user)
   const attribution = isNewAccount ? startNewAccount(cookieStore, user) : {}
   const refCode = cookieStore.get(REFERRAL_COOKIE)?.value
-  // A "no" to the newsletter given on /signup before leaving for Google.
-  const saidNoNewsletter = cookieStore.get(NEWSLETTER_NO_COOKIE)?.value === '1'
-  if (saidNoNewsletter) cookieStore.delete(NEWSLETTER_NO_COOKIE)
+  // The newsletter box on /signup, pressed before leaving for Google. A new account
+  // nobody asked gets a "no": the column's own default is yes. The email form's
+  // answer is on the account (welcomeNewAccount writes it).
+  const carried = cookieStore.get(NEWSLETTER_COOKIE)?.value
+  if (carried) cookieStore.delete(NEWSLETTER_COOKIE)
+  const newsletter = carried === 'yes' ? true : carried === 'no' ? false
+    : isNewAccount && typeof user.user_metadata?.newsletter_opted_in !== 'boolean' ? false : null
 
   const [, profileResult] = await Promise.all([
     ensurePersonalWorkspace(admin, user.id),
     admin.from('profiles').select('onboarding_completed').eq('id', user.id).maybeSingle(),
     // Written now, not after(): setup shows the box on the very next page.
-    saidNoNewsletter ? saveNewsletterNo(admin, user.id) : null,
+    newsletter === null ? null : saveNewsletterChoice(admin, user.id, newsletter),
   ])
   if (profileResult.error) console.warn('[sign-in] profile read failed:', profileResult.error.message)
 
@@ -282,15 +286,15 @@ async function welcomeNewAccount(admin: SupabaseClient, user: SignInUser, attrib
   }
 }
 
-/** The signup form's "no", carried past Google by a cookie. Never throws. */
-async function saveNewsletterNo(admin: SupabaseClient, userId: string): Promise<void> {
+/** Never throws. */
+async function saveNewsletterChoice(admin: SupabaseClient, userId: string, choice: boolean): Promise<void> {
   try {
     const { error } = await admin
       .from('user_settings')
-      .upsert({ user_id: userId, iris_opt_in: false }, { onConflict: 'user_id' })
-    if (error) console.error('[sign-in] newsletter "no" write failed:', error.message)
+      .upsert({ user_id: userId, iris_opt_in: choice }, { onConflict: 'user_id' })
+    if (error) console.error('[sign-in] newsletter answer write failed:', error.message)
   } catch (err) {
-    console.error('[sign-in] newsletter "no" error:', err)
+    console.error('[sign-in] newsletter answer error:', err)
   }
 }
 

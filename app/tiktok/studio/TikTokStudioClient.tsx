@@ -37,7 +37,7 @@ import { drawFraming, drawImages, drawTextBlock, isVertical, type ImageOverlay, 
 import { outputSize } from '@/lib/video/render'
 import { download, finishVideo } from '@/lib/video/finish'
 import type { VoiceClip } from '@/lib/video/voice'
-import { clearHandoff, waitingClip, type ClipHandoff } from '@/lib/clips/handoff'
+import { clearHandoff, clipsAfter, nextClip, waitingClip, type ClipHandoff } from '@/lib/clips/handoff'
 import { COOLING_DAYS } from '@/lib/cooling-days'
 import { SlotList, SlotPlanner, formatSlotTime, slotLocalInputValue, slotTimeNextWeek, type TiktokSlot } from './TikTokSlots'
 
@@ -1513,6 +1513,8 @@ export default function TikTokStudioClient({ initialConnected }: {
   // from there (or from connecting TikTok to post it); offered otherwise, since
   // a clip from days ago shouldn't open by itself.
   const [clipWaiting, setClipWaiting] = useState<ClipHandoff | null>(null)
+  // Clips saved together wait behind it, and are offered after each post.
+  const [clipsLeft, setClipsLeft] = useState(0)
   const takeClip = useCallback((c: ClipHandoff) => {
     setClipWaiting(null)
     handleFile(new File([c.blob], c.name, { type: 'video/mp4' }))
@@ -1524,7 +1526,8 @@ export default function TikTokStudioClient({ initialConnected }: {
   useEffect(() => {
     if (clipChecked.current) return
     clipChecked.current = true
-    void waitingClip().then(c => {
+    void waitingClip().then(async c => {
+      setClipsLeft(await clipsAfter())
       if (!c) return
       if (viaClip.current || viaConnect.current || viaOnboarding.current) takeClip(c)
       else setClipWaiting(c)
@@ -2128,6 +2131,44 @@ export default function TikTokStudioClient({ initialConnected }: {
     )
   }
 
+  // Studio as it was before the last video. The day and time stay for the next one.
+  const startAnother = () => {
+    setPrivacyLevel('') // TikTok wants this picked for every video
+    setPostSuccess(false)
+    setYtResult(null)
+    setYtDetails(d => ({ ...d, title: '' }))
+    setVideoFile(null)
+    setVideoUrl(null)
+    setPostCaption('')
+    setHashtags([])
+    setCaptionOverlay('')
+    setImages([])
+    setVoices([])
+    setFraming('original')
+    setActiveFilter('None')
+    setAdjust({ brightness: 100, contrast: 100, saturation: 100, warmth: 0 })
+    setFrames([])
+    setCoverTime(null)
+    setCoverAuto(false)
+    setActiveSlot(null)
+    setNextPlanOpen(false)
+    setNextPlanned(null)
+    void loadSlots()
+  }
+  const postNextClip = async () => {
+    const c = await nextClip()
+    if (!c) { setClipsLeft(0); return }
+    track('clip_to_post', { where: 'studio', to: 'studio', after: 'next', count: clipsLeft })
+    startAnother()
+    if (scheduleMode === 'schedule' && scheduledAt) {
+      const next = new Date(scheduledAt)
+      next.setDate(next.getDate() + 1)
+      setScheduledAt(slotLocalInputValue(next))
+    }
+    takeClip(c)
+    setClipsLeft(await clipsAfter())
+  }
+
   if (postSuccess) {
     return (
       <div className="min-h-dvh bg-void flex">
@@ -2193,37 +2234,22 @@ export default function TikTokStudioClient({ initialConnected }: {
                       {ytResult.state === 'sending'   ? 'YouTube Shorts: sending the same video now. Keep this screen open for a moment.'
                       : ytResult.state === 'scheduled' ? 'YouTube Shorts: scheduled for the same time. It shows in your Queue.'
                       : ytResult.state === 'sent'      ? 'YouTube Shorts: uploaded. It shows in your Queue with its link.'
-                      : `YouTube Shorts didn't go: ${ytResult.message ?? 'unknown error'}. Your TikTok is unaffected; you can post it to YouTube from Compose.`}
+                      : `YouTube Shorts didn't go: ${(ytResult.message ?? 'unknown error').replace(/[.\s]+$/, '')}. Your TikTok is unaffected; you can post it to YouTube from Compose.`}
                     </p>
                   )}
                 </>
               )
             })()}
+            {clipsLeft > 0 && publishState !== 'rejected' && (
+              <button onClick={() => void postNextClip()} className="mb-3 min-h-[48px] w-full rounded-xl bg-[#fe2c55] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#fe2c55]/20 transition-all hover:opacity-90">
+                Next clip ({clipsLeft} left)
+                {scheduleMode === 'schedule' && <span className="block text-xs font-medium text-white/85">Set for the day after. You can change it.</span>}
+              </button>
+            )}
             <div className="flex gap-3 justify-center">
               <button
-                onClick={() => {
-                  setPostSuccess(false)
-                  setYtResult(null)
-                  setYtDetails(d => ({ ...d, title: '' }))
-                  setVideoFile(null)
-                  setVideoUrl(null)
-                  setPostCaption('')
-                  setHashtags([])
-                  setCaptionOverlay('')
-                  setImages([])
-                  setVoices([])
-                  setFraming('original')
-                  setActiveFilter('None')
-                  setAdjust({ brightness: 100, contrast: 100, saturation: 100, warmth: 0 })
-                  setFrames([])
-                  setCoverTime(null)
-                  setCoverAuto(false)
-                  setActiveSlot(null)
-                  setNextPlanOpen(false)
-                  setNextPlanned(null)
-                  void loadSlots()
-                }}
-                className="bg-[#fe2c55] text-white font-bold px-6 py-3 rounded-xl text-sm hover:opacity-90 transition-all shadow-lg shadow-[#fe2c55]/20"
+                onClick={startAnother}
+                className={`${clipsLeft ? 'bg-raised' : 'bg-[#fe2c55] shadow-lg shadow-[#fe2c55]/20'} text-white font-bold px-6 py-3 rounded-xl text-sm hover:opacity-90 transition-all`}
               >
                 Create Another
               </button>
@@ -2460,9 +2486,9 @@ export default function TikTokStudioClient({ initialConnected }: {
 
                     {clipWaiting && (
                       <div onClick={e => e.stopPropagation()} className="flex max-w-sm flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl border border-edge bg-panel px-4 py-3 text-sm text-ink-body">
-                        <span>The clip you made is here.</span>
-                        <button onClick={() => takeClip(clipWaiting)} className="min-h-[44px] font-bold text-[#fe2c55]">Use it</button>
-                        <button onClick={() => { setClipWaiting(null); void clearHandoff() }} className="min-h-[44px] text-ink-muted hover:text-ink-high">Discard</button>
+                        <span>{clipsLeft > 0 ? `Your ${clipsLeft + 1} clips are here.` : 'The clip you made is here.'}</span>
+                        <button onClick={() => takeClip(clipWaiting)} className="min-h-[44px] font-bold text-[#fe2c55]">{clipsLeft > 0 ? 'Start with the first' : 'Use it'}</button>
+                        <button onClick={() => { setClipWaiting(null); setClipsLeft(0); void clearHandoff(true) }} className="min-h-[44px] text-ink-muted hover:text-ink-high">Discard</button>
                       </div>
                     )}
 

@@ -13,7 +13,7 @@ import { RECORDING_TYPES, openRecording, pictures, readRecording, type Recording
 import { CAPTION_COLORS, CAPTION_STYLES, retext, toLines, type Line } from '@/lib/clips/captions'
 import { DEFAULT_LOOK, LAYOUTS, drawClip, readLook, type ClipLook, type ClipScene } from '@/lib/clips/look'
 import { Listener, SPEECH_MODELS, SPOKEN, type SpeechModel } from '@/lib/clips/listen'
-import { START_FROM_CLIP, saveHandoff } from '@/lib/clips/handoff'
+import { START_FROM_CLIP, saveHandoff, saveHandoffs, type ClipHandoff } from '@/lib/clips/handoff'
 import { CAUGHT_KEY, LIVE_REASONS, marksInRecording, readCaught } from '@/lib/clips/live'
 import type { Pick } from '@/lib/clips/picks'
 import { RenderStopped } from '@/lib/video/render'
@@ -65,6 +65,10 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
 
   const [work, setWork] = useState<{ n: number; of: number; share: number; what: string } | null>(null)
   const [saved, setSaved] = useState('')
+  // How many of the clips just saved are waiting for Video Studio.
+  const [ready, setReady] = useState(0)
+  const readyCard = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (ready) readyCard.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [ready])
   // Moments chat reacted to while this was being recorded (Catch live).
   const [marks, setMarks] = useState<ReturnType<typeof marksInRecording>>([])
 
@@ -90,7 +94,7 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
     try {
       const r = await openRecording(file)
       if (r.seconds < 3) throw new Error('That video is too short to clip.')
-      setRec(r); setSound(null); setOwn([]); setGone([]); setEdits({}); setThumbs({}); setActive(null); setSaved(''); setMarks(chatMarks(file, r.seconds))
+      setRec(r); setSound(null); setOwn([]); setGone([]); setEdits({}); setThumbs({}); setActive(null); setSaved(''); setReady(0); setMarks(chatMarks(file, r.seconds))
       track('clip_recording_opened', { where, minutes: Math.round(r.seconds / 60), mb: Math.round(file.size / 1e6), type: file.name.split('.').pop()?.slice(0, 5) ?? '' })
       if (isVertical(r.width, r.height)) setLook(l => (l.layout === 'split' ? { ...l, layout: 'fill' } : l))
       if (r.hasSound) void read(r)
@@ -215,17 +219,24 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
     return `${String(n).padStart(2, '0')}-${said || `clip-${clock(clipOf(m).start).replace(/:/g, '-')}`}.mp4`
   }
 
+  const forStudio = (m: Moment, blob: Blob, n: number): Omit<ClipHandoff, 'savedAt'> => {
+    const e = edits[m.id] ?? {}
+    return { blob, name: nameOf(m, n), caption: e.caption || e.title || '', hashtags: e.hashtags ?? [] }
+  }
+
   async function save(list: Moment[]) {
     if (work || !list.length) return
     const ctl = new AbortController()
     stop.current = ctl
-    setProblem(''); setSaved('')
+    setProblem(''); setSaved(''); setReady(0)
     let made = 0
+    const clips: Omit<ClipHandoff, 'savedAt'>[] = []
     try {
       for (let i = 0; i < list.length; i++) {
         setWork({ n: i + 1, of: list.length, share: 0, what: 'Making' })
         const blob = await make(list[i], share => setWork({ n: i + 1, of: list.length, share, what: 'Making' }), ctl.signal)
         download(blob, nameOf(list[i], i + 1))
+        clips.push(forStudio(list[i], blob, i + 1))
         made++
       }
       setSaved(made === 1 ? 'Saved to your downloads.' : `Saved ${made} clips to your downloads.`)
@@ -233,7 +244,9 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
       if (!(e instanceof RenderStopped)) setProblem(errorText(e, 'The clip could not be made. Try again.'))
       else if (made) setSaved(`Stopped. ${made} saved.`)
     } finally {
+      const kept = made ? await saveHandoffs(clips) : 0
       setWork(null)
+      setReady(kept)
       if (made) track('clip_saved', { where, count: made, layout: look.layout, captions: list.some(m => (edits[m.id]?.lines?.length ?? 0) > 0) && look.captions.on, title: list.some(m => !!edits[m.id]?.title), images: images.length })
     }
   }
@@ -246,10 +259,9 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
     try {
       setWork({ n: 1, of: 1, share: 0, what: 'Making' })
       const blob = await make(m, share => setWork({ n: 1, of: 1, share, what: 'Making' }), ctl.signal)
-      const e = edits[m.id] ?? {}
-      const kept = await saveHandoff({ blob, name: nameOf(m, 1), caption: e.caption || e.title || '', hashtags: e.hashtags ?? [] })
+      const kept = await saveHandoff(forStudio(m, blob, 1))
       if (!kept) { download(blob, nameOf(m, 1)); throw new Error('This browser won’t let a page keep files, so the clip was saved to your downloads. Add it in Video Studio.') }
-      track('clip_to_post', { where, to: 'studio' })
+      track('clip_to_post', { where, to: 'studio', after: 'one', count: 1 })
       window.location.assign(START_FROM_CLIP)
     } catch (e) {
       if (!(e instanceof RenderStopped)) setProblem(errorText(e, 'The clip could not be made. Try again.'))
@@ -268,7 +280,7 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
 
   function startOver() {
     readStop.current?.abort(); stop.current?.abort()
-    setRec(null); setSound(null); setReading(null); setProblem(''); setActive(null); setSaved('')
+    setRec(null); setSound(null); setReading(null); setProblem(''); setActive(null); setSaved(''); setReady(0)
   }
 
   // ── Screens ──
@@ -401,6 +413,13 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
                 </>
               )}
               {saved && <p role="status" className="flex items-center gap-1.5 text-xs text-jade"><Check size={14} /> {saved}</p>}
+              {saved && ready > 0 && !work && (
+                <div ref={readyCard} className="rounded-2xl border border-amber/40 bg-amber/10 p-3">
+                  <p className="text-sm font-bold text-ink-high">{ready === 1 ? 'Now put it on TikTok or Shorts' : `Now put your ${ready} clips on TikTok or Shorts`}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink-body">{ready === 1 ? 'It opens in Video Studio, ready to post now or schedule.' : 'They open in Video Studio one at a time. Post each one now, or schedule them a day apart.'}</p>
+                  <a href={START_FROM_CLIP} onClick={() => track('clip_to_post', { where, to: 'studio', after: 'saved', count: ready })} className="mt-2.5 flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-amber px-4 text-sm font-bold text-void hover:opacity-90">{ready === 1 ? 'Open it in Video Studio' : 'Start with the first one'} <ArrowRight size={16} /></a>
+                </div>
+              )}
               {moments.length > 1 && <button type="button" disabled={busy} onClick={() => { if (now.id.startsWith('own')) setOwn(o => o.filter(x => x.id !== now.id)); else setGone(g => [...g, now.id]); setActive(null) }} className="inline-flex min-h-[44px] items-center gap-1.5 text-xs text-ink-muted hover:text-ink-high disabled:opacity-40"><Trash2 size={13} /> Leave this one out</button>}
             </div>
           </div>

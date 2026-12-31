@@ -35,8 +35,9 @@ type Funnel = {
   signupLandings: { label: string; users: number }[]
   signupsBeforeSourceTracking: number
   firstPublish?: {
-    signups: number; within24h: number; ever: number; tooRecent: number
+    signups: number; within1h: number; within24h: number; ever: number; tooRecent: number
     byLanding: { label: string; signups: number; within24h: number; ever: number }[]
+    byAction: { label: string; signups: number; within24h: number; ever: number }[]
   }
 }
 
@@ -238,9 +239,10 @@ export default function AdminFunnelPage() {
                     <div className="border-b border-edge px-5 py-3.5">
                       <Label>First post within 24 hours of signing up</Label>
                     </div>
-                    <div className="grid grid-cols-3 border-b border-edge">
+                    <div className="grid grid-cols-2 border-b border-edge sm:grid-cols-4">
                       {[
                         ['Signups', data.firstPublish.signups],
+                        ['Posted within 1 h', data.firstPublish.within1h],
                         ['Posted within 24 h', data.firstPublish.within24h],
                         ['Posted ever', data.firstPublish.ever],
                       ].map(([label, value]) => (
@@ -255,13 +257,13 @@ export default function AdminFunnelPage() {
                         </div>
                       ))}
                     </div>
-                    {data.firstPublish.byLanding.length > 0 && (
-                      <div className="flex flex-col gap-2 px-5 py-4">
+                    {([['First thing they did', data.firstPublish.byAction], ['First page they landed on', data.firstPublish.byLanding]] as const).map(([name, groups]) => groups.length > 0 && (
+                      <div key={name} className="flex flex-col gap-2 border-b border-edge px-5 py-4 last:border-0">
                         <div className="flex items-center justify-between gap-3">
-                          <Label>First page they landed on</Label>
+                          <Label>{name}</Label>
                           <Label>24 h / ever / signups</Label>
                         </div>
-                        {data.firstPublish.byLanding.map(l => (
+                        {groups.map(l => (
                           <div key={l.label} className="flex items-center justify-between gap-3">
                             <span className="min-w-0 truncate font-mono text-xs text-ink-body" title={l.label}>{l.label}</span>
                             <span className="shrink-0 font-mono text-xs tabular-nums text-ink-muted">
@@ -270,7 +272,7 @@ export default function AdminFunnelPage() {
                           </div>
                         ))}
                       </div>
-                    )}
+                    ))}
                     <p className="border-t border-edge px-5 py-3 text-[11px] text-ink-faint">
                       Outside accounts created in this window and at least a day old.
                       {data.firstPublish.tooRecent > 0 && (

@@ -150,16 +150,18 @@ export function linkOtpType(raw: string | null | undefined): LinkOtpType | null 
 }
 
 /**
- * Set when someone unticks the newsletter box on /signup and presses "Continue
- * with Google". The form's choice cannot ride along through Google, so a Google
- * sign-up that said no was subscribed anyway. finishLinkSignIn (lib/sign-in.ts)
- * reads it and records the no.
+ * What the newsletter box on /signup said when someone pressed "Continue with
+ * Google". The form's choice cannot ride along through Google. finishLinkSignIn
+ * (lib/sign-in.ts) reads it and records it.
+ *
+ * The box started ticked until Dec 31, 2026, and the column's default is true, so
+ * someone who never saw a box was subscribed. Now only a "yes" subscribes.
  */
-export const NEWSLETTER_NO_COOKIE = 'sm_newsletter_no'
+export const NEWSLETTER_COOKIE = 'sm_newsletter'
 
-/** Client only: keep the box's "no" for 30 minutes, or forget an earlier one. */
-export function setNewsletterNoCookie(saidNo: boolean): void {
-  document.cookie = saidNo
-    ? `${NEWSLETTER_NO_COOKIE}=1; path=/; max-age=1800; samesite=lax`
-    : `${NEWSLETTER_NO_COOKIE}=; path=/; max-age=0; samesite=lax`
+/** Client only: keep the box's answer for 30 minutes, or forget an earlier one (null). */
+export function setNewsletterCookie(choice: boolean | null): void {
+  document.cookie = choice === null
+    ? `${NEWSLETTER_COOKIE}=; path=/; max-age=0; samesite=lax`
+    : `${NEWSLETTER_COOKIE}=${choice ? 'yes' : 'no'}; path=/; max-age=1800; samesite=lax`
 }

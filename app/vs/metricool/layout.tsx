@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Metricool (2026) — Full Comparison',
-  description: 'Metricool free tier caps at 50 scheduled posts per month. SocialMate gives you 250, no per-brand fees, and 15+ AI tools included free.',
+  description: 'Metricool\'s free plan allows 20 scheduled posts a month and has deeper analytics. SocialMate\'s allows 250 and adds Discord, Telegram and Mastodon.',
   openGraph: {
     title:       'SocialMate vs Metricool (2026)',
-    description: 'Metricool limits free users to 50 posts/month and 1 brand. SocialMate gives you 250 posts/month, 15+ AI tools, free forever.',
+    description: 'Metricool\'s free plan: 20 posts a month, 1 brand, strong analytics. SocialMate\'s: 250 posts a month, with Discord, Telegram and Mastodon.',
     url:         'https://socialmate.studio/vs/metricool',
     images:      OG_IMAGES,
   },

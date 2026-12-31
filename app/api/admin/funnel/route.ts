@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { loadAccountFacts, oldestFirst, selectAll } from '@/lib/admin-metrics'
-import { summarizeFirstPublish, type FirstPublishSignup } from '@/lib/first-publish'
+import { firstActionOf, summarizeFirstPublish, type FirstPublishSignup } from '@/lib/first-publish'
 
 /**
  * The funnel, counted.
@@ -159,9 +159,10 @@ export async function GET(req: NextRequest) {
       landingOf.set(e.user_id, String(e.metadata.landing))
     }
   }
+  const actions = firstActionOf(events)
   const windowSignups: FirstPublishSignup[] = customers
     .filter(u => u.created_at >= since)
-    .map(u => ({ userId: u.id, createdAt: u.created_at, landing: landingOf.get(u.id) ?? null }))
+    .map(u => ({ userId: u.id, createdAt: u.created_at, landing: landingOf.get(u.id) ?? null, action: actions.get(u.id) ?? null }))
   const firstPublish = summarizeFirstPublish(windowSignups, facts.firstPublishedAt)
 
   const ranked = (sets: Record<string, Set<string>>) =>

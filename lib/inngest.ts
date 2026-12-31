@@ -1362,7 +1362,7 @@ export const onboardingSequence = inngest.createFunction(
             <div style="background:#111111;border:1px solid #222222;border-radius:12px;padding:16px 20px;margin-bottom:28px;">
               <p style="font-size:12px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;">📨 IRIS Dispatch — our weekly newsletter</p>
               <p style="font-size:13px;color:#a1a1aa;line-height:1.6;margin:0 0 10px;">
-                Every week I send out the IRIS Dispatch — creator tips, product updates, and what we're shipping next. You're opted in by default. Manage it anytime in settings.
+                Every week I send out the IRIS Dispatch — creator tips, product updates, and what we're shipping next. You only get it if you ask for it. You can turn it on or off anytime in settings.
               </p>
               <a href="${appUrl}/settings?tab=Notifications" style="font-size:13px;color:#7C3AED;font-weight:600;text-decoration:none;">Newsletter preferences →</a>
             </div>

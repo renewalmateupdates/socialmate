@@ -2,6 +2,10 @@
 // lib/tool-image.ts carries a picture into Compose. It waits in this browser
 // (IndexedDB), through signing up and connecting an account if need be, and
 // nothing is uploaded until the person posts it.
+//
+// Saving clips used to end at "Saved to your downloads". By Dec 31, 2026 nobody had
+// ever carried one on to a post, and someone had just made twelve. Saved clips
+// wait here too now, and Studio offers the next one after each post.
 export interface ClipHandoff { blob: Blob; name: string; caption: string; hashtags: string[]; savedAt: number }
 
 export const CLIP_TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -9,7 +13,10 @@ export const CLIP_MAX_BYTES = 500 * 1024 * 1024
 /** Where "Post it" goes; /start works out signed in or not. */
 export const START_FROM_CLIP = '/start?from=clip'
 
-const DB = 'sm-clip', STORE = 'clip', KEY = 'waiting'
+const DB = 'sm-clip', STORE = 'clip', KEY = 'waiting', REST = 'rest'
+/** More than this many, or this big together, and only the first ones wait. */
+export const CLIPS_KEPT = 20
+const KEPT_BYTES = 600 * 1024 * 1024
 
 /** Refuses anything Studio would: not an MP4, empty, too big, or older than a week. */
 export function parseHandoff(v: unknown, now = Date.now()): ClipHandoff | null {
@@ -46,9 +53,30 @@ async function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDB
   } finally { db.close() }
 }
 
+/** The clips that fit, in order. Pure, for the test. */
+export function clipsThatFit<T extends { blob: { size: number } }>(clips: T[], most = CLIPS_KEPT, bytes = KEPT_BYTES): T[] {
+  const kept: T[] = []
+  let total = 0
+  for (const c of clips) {
+    total += c.blob.size
+    if (kept.length >= most || total > bytes) break
+    kept.push(c)
+  }
+  return kept
+}
+
+/** Keeps clips to post one after another, in place of any that waited before. How many it kept. */
+export async function saveHandoffs(clips: Omit<ClipHandoff, 'savedAt'>[]): Promise<number> {
+  const savedAt = Date.now(), kept = clipsThatFit(clips).map(c => ({ ...c, savedAt }))
+  if (!kept.length) return 0
+  try {
+    await run('readwrite', s => { s.put(kept.slice(1), REST); return s.put(kept[0], KEY) })
+    return kept.length
+  } catch (e) { console.warn('[clips] could not keep the clips', e); return 0 }
+}
+
 export async function saveHandoff(c: Omit<ClipHandoff, 'savedAt'>): Promise<boolean> {
-  try { await run('readwrite', s => s.put({ ...c, savedAt: Date.now() }, KEY)); return true }
-  catch (e) { console.warn('[clips] could not keep the clip', e); return false }
+  return (await saveHandoffs([c])) === 1
 }
 
 /** The waiting clip, left in place until Studio has really taken it. */
@@ -56,6 +84,25 @@ export async function waitingClip(): Promise<ClipHandoff | null> {
   try { return parseHandoff(await run('readonly', s => s.get(KEY))) } catch { return null }
 }
 
-export async function clearHandoff(): Promise<void> {
-  try { await run('readwrite', s => s.delete(KEY)) } catch { /* storage blocked: nothing kept */ }
+async function rest(): Promise<ClipHandoff[]> {
+  try {
+    const all: unknown = await run('readonly', s => s.get(REST))
+    return Array.isArray(all) ? all.map(c => parseHandoff(c)).filter((c): c is ClipHandoff => c !== null) : []
+  } catch { return [] }
+}
+
+/** How many wait behind the one waitingClip() gives. */
+export const clipsAfter = async (): Promise<number> => (await rest()).length
+
+/** Brings the next clip forward to wait, so a reload in between doesn't lose it. */
+export async function nextClip(): Promise<ClipHandoff | null> {
+  const all = await rest()
+  if (!all.length) return null
+  try { await run('readwrite', s => { s.put(all.slice(1), REST); return s.put(all[0], KEY) }) } catch { return null }
+  return all[0]
+}
+
+/** Studio has the clip. `all` also forgets the ones behind it. */
+export async function clearHandoff(all = false): Promise<void> {
+  try { await run('readwrite', s => { if (all) s.delete(REST); return s.delete(KEY) }) } catch { /* storage blocked: nothing kept */ }
 }
