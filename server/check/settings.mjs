@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const project = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 /** Set by the host itself, and wrong anywhere else. */
-const HOST_ONLY = /^(VERCEL|TURBO|NX)_|^(NODE_ENV|PORT|SELF_HOSTED)$/
+const HOST_ONLY = /^(VERCEL|TURBO|NX)(_|$)|^(NODE_ENV|PORT|SELF_HOSTED)$/
 /** What a build may read: only what every visitor can see. */
 const FOR_BUILD = /^NEXT_PUBLIC_/
 
