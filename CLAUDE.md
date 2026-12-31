@@ -320,14 +320,12 @@ claiming otherwise. Enterprise seats are the single exception.
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
 
-Deploys: Vercel builds every push to `main` that changed something the site is made of. Another branch
-gets a preview only when its name starts with `preview/` (Dec 24, 2026: each build costs money and reads the
-whole blog from Supabase); check the rest in a local production build. The rules are in `vercel.json`.
-Environment variables live in Vercel and in your local `.env.local`, which is
-gitignored. Never commit or print them.
+Deploys: **the live site is Railway since Dec 30, 2026, behind Cloudflare** (`docs/RUN_ANYWHERE.md`). A merge
+reaches it only once Railway's GitHub app is installed; until then push `main` to `try-railway` and redeploy.
+Vercel no longer builds `main`; only a branch named `preview/` gets a preview there.
 
 SocialMate also runs off Vercel, as one container that fits half a gigabyte, for Railway's free
-plan: `docs/RUN_ANYWHERE.md`. It is not switched on. A change to `server/`, `Dockerfile`
+plan: `docs/RUN_ANYWHERE.md`. That is the live site. A change to `server/`, `Dockerfile`
 or `proxy.ts` runs the container on GitHub. A build there gets no secret, so a
 finished page that needs our key goes in `PAGES` in `app/api/cron/refresh-pages`, and a file is read
 by a name written out in full, or the build packs the whole project.
@@ -1219,11 +1217,10 @@ ask-first list still holds.
 fees, and put no card anywhere without asking him.*
 - **Joshua won't pay Vercel's overdue bill** (Dec 30), so its sites may pause from about Jan 2. Don't ask him
   to pay it. SocialMate can go without Cloudflare: "Without Cloudflare" in `docs/RUN_ANYWHERE.md`.
-- **SocialMate goes to Railway's free plan** (`docs/RUN_ANYWHERE.md`), which has no card and stops
-  at $5 of use. It passed a trial there with made-up data on Dec 25, and the rehearsal passed 85 of
-  85. Left: Joshua pastes the settings into that trial project, the site is tried under its own
-  name, then one DNS record moves. Not before that whole list passes. Fly.io is the fallback, and
-  needs a card.
+- **SocialMate moved to Railway on Dec 30, 10:57 PM,** through Cloudflare, with no failed visit
+  (`docs/RUN_ANYWHERE.md`). The daily jobs run there and are off at Vercel. The way back is one record at
+  Cloudflare, and only while Vercel still answers. Left: Railway's GitHub app, a real sign-in, a real post,
+  and what happens when the trial's credit ends (about Jan 24). Railway stops at $5 of use, no card.
 - **Sacred Shelves and the tree service site moved to Cloudflare on Dec 25.** A merge there still
   deploys to Vercel only: run `wrangler deploy` from their repo too, until Cloudflare builds them.
   The tree service's form, Ask Shelby and membership still answer at Vercel until their keys are at

@@ -264,6 +264,26 @@ The price is the gap Cloudflare was there to hide: visitors see a certificate wa
 has made one, usually minutes and by its own word up to an hour. Do it at the quietest hour, or
 at once if Vercel has already paused. Steps 1, 2, 4 and 6 below stay the same.
 
+**Tried on Dec 30, 2026, and undone.** From 10:03 to 10:24 PM the name was at Railway and no
+certificate came: its page stayed on "Validating domain ownership". Visitors got a warning, so the
+name went back to Vercel, which took a minute. Go through Cloudflare instead (below): it has a
+certificate of its own, so nobody waits for Railway's. What that night taught:
+
+- **Ask Railway itself, never just the name.** For ten minutes this computer still knew the old
+  address, so every check of `https://socialmate.studio` passed at Vercel. Only the
+  `curl.exe --connect-to` line in step 5 below says the certificate is there.
+- A changed variable needs Redeploy on the running version. "Apply" alone saves it. The log has to
+  say `8 jobs on the timer`; `1 jobs` means `RUN_TIMED_JOBS` hasn't been read.
+- **The daily jobs run at Railway since that night,** and are off at Vercel. Don't turn both on.
+- Railway can't see a merge until its GitHub app is installed on this repository.
+- A URL forward at Porkbun for `www` had no certificate after 15 minutes either.
+
+**Moved on Dec 30, 2026 at 10:57 PM, through Cloudflare, with no failed visit.** The name servers are
+Cloudflare's, the bare name is `CNAME jslfjni9.up.railway.app` and Proxied, and `www` is Proxied with the
+redirect rule. An answer from Railway carries `x-railway-request-id`; one from Vercel, `x-vercel-id`.
+Some lookups kept Porkbun's servers for a few hours, so Porkbun's own records still name Vercel.
+`vercel.json` no longer lets Vercel build `main`: a build there could take the scheduled posts back.
+
 ## Moving day
 
 Pick an hour with no post due for a while on either side, and no TikTok at all.
