@@ -20,11 +20,11 @@ const SITE = new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.stud
 const problems = []
 
 /** fetch() won't send a Host header of our choosing, and the host is half of what is checked. */
-function ask(path, { method = 'GET', host = hosted ? base.host : SITE.host, headers = {}, body, chunked = false } = {}) {
+function ask(path, { method = 'GET', host = hosted ? base.host : SITE.host, headers = {}, body, chunked = false, agent } = {}) {
   return new Promise(resolve => {
     const length = body && !chunked ? { 'content-length': body.length } : {}
     const forwarded = hosted ? {} : { 'x-forwarded-proto': 'https' }
-    const req = (hosted ? https : http).request({ hostname: base.hostname, port: base.port, path, method, headers: { host, ...forwarded, ...length, ...headers } }, res => {
+    const req = (hosted ? https : http).request({ hostname: base.hostname, port: base.port, path, method, agent, headers: { host, ...forwarded, ...length, ...headers } }, res => {
       const got = []
       res.on('data', d => got.push(d))
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, text: Buffer.concat(got).toString('utf8') }))
@@ -89,7 +89,8 @@ const large = await ask('/api/track', { method: 'POST', body: Buffer.alloc(5 * 1
 expect('a body over the limit is refused', large.status === 413 || large.status === 0 || (hosted && large.status >= 400), large.status)
 const pieces = await ask('/api/track', { method: 'POST', body: Buffer.alloc(6 * 1024 * 1024, 32), chunked: true, headers: { 'content-type': 'application/json', 'transfer-encoding': 'chunked' } })
 expect('so is one that never says how large it is', pieces.status === 0 || pieces.status >= 400, pieces.status)
-expect('and it is still up after both', (await ask('/api/up')).status === 200, 'no answer')
+// On a connection of its own: what stands in front may hang up on whoever sent too much.
+expect('and it is still up after both', (await ask('/api/up', { agent: false })).status === 200, 'no answer')
 
 // Then the pages, eight at a time.
 const map = await ask('/sitemap.xml')

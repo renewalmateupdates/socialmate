@@ -18,8 +18,8 @@ import assert from 'node:assert/strict'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { git, ignoreCommand } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'))
 
-test('only main and preview/ branches are built', () => {
-  assert.deepEqual(git.deploymentEnabled, { '**': false, main: true, 'preview/**': true })
+test('only preview/ branches are built, because the live site is Railway', () => {
+  assert.deepEqual(git.deploymentEnabled, { '**': false, main: false, 'preview/**': true })
 })
 
 test('a merge is skipped only when nothing the site is made of changed since the last build', t => {

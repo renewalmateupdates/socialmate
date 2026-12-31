@@ -278,6 +278,12 @@ certificate of its own, so nobody waits for Railway's. What that night taught:
 - Railway can't see a merge until its GitHub app is installed on this repository.
 - A URL forward at Porkbun for `www` had no certificate after 15 minutes either.
 
+**Moved on Dec 30, 2026 at 10:57 PM, through Cloudflare, with no failed visit.** The name servers are
+Cloudflare's, the bare name is `CNAME jslfjni9.up.railway.app` and Proxied, and `www` is Proxied with the
+redirect rule. An answer from Railway carries `x-railway-request-id`; one from Vercel, `x-vercel-id`.
+Some lookups kept Porkbun's servers for a few hours, so Porkbun's own records still name Vercel.
+`vercel.json` no longer lets Vercel build `main`: a build there could take the scheduled posts back.
+
 ## Moving day
 
 Pick an hour with no post due for a while on either side, and no TikTok at all.
