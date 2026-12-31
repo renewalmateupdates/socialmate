@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Hootsuite (2026) — Full Comparison',
-  description: 'Hootsuite starts at $99/month. SocialMate starts at $0. See the full feature comparison and decide for yourself.',
+  description: 'Hootsuite starts at $69/month billed yearly. SocialMate starts at $0. See the full feature comparison and decide for yourself.',
   openGraph: {
     title:       'SocialMate vs Hootsuite (2026)',
-    description: 'Hootsuite charges $99–$249+/month. SocialMate is free on 7 platforms (X needs Pro), with 15+ AI tools.',
+    description: 'Hootsuite charges $69 to $399 per user a month. SocialMate is free on 7 platforms (X needs Pro), with 15+ AI tools.',
     url:         'https://socialmate.studio/vs/hootsuite',
     images:      OG_IMAGES,
   },

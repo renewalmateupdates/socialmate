@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Fedica (2026) — Full Comparison',
-  description: 'Fedica is a Twitter/X-only analytics tool starting at $15/month with no multi-platform support. SocialMate is free forever on 7 platforms (X needs Pro), with AI tools and scheduling built in.',
+  description: "Fedica has strong X analytics and posts to 15 networks. SocialMate's free plan has more room to schedule, plus Discord, writing tools and a clip maker.",
   openGraph: {
     title:       'SocialMate vs Fedica (2026)',
-    description: 'Fedica focuses on Twitter/X analytics. If you post on Bluesky, Discord, Instagram, or Mastodon — it cannot help. SocialMate covers 8 platforms, 7 of them free.',
+    description: "Fedica: X analytics and 15 networks, from $15 a month. SocialMate: 250 posts a month free, with Discord and video tools.",
     url:         'https://socialmate.studio/vs/fedica',
     images:      OG_IMAGES,
   },

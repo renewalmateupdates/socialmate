@@ -15,8 +15,8 @@ const COMPARISON = [
   { feature: 'Pricing model',             coschedule: 'Per user',                     socialmate: 'Flat rate'               },
   { feature: 'Discord support',           coschedule: '❌',                            socialmate: '✅'                      },
   { feature: 'Telegram support',          coschedule: '❌',                            socialmate: '✅'                      },
-  { feature: 'Mastodon support',          coschedule: '❌',                            socialmate: '✅'                      },
-  { feature: 'Bluesky support',           coschedule: '❌',                            socialmate: '✅'                      },
+  { feature: 'Mastodon support',          coschedule: '✅',                            socialmate: '✅'                      },
+  { feature: 'Bluesky support',           coschedule: '✅',                            socialmate: '✅'                      },
   { feature: 'AI writing tools',          coschedule: 'AI Mia (paid)',                socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',      coschedule: '❌ None',                       socialmate: '50/month free'            },
   { feature: 'Bulk scheduling',           coschedule: 'Paid plans',                   socialmate: '✅ Free'                  },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that CoSchedule does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which CoSchedule covers. If your audience is growing on decentralized or alternative platforms, SocialMate is the only tool that reaches them.',
+    a: 'CoSchedule posts to Bluesky and Mastodon. Discord and Telegram are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -109,7 +109,7 @@ export default function VsCoSchedulePage() {
               <li>✅ Good for content marketing teams</li>
               <li>❌ Free plan has no auto-publish</li>
               <li>❌ No analytics on free tier</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord or Telegram</li>
               <li>❌ Per-user pricing inflates team costs</li>
             </ul>
           </div>
@@ -170,7 +170,7 @@ export default function VsCoSchedulePage() {
               {
                 n: '4',
                 title: 'SocialMate reaches platforms CoSchedule does not',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not on CoSchedule\'s platform list. If your community lives in a Discord server, a Telegram channel, or the Bluesky feed, you need a different tool. SocialMate covers all of them on the free plan.',
+                desc: 'CoSchedule\'s site lists Bluesky and Mastodon, but not Discord or Telegram. If that is where your people are, SocialMate posts there on the free plan.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

@@ -14,7 +14,7 @@ const COMPARISON = [
   { feature: 'Discord scheduling',          preview: '❌',                         socialmate: '✅ Free'                     },
   { feature: 'Telegram scheduling',         preview: '❌',                         socialmate: '✅ Free'                     },
   { feature: 'X/Twitter scheduling',        preview: '❌',                         socialmate: '✅ (Pro+)'                          },
-  { feature: 'AI writing tools',            preview: 'Basic caption suggestions', socialmate: '20+ social-specific tools'  },
+  { feature: 'AI writing tools',            preview: 'Basic caption suggestions', socialmate: '15+ writing tools'  },
   { feature: 'Autonomous content (SOMA)',   preview: '❌',                         socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             preview: '❌',                         socialmate: '✅ Free'                     },
   { feature: 'Analytics dashboard',         preview: '✅ Basic',                   socialmate: '✅ Analytics + Content DNA' },

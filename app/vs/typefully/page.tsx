@@ -20,7 +20,7 @@ const COMPARISON = [
   { feature: 'Competitor tracking',    typefully: '❌',                     socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',    typefully: '❌',                     socialmate: '✅ Free'                  },
   { feature: 'RSS import',             typefully: '❌',                     socialmate: '✅ Free'                  },
-  { feature: 'Bluesky / Mastodon',     typefully: '❌',                     socialmate: '✅'                       },
+  { feature: 'Bluesky / Mastodon',     typefully: '✅',                     socialmate: '✅'                       },
   { feature: 'Discord / Telegram',     typefully: '❌',                     socialmate: '✅'                       },
   { feature: 'Client workspaces',      typefully: 'Team plan ($29/mo)',     socialmate: 'Pro+: from $8/mo'        },
   { feature: 'Hashtag manager',        typefully: '❌',                     socialmate: '✅ Free'                  },
@@ -157,7 +157,7 @@ export default function VsTypefully() {
             Typefully has one of the cleanest thread-writing experiences available. If you write multiple threads per week on X/Twitter and want a focused, distraction-free editor with great thread previews — Typefully genuinely excels at that.
           </p>
           <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            The limitation is scope. Typefully doesn&#39;t cover Bluesky, Mastodon, Discord, Telegram, or any of the 14+ other platforms that SocialMate supports. There are also no bulk scheduling, competitor tracking, hashtag manager, or RSS import features.
+            The limitation is scope. Typefully covers X, LinkedIn, Bluesky, Threads and Mastodon. It doesn&#39;t list Discord, Telegram, TikTok or YouTube, which SocialMate posts to. There are also no bulk scheduling, competitor tracking, hashtag manager, or RSS import features.
           </p>
           <p className="text-sm text-ink-muted leading-relaxed">
             SocialMate is the better choice for creators who post across multiple channels or want AI tools built in. Typefully wins if X/Twitter thread writing is your singular focus and you want the best possible editor for that one workflow.

@@ -93,7 +93,7 @@ const PRICING = [
 ]
 
 const COMPARISON = [
-  { tool: 'Sprout Social', price: '$249–$799/mo', seats: '1–5', ai: 'Add-on',    wl: '✗', reports: 'Included' },
+  { tool: 'Sprout Social', price: '$79–$399/seat/mo', seats: '1–5', ai: 'Add-on',    wl: '✗', reports: 'Included' },
   { tool: 'Hootsuite',     price: '$69–$399/user/mo', seats: '1, then per user', ai: '100 cr',  wl: '✗', reports: '$199/user plan+' },
   { tool: 'Buffer',        price: '$64–$124/mo (11 channels)', seats: '1 (Team: more)', ai: 'Included', wl: '✗', reports: 'Paid plans' },
   { tool: 'Sendible',      price: '$89–$299/mo',  seats: '3–7', ai: 'Limited',   wl: 'Paid', reports: 'Included' },

@@ -13,9 +13,9 @@ const COMPARISON = [
   { feature: 'Social accounts (starter)', nuelink: '5 channels',                  socialmate: '1 per platform (free)'   },
   { feature: 'Bulk scheduling',           nuelink: '✅ All plans',                socialmate: '✅ Free'                 },
   { feature: 'Discord support',           nuelink: '❌',                          socialmate: '✅'                      },
-  { feature: 'Telegram support',          nuelink: '❌',                          socialmate: '✅'                      },
-  { feature: 'Mastodon support',          nuelink: '❌',                          socialmate: '✅'                      },
-  { feature: 'Bluesky support',           nuelink: '❌',                          socialmate: '✅'                      },
+  { feature: 'Telegram support',          nuelink: '✅',                          socialmate: '✅'                      },
+  { feature: 'Mastodon support',          nuelink: '✅',                          socialmate: '✅'                      },
+  { feature: 'Bluesky support',           nuelink: '✅',                          socialmate: '✅'                      },
   { feature: 'AI writing tools',          nuelink: 'Basic AI captions',           socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',      nuelink: 'N/A (no free plan)',          socialmate: '50/month free'           },
   { feature: 'Link in bio',               nuelink: '❌',                          socialmate: '✅ Free'                 },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that Nuelink does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which Nuelink covers. If your audience includes community or decentralized platforms, Nuelink cannot help.',
+    a: 'Discord. Nuelink posts to Bluesky, Mastodon and Telegram, and so does SocialMate, on the free plan.',
   },
   {
     q: 'Is SocialMate a good Nuelink alternative for solo creators?',
@@ -109,7 +109,7 @@ export default function VsNuelinkPage() {
               <li>✅ Bulk scheduling and RSS on all plans</li>
               <li>❌ No free plan — 7-day trial only</li>
               <li>❌ $15/month minimum</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord</li>
               <li>❌ Limited AI tools</li>
             </ul>
           </div>
@@ -170,7 +170,7 @@ export default function VsNuelinkPage() {
               {
                 n: '4',
                 title: 'SocialMate covers platforms Nuelink does not',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by Nuelink. SocialMate covers all four on the free plan — because your audience is not all on Instagram and LinkedIn.',
+                desc: 'Nuelink posts to Bluesky, Mastodon and Telegram, but Discord is not on its list. SocialMate posts to all four on the free plan.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

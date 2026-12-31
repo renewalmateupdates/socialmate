@@ -174,7 +174,7 @@ export default function VsSocialOomphPage() {
               {
                 n: '4',
                 title: 'Discord and Telegram scheduling for community builders',
-                desc: 'SocialOomph doesn\'t support Discord or Telegram. SocialMate does — uniquely among affordable schedulers. If you build community on Discord while posting on X and TikTok, SocialMate is the only tool that covers the full stack from one queue.',
+                desc: 'SocialOomph doesn\'t support Discord or Telegram. SocialMate does, on the free plan. If you build community on Discord while posting on X and TikTok, you can do it from one queue.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

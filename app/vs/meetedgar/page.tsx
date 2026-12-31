@@ -12,7 +12,7 @@ const COMPARISON = [
   { feature: 'Evergreen recycling',       meetedgar: '✅ Core feature (paid)',   socialmate: '✅ Free'                  },
   { feature: 'Users on starting plan',    meetedgar: '1 user',                  socialmate: '2 users free'            },
   { feature: 'Pricing model',             meetedgar: 'Per plan tier',           socialmate: 'Flat rate'               },
-  { feature: 'Bluesky support',           meetedgar: '❌',                       socialmate: '✅'                      },
+  { feature: 'Bluesky support',           meetedgar: '✅',                       socialmate: '✅'                      },
   { feature: 'Discord support',           meetedgar: '❌',                       socialmate: '✅'                      },
   { feature: 'Telegram support',          meetedgar: '❌',                       socialmate: '✅'                      },
   { feature: 'Mastodon support',          meetedgar: '❌',                       socialmate: '✅'                      },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that MeetEdgar does not?',
-    a: 'SocialMate supports Bluesky, Discord, Telegram, and Mastodon — none of which MeetEdgar covers. MeetEdgar focuses on Instagram, Facebook, Twitter/X, LinkedIn, Pinterest, and TikTok. If your audience is on any decentralized or community platform, MeetEdgar cannot reach them.',
+    a: 'MeetEdgar posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -108,7 +108,7 @@ export default function VsMeetEdgarPage() {
               <li>✅ Solid evergreen content recycling</li>
               <li>✅ Category-based queue management</li>
               <li>❌ No free plan — $29.99/month minimum</li>
-              <li>❌ No Bluesky, Discord, Telegram, Mastodon</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Limited AI tools</li>
               <li>❌ No hashtag manager or competitor tracking</li>
             </ul>
@@ -159,8 +159,8 @@ export default function VsMeetEdgarPage() {
               },
               {
                 n: '2',
-                title: 'MeetEdgar misses the platforms your audience is migrating to',
-                desc: 'MeetEdgar supports Instagram, Facebook, Twitter/X, LinkedIn, Pinterest, and TikTok — the mainstream six. It has no support for Bluesky, Discord, Telegram, or Mastodon. As audiences fragment across newer platforms, a tool that cannot reach them becomes a liability.',
+                title: 'Discord, Telegram and Mastodon are on the free plan',
+                desc: 'MeetEdgar\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
               {
                 n: '3',

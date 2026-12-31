@@ -14,9 +14,9 @@ const COMPARISON = [
   { feature: 'UI complexity',             contentstudio: 'High — steep learning curve', socialmate: 'Clean, intuitive'        },
   { feature: 'Content discovery',         contentstudio: '✅ Built-in',                 socialmate: 'RSS import'              },
   { feature: 'Discord support',           contentstudio: '❌',                           socialmate: '✅'                      },
-  { feature: 'Telegram support',          contentstudio: '❌',                           socialmate: '✅'                      },
+  { feature: 'Telegram support',          contentstudio: '✅',                           socialmate: '✅'                      },
   { feature: 'Mastodon support',          contentstudio: '❌',                           socialmate: '✅'                      },
-  { feature: 'Bluesky support',           contentstudio: '❌',                           socialmate: '✅'                      },
+  { feature: 'Bluesky support',           contentstudio: '✅',                           socialmate: '✅'                      },
   { feature: 'AI writing tools',          contentstudio: 'AI Writer add-on',            socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',      contentstudio: 'N/A (no free plan)',          socialmate: '50/month free'           },
   { feature: 'Bulk scheduling',           contentstudio: 'Paid plans',                  socialmate: '✅ Free'                 },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that ContentStudio does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky. ContentStudio does not cover any of these platforms. If your audience is on community platforms or decentralized networks, ContentStudio offers no path to reach them.',
+    a: 'ContentStudio posts to Bluesky and Telegram. Discord and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -109,7 +109,7 @@ export default function VsContentStudioPage() {
               <li>✅ Automation campaigns</li>
               <li>❌ No free plan — $25/month minimum</li>
               <li>❌ Complex UI with steep learning curve</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord or Mastodon</li>
               <li>❌ Best features locked to higher tiers</li>
             </ul>
           </div>
@@ -164,8 +164,8 @@ export default function VsContentStudioPage() {
               },
               {
                 n: '3',
-                title: 'SocialMate covers platforms ContentStudio skips entirely',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by ContentStudio. If your audience exists on any of these platforms, ContentStudio can\'t help you. SocialMate covers all four for free.',
+                title: 'Discord and Mastodon are on the free plan',
+                desc: 'ContentStudio\'s site lists Bluesky and Telegram, but not Discord or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
               {
                 n: '4',

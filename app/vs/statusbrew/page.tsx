@@ -16,7 +16,7 @@ const COMPARISON = [
   { feature: 'Discord support',           statusbrew: '❌',                        socialmate: '✅'                      },
   { feature: 'Telegram support',          statusbrew: '❌',                        socialmate: '✅'                      },
   { feature: 'Mastodon support',          statusbrew: '❌',                        socialmate: '✅'                      },
-  { feature: 'Bluesky support',           statusbrew: '❌',                        socialmate: '✅'                      },
+  { feature: 'Bluesky support',           statusbrew: '✅',                        socialmate: '✅'                      },
   { feature: 'AI writing tools',          statusbrew: 'AI assist (higher tiers)',  socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',      statusbrew: 'N/A (no free plan)',        socialmate: '50/month free'           },
   { feature: 'Bulk scheduling',           statusbrew: '✅ All plans',              socialmate: '✅ Free'                 },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that Statusbrew does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which Statusbrew covers. If your audience is on community platforms or decentralized networks, Statusbrew cannot help.',
+    a: 'Statusbrew posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate a good Statusbrew alternative for small teams?',
@@ -109,7 +109,7 @@ export default function VsStatusbrewPage() {
               <li>✅ Bulk scheduling on all plans</li>
               <li>❌ No free plan — $69/month minimum</li>
               <li>❌ Single user on the starter plan</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ AI tools require higher tier</li>
             </ul>
           </div>
@@ -170,7 +170,7 @@ export default function VsStatusbrewPage() {
               {
                 n: '4',
                 title: 'SocialMate covers platforms Statusbrew does not',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by Statusbrew. SocialMate covers all four on the free plan, along with LinkedIn and TikTok, and Twitter/X on Pro.',
+                desc: 'Statusbrew\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

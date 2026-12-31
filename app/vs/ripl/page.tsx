@@ -13,7 +13,7 @@ const COMPARISON = [
   { feature: 'Bluesky support',             ripl: '❌',                         socialmate: '✅'                          },
   { feature: 'Discord scheduling',          ripl: '❌',                         socialmate: '✅ Free'                     },
   { feature: 'Telegram scheduling',         ripl: '❌',                         socialmate: '✅ Free'                     },
-  { feature: 'AI writing tools',            ripl: 'Basic captions',            socialmate: '20+ social-specific tools'  },
+  { feature: 'AI writing tools',            ripl: 'Basic captions',            socialmate: '15+ writing tools'  },
   { feature: 'Autonomous content (SOMA)',   ripl: '❌',                         socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Animated video creation',     ripl: '✅ Core feature',            socialmate: 'Creator Studio (filters/trim/export)' },
   { feature: 'Bulk scheduling',             ripl: '❌',                         socialmate: '✅ Free'                     },

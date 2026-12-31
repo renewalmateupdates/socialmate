@@ -14,7 +14,7 @@ const COMPARISON = [
   { feature: 'Discord scheduling',          unum: '❌',                        socialmate: '✅ Free'                     },
   { feature: 'Telegram scheduling',         unum: '❌',                        socialmate: '✅ Free'                     },
   { feature: 'Mastodon support',            unum: '❌',                        socialmate: '✅ Free'                     },
-  { feature: 'AI writing tools',            unum: 'Basic captions',           socialmate: '20+ social-specific tools'  },
+  { feature: 'AI writing tools',            unum: 'Basic captions',           socialmate: '15+ writing tools'  },
   { feature: 'Autonomous content (SOMA)',   unum: '❌',                        socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             unum: '❌',                        socialmate: '✅ Free'                     },
   { feature: 'Analytics dashboard',         unum: '✅ Basic',                  socialmate: '✅ Analytics + Content DNA' },

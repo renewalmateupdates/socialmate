@@ -54,8 +54,8 @@ export async function GET(req: NextRequest) {
   const sources: SourceStatus[] = []
   const stripe      = settle('Stripe (Gilgamesh Enterprise)', stripeR, sources)
   const socialmate  = settle('SocialMate database', dbR, sources)
-  const shopify     = settle('Gilgamesh shop (Shopify)', shopifyR, sources, 'Add SHOPIFY_WEBHOOK_SECRET in Vercel and create the order webhooks in Shopify.')
-  const renewalmate = settle('RenewalMate', renewalR, sources, 'Add RENEWALMATE_SUPABASE_URL and RENEWALMATE_SUPABASE_SERVICE_ROLE_KEY in Vercel.')
+  const shopify     = settle('Gilgamesh shop (Shopify)', shopifyR, sources, 'Add SHOPIFY_WEBHOOK_SECRET at Railway and create the order webhooks in Shopify.')
+  const renewalmate = settle('RenewalMate', renewalR, sources, 'Add RENEWALMATE_SUPABASE_URL and RENEWALMATE_SUPABASE_SERVICE_ROLE_KEY at Railway.')
 
   // RenewalMate bills through the same Stripe account, so its money is already
   // inside stripe.netCents; it is broken out here, never added twice.

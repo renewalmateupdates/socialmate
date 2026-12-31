@@ -1,216 +1,48 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',          sprout: '$249/month (Standard)',      socialmate: '$0 — free forever'       },
-  { feature: 'Free plan',               sprout: '❌ None',                     socialmate: '✅ Free forever'         },
-  { feature: 'Profiles on base plan',   sprout: '5 profiles',                 socialmate: '1 per platform (free tier)' },
-  { feature: 'Users on base plan',      sprout: '1 user',                     socialmate: '2 users free'            },
-  { feature: 'Pricing model',           sprout: 'Per user + per profile',     socialmate: 'Flat rate'               },
-  { feature: 'Additional profiles',     sprout: '$25/profile/month extra',    socialmate: 'Included'                },
-  { feature: 'Discord support',         sprout: '❌',                          socialmate: '✅'                      },
-  { feature: 'Telegram support',        sprout: '❌',                          socialmate: '✅'                      },
-  { feature: 'Mastodon support',        sprout: '❌',                          socialmate: '✅'                      },
-  { feature: 'Bluesky support',         sprout: '❌',                          socialmate: '✅'                      },
-  { feature: 'AI writing tools',        sprout: 'AI Assist (paid add-on)',    socialmate: '15+ tools included'       },
-  { feature: 'AI credits free tier',    sprout: 'N/A (no free plan)',         socialmate: '50/month free'            },
-  { feature: 'Bulk scheduling',         sprout: '✅ Paid plans',               socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',             sprout: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'Hashtag manager',         sprout: '✅ Paid plans',               socialmate: '✅ Free'                  },
-  { feature: 'Competitor tracking',     sprout: 'Advanced ($499+/mo)',        socialmate: '✅ Free (3 accounts)'    },
-  { feature: 'RSS import',              sprout: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'Client workspaces',       sprout: 'Agency plan required',       socialmate: 'Pro+: from $8/mo'        },
-]
-
-const FAQ = [
-  {
-    q: 'Why does Sprout Social cost so much?',
-    a: 'Sprout Social is built for enterprise marketing teams with large budgets and dedicated social media departments. Their Standard plan starts at $249/month for a single user and just 5 profiles. Each additional profile costs $25/month on top of that. For small creators, solo users, or lean teams, the pricing is impossible to justify. SocialMate has no starting cost — the free plan is permanent.',
-  },
-  {
-    q: 'Does Sprout Social have a free plan or trial?',
-    a: 'Sprout Social offers a 30-day free trial, but there is no ongoing free plan. Once the trial ends, you pay $249/month or lose access. SocialMate is free forever with no trial countdown — you never get locked out.',
-  },
-  {
-    q: 'Which platforms does SocialMate support that Sprout Social does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which Sprout Social covers. If your audience is on community or decentralized platforms, Sprout Social is not a viable option regardless of budget.',
-  },
-  {
-    q: 'Is SocialMate actually free with no catch?',
-    a: 'Yes. The free tier includes 250 posts/month, 50 AI credits per month, bulk scheduling, link in bio, hashtag manager, competitor tracking (3 accounts), RSS import, and evergreen recycling. No credit card required and no trial countdown.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
+// Sprout Social facts read on sproutsocial.com/pricing, Dec 31, 2026. Until then this page said $249 was its cheapest plan.
+// Re-check before changing a number.
 export default function VsSproutSocialPage() {
-  const { t } = useI18n()
   return (
-    <div className="dark min-h-screen bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      {/* NAV */}
-      <nav className="border-b border-edge bg-panel bg-panel sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>
-            <Link href="/signup" className="text-xs font-bold px-4 py-2 bg-void text-ink-high rounded-xl hover:opacity-80 transition-all">{t('vs_shared.nav_start_free')}</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-6 py-12">
-
-        {/* HERO */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-raised bg-raised border border-edge-lit border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated April 2026
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs Sprout Social
-          </h1>
-          <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Sprout Social starts at $249/month for 5 profiles — no free plan, no mercy. SocialMate is free forever with no credit card required.
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
-              {t('vs_shared.cta_try_free')}
-            </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-edge font-semibold rounded-2xl hover:border-edge transition-all text-sm text-ink-high">
-              {t('vs_shared.cta_see_pricing')}
-            </Link>
-          </div>
-        </div>
-
-        {/* VERDICT BANNER */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-panel border-2 border-edge rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">Sprout Social</p>
-            <p className="font-extrabold text-lg mb-2 text-ink-high">Enterprise tool with enterprise pricing</p>
-            <ul className="space-y-1 text-xs text-ink-muted">
-              <li>✅ Deep reporting and analytics suite</li>
-              <li>✅ Strong inbox and engagement tools</li>
-              <li>❌ $249/month for just 5 profiles</li>
-              <li>❌ No free plan whatsoever</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
-              <li>❌ Built for large teams, not solo creators</li>
-            </ul>
-          </div>
-          <div className="bg-void text-ink-high rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Enterprise features. Zero dollars.</p>
-            <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Free forever — no trial countdown</li>
-              <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Discord, Telegram, Mastodon, Bluesky</li>
-              <li>✅ Bulk scheduling free</li>
-              <li>✅ Competitor tracking free</li>
-              <li>✅ No credit card required</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* COMPARISON TABLE */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised px-5 py-3 text-xs font-extrabold text-ink-muted uppercase tracking-wide">
-              <span>{t('vs_shared.table_feature')}</span>
-              <span>Sprout Social</span>
-              <span>{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3.5 text-sm border-t border-edge border-edge ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="font-semibold text-ink-body text-xs">{row.feature}</span>
-                <span className="text-xs text-ink-muted">{row.sprout}</span>
-                <span className="text-xs font-semibold text-ink-high">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        {/* WHY SWITCH */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why people switch from Sprout Social</h2>
-          <div className="space-y-4">
-            {[
-              {
-                n: '1',
-                title: '$249/month is a full marketing budget, not a line item',
-                desc: 'Sprout Social\'s Standard plan costs $2,988 per year for a single user with just 5 social profiles. That\'s more than most small brands spend on their entire content operation. SocialMate gives you the same scheduling, AI, and analytics capabilities starting at $0.',
-              },
-              {
-                n: '2',
-                title: 'The "affordable" plan still locks out most features',
-                desc: 'Even at $249/month, competitor analytics, premium reporting, and AI tools are either paywalled at a higher tier or sold as add-ons. You end up paying enterprise prices to discover you need to upgrade again. SocialMate puts 15+ AI tools and competitor tracking on the free plan.',
-              },
-              {
-                n: '3',
-                title: 'Sprout Social ignores the platforms your audience actually uses',
-                desc: 'Discord communities, Telegram channels, Mastodon users, and Bluesky early adopters are not reachable through Sprout Social. SocialMate supports all four — plus every major platform — from the free tier.',
-              },
-              {
-                n: '4',
-                title: 'No free plan means no risk-free evaluation',
-                desc: 'Sprout Social\'s 30-day trial ends and you either commit $249/month or walk. There is no middle ground. SocialMate has no expiring trial — start free, use it indefinitely, upgrade only when you want to.',
-              },
-            ].map((r) => (
-              <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
-                <div className="w-8 h-8 bg-void text-ink-high rounded-full flex items-center justify-center text-sm font-extrabold flex-shrink-0">{r.n}</div>
-                <div>
-                  <p className="text-sm font-extrabold mb-1 text-ink-high">{r.title}</p>
-                  <p className="text-xs text-ink-muted leading-relaxed">{r.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Why pay $249/mo when $0 works?</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is free forever — bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro), no credit card required.
-          </p>
-          <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-          <p className="text-ink-muted text-xs mt-3">{t('vs_shared.cta_no_card')}</p>
-        </div>
-      </div>
-      {/* FOOTER */}
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Sprout Social"
+      checked="Sprout Social facts checked against sproutsocial.com/pricing on Dec 31, 2026."
+      intro="Sprout Social is built for marketing teams that need reporting, listening and a shared inbox. SocialMate is built for creators and small teams that need to write, schedule and post."
+      them={{ title: "Built for marketing teams", points: [
+        "✅ Deep reporting, social listening and a shared inbox",
+        "✅ Approvals, tagging and customer care tools on higher plans",
+        "✅ Posts to Instagram, Facebook, LinkedIn, TikTok, Bluesky and more",
+        "❌ No free plan, only a trial",
+        "❌ Priced per seat: Essentials is $79 a month billed yearly, or $99 monthly",
+      ] }}
+      us={{ title: "Free to start, one low price", points: SM_POINTS }}
+      rows={[
+        { feature: "Free plan", them: "❌ Free trial only", us: `✅ ${SM.freePosts} posts a month` },
+        { feature: "Cheapest plan", them: "$79 per seat/mo billed yearly, $99 monthly", us: `$${SM.proPrice}/mo ($${SM.proAnnual}/yr)` },
+        { feature: "Next plan up", them: "Standard, $199 per seat/mo billed yearly, 5 profiles", us: `Agency, $${SM.agencyPrice}/mo with ${SM.agencySeats} seats` },
+        { feature: "Extra people", them: "Each seat is billed", us: `${SM.proSeats} seats included on Pro` },
+        { feature: "Bluesky", them: "✅", us: "✅ Free" },
+        { feature: "Discord, Telegram, Mastodon", them: "Not listed", us: "✅ Free" },
+        { feature: "Instagram, Facebook, Pinterest", them: "✅", us: "❌" },
+        { feature: "Reporting and listening", them: "✅ A strength", us: "Likes and replies from Bluesky and Mastodon" },
+      ]}
+      theyWin={[
+        "You report to a marketing department and need detailed analytics or social listening.",
+        "Several people answer comments and messages from one inbox.",
+        "You post to Instagram, Facebook or Pinterest.",
+      ]}
+      weWin={[
+        { title: "Start without paying", desc: `The free plan covers ${SM.freePosts} posts a month and does not run out like a trial.` },
+        { title: "Your team is included", desc: `Pro has ${SM.proSeats} seats and Agency has ${SM.agencySeats}, for one price.` },
+        { title: "Community platforms", desc: "Post to Discord servers, Telegram channels and Mastodon from the same box." },
+      ]}
+      faq={[
+        { q: "How much does Sprout Social cost?", a: "On Dec 31, 2026 its site listed Essentials at $79 a seat each month billed yearly, or $99 billed monthly. Standard was $199, Professional $299 and Advanced $399 a seat, billed yearly." },
+        { q: "Does Sprout Social have a free plan?", a: `No. It has a free trial. SocialMate has a free plan with ${SM.freePosts} posts a month.` },
+        { q: "Does Sprout Social support Bluesky?", a: "Yes. Its integrations page lists Bluesky for publishing. It does not list Discord, Telegram or Mastodon." },
+      ]}
+      closing={{ title: "Only need to write and schedule?", body: `Start free with ${SM.freePosts} posts a month on 7 platforms. No card.` }}
+    />
   )
 }

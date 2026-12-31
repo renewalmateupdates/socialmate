@@ -76,7 +76,7 @@
     { "rule": "plan-price", "file": "app/vs/eclincher/page.tsx", "contains": "Agency plan is $425", "reason": "eClincher's own plans." },
     { "rule": "plan-price", "file": "app/vs/onlypult/page.tsx", "contains": "The Agency plan is $97", "reason": "Onlypult's own plan." },
     { "rule": "plan-price", "file": "app/vs/opus-clip/page.tsx", "contains": "A social scheduler on Pro ($29/month)", "reason": "OpusClip's Pro plan." },
-    { "rule": "plan-price", "file": "app/vs/highlightz/page.tsx", "contains": "Pro at $15", "reason": "Highlightz's own plans." },
+    { "rule": "plan-price", "file": "app/vs/highlightz/page.tsx", "contains": "Pro at $25", "reason": "Highlightz's own plans." },
     { "rule": "coming-soon", "file": "app/vs/highlightz/page.tsx", "contains": "TikTok and Instagram posting listed as coming soon", "reason": "What Highlightz's own site says about its scheduler (Dec 23, 2026)." },
     { "rule": "coming-soon", "file": "app/vs/highlightz/page.tsx", "contains": "Coming soon", "reason": "What Highlightz's own site says about its scheduler (Dec 23, 2026)." },
     { "rule": "plan-price", "file": "app/vs/page.tsx", "contains": "Pro is $299 one-time", "reason": "Mixpost's self-hosted Pro license." },
@@ -84,7 +84,6 @@
     { "rule": "plan-price", "file": "app/vs/smarterqueue/page.tsx", "contains": "Agency plan is $82.99", "reason": "SmarterQueue's own plans." },
     { "rule": "plan-price", "file": "app/vs/supergrow/page.tsx", "contains": "Pro is $39 a month", "reason": "Supergrow's own plans." },
 
-    { "rule": "platform-count", "file": "app/vs/zoho-social/page.tsx", "contains": "Zoho Social supports 9 platforms", "reason": "Zoho Social's count, next to ours (7)." },
 
     { "rule": "stale-year", "file": "app/glossary/page.tsx", "contains": "rebranded to X in 2023", "reason": "History." },
     { "rule": "stale-year", "file": "app/guides/ai-tools-for-creators-2026/page.tsx", "contains": "exploded in 2025", "reason": "History." },
@@ -106,7 +105,6 @@
     { "rule": "unlimited", "file": "app/guides/business-credit-legal/page.tsx", "reason": "Bank account features in a business guide, not SocialMate claims." },
     { "rule": "unlimited", "file": "app/guides/creator-monetization/page.tsx", "contains": "You sell it unlimited times", "reason": "About a creator's digital products, not SocialMate." },
     { "rule": "unlimited", "file": "app/guides/email-list-building/page.tsx", "contains": "unlimited contacts", "reason": "An email platform's free tier." },
-    { "rule": "unlimited", "file": "app/guides/vibe-coding-with-ai/page.tsx", "contains": "unlimited personal projects", "reason": "A hosting provider's free tier." },
     { "rule": "unlimited", "file": "app/pricing/page.tsx", "contains": "stacking with no cap", "reason": "Referral bonus credits: 100 per 5 paying referrals, uncapped in the Stripe webhook. Not a post, seat or account claim." },
     { "rule": "unlimited", "file": "app/referral/page.tsx", "contains": "no cap", "reason": "Referral bonus credits: 100 per 5 paying referrals, uncapped in the Stripe webhook. Not a post, seat or account claim." },
     { "rule": "unlimited", "file": "app/settings/page.tsx", "contains": "stacking with no cap", "reason": "Referral bonus credits: 100 per 5 paying referrals, uncapped in the Stripe webhook. Not a post, seat or account claim." },

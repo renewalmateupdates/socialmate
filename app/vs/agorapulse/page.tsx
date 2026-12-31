@@ -16,7 +16,7 @@ const COMPARISON = [
   { feature: 'Discord support',           agorapulse: '❌',                           socialmate: '✅'                      },
   { feature: 'Telegram support',          agorapulse: '❌',                           socialmate: '✅'                      },
   { feature: 'Mastodon support',          agorapulse: '❌',                           socialmate: '✅'                      },
-  { feature: 'Bluesky support',           agorapulse: '❌',                           socialmate: '✅'                      },
+  { feature: 'Bluesky support',           agorapulse: '✅',                           socialmate: '✅'                      },
   { feature: 'AI writing tools',          agorapulse: 'AI Compose add-on',           socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',      agorapulse: 'N/A (no free plan)',          socialmate: '50/month free'           },
   { feature: 'Bulk scheduling',           agorapulse: 'Paid plans',                  socialmate: '✅ Free'                 },
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that Agorapulse does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which Agorapulse covers. If any part of your audience lives on community platforms or decentralized networks, Agorapulse can\'t reach them.',
+    a: 'Agorapulse posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -110,7 +110,7 @@ export default function VsAgorapulsePage() {
               <li>✅ Team collaboration and approval flows</li>
               <li>❌ No free plan — $49/month minimum</li>
               <li>❌ Per-user pricing gets expensive fast</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Bulk scheduling locked to paid plans</li>
             </ul>
           </div>
@@ -166,7 +166,7 @@ export default function VsAgorapulsePage() {
               {
                 n: '3',
                 title: 'SocialMate covers the platforms Agorapulse misses',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not in Agorapulse\'s platform list. If any part of your audience is on community platforms, group chats, or the decentralized web, Agorapulse simply can\'t reach them. SocialMate covers all four for free.',
+                desc: 'Agorapulse\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
               {
                 n: '4',

@@ -10,7 +10,7 @@ import { logIfRejected, sendMail } from '@/lib/mail'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 
 // A person's own domain for their Link in Bio page. Saving one is a request:
-// a domain only reaches us once it is added to the Vercel project, which is
+// a domain only reaches us once the host accepts it, which is
 // done by hand, so this tells the admin and proxy.ts serves the page after
 // that. Until Dec 24, 2026 the screen gave DNS steps that led nowhere.
 
@@ -54,7 +54,7 @@ export async function PUT(request: NextRequest) {
   }
 
   if (domain) {
-    const message = `Custom domain for Link in Bio: ${domain} should show /l/${page.slug}. Add it to the Vercel project, then send them the DNS record Vercel shows.`
+    const message = `Custom domain for Link in Bio: ${domain} should show /l/${page.slug}. Railway's free plan takes one domain, which is ours, so this can't be switched on yet (TODO.md). Tell them.`
     const { error: noteError } = await db.from('feedback').insert({ user_id: user.id, type: 'general', message, email: user.email ?? null })
     if (noteError) console.error('[bio/domain] inbox note failed:', noteError.message)
     await logIfRejected('bio/domain', sendMail({ to: SUPPORT_EMAIL, subject: `Custom domain request: ${domain}`, html: `<p>${message}</p><p>From ${user.email ?? 'a user with no email'}.</p>`, replyTo: user.email ?? undefined }))

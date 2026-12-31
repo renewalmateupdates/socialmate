@@ -12,7 +12,7 @@ const COMPARISON = [
   { feature: 'Pricing model',               pallyy: 'Per social set',                    socialmate: 'Flat rate'                },
   { feature: 'Multi-brand cost',            pallyy: '$18 × number of brands',            socialmate: 'Included free'            },
   { feature: 'Link in bio (free)',          pallyy: '❌ Paid only',                       socialmate: '✅ Free'                  },
-  { feature: 'Bluesky support',             pallyy: '❌',                                 socialmate: '✅'                       },
+  { feature: 'Bluesky support',             pallyy: '✅',                                 socialmate: '✅'                       },
   { feature: 'Discord support',             pallyy: '❌',                                 socialmate: '✅'                       },
   { feature: 'Telegram support',            pallyy: '❌',                                 socialmate: '✅'                       },
   { feature: 'Mastodon support',            pallyy: '❌',                                 socialmate: '✅'                       },
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: 'Does Pallyy support Bluesky, Mastodon, Discord, or Telegram?',
-    a: 'No. Pallyy does not support Bluesky, Mastodon, Discord, or Telegram. It is focused on Instagram, TikTok, Facebook, Twitter/X, LinkedIn, and Google Business Profile. SocialMate supports all four of those platforms on the free plan.',
+    a: 'Pallyy posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is Pallyy good for Instagram?',
@@ -110,7 +110,7 @@ export default function VsPallyyPage() {
               <li>✅ Clean scheduling interface</li>
               <li>❌ Free plan: 15 posts/month hard cap</li>
               <li>❌ $18/month per social set — multiplies per brand</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Link in bio locked to paid plans</li>
             </ul>
           </div>
@@ -170,8 +170,8 @@ export default function VsPallyyPage() {
               },
               {
                 n: '4',
-                title: 'SocialMate covers platforms Pallyy does not support at all',
-                desc: 'Pallyy does not support Discord, Telegram, Mastodon, or Bluesky. If any of your audience lives in Discord communities, Telegram channels, the fediverse, or the Bluesky network, Pallyy cannot reach them. SocialMate supports all four on the free plan with no additional cost.',
+                title: 'Discord, Telegram and Mastodon are on the free plan',
+                desc: 'Pallyy\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

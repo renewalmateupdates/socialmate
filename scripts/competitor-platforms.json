@@ -1,0 +1,261 @@
+{
+  "checked": "2026-12-31",
+  "note": "Which of these four networks each competitor's own site says it posts to. scripts/check-competitors.mjs reads the sites again; scripts/test-competitor-platforms.mjs holds every /vs page to this list.",
+  "competitors": {
+    "agorapulse": {
+      "site": "agorapulse.com/integrations",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "blotato": {
+      "site": "blotato.com",
+      "has": [
+        "Bluesky",
+        "Discord"
+      ]
+    },
+    "buffer": {
+      "site": "buffer.com",
+      "has": [
+        "Bluesky",
+        "Mastodon"
+      ],
+      "alsoNames": {
+        "Discord": "its own community server"
+      }
+    },
+    "circleboom": {
+      "site": "circleboom.com/pricing",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "contentstudio": {
+      "site": "contentstudio.io",
+      "has": [
+        "Bluesky",
+        "Telegram"
+      ]
+    },
+    "coschedule": {
+      "site": "coschedule.com/pricing",
+      "has": [
+        "Bluesky",
+        "Mastodon"
+      ]
+    },
+    "fedica": {
+      "site": "fedica.com/pricing",
+      "has": [
+        "Bluesky",
+        "Mastodon",
+        "Telegram"
+      ]
+    },
+    "hootsuite": {
+      "site": "hootsuite.com/platform/publishing",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "hopper-hq": {
+      "site": "hopperhq.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "hypefury": {
+      "site": "hypefury.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "meetedgar": {
+      "site": "meetedgar.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "metricool": {
+      "site": "metricool.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "mixpost": {
+      "site": "mixpost.app",
+      "has": [
+        "Bluesky",
+        "Mastodon"
+      ],
+      "alsoNames": {
+        "Discord": "its own community server"
+      }
+    },
+    "nuelink": {
+      "site": "nuelink.com",
+      "has": [
+        "Bluesky",
+        "Mastodon",
+        "Telegram"
+      ],
+      "alsoNames": {
+        "Discord": "its own community server"
+      }
+    },
+    "oneup": {
+      "site": "oneupapp.io",
+      "has": [
+        "Bluesky",
+        "Discord"
+      ]
+    },
+    "onlypult": {
+      "site": "onlypult.com/pricing",
+      "has": [
+        "Bluesky",
+        "Telegram"
+      ]
+    },
+    "pallyy": {
+      "site": "pallyy.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "post-bridge": {
+      "site": "post-bridge.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "postiz": {
+      "site": "postiz.com",
+      "has": [
+        "Bluesky",
+        "Mastodon",
+        "Telegram",
+        "Discord"
+      ]
+    },
+    "postly": {
+      "site": "postly.ai",
+      "has": [
+        "Bluesky",
+        "Telegram",
+        "Discord"
+      ]
+    },
+    "publer": {
+      "site": "publer.com/plans",
+      "has": [
+        "Bluesky",
+        "Mastodon",
+        "Telegram"
+      ]
+    },
+    "recurpost": {
+      "site": "recurpost.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "sendible": {
+      "site": "sendible.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "social-champ": {
+      "site": "socialchamp.com",
+      "has": [
+        "Bluesky",
+        "Mastodon",
+        "Telegram"
+      ],
+      "alsoNames": {
+        "Discord": "messages in its inbox, not posting"
+      }
+    },
+    "socialbee": {
+      "site": "socialbee.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "socialpilot": {
+      "site": "socialpilot.co",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "socialrails": {
+      "site": "socialrails.com",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "sprout-social": {
+      "site": "sproutsocial.com/integrations",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "statusbrew": {
+      "site": "statusbrew.com/integrations",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "typefully": {
+      "site": "typefully.com",
+      "has": [
+        "Bluesky",
+        "Mastodon"
+      ]
+    },
+    "vista-social": {
+      "site": "vistasocial.com/integrations",
+      "has": [
+        "Bluesky"
+      ]
+    },
+    "zoho-social": {
+      "site": "zoho.com/social/pricing.html",
+      "has": [
+        "Bluesky",
+        "Mastodon"
+      ],
+      "alsoNames": {
+        "Telegram": "Telegram Business messages, not channels"
+      }
+    }
+  },
+  "nobody": {
+    "why": "Read the same day, and none of the four is on their pages.",
+    "competitors": [
+      "brandwatch",
+      "eclincher",
+      "feedhive",
+      "flick",
+      "gain-app",
+      "iconosquare",
+      "kontentino",
+      "later",
+      "loomly",
+      "napoleon-cat",
+      "oktopost",
+      "planable",
+      "planoly",
+      "postpickr",
+      "preview-app",
+      "predis-ai",
+      "sked-social",
+      "smarterqueue",
+      "tailwind-social",
+      "taplio",
+      "tweethunter"
+    ]
+  }
+}

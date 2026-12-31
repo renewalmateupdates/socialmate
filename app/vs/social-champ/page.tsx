@@ -1,210 +1,51 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',              champ: '$29/mo (Champion)',           socialmate: '$0 — free forever'          },
-  { feature: 'Pro plan',                    champ: '$29/mo',                      socialmate: '$8/mo'                      },
-  { feature: 'TikTok scheduling',           champ: '✅',                          socialmate: '✅ Full (Production API)'    },
-  { feature: 'Bluesky support',             champ: '❌',                          socialmate: '✅'                          },
-  { feature: 'Discord scheduling',          champ: '❌',                          socialmate: '✅ Free'                     },
-  { feature: 'Telegram scheduling',         champ: '❌',                          socialmate: '✅ Free'                     },
-  { feature: 'AI writing tools',            champ: 'AI caption assist',          socialmate: '20+ social-specific tools'  },
-  { feature: 'Autonomous content (SOMA)',   champ: '❌',                          socialmate: '✅ (Autopilot/Full Send)'    },
-  { feature: 'Bulk scheduling',             champ: '✅',                          socialmate: '✅ Free'                     },
-  { feature: 'Analytics dashboard',         champ: '✅',                          socialmate: '✅ Analytics + Content DNA' },
-  { feature: 'Free plan available',         champ: '✅ Very limited',             socialmate: '✅ Full scheduling + AI'     },
-  { feature: 'No per-channel fees',         champ: '✅',                          socialmate: '✅'                          },
-  { feature: 'Link in bio',                 champ: '❌',                          socialmate: '✅ Free'                     },
-  { feature: 'Social inbox',                champ: '✅ (paid)',                   socialmate: '✅ 4 platforms'              },
-  { feature: 'Team seats (entry plan)',     champ: '1',                          socialmate: '2 free'                     },
-]
-
-const FAQ = [
-  {
-    q: "What is Social Champ?",
-    a: "Social Champ is a social media scheduling tool often marketed as a cheaper alternative to Buffer and Hootsuite. It supports several mainstream platforms and has basic AI features. However, its Champion plan starts at $29/month — more than 3 times the price of SocialMate Pro at $8/month.",
-  },
-  {
-    q: "Does Social Champ support Discord or Telegram?",
-    a: "No. Social Champ does not support Discord or Telegram scheduling. If your community is on either platform, you would need a separate tool. SocialMate includes both on its free plan.",
-  },
-  {
-    q: "Does Social Champ support Bluesky?",
-    a: "No. Social Champ does not currently support Bluesky. SocialMate supports Bluesky natively, and reads likes, reposts and replies back through its public API.",
-  },
-  {
-    q: "How is SocialMate cheaper than Social Champ?",
-    a: "SocialMate is free to start and $8/month for Pro. Social Champ's entry paid plan is $29/month. SocialMate at $8/month includes more platforms (Discord, Telegram, Bluesky), 15 AI tools, and the SOMA autonomous content system — none of which Social Champ offers.",
-  },
-]
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
+// Social Champ facts read on socialchamp.com and its pricing page, Dec 31, 2026, at the regular
+// prices (a holiday sale was on). Until then this page said it had no Bluesky or Telegram.
 export default function VsSocialChampPage() {
-  const { t } = useI18n()
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-ink-high">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      {/* NAV */}
-      <nav className="border-b border-edge bg-[#0a0a0a] sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight">SocialMate</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs font-semibold text-ink-body hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>
-            <Link href="/signup" className="text-xs font-bold px-4 py-2 bg-amber/10 text-ink-high rounded-xl hover:bg-amber/10 transition-all">{t('vs_shared.nav_start_free')}</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-6 py-12">
-
-        {/* HERO */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-amber/10 border border-amber rounded-full px-4 py-1.5 text-xs font-bold text-amber mb-4">
-            Updated May 2026
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4">
-            SocialMate vs Social Champ
-          </h1>
-          <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            Social Champ starts at $29/month and still lacks Discord, Telegram, and Bluesky. SocialMate Pro is $8/month and covers all three — plus SOMA and 15 AI tools.
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:bg-amber/10 transition-all text-sm">
-              {t('vs_shared.cta_try_free')}
-            </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-edge font-semibold rounded-2xl hover:border-edge transition-all text-sm text-ink-high">
-              {t('vs_shared.cta_see_pricing')}
-            </Link>
-          </div>
-        </div>
-
-        {/* VERDICT CARDS */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-panel border-2 border-edge rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-muted uppercase tracking-wide mb-2">Social Champ</p>
-            <p className="font-extrabold text-lg mb-2">Budget Buffer alternative — but still pricey.</p>
-            <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Bulk scheduling</li>
-              <li>✅ Basic AI caption assistance</li>
-              <li>❌ $29/mo entry paid plan</li>
-              <li>❌ No Discord, Telegram, or Bluesky</li>
-              <li>❌ No autonomous AI content (SOMA)</li>
-              <li>❌ No trading bot</li>
-            </ul>
-          </div>
-          <div className="bg-amber/10 text-ink-high rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">Less than a third of the price. More platforms. More AI.</p>
-            <ul className="space-y-1 text-xs text-ink-high">
-              <li>✅ 8 live platforms including Discord, Telegram + LinkedIn</li>
-              <li>✅ 15 AI content and writing tools</li>
-              <li>✅ SOMA: autonomous weekly content generation</li>
-              <li>✅ Pro plan: $8/month</li>
-              <li>✅ Free plan with full scheduling</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* COMPARISON TABLE */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised px-5 py-3 text-xs font-extrabold text-ink-body uppercase tracking-wide">
-              <span>{t('vs_shared.table_feature')}</span>
-              <span>Social Champ</span>
-              <span>{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3.5 text-sm border-t border-edge ${i % 2 === 0 ? 'bg-panel' : 'bg-raised'}`}>
-                <span className="font-semibold text-ink-body text-xs">{row.feature}</span>
-                <span className="text-xs text-ink-body">{row.champ}</span>
-                <span className="text-xs font-semibold text-ink-high">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        {/* WHY SWITCH */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6">Why creators switch from Social Champ to SocialMate</h2>
-          <div className="space-y-4">
-            {[
-              {
-                n: '1',
-                title: "Social Champ costs over 3 times as much as SocialMate Pro",
-                desc: "Social Champ's Champion plan is $29/month. SocialMate Pro is $8/month. Both include bulk scheduling and analytics. SocialMate adds Discord, Telegram, Bluesky, 15 AI tools and SOMA — none of which Social Champ has.",
-              },
-              {
-                n: '2',
-                title: 'No Discord, Telegram, or Bluesky on Social Champ',
-                desc: "Discord and Telegram are among the fastest-growing community platforms online. Bluesky reached 30 million users in 2026. Social Champ does not support any of them. SocialMate supports all three on the free plan.",
-              },
-              {
-                n: '3',
-                title: 'SocialMate has SOMA — Social Champ has no autonomous content',
-                desc: "Social Champ has basic AI caption suggestions. SocialMate's SOMA learns your entire brand voice, ingests your source material, and generates a full week of platform-native posts autonomously — with Autopilot mode that schedules them without any manual review.",
-              },
-              {
-                n: '4',
-                title: 'Free plan actually works for real scheduling',
-                desc: "Social Champ's free plan is very limited. SocialMate's free plan includes 50 AI credits/month, 250 posts a month, bulk scheduler, link in bio, competitor tracking, and 2 team seats — everything a solo creator needs to run a real content operation.",
-              },
-            ].map((r) => (
-              <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge rounded-2xl hover:border-edge transition-all">
-                <div className="w-8 h-8 bg-amber/10 text-ink-high rounded-full flex items-center justify-center text-sm font-extrabold flex-shrink-0">{r.n}</div>
-                <div>
-                  <p className="text-sm font-extrabold mb-1 text-ink-high">{r.title}</p>
-                  <p className="text-xs text-ink-body leading-relaxed">{r.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-body leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="bg-amber/10 text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Pay less than a third. Get more platforms. More AI.</h2>
-          <p className="text-ink-high text-sm mb-6 max-w-lg mx-auto">
-            SocialMate Pro is $8/month. Discord, Telegram, Bluesky, TikTok, YouTube, Mastodon, X — plus 15 AI tools and SOMA autonomous content.
-          </p>
-          <Link href="/signup" className="inline-block bg-void text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-80 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-          <p className="text-ink-high text-xs mt-3">{t('vs_shared.cta_no_card')}</p>
-        </div>
-      </div>
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Social Champ"
+      checked="Social Champ facts checked against socialchamp.com on Dec 31, 2026."
+      intro="Social Champ posts to 12 networks and suits teams that need approvals and reports. SocialMate posts to 8, costs less for one person, and adds Discord and video tools."
+      them={{
+        title: 'Built for teams and agencies',
+        points: [
+          '✅ Posts to 12 networks, including Instagram, Bluesky, Mastodon and Telegram',
+          '✅ Free plan and a free trial',
+          '✅ Approvals, client management and reports on higher plans',
+          '❌ Discord is in the inbox, not in the list of networks it posts to',
+          '❌ X needs a paid plan or an add-on',
+        ],
+      }}
+      us={{ title: 'One low price for creators', points: SM_POINTS }}
+      rows={[
+        { feature: 'Free plan',                  them: '✅',                                         us: `✅ ${SM.freePosts} posts a month` },
+        { feature: 'Standard paid plan',         them: '$29/mo for 6 accounts',                     us: `$${SM.proPrice}/mo, ${SM.proAccounts} accounts per platform` },
+        { feature: 'Pay per account',            them: 'From $5/mo for each account',               us: 'No, one flat price' },
+        { feature: 'Networks',                   them: '12',                                        us: String(SM.livePlatforms.length) },
+        { feature: 'Bluesky, Mastodon, Telegram', them: '✅',                                        us: '✅ Free' },
+        { feature: 'Posting to Discord',         them: 'Not listed',                                us: '✅ Free' },
+        { feature: 'Instagram, Facebook, Threads, Pinterest', them: '✅',                            us: '❌' },
+        { feature: 'X',                          them: 'Paid plan or add-on',                       us: 'Pro and up' },
+        { feature: 'Clip maker with captions',   them: 'Not listed',                                us: '✅ Free' },
+      ]}
+      theyWin={[
+        'You post to Instagram, Facebook, Threads or Pinterest.',
+        'You run client accounts and need approvals, reports and WhatsApp in one inbox.',
+      ]}
+      weWin={[
+        { title: 'Lower price for one person', desc: `Pro is $${SM.proPrice} a month for up to ${SM.proAccounts} accounts on each platform.` },
+        { title: 'Discord posting', desc: 'Schedule announcements to your server\'s channels on the free plan.' },
+        { title: 'Video tools included', desc: 'Find clips in a long recording, add captions, and post to TikTok and YouTube Shorts.' },
+      ]}
+      faq={[
+        { q: 'Does Social Champ support Bluesky and Telegram?', a: 'Yes. Its site lists both, along with Mastodon. SocialMate posts to all three on the free plan.' },
+        { q: 'Does Social Champ post to Discord?', a: 'Its site says you can answer Discord messages in its inbox. Discord is not in the list of networks it publishes to. SocialMate posts to Discord channels.' },
+        { q: 'How much does Social Champ cost?', a: 'On Dec 31, 2026 its regular prices were $29 a month for Standard with 6 accounts, $59 for Professional with 12 and $149 for Agency with 30, or from $5 a month for each account. It also has a free plan.' },
+      ]}
+      closing={{ title: 'Posting on your own?', body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms, with no card.` }}
+    />
   )
 }

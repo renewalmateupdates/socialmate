@@ -1,227 +1,45 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',               competitor: '$24.99/month',               socialmate: '$0 — free forever'       },
-  { feature: 'Platforms supported',           competitor: 'Twitter, Instagram, LinkedIn, Facebook, Pinterest, Google Business', socialmate: '8 platforms (Discord + Telegram unique)' },
-  { feature: 'Free plan',                    competitor: '❌ No free plan',             socialmate: '✅ 50 credits/month'     },
-  { feature: 'TikTok scheduling',             competitor: '❌ No TikTok',               socialmate: '✅ Free (20 videos/mo)'  },
-  { feature: 'LinkedIn scheduling',           competitor: '✅ (paid)',                  socialmate: '✅ Free'                  },
-  { feature: 'Discord scheduling',            competitor: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'Telegram scheduling',           competitor: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'Bluesky scheduling',            competitor: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'Mastodon scheduling',           competitor: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'AI writing tools',              competitor: '✅ (paid)',                  socialmate: '15+ tools, 50 credits/mo free'           },
-  { feature: 'Content calendar',             competitor: '✅ (paid)',                  socialmate: '✅ Free'                  },
-  { feature: 'Bulk scheduling',              competitor: '✅ (paid)',                  socialmate: '✅ Free'                  },
-  { feature: 'RSS / blog import',             competitor: '✅ (paid)',                  socialmate: '✅ Free'                  },
-  { feature: 'Evergreen recycling',           competitor: '✅ (paid)',                  socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',                   competitor: '❌',                          socialmate: '✅ Built in free'         },
-  { feature: 'Twitter analytics',             competitor: '✅ Deep Twitter analytics',  socialmate: '❌ What went out, no X numbers'       },
-  { feature: 'Team collaboration',            competitor: '$49.99+/month',              socialmate: 'Free (2 seats)'          },
-  { feature: 'Creator Monetization Hub',      competitor: '❌',                          socialmate: '✅ Tip jar + fan subs'   },
-  { feature: 'AI content system (SOMA)',       competitor: '❌',                          socialmate: '✅ Full week auto-gen'   },
-]
-
-const FAQ = [
-  {
-    q: 'What is Circleboom and who is it for?',
-    a: 'Circleboom is primarily a Twitter/X management tool with additional scheduling for Instagram, LinkedIn, Facebook, Pinterest, and Google Business profiles. It has a strong focus on Twitter audience management — unfollow tools, fake follower detection, follower analytics. At $24.99/month minimum with no free plan, it targets social media managers who rely heavily on Twitter/X.',
-  },
-  {
-    q: 'Does Circleboom support TikTok?',
-    a: 'No. Circleboom does not support TikTok scheduling. This is a significant gap in 2026 — TikTok is the highest-reach platform for organic content. SocialMate includes TikTok scheduling free (20 videos/month on the free plan), making it a better choice for creators who want TikTok without paying extra.',
-  },
-  {
-    q: 'Does SocialMate have Discord and Telegram support like no other tool?',
-    a: 'Yes — Discord and Telegram scheduling is a SocialMate exclusive among affordable schedulers. Circleboom, Buffer, Hootsuite, and most competitors don\'t support Discord or Telegram at all. If you run a Discord community or Telegram channel alongside your social accounts, SocialMate is the only scheduler that covers everything from one place.',
-  },
-  {
-    q: 'Can SocialMate replace Circleboom for Twitter/X management?',
-    a: 'For scheduling X/Twitter posts, yes. For deep Twitter audience management tools (unfollow inactive accounts, fake follower audits, follower analytics), Circleboom has more X-specific depth. SocialMate focuses on cross-platform scheduling and content creation, not follower management. If you need both, SocialMate handles scheduling while native X analytics handles the rest.',
-  },
-  {
-    q: 'How does SocialMate\'s pricing compare to Circleboom?',
-    a: 'Circleboom starts at $24.99/month with no free plan. SocialMate has a genuine free tier with 50 credits/month that schedules across 7 platforms (X needs Pro). Pro is $8/month — 68% less than Circleboom\'s entry price, with more platforms, including TikTok, Discord, and Telegram.',
-  },
-]
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
+// Circleboom facts read on circleboom.com, Dec 31, 2026. Until then this page said it had no TikTok or Bluesky.
+// Re-check before changing a number.
 export default function VsCircleboomPage() {
-  const { t } = useI18n()
   return (
-    <div className="dark min-h-screen bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      {/* NAV */}
-      <nav className="border-b border-edge bg-panel bg-panel sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>
-            <Link href="/signup" className="text-xs font-bold px-4 py-2 bg-void text-ink-high rounded-xl hover:opacity-80 transition-all">{t('vs_shared.nav_start_free')}</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-6 py-12">
-
-        {/* HERO */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-raised bg-raised border border-edge-lit border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated May 2026
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs Circleboom
-          </h1>
-          <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Circleboom starts at $24.99/month and doesn&apos;t support TikTok, Discord, or Telegram. SocialMate covers all 8 platforms, and 7 of them are free (X needs Pro).
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
-              {t('vs_shared.cta_try_free')}
-            </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-edge font-semibold rounded-2xl hover:border-edge transition-all text-sm text-ink-high">
-              {t('vs_shared.cta_see_pricing')}
-            </Link>
-          </div>
-        </div>
-
-        {/* VERDICT */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-panel border-2 border-edge rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">Circleboom</p>
-            <p className="font-extrabold text-lg mb-2 text-ink-high">Twitter-focused management tool</p>
-            <ul className="space-y-1 text-xs text-ink-muted">
-              <li>✅ Deep Twitter/X audience management</li>
-              <li>✅ Fake follower detection</li>
-              <li>✅ Multi-platform scheduling (some)</li>
-              <li>❌ No TikTok scheduling</li>
-              <li>❌ No Discord or Telegram</li>
-              <li>❌ $24.99/month minimum — no free plan</li>
-            </ul>
-          </div>
-          <div className="bg-void text-ink-high rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">8 platforms including TikTok. 7 of them free.</p>
-            <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ X + LinkedIn + TikTok + YouTube + Bluesky + Discord + Telegram + Mastodon</li>
-              <li>✅ TikTok free (20 videos/mo) — Circleboom has none</li>
-              <li>✅ Discord + Telegram — unique in the market</li>
-              <li>✅ Pro plan for $8/month total</li>
-              <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ No credit card required to start</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* TABLE */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised px-5 py-3 text-xs font-extrabold text-ink-muted uppercase tracking-wide">
-              <span>{t('vs_shared.table_feature')}</span>
-              <span>Circleboom</span>
-              <span>{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3.5 text-sm border-t border-edge border-edge ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="font-semibold text-ink-body text-xs">{row.feature}</span>
-                <span className="text-xs text-ink-muted">{row.competitor}</span>
-                <span className="text-xs font-semibold text-ink-high">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        {/* WHY SWITCH */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why creators choose SocialMate over Circleboom</h2>
-          <div className="space-y-4">
-            {[
-              {
-                n: '1',
-                title: 'No TikTok is a dealbreaker in 2026',
-                desc: 'TikTok scheduling is missing from Circleboom entirely. In 2026, TikTok remains the highest-reach platform for organic content discovery. SocialMate includes TikTok free (20 videos/month) using the official Production API — approved May 2026. No extra cost, no workarounds.',
-              },
-              {
-                n: '2',
-                title: 'Discord and Telegram are where communities live',
-                desc: 'Circleboom doesn\'t support Discord or Telegram. SocialMate does — uniquely among affordable schedulers. If you run a Discord server or Telegram channel alongside your social media presence, SocialMate is the only tool that covers all of it from a single dashboard.',
-              },
-              {
-                n: '3',
-                title: '68% less, with more platforms',
-                desc: 'Circleboom starts at $24.99/month with no free plan. SocialMate\'s Pro plan is $8/month — covering 8 platforms vs Circleboom\'s mix. The free tier gives you 50 credits/month at zero cost. You pay about a third of the price and get more platforms.',
-              },
-              {
-                n: '4',
-                title: 'SOMA generates content across all your platforms automatically',
-                desc: 'SocialMate\'s SOMA AI system, on Pro, writes a week of text posts for Bluesky, X, Mastodon, Discord, Telegram and LinkedIn. Define your voice once and SOMA handles the rest. Circleboom has AI writing tools but no autonomous content generation system.',
-              },
-            ].map((r) => (
-              <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
-                <div className="w-8 h-8 bg-void text-ink-high rounded-full flex items-center justify-center text-sm font-extrabold flex-shrink-0">{r.n}</div>
-                <div>
-                  <p className="text-sm font-extrabold mb-1 text-ink-high">{r.title}</p>
-                  <p className="text-xs text-ink-muted leading-relaxed">{r.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* BOTTOM CTA */}
-        <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
-          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">TikTok + Discord + 5 more</p>
-          <h2 className="text-3xl font-extrabold mb-4">Schedule 7 platforms free, X on Pro</h2>
-          <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
-            SocialMate covers X, LinkedIn, TikTok, YouTube, Bluesky, Discord, Telegram, and Mastodon.
-            Free plan available. Pro is $8/month — 68% less than Circleboom.
-          </p>
-          <Link href="/signup" className="inline-block px-8 py-3 bg-panel text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
-            Start free — no credit card →
-          </Link>
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link href="/vs" className="text-xs text-ink-body hover:text-ink-muted dark:hover:text-ink-body transition-colors">
-            ← View all comparisons
-          </Link>
-        </div>
-
-      </div>
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Circleboom"
+      checked="Circleboom facts checked against circleboom.com on Dec 31, 2026."
+      intro="Circleboom is best known for managing an X account, and also publishes to other networks. SocialMate is a scheduler for 8 platforms, 7 of them on the free plan."
+      them={{ title: "Strong X account tools", points: [
+        "✅ Tools for cleaning up and growing an X account",
+        "✅ Publishes to Instagram, Facebook, LinkedIn, Pinterest, Threads, TikTok, YouTube, Bluesky and Google Business",
+        "✅ AI help for writing and designing posts",
+        "❌ Doesn't list Discord, Telegram or Mastodon",
+      ] }}
+      us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
+      rows={[
+        { feature: "Main strength", them: "Managing followers and posts on X", us: "Writing, scheduling and video" },
+        { feature: "Free plan", them: "Check Circleboom's pricing page", us: `✅ ${SM.freePosts} posts a month` },
+        { feature: "TikTok, YouTube, LinkedIn, Bluesky", them: "✅", us: "✅ Free" },
+        { feature: "Discord, Telegram, Mastodon", them: "Not listed", us: "✅ Free" },
+        { feature: "Instagram, Facebook, Threads, Pinterest", them: "✅", us: "❌" },
+        { feature: "Follower tools for X", them: "✅", us: "❌" },
+        { feature: "Clip maker with captions", them: "Not listed", us: "✅ Free" },
+      ]}
+      theyWin={[
+        "You want to audit or clean up who you follow on X.",
+        "You post to Instagram, Facebook, Threads or Pinterest.",
+      ]}
+      weWin={[
+        { title: "Free to start", desc: `${SM.freePosts} posts a month on 7 platforms, with no card. X needs Pro.` },
+        { title: "Community platforms", desc: "Post to Discord servers, Telegram channels and Mastodon too." },
+        { title: "Video tools included", desc: "Find clips in a long recording, add captions, and post to TikTok and YouTube Shorts." },
+      ]}
+      faq={[
+        { q: "Does Circleboom support TikTok?", a: "Yes, its site lists TikTok, along with YouTube, Threads and Bluesky." },
+        { q: "Does Circleboom support Discord or Telegram?", a: "Its site does not list either. SocialMate posts to both on the free plan." },
+        { q: "Can SocialMate replace Circleboom for X?", a: "For scheduling posts, yes, on Pro. It has no follower tools, so keep Circleboom if those are what you use." },
+      ]}
+      closing={{ title: "Posting to more than X?", body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms.` }}
+    />
   )
 }

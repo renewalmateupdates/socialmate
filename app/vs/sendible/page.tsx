@@ -15,7 +15,7 @@ const COMPARISON = [
   { feature: 'Discord support',         sendible: '❌',                        socialmate: '✅'                      },
   { feature: 'Telegram support',        sendible: '❌',                        socialmate: '✅'                      },
   { feature: 'Mastodon support',        sendible: '❌',                        socialmate: '✅'                      },
-  { feature: 'Bluesky support',         sendible: '❌',                        socialmate: '✅'                      },
+  { feature: 'Bluesky support',         sendible: '✅',                        socialmate: '✅'                      },
   { feature: 'AI writing tools',        sendible: 'Basic AI assist',          socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',    sendible: 'N/A (no free plan)',       socialmate: '50/month free'            },
   { feature: 'Bulk scheduling',         sendible: 'Paid plans',               socialmate: '✅ Free'                  },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that Sendible does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which Sendible covers. If your community is on any of these growing platforms, Sendible simply is not an option.',
+    a: 'Sendible posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -109,7 +109,7 @@ export default function VsSendiblePage() {
               <li>✅ White-label options for agencies</li>
               <li>❌ No free plan at all</li>
               <li>❌ $29/mo for only 1 user + 6 profiles</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Overkill complexity for solo users</li>
             </ul>
           </div>
@@ -169,8 +169,8 @@ export default function VsSendiblePage() {
               },
               {
                 n: '4',
-                title: 'SocialMate covers platforms Sendible ignores',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by Sendible. If any part of your audience lives on these platforms, you need a tool that covers them. SocialMate does — on the free plan.',
+                title: 'Discord, Telegram and Mastodon are on the free plan',
+                desc: 'Sendible\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
