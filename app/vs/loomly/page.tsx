@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',            loomly: '$32/month (Base)',           socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',            loomly: '$49/month billed yearly ($65 monthly)',           socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 loomly: '❌ None',                     socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',    loomly: '2 users',                    socialmate: '2 users free'            },
   { feature: 'Social accounts (starter)', loomly: '10 accounts',                socialmate: '1 per platform (free tier)' },
@@ -31,7 +31,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'Does Loomly have a free plan?',
-    a: 'No. Loomly has no free plan of any kind. Their cheapest option is the Base plan at $32/month, which supports 2 users and 10 social accounts. SocialMate is completely free to start with no credit card required.',
+    a: 'No. Loomly has no free plan of any kind. Their cheapest option is the Starter plan at $49/month billed yearly, or $65 monthly, with 3 users and 12 social accounts. SocialMate is completely free to start with no credit card required.',
   },
   {
     q: 'Why does Loomly get expensive for multiple brands?',
@@ -88,7 +88,7 @@ export default function VsLoomlyPage() {
             SocialMate vs Loomly
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Loomly has no free plan and charges per workspace — costs multiply fast. SocialMate is free forever with no per-brand fees.
+            Loomly has no free plan and starts at $49/month billed yearly. SocialMate is free forever with no per-brand fees.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -108,7 +108,7 @@ export default function VsLoomlyPage() {
             <ul className="space-y-1 text-xs text-ink-muted">
               <li>✅ Strong content approval workflows</li>
               <li>✅ Clean calendar UI</li>
-              <li>❌ No free plan — $32/month minimum</li>
+              <li>❌ No free plan — $49/month minimum</li>
               <li>❌ Per-workspace pricing inflates multi-brand costs</li>
               <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
               <li>❌ Bulk scheduling locked to paid plans</li>
@@ -156,7 +156,7 @@ export default function VsLoomlyPage() {
               {
                 n: '1',
                 title: 'No free plan means you pay before you know if it fits',
-                desc: 'Loomly offers no free tier — just a 15-day trial. Once it ends, you are paying $32/month or starting over. SocialMate has a permanent free plan with no trial expiry, so you can evaluate it at your own pace without spending a cent.',
+                desc: 'Loomly offers no free tier — just a 15-day trial. Once it ends, you are paying $49/month or starting over. SocialMate has a permanent free plan with no trial expiry, so you can evaluate it at your own pace without spending a cent.',
               },
               {
                 n: '2',
@@ -200,7 +200,7 @@ export default function VsLoomlyPage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $32/month — start free today</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $49/month — start free today</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate is free forever — bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro), no per-workspace fees. No credit card required.
           </p>

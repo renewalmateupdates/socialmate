@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs SocialOomph (2026) — Full Comparison',
-  description: 'SocialOomph starts at $15/month with no TikTok or LinkedIn support. SocialMate covers 8 platforms including TikTok and LinkedIn, all free except X.',
+  title: "SocialMate vs SocialOomph (2026) — Full Comparison",
+  description: "SocialOomph has permanently shut down after 17 years. SocialMate has repeating posts, bulk uploads and RSS on the free plan, for 7 platforms.",
   openGraph: {
-    title:       'SocialMate vs SocialOomph (2026)',
-    description: 'SocialOomph is an old-school scheduler at $15+/month. SocialMate is modern and covers 8 platforms, 7 of them free.',
+    title:       "SocialMate vs SocialOomph (2026)",
+    description: "SocialOomph has permanently shut down after 17 years. SocialMate has repeating posts, bulk uploads and RSS on the free plan, for 7 platforms.",
     url:         'https://socialmate.studio/vs/socialoomph',
     images:      OG_IMAGES,
   },

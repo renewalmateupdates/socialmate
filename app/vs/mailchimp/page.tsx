@@ -36,7 +36,7 @@ const FAQ = [
   },
   {
     q: 'How much does Mailchimp actually cost for small businesses?',
-    a: "Mailchimp's free plan allows up to 500 contacts and 1,000 emails/month — but it removes the Mailchimp branding only on paid plans. Essentials starts at $13/month for 500 contacts. Standard (with A/B testing, send time optimization) starts at $20/month. For social scheduling on top of email, you'd pay separately. SocialMate's full social scheduler is free.",
+    a: "Mailchimp's free plan allows up to 250 contacts — but it removes the Mailchimp branding only on paid plans. Essentials starts at $13/month for 500 contacts. Standard (with A/B testing, send time optimization) starts at $20/month. For social scheduling on top of email, you'd pay separately. SocialMate's full social scheduler is free.",
   },
   {
     q: 'Can SocialMate replace Mailchimp?',

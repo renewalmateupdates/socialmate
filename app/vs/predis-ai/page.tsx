@@ -22,9 +22,9 @@ export default function VsPredisPage() {
       }}
       us={{ title: 'Write it, schedule it, free', points: SM_POINTS }}
       rows={[
-        { feature: 'Cheapest plan',                  them: '$19/mo Core ($230 billed yearly)',            us: `$0 Free, or $${SM.proPrice}/mo Pro` },
+        { feature: 'Cheapest plan',                  them: '$19/mo Core billed yearly ($32 monthly)',            us: `$0 Free, or $${SM.proPrice}/mo Pro` },
         { feature: 'Free option',                    them: '3-day trial, card required',                  us: 'Free plan, no card' },
-        { feature: 'Auto posting',                   them: 'Rise ($40/mo) and up; not on Core',           us: 'Every plan, including Free' },
+        { feature: 'Auto posting',                   them: 'Rise ($40/mo billed yearly) and up; not on Core',           us: 'Every plan, including Free' },
         { feature: 'AI images, carousels and video', them: '✅ Metered by credits (Core: 1,300 a month)', us: '❌ SocialMate\'s AI writes text only' },
         { feature: 'AI writing',                     them: 'Captions and hashtags',                       us: '15+ tools: captions, hooks, threads, rewrites, hashtags, post scores' },
         { feature: 'Instagram, Facebook, Google Business', them: '✅',                                     us: '❌ Not yet' },
@@ -43,7 +43,7 @@ export default function VsPredisPage() {
         { title: 'No card to try it', desc: 'Predis.ai starts with a 3-day trial on a card. SocialMate\'s free plan has no time limit and needs no card.' },
       ]}
       faq={[
-        { q: 'Is Predis.ai free?', a: `No. Every plan starts with a 3-day free trial that needs a card, and the cheapest plan is $19 a month. SocialMate has a free plan: ${SM.freePosts} posts a month, no card.` },
+        { q: 'Is Predis.ai free?', a: `No. Every plan starts with a 3-day free trial that needs a card, and the cheapest plan is $19 a month billed yearly, or $32 monthly. SocialMate has a free plan: ${SM.freePosts} posts a month, no card.` },
         { q: 'Does SocialMate generate images like Predis.ai?', a: 'No. SocialMate\'s AI tools write: captions, hooks, threads, rewrites, hashtags and post scores. Predis.ai generates images, carousels and videos.' },
         { q: 'Can I post automatically on Predis.ai\'s cheapest plan?', a: 'Not on Core ($19/month). Predis.ai\'s pricing page lists auto posting from Rise ($40/month). Every SocialMate plan posts automatically.' },
       ]}

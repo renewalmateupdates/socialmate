@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',            coschedule: '$29/month (Marketing Suite)', socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',            coschedule: '$29/month billed yearly ($39 monthly)', socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 coschedule: '✅ Limited (Social Calendar)', socialmate: '✅ Full-featured free'   },
   { feature: 'Auto-publish on free',      coschedule: '❌ Manual only',               socialmate: '✅ Auto-publish free'    },
   { feature: 'Users on free plan',        coschedule: '1 user',                       socialmate: '2 users free'            },

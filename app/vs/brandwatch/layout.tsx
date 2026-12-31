@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Brandwatch (2026) — Full Comparison',
-  description: "Brandwatch costs $1,000+/month for enterprise social listening. SocialMate gives you competitor tracking, scheduling, 15+ AI tools, and 8 platforms, 7 of them free.",
+  title: "SocialMate vs Brandwatch (2026) — Full Comparison",
+  description: "Brandwatch is a listening and publishing suite for big brands, sold by quote. SocialMate is a scheduler with a free plan on 7 platforms and an $8 Pro plan.",
   openGraph: {
-    title:       'SocialMate vs Brandwatch (2026)',
-    description: "Brandwatch starts at $1,000+/month. SocialMate includes competitor tracking, scheduling, and AI tools — free to start.",
+    title:       "SocialMate vs Brandwatch (2026)",
+    description: "Brandwatch is a listening and publishing suite for big brands, sold by quote. SocialMate is a scheduler with a free plan on 7 platforms and an $8 Pro plan.",
     url:         'https://socialmate.studio/vs/brandwatch',
     images:      OG_IMAGES,
   },

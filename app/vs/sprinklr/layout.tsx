@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Sprinklr (2026) — Full Comparison',
-  description: 'Sprinklr starts at $299/month and is enterprise-only. SocialMate is free forever with bulk scheduling, Discord/Bluesky/Telegram/Mastodon, and 15+ AI tools included.',
+  title: "SocialMate vs Sprinklr (2026) — Full Comparison",
+  description: "Sprinklr is built for very large companies and sold through a demo. SocialMate is free for 250 posts a month on 7 platforms, and Pro is $8 a month.",
   openGraph: {
-    title:       'SocialMate vs Sprinklr (2026)',
-    description: 'Sprinklr is built for enterprise at $299+/month — far too much for creators and small teams. SocialMate is free forever with no enterprise overhead.',
+    title:       "SocialMate vs Sprinklr (2026)",
+    description: "Sprinklr is built for very large companies and sold through a demo. SocialMate is free for 250 posts a month on 7 platforms, and Pro is $8 a month.",
     url:         'https://socialmate.studio/vs/sprinklr',
     images:      OG_IMAGES,
   },

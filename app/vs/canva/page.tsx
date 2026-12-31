@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',              canva: '$15/mo (Pro)',               socialmate: '$0 — free forever'          },
+  { feature: 'Starting price',              canva: '$18/mo (Pro)',               socialmate: '$0 — free forever'          },
   { feature: 'Primary use case',            canva: 'Graphic design',             socialmate: 'Social media scheduling + AI' },
   { feature: 'TikTok scheduling',           canva: '✅ Basic',                   socialmate: '✅ Full (Production API)'    },
   { feature: 'Bluesky support',             canva: '❌',                          socialmate: '✅'                          },
@@ -31,7 +31,7 @@ const FAQ = [
   },
   {
     q: "Is SocialMate better than Canva for social media scheduling?",
-    a: "If your goal is to schedule and manage social media content across many platforms, SocialMate is purpose-built for that. Canva is a design tool first. SocialMate supports 8 live platforms (Bluesky, Discord, Telegram, Mastodon, X/Twitter, TikTok, YouTube, and LinkedIn), has 15+ AI writing tools, and an autonomous content system (SOMA). Canva Pro is $15/month for tools primarily built around graphic design.",
+    a: "If your goal is to schedule and manage social media content across many platforms, SocialMate is purpose-built for that. Canva is a design tool first. SocialMate supports 8 live platforms (Bluesky, Discord, Telegram, Mastodon, X/Twitter, TikTok, YouTube, and LinkedIn), has 15+ AI writing tools, and an autonomous content system (SOMA). Canva Pro is $18/month for tools primarily built around graphic design.",
   },
   {
     q: "What does Canva not support that SocialMate does?",
@@ -106,7 +106,7 @@ export default function VsCanvaPage() {
               <li>❌ Scheduling is bolt-on, not purpose-built</li>
               <li>❌ No Discord, Telegram, or Bluesky</li>
               <li>❌ No autonomous AI content (SOMA)</li>
-              <li>❌ $15/mo just for design + basic scheduling</li>
+              <li>❌ $18/mo just for design + basic scheduling</li>
             </ul>
           </div>
           <div className="bg-amber/10 text-ink-high rounded-2xl p-6">
@@ -165,7 +165,7 @@ export default function VsCanvaPage() {
               {
                 n: '4',
                 title: 'SocialMate Pro costs about half as much as Canva Pro',
-                desc: "Canva Pro costs $15/month. SocialMate Pro costs $8/month — and includes features Canva does not have at any price: SOMA autonomous content, social inbox, posting streaks, and 90 days of posting history.",
+                desc: "Canva Pro costs $18/month. SocialMate Pro costs $8/month — and includes features Canva does not have at any price: SOMA autonomous content, social inbox, posting streaks, and 90 days of posting history.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge rounded-2xl hover:border-edge transition-all">

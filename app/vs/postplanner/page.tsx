@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',            postplanner: '$9/month (Starter)',       socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',            postplanner: '$9/month billed yearly ($14 monthly)',       socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 postplanner: '✅ (10 posts/month cap)',   socialmate: '✅ 250 posts/month free' },
   { feature: 'Free plan post limit',      postplanner: '10 posts/month',           socialmate: '250 posts/month'         },
   { feature: 'Social accounts (free)',    postplanner: '3 accounts',               socialmate: '1 per platform (free tier)' },
@@ -42,7 +42,7 @@ const FAQ = [
   },
   {
     q: 'Is SocialMate a good Post Planner alternative for creators who post frequently?',
-    a: 'Yes. SocialMate\'s free plan gives you 250 posts a month, plus bulk scheduling, 15+ AI tools, evergreen recycling, competitor tracking, and analytics — all free. Post Planner charges $9/month and caps free usage at 10 posts.',
+    a: 'Yes. SocialMate\'s free plan gives you 250 posts a month, plus bulk scheduling, 15+ AI tools, evergreen recycling, competitor tracking, and analytics — all free. Post Planner charges $9/month billed yearly and caps free usage at 10 posts.',
   },
 ]
 
@@ -108,7 +108,7 @@ export default function VsPostPlannerPage() {
               <li>✅ Content discovery and curation</li>
               <li>✅ Evergreen recycling on paid plans</li>
               <li>❌ Free plan: 10 posts/month cap</li>
-              <li>❌ $9/month to get anything useful</li>
+              <li>❌ $9/month billed yearly to get anything useful</li>
               <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
               <li>❌ Analytics locked to paid plans</li>
             </ul>

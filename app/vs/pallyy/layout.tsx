@@ -3,7 +3,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Pallyy (2026) — Full Comparison',
-  description: 'Pallyy\'s free plan has 15 posts a month and paid plans start at $18 per social set. SocialMate is free for 250 posts a month, with Discord and Telegram.',
+  description: 'Pallyy\'s free plan has 15 posts a month and paid plans start at $25 for one social set. SocialMate is free for 250 posts a month, with Discord and Telegram.',
   openGraph: {
     title:       'SocialMate vs Pallyy (2026)',
     description: 'Pallyy free plan caps at 15 posts/month and paid plans charge per social set. SocialMate is free forever with 250 posts a month and flat pricing.',

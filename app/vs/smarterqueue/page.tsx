@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',         smarterqueue: '$16.99/month',         socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',         smarterqueue: '$24.99/month billed yearly',         socialmate: '$0 — free forever'       },
   { feature: 'Free plan',              smarterqueue: 'Free plan (1 profile)', socialmate: '✅ Genuinely free'        },
   { feature: 'Profiles on free plan',  smarterqueue: '1 profile only',       socialmate: '1 per platform (7 total)' },
   { feature: 'Platforms supported',    smarterqueue: '7 (paid)',              socialmate: '8 live (7 free)'               },
@@ -23,13 +23,13 @@ const COMPARISON = [
   { feature: 'RSS import',             smarterqueue: '✅ (paid)',             socialmate: '✅ Free'                  },
   { feature: 'Bluesky / Mastodon',     smarterqueue: '❌',                    socialmate: '✅'                       },
   { feature: 'Discord / Telegram',     smarterqueue: '❌',                    socialmate: '✅'                       },
-  { feature: 'Client workspaces',      smarterqueue: 'Agency plan ($82/mo)', socialmate: 'Pro+: from $8/mo'        },
+  { feature: 'Client workspaces',      smarterqueue: 'Agency plan ($84.99/mo)', socialmate: 'Pro+: from $8/mo'        },
 ]
 
 const FAQ = [
   {
     q: 'What does SmarterQueue cost in 2026?',
-    a: 'SmarterQueue\'s Solo plan starts at $16.99/month for 1 user and 4 profiles. The Business plan is $39.99/month, and the Agency plan is $82.99/month. There is a limited free plan, but it only allows 1 social profile.',
+    a: 'SmarterQueue\'s Solo plan starts at $24.99/month billed yearly for 1 user and 4 profiles. The Business plan is $42.99/month, and the Agency plan is $84.99/month. There is a limited free plan, but it only allows 1 social profile.',
   },
   {
     q: 'What is SmarterQueue known for?',
@@ -122,7 +122,7 @@ export default function VsSmarterqueue() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
           <div className="border-2 border-violet/40 bg-violet/10 rounded-2xl p-6 text-center">
             <p className="text-xs font-bold text-violet uppercase tracking-widest mb-2">SmarterQueue</p>
-            <p className="text-3xl font-extrabold text-violet mb-1">$16.99/month</p>
+            <p className="text-3xl font-extrabold text-violet mb-1">$24.99/month</p>
             <p className="text-xs text-violet">Solo plan · 4 profiles · Limited free plan</p>
           </div>
           <div className="border-2 border-jade/40 bg-jade/10 rounded-2xl p-6 text-center">

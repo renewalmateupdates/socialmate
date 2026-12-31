@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Mention (2026) — Full Comparison',
-  description: 'Mention charges $41/month for social listening with no post scheduling. SocialMate gives you scheduling across 8 platforms (7 free, X on Pro), competitor tracking, and AI tools — starting free.',
+  title: "SocialMate vs Mention (2026) — Full Comparison",
+  description: "Mention tracks what people say about a brand and is retiring its publishing tools. SocialMate is a scheduler with a free plan on 7 platforms.",
   openGraph: {
-    title:       'SocialMate vs Mention (2026)',
-    description: 'Mention is $41/month for listening only. SocialMate schedules, monitors, and creates content across 8 platforms, 7 of them free.',
+    title:       "SocialMate vs Mention (2026)",
+    description: "Mention tracks what people say about a brand and is retiring its publishing tools. SocialMate is a scheduler with a free plan on 7 platforms.",
     url:         'https://socialmate.studio/vs/mention',
     images:      OG_IMAGES,
   },

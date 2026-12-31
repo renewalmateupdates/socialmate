@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs RecurPost (2026) — Full Comparison',
-  description: 'RecurPost free plan: 3 social accounts and a 100-post lifetime cap. SocialMate is free forever with 250 posts a month, no account cap, and Discord/Bluesky/Telegram/Mastodon included.',
+  title: "SocialMate vs RecurPost (2026) — Full Comparison",
+  description: "RecurPost starts at $9 a month for 2 accounts and has no free plan. SocialMate repeats your best posts on the free plan, across 7 platforms.",
   openGraph: {
-    title:       'SocialMate vs RecurPost (2026)',
-    description: "RecurPost's free plan hits a 100-post lifetime cap — use it up once and it's gone. SocialMate is free forever with no lifetime limits.",
+    title:       "SocialMate vs RecurPost (2026)",
+    description: "RecurPost starts at $9 a month for 2 accounts and has no free plan. SocialMate repeats your best posts on the free plan, across 7 platforms.",
     url:         'https://socialmate.studio/vs/recurpost',
     images:      OG_IMAGES,
   },

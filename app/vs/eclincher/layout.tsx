@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs eClincher (2026) — Full Comparison',
-  description: 'eClincher starts at $65/month. SocialMate starts at $0. Compare features, pricing, and platforms side by side.',
+  title: "SocialMate vs eClincher (2026) — Full Comparison",
+  description: "eClincher starts at $149 a month for its social media plan. SocialMate is free for 250 posts a month on 7 platforms, and Pro is $8 a month.",
   openGraph: {
-    title:       'SocialMate vs eClincher (2026)',
-    description: 'eClincher charges $65–$425/month. SocialMate is free on 7 platforms (X needs Pro), with 15+ AI tools.',
+    title:       "SocialMate vs eClincher (2026)",
+    description: "eClincher starts at $149 a month for its social media plan. SocialMate is free for 250 posts a month on 7 platforms, and Pro is $8 a month.",
     url:         'https://socialmate.studio/vs/eclincher',
     images:      OG_IMAGES,
   },

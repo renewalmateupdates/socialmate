@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs SEMrush Social (2026) — Full Comparison',
-  description: 'SEMrush Social is an expensive add-on to an already costly SEO platform. SocialMate is a standalone social scheduler for 8 platforms, 7 of them free.',
+  title: "SocialMate vs Semrush Social (2026) — Full Comparison",
+  description: "Semrush Social sits inside a search marketing suite. SocialMate is a scheduler on its own, free for 250 posts a month on 7 platforms, with an $8 Pro plan.",
   openGraph: {
-    title:       'SocialMate vs SEMrush Social (2026)',
-    description: 'SEMrush Social requires paying for SEMrush first. SocialMate is standalone social scheduling for 8 platforms, 7 of them free.',
+    title:       "SocialMate vs Semrush Social (2026)",
+    description: "Semrush Social sits inside a search marketing suite. SocialMate is a scheduler on its own, free for 250 posts a month on 7 platforms, with an $8 Pro plan.",
     url:         'https://socialmate.studio/vs/semrush-social',
     images:      OG_IMAGES,
   },

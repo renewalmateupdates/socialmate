@@ -68,20 +68,26 @@
 
     { "rule": "mailbox", "file": "lib/internal-accounts.ts", "contains": "googlereview@socialmate.studio", "reason": "A reviewer login listed so it is left out of metrics. Never shown as a contact address." },
 
-    { "rule": "plan-limit", "file": "app/vs/crowdfire/page.tsx", "contains": "10 posts/month hard cap", "reason": "Crowdfire's free plan, in its column." },
+    { "rule": "plan-price", "file": "app/vs/hypefury/page.tsx", "contains": "Pro is $39/month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "plan-price", "file": "app/vs/pallyy/page.tsx", "contains": "its Agency plan is $99/month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "plan-price", "file": "app/vs/pallyy/page.tsx", "contains": "The Agency plan is $99/month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "plan-price", "file": "app/vs/preview-app/page.tsx", "contains": "Pro is $6.67 a month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "plan-price", "file": "app/vs/smarterqueue/page.tsx", "contains": "Agency plan is $84.99", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "plan-price", "file": "app/vs/unum/page.tsx", "contains": "Unum Pro is $7/month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "unlimited", "file": "app/vs/hopper-hq/page.tsx", "contains": "Unlimited posts, link in bio", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "unlimited", "file": "app/vs/hopper-hq/page.tsx", "contains": "with unlimited users", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "unlimited", "file": "app/vs/linktree/page.tsx", "contains": "unlimited basic links", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "unlimited", "file": "app/vs/sendible/page.tsx", "contains": "1 workspace and unlimited users", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
+    { "rule": "plan-limit", "file": "app/vs/iconosquare/page.tsx", "contains": "2 profiles, each with 10 posts", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
     { "rule": "plan-limit", "file": "app/vs/metricool/page.tsx", "contains": "20 posts a month on the free plan", "reason": "Metricool's free plan, in its column." },
     { "rule": "plan-limit", "file": "app/vs/pallyy/page.tsx", "contains": "15 posts/month hard cap", "reason": "Pallyy's free plan, in its column." },
     { "rule": "plan-limit", "file": "app/vs/postplanner/page.tsx", "contains": "10 posts/month cap", "reason": "Post Planner's free plan, in its column." },
 
-    { "rule": "plan-price", "file": "app/vs/eclincher/page.tsx", "contains": "Agency plan is $425", "reason": "eClincher's own plans." },
-    { "rule": "plan-price", "file": "app/vs/onlypult/page.tsx", "contains": "The Agency plan is $97", "reason": "Onlypult's own plan." },
     { "rule": "plan-price", "file": "app/vs/opus-clip/page.tsx", "contains": "A social scheduler on Pro ($29/month)", "reason": "OpusClip's Pro plan." },
     { "rule": "plan-price", "file": "app/vs/highlightz/page.tsx", "contains": "Pro at $25", "reason": "Highlightz's own plans." },
     { "rule": "coming-soon", "file": "app/vs/highlightz/page.tsx", "contains": "TikTok and Instagram posting listed as coming soon", "reason": "What Highlightz's own site says about its scheduler (Dec 23, 2026)." },
     { "rule": "coming-soon", "file": "app/vs/highlightz/page.tsx", "contains": "Coming soon", "reason": "What Highlightz's own site says about its scheduler (Dec 23, 2026)." },
     { "rule": "plan-price", "file": "app/vs/page.tsx", "contains": "Pro is $299 one-time", "reason": "Mixpost's self-hosted Pro license." },
-    { "rule": "plan-price", "file": "app/vs/postcron/page.tsx", "contains": "The Agency plan is $79", "reason": "Postcron's own plan." },
-    { "rule": "plan-price", "file": "app/vs/smarterqueue/page.tsx", "contains": "Agency plan is $82.99", "reason": "SmarterQueue's own plans." },
     { "rule": "plan-price", "file": "app/vs/supergrow/page.tsx", "contains": "Pro is $39 a month", "reason": "Supergrow's own plans." },
 
 

@@ -5,7 +5,7 @@ import PublicFooter from '@/components/PublicFooter'
 import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
-  { feature: 'Starting price',           klaviyo: '$45/month (500 contacts)',      socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',           klaviyo: '$20/month (Email)',      socialmate: '$0 — free forever'       },
   { feature: 'Primary focus',            klaviyo: 'Email & SMS marketing',         socialmate: 'Social media scheduling'  },
   { feature: 'Social media scheduling',  klaviyo: '❌ Not included',               socialmate: '✅ 8 platforms'           },
   { feature: 'Email campaigns',          klaviyo: '✅ Core feature',               socialmate: '❌ Not included'          },
@@ -16,7 +16,7 @@ const COMPARISON = [
   { feature: 'Mastodon support',         klaviyo: '❌',                             socialmate: '✅'                      },
   { feature: 'TikTok support',           klaviyo: '❌',                             socialmate: '✅'                      },
   { feature: 'LinkedIn support',         klaviyo: '❌',                             socialmate: '✅'                      },
-  { feature: 'Free plan',                klaviyo: '500 email sends (limited)',      socialmate: '✅ Full free plan'        },
+  { feature: 'Free plan',                klaviyo: '250 profiles, 500 emails a month',      socialmate: '✅ Full free plan'        },
   { feature: 'Bulk scheduling',          klaviyo: '❌',                             socialmate: '✅ Free'                  },
   { feature: 'Link in bio (SIGIL)',       klaviyo: '❌',                             socialmate: '✅ Free'                  },
   { feature: 'Competitor tracking',      klaviyo: '❌',                             socialmate: '✅ Free (3 accounts)'    },
@@ -29,7 +29,7 @@ const FAQ = [
   },
   {
     q: 'Why are people comparing Klaviyo and SocialMate?',
-    a: 'Both are creator and brand marketing tools, but they serve different channels. Klaviyo is for email; SocialMate is for social media. If you need both, you would use them together. If you are deciding where to invest your marketing time and budget first, social media with SocialMate (free) is a lower barrier to entry than Klaviyo ($45+/month).',
+    a: 'Both are creator and brand marketing tools, but they serve different channels. Klaviyo is for email; SocialMate is for social media. If you need both, you would use them together. If you are deciding where to invest your marketing time and budget first, social media with SocialMate (free) is a lower barrier to entry than Klaviyo ($20+/month).',
   },
   {
     q: 'Can SocialMate replace Klaviyo?',
@@ -97,7 +97,7 @@ export default function VsKlaviyoPage() {
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Email and SMS automation</li>
               <li>✅ E-commerce integrations</li>
-              <li>❌ $45+/month starting price</li>
+              <li>❌ $20+/month starting price</li>
               <li>❌ No social media scheduling</li>
               <li>❌ No Discord, Telegram, Bluesky, TikTok, LinkedIn</li>
               <li>❌ Not designed for social content creation</li>
@@ -112,7 +112,7 @@ export default function VsKlaviyoPage() {
               <li>✅ Discord, Telegram, Bluesky, TikTok, YouTube, LinkedIn</li>
               <li>✅ Bulk scheduling, competitor tracking, SIGIL</li>
               <li>✅ No credit card required</li>
-              <li>✅ Pro plan is $8/month, not $45</li>
+              <li>✅ Pro plan is $8/month, not $20</li>
             </ul>
           </div>
         </div>
@@ -147,7 +147,7 @@ export default function VsKlaviyoPage() {
               {
                 n: '2',
                 title: 'SocialMate Pro costs less than a fifth of Klaviyo\'s entry price',
-                desc: "Klaviyo's starting plan is $45/month for 500 contacts. SocialMate's Pro plan is $8/month for 1,000 posts/month across 8 platforms. If budget is a concern, the math is clear.",
+                desc: "Klaviyo's starting plan is $20/month. SocialMate's Pro plan is $8/month for 1,000 posts/month across 8 platforms. If budget is a concern, the math is clear.",
               },
               {
                 n: '3',

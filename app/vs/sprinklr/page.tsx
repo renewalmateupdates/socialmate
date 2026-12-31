@@ -1,216 +1,41 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',            sprinklr: '$299/month (Advanced)',         socialmate: '$0 — free forever'       },
-  { feature: 'Free plan',                 sprinklr: '❌ None',                        socialmate: '✅ Free forever'         },
-  { feature: 'Target audience',           sprinklr: 'Enterprise only',               socialmate: 'Creators & small teams'  },
-  { feature: 'Minimum contract',          sprinklr: 'Annual (typically $3,500+/yr)', socialmate: 'No contract'             },
-  { feature: 'Social accounts (starter)', sprinklr: '5 accounts',                   socialmate: '1 per platform (free tier)' },
-  { feature: 'Pricing model',             sprinklr: 'Per-seat enterprise',           socialmate: 'Flat rate'               },
-  { feature: 'Discord support',           sprinklr: '❌',                             socialmate: '✅'                      },
-  { feature: 'Telegram support',          sprinklr: '❌',                             socialmate: '✅'                      },
-  { feature: 'Mastodon support',          sprinklr: '❌',                             socialmate: '✅'                      },
-  { feature: 'Bluesky support',           sprinklr: '❌',                             socialmate: '✅'                      },
-  { feature: 'AI writing tools',          sprinklr: 'Enterprise AI suite',           socialmate: '15+ tools included free'  },
-  { feature: 'AI credits free tier',      sprinklr: 'N/A (no free plan)',            socialmate: '50/month free'           },
-  { feature: 'Bulk scheduling',           sprinklr: 'Enterprise plans',              socialmate: '✅ Free'                 },
-  { feature: 'Link in bio',               sprinklr: '❌',                             socialmate: '✅ Free'                 },
-  { feature: 'Hashtag manager',           sprinklr: 'Enterprise plans',              socialmate: '✅ Free'                 },
-  { feature: 'Evergreen recycling',       sprinklr: 'Limited',                       socialmate: '✅ Free'                 },
-  { feature: 'Competitor tracking',       sprinklr: '✅ Enterprise-grade',           socialmate: '✅ Free (3 accounts)'   },
-  { feature: 'Setup complexity',          sprinklr: 'Very high (onboarding req.)',   socialmate: 'Self-serve in minutes'   },
-]
-
-const FAQ = [
-  {
-    q: 'Is Sprinklr worth the price for small teams?',
-    a: 'Almost never. Sprinklr is designed for large enterprise marketing departments with dedicated social media teams, multi-brand governance requirements, and complex reporting needs. For a small business or solo creator, you\'d be paying $299/month (or more) for capabilities you\'ll use a fraction of. SocialMate covers the features real small teams need for free.',
-  },
-  {
-    q: 'Does Sprinklr have a free plan or trial?',
-    a: 'Sprinklr does not have a meaningful free plan for its core publishing platform. Its enterprise offering typically requires a sales call and an annual contract. SocialMate is completely free to start with no credit card required.',
-  },
-  {
-    q: 'What platforms does SocialMate support that Sprinklr does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — community and decentralized platforms that Sprinklr does not cover. If your audience is on any of these platforms, Sprinklr simply cannot reach them.',
-  },
-  {
-    q: 'Who should actually use Sprinklr?',
-    a: 'Sprinklr makes sense for Fortune 500 companies with large in-house social media teams, complex approval workflows across multiple brands, and enterprise-grade reporting requirements. If that\'s not you, SocialMate is almost certainly a better fit — and it\'s free.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
+// Sprinklr facts read on sprinklr.com, Dec 31, 2026. Re-check before changing a number.
 export default function VsSprinklrPage() {
-  const { t } = useI18n()
   return (
-    <div className="dark min-h-screen bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      {/* NAV */}
-      <nav className="border-b border-edge bg-panel bg-panel sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>
-            <Link href="/signup" className="text-xs font-bold px-4 py-2 bg-void text-ink-high rounded-xl hover:opacity-80 transition-all">{t('vs_shared.nav_start_free')}</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-6 py-12">
-
-        {/* HERO */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-raised bg-raised border border-edge-lit border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated April 2026
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs Sprinklr
-          </h1>
-          <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Sprinklr is enterprise-only and starts at $299/month — completely overkill for creators, small businesses, and independent teams. SocialMate is free forever.
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
-              {t('vs_shared.cta_try_free')}
-            </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-edge font-semibold rounded-2xl hover:border-edge transition-all text-sm text-ink-high">
-              {t('vs_shared.cta_see_pricing')}
-            </Link>
-          </div>
-        </div>
-
-        {/* VERDICT BANNER */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-panel border-2 border-edge rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">Sprinklr</p>
-            <p className="font-extrabold text-lg mb-2 text-ink-high">Enterprise powerhouse, priced to match</p>
-            <ul className="space-y-1 text-xs text-ink-muted">
-              <li>✅ Enterprise-grade social listening</li>
-              <li>✅ Unified customer experience platform</li>
-              <li>❌ No free plan — $299/month minimum</li>
-              <li>❌ Requires annual contract</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
-              <li>❌ Complex onboarding, not self-serve</li>
-            </ul>
-          </div>
-          <div className="bg-void text-ink-high rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">7 platforms. All tools. $0.</p>
-            <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Free forever — no trial countdown</li>
-              <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Discord, Telegram, Mastodon, Bluesky</li>
-              <li>✅ Bulk scheduling free</li>
-              <li>✅ No contract or onboarding required</li>
-              <li>✅ No credit card required</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* COMPARISON TABLE */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised px-5 py-3 text-xs font-extrabold text-ink-muted uppercase tracking-wide">
-              <span>{t('vs_shared.table_feature')}</span>
-              <span>Sprinklr</span>
-              <span>{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3.5 text-sm border-t border-edge border-edge ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="font-semibold text-ink-body text-xs">{row.feature}</span>
-                <span className="text-xs text-ink-muted">{row.sprinklr}</span>
-                <span className="text-xs font-semibold text-ink-high">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        {/* WHY SWITCH */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why creators choose SocialMate over Sprinklr</h2>
-          <div className="space-y-4">
-            {[
-              {
-                n: '1',
-                title: '$299/month is enterprise pricing for non-enterprise needs',
-                desc: 'Sprinklr\'s pricing is designed for large companies with dedicated social teams and complex governance requirements. A creator posting across four platforms or a small business managing two brands doesn\'t need — and can\'t justify — that level of investment. SocialMate delivers the scheduling and AI tools you actually need for free.',
-              },
-              {
-                n: '2',
-                title: 'Sprinklr requires onboarding — SocialMate is self-serve',
-                desc: 'Getting started with Sprinklr involves a sales call, onboarding sessions, and often a dedicated customer success manager. That\'s months before you\'re fully set up. SocialMate takes minutes to set up and you can start scheduling posts the same day.',
-              },
-              {
-                n: '3',
-                title: 'Sprinklr misses the platforms where communities actually live',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by Sprinklr. If your audience is in Discord servers, Telegram groups, or on decentralized networks, Sprinklr offers zero help. SocialMate covers all of these platforms on the free tier.',
-              },
-              {
-                n: '4',
-                title: 'Annual contracts lock you in before you know if it works',
-                desc: 'Sprinklr typically requires an annual contract, meaning you\'re committing thousands of dollars upfront. If it doesn\'t fit your workflow, you\'re stuck. SocialMate has no contract, no commitment, and no credit card requirement — use it at your own pace.',
-              },
-            ].map((r) => (
-              <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
-                <div className="w-8 h-8 bg-void text-ink-high rounded-full flex items-center justify-center text-sm font-extrabold flex-shrink-0">{r.n}</div>
-                <div>
-                  <p className="text-sm font-extrabold mb-1 text-ink-high">{r.title}</p>
-                  <p className="text-xs text-ink-muted leading-relaxed">{r.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $299/month — start free today</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is free forever — bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro), no enterprise contract. No credit card required.
-          </p>
-          <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-          <p className="text-ink-muted text-xs mt-3">{t('vs_shared.cta_no_card')}</p>
-        </div>
-      </div>
-      {/* FOOTER */}
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Sprinklr"
+      checked="Sprinklr facts checked against sprinklr.com on Dec 31, 2026."
+      intro="Sprinklr is customer experience software for very large companies. SocialMate is a scheduler for creators and small teams."
+      them={{ title: "For very large companies", points: [
+        "✅ Publishing, listening, ads, care and commerce in one system",
+        "✅ Built for many brands and countries",
+        "❌ No prices on the pages we could read",
+      ] }}
+      us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
+      rows={[
+        { feature: "Price", them: "Not published on its site", us: `Free, or $${SM.proPrice}/mo Pro` },
+        { feature: "How you start", them: "Ask for a demo", us: "✅ Sign up and post" },
+        { feature: "Free plan", them: "Not listed", us: `✅ ${SM.freePosts} posts a month` },
+        { feature: "Made for", them: "Very large companies", us: "Creators and small teams" },
+        { feature: "Governance for many brands", them: "✅ Its main strength", us: "❌" },
+        { feature: "Discord, Telegram, Bluesky, Mastodon", them: "Not listed", us: "✅ Free" },
+      ]}
+      theyWin={[
+        "Hundreds of people post and answer customers for your company.",
+      ]}
+      weWin={[
+        { title: "You can start today", desc: `${SM.freePosts} posts a month on 7 platforms, with no card. X needs Pro.` },
+        { title: "You know the price", desc: `Pro is $${SM.proPrice} a month and Agency is $${SM.agencyPrice}.` },
+        { title: "You make the posts yourself", desc: "AI writing tools and a clip maker are included." },
+      ]}
+      faq={[
+        { q: "How much does Sprinklr cost?", a: "We found no public prices on its site when we checked. You ask for a demo." },
+        { q: "Is Sprinklr right for a small business?", a: "Usually not. It's built for large companies with many teams." },
+        { q: "Is SocialMate a Sprinklr alternative?", a: "For scheduling posts as a creator or small team, yes." },
+      ]}
+      closing={{ title: "Not a very large company?", body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms.` }}
+    />
   )
 }

@@ -5,7 +5,7 @@ import PublicFooter from '@/components/PublicFooter'
 import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
-  { feature: 'Starting price',            beehiiv: '$42/month (Scale plan)',       socialmate: '$0 — free forever'        },
+  { feature: 'Starting price',            beehiiv: '$49/month billed yearly (Lite)',       socialmate: '$0 — free forever'        },
   { feature: 'Primary focus',             beehiiv: 'Newsletter publishing',        socialmate: 'Social media scheduling'  },
   { feature: 'Social media scheduling',   beehiiv: '❌ Not included',              socialmate: '✅ 8 platforms'            },
   { feature: 'Newsletter / email',        beehiiv: '✅ Core feature',              socialmate: '❌ Not included'           },
@@ -78,7 +78,7 @@ export default function VsBeehiivPage() {
             SocialMate vs beehiiv
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            beehiiv is a newsletter platform at $42+/month. SocialMate is an 8-platform social media scheduler with 15+ AI tools, free to start on 7 platforms (X needs Pro). Different jobs, clear winner for social.
+            beehiiv is a newsletter platform at $49+/month. SocialMate is an 8-platform social media scheduler with 15+ AI tools, free to start on 7 platforms (X needs Pro). Different jobs, clear winner for social.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -97,7 +97,7 @@ export default function VsBeehiivPage() {
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Newsletter publishing and monetization</li>
               <li>✅ Email subscriber growth tools</li>
-              <li>❌ $42+/month for Scale features</li>
+              <li>❌ $49/month billed yearly for paid features</li>
               <li>❌ No social media scheduling</li>
               <li>❌ No Discord, Telegram, Bluesky, TikTok</li>
               <li>❌ Not designed for social content workflows</li>
@@ -146,8 +146,8 @@ export default function VsBeehiivPage() {
               },
               {
                 n: '2',
-                title: 'beehiiv at $42/month vs SocialMate at $0',
-                desc: "beehiiv's Scale plan costs $42/month. SocialMate's free plan covers 250 posts a month across 7 platforms (X needs Pro), 50 AI credits/month, bulk scheduling, and link in bio. If you are just getting started, start with what is free.",
+                title: 'beehiiv at $49/month vs SocialMate at $0',
+                desc: "beehiiv's Lite plan costs $49/month billed yearly. SocialMate's free plan covers 250 posts a month across 7 platforms (X needs Pro), 50 AI credits/month, bulk scheduling, and link in bio. If you are just getting started, start with what is free.",
               },
               {
                 n: '3',

@@ -1,194 +1,42 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import { DollarSign, Heart } from 'lucide-react'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',         napoleoncat: '$32/month',             socialmate: '$0 — free forever'       },
-  { feature: 'Free plan',              napoleoncat: '14-day trial only',     socialmate: '✅ Genuinely free'        },
-  { feature: 'Profiles on entry plan', napoleoncat: '3 profiles, 1 user',    socialmate: '1 per platform, 7 free (X on Pro)' },
-  { feature: 'Platforms supported',    napoleoncat: '7 (paid)',              socialmate: '8 live (7 free)'               },
-  { feature: 'AI writing tools',       napoleoncat: 'AI Reply (paid)',       socialmate: '15+ tools, 50 credits/mo free'           },
-  { feature: 'Bulk scheduling',        napoleoncat: '✅',                    socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',            napoleoncat: '❌',                    socialmate: '✅ Free'                  },
-  { feature: 'Comment moderation',     napoleoncat: '✅ Core feature',       socialmate: '❌'                       },
-  { feature: 'Analytics',             napoleoncat: 'Pro plan only',        socialmate: '✅ Free'                  },
-  { feature: 'Competitor tracking',    napoleoncat: '✅ (paid)',             socialmate: '✅ Free'                  },
-  { feature: 'Evergreen recycling',    napoleoncat: '❌',                    socialmate: '✅ Free'                  },
-  { feature: 'RSS import',             napoleoncat: '❌',                    socialmate: '✅ Free'                  },
-  { feature: 'Bluesky / Mastodon',     napoleoncat: '❌',                    socialmate: '✅'                       },
-  { feature: 'Discord / Telegram',     napoleoncat: '❌',                    socialmate: '✅'                       },
-  { feature: 'Client workspaces',      napoleoncat: 'Enterprise only',       socialmate: 'Pro+: from $8/mo'        },
-  { feature: 'Hashtag manager',        napoleoncat: '❌',                    socialmate: '✅ Free'                  },
-]
-
-const FAQ = [
-  {
-    q: 'What does NapoleonCat cost in 2026?',
-    a: 'NapoleonCat\'s Standard plan starts at $32/month for 1 user and 3 social profiles. The Pro plan with analytics starts at $76/month. Pricing scales with the number of profiles and users added.',
-  },
-  {
-    q: 'What does NapoleonCat do well?',
-    a: 'NapoleonCat is known for its comment moderation features — Auto-moderation lets you automatically hide, delete, or respond to comments based on rules. For brands dealing with high comment volumes on ads or viral posts, this is genuinely valuable.',
-  },
-  {
-    q: 'Does SocialMate have comment moderation?',
-    a: 'Not yet — comment moderation is on the SocialMate roadmap. For scheduling, AI writing, analytics, and evergreen content management, SocialMate covers the core workflow. Comment moderation is a planned addition.',
-  },
-  {
-    q: 'Is NapoleonCat available globally?',
-    a: 'Yes — NapoleonCat is a Polish company serving global customers. They have solid multilingual support. SocialMate also serves global users and is adding more platform support regularly.',
-  },
-  {
-    q: 'Why is SocialMate a better value for small teams?',
-    a: 'At $32/month for just 3 profiles, NapoleonCat\'s entry tier is limiting and expensive for what you get. SocialMate gives you 7 platforms, AI tools, and analytics for $0 (X needs Pro). For growing teams, that difference compounds fast.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
-export default function VsNapoleonCat() {
-  const { t } = useI18n()
+// NapoleonCat facts read on napoleoncat.com, Dec 31, 2026. Re-check before changing a number.
+export default function VsNapoleonCatPage() {
   return (
-    <div className="dark min-h-screen bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <header className="sticky top-0 z-50 bg-panel bg-panel backdrop-blur-sm border-b border-edge">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold text-base tracking-tight text-ink-high">
-              SocialMate
-              <span className="text-[10px] font-semibold bg-raised text-ink-high px-1.5 py-0.5 rounded-full align-super ml-1">Beta</span>
-            </span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-1 flex-1 justify-center">
-            {[
-              { label: 'Features',    href: '/features'    },
-              { label: 'Pricing',     href: '/pricing'     },
-              { label: 'Studio Stax', href: '/studio-stax' },
-              { label: 'Roadmap',     href: '/roadmap'     },
-              { label: 'Our Story',   href: '/story'       },
-              { label: 'Blog',        href: '/blog'        },
-            ].map(l => (
-              <Link key={l.label} href={l.href}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-ink-muted hover:text-ink-high dark:hover:text-ink-high hover:bg-raised dark:hover:bg-raised transition-all">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
-            <Link href="/give" className="text-sm font-semibold text-alert hover:text-alert transition-all inline-flex items-center gap-1"><Heart size={13} strokeWidth={2} fill="currentColor" /> Give</Link>
-            <Link href="/partners" className="text-sm font-semibold text-amber hover:text-amber transition-all">Partners</Link>
-            <Link href="/login" className="text-sm font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-all">{t('vs_shared.nav_sign_in')}</Link>
-            <Link href="/signup" className="bg-void bg-panel text-ink-high text-sm font-bold px-4 py-2 rounded-xl hover:opacity-80 transition-all">
-              {t('vs_shared.nav_get_started')}
-            </Link>
-          </div>
-          <div className="flex md:hidden items-center gap-2">
-            <Link href="/login" className="text-sm font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-all px-2 py-1">{t('vs_shared.nav_sign_in')}</Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-4xl mx-auto px-6 py-16">
-
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 bg-amber/10 border border-amber text-amber text-xs font-bold px-4 py-2 rounded-full mb-6">
-            <DollarSign size={13} strokeWidth={2} /> NapoleonCat starts at $32/month — no free plan
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs NapoleonCat (2026)
-          </h1>
-          <p className="text-ink-muted max-w-2xl mx-auto text-sm leading-relaxed">
-            NapoleonCat is a social media management platform with strong comment moderation features.
-            But at $32/month for just 3 profiles, the value proposition for growing teams and
-            independent creators doesn&#39;t quite stack up against a free alternative.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="border-2 border-amber bg-amber/10 rounded-2xl p-6 text-center">
-            <p className="text-xs font-bold text-amber uppercase tracking-widest mb-2">NapoleonCat</p>
-            <p className="text-3xl font-extrabold text-amber mb-1">$32/month</p>
-            <p className="text-xs text-amber">1 user · 3 profiles · No free plan</p>
-          </div>
-          <div className="border-2 border-jade/40 bg-jade/10 rounded-2xl p-6 text-center">
-            <p className="text-xs font-bold text-jade uppercase tracking-widest mb-2">SocialMate</p>
-            <p className="text-3xl font-extrabold text-jade mb-1">$0/month</p>
-            <p className="text-xs text-jade">7 platforms free · X on Pro · 15+ AI tools</p>
-          </div>
-        </div>
-
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised bg-raised border-b border-edge border-edge px-5 py-3">
-              <span className="text-xs font-bold text-ink-body uppercase tracking-wide">{t('vs_shared.table_feature')}</span>
-              <span className="text-xs font-bold text-ink-body uppercase tracking-wide text-center">NapoleonCat</span>
-              <span className="text-xs font-bold text-ink-high uppercase tracking-wide text-center">{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3 items-center border-b border-edge border-edge last:border-0 ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="text-xs font-semibold text-ink-body">{row.feature}</span>
-                <span className="text-xs text-ink-muted text-center">{row.napoleoncat}</span>
-                <span className="text-xs font-bold text-ink-high text-center">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        <div className="mb-12 bg-raised rounded-2xl p-6">
-          <h2 className="text-xl font-extrabold tracking-tight mb-4 text-ink-high">The honest take</h2>
-          <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            NapoleonCat has a genuinely useful comment auto-moderation feature that works well for brands managing high-volume ad comments. If that&#39;s a core pain point for you, it&#39;s worth considering.
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            For everything else — scheduling, AI writing, analytics, evergreen recycling — SocialMate covers the workflow at zero cost. SocialMate also supports platforms like Bluesky, Mastodon, Discord, and Telegram that NapoleonCat doesn&#39;t touch.
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed">
-            If you&#39;re not running heavy ad campaigns that need comment filtering, SocialMate is the better value at literally every price point.
-          </p>
-        </div>
-
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3 text-ink-high">Start for free today</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            7 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
-          </p>
-          <Link href="/signup"
-            className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-        </div>
-      </div>
-
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="NapoleonCat"
+      checked="NapoleonCat facts checked against napoleoncat.com on Dec 31, 2026."
+      intro="NapoleonCat is for teams that answer a lot of comments and messages. SocialMate is for people who mostly need to schedule."
+      them={{ title: "Built for busy inboxes", points: [
+        "✅ Automatic moderation of comments and messages",
+        "✅ Analytics and reports",
+        "❌ Plans start at $79 a month billed yearly, or $89 monthly",
+        "❌ No free plan listed",
+      ] }}
+      us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
+      rows={[
+        { feature: "Cheapest paid plan", them: "From $79/mo billed yearly ($89 monthly): 2 users, 5 profiles", us: `Pro $${SM.proPrice}/mo: ${SM.proSeats} seats, ${SM.proAccounts} accounts per platform` },
+        { feature: "Free plan", them: "Not listed", us: `✅ ${SM.freePosts} posts a month` },
+        { feature: "Automatic moderation", them: "✅ Its main strength", us: "❌" },
+        { feature: "Instagram, Facebook", them: "✅", us: "❌" },
+        { feature: "Discord, Telegram, Bluesky, Mastodon", them: "Not listed", us: "✅ Free" },
+      ]}
+      theyWin={[
+        "You get more comments than you can answer.",
+        "You need spam hidden on Instagram and Facebook automatically.",
+      ]}
+      weWin={[
+        { title: "You mostly need to schedule", desc: `Pro is $${SM.proPrice} a month.` },
+        { title: "Free to start", desc: `${SM.freePosts} posts a month on 7 platforms, with no card. X needs Pro.` },
+        { title: "You run a community", desc: "Discord and Telegram are on the free plan." },
+      ]}
+      faq={[
+        { q: "How much is NapoleonCat?", a: "Plans start at $79 a month billed yearly, or $89 billed monthly, with 2 users and 5 profiles." },
+        { q: "Does NapoleonCat have a free plan?", a: "Its pricing page lists a free trial and no free plan." },
+        { q: "Does SocialMate moderate comments?", a: "No. If that's the job, NapoleonCat is the better pick." },
+      ]}
+      closing={{ title: "Need scheduling, not moderation?", body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms.` }}
+    />
   )
 }

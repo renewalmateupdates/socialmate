@@ -3,7 +3,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Planoly (2026): Full Comparison',
-  description: 'Planoly is Instagram-first, from $14 a month. SocialMate posts to TikTok, YouTube, LinkedIn, Discord, Telegram and more, free for 250 posts a month.',
+  description: 'Planoly is Instagram-first, from $29 a month. SocialMate posts to TikTok, YouTube, LinkedIn, Discord, Telegram and more, free for 250 posts a month.',
   openGraph: {
     title:       'SocialMate vs Planoly (2026)',
     description: 'Planoly plans your Instagram grid. SocialMate posts to 8 other platforms, 7 of them free; Pro $8 adds X.',

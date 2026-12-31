@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Zoho Social (2026) — Full Comparison',
-  description: 'Zoho Social has no free plan and starts at $15 a month. SocialMate is free on 7 platforms (X needs Pro), with AI tools and no Zoho account needed.',
+  title: "SocialMate vs Zoho Social (2026) — Full Comparison",
+  description: "Zoho Social has a free plan and starts at $10 a month billed yearly. SocialMate adds Discord and Telegram, more seats, and a free clip maker.",
   openGraph: {
-    title:       'SocialMate vs Zoho Social (2026)',
-    description: 'Zoho Social is a Zoho ecosystem add-on with no free plan. SocialMate is free forever — no Zoho required, no trial countdown, 7 platforms included (X needs Pro).',
+    title:       "SocialMate vs Zoho Social (2026)",
+    description: "Zoho Social has a free plan and starts at $10 a month billed yearly. SocialMate adds Discord and Telegram, more seats, and a free clip maker.",
     url:         'https://socialmate.studio/vs/zoho-social',
     images:      OG_IMAGES,
   },

@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Onlypult (2026) — Full Comparison',
-  description: 'Onlypult starts at $25/month for 3 profiles. SocialMate starts at $0. See the full feature and pricing comparison.',
+  title: "SocialMate vs Onlypult (2026) — Full Comparison",
+  description: "Onlypult has a small free plan and starts at $25 a month. SocialMate is free for 250 posts a month on 7 platforms, and Pro is $8 a month.",
   openGraph: {
-    title:       'SocialMate vs Onlypult (2026)',
-    description: 'Onlypult charges $25–$97+/month. SocialMate is free on 7 platforms (X needs Pro), with 15+ AI tools.',
+    title:       "SocialMate vs Onlypult (2026)",
+    description: "Onlypult has a small free plan and starts at $25 a month. SocialMate is free for 250 posts a month on 7 platforms, and Pro is $8 a month.",
     url:         'https://socialmate.studio/vs/onlypult',
     images:      OG_IMAGES,
   },

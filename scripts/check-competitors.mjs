@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Reads each competitor's own site again and says where scripts/competitor-platforms.json
- * no longer agrees with it. Read-only, about half a minute.
+ * Reads each competitor's own site again and says where competitor-platforms.json or competitor-prices.json
+ * (in scripts) no longer agrees with it. Read-only, a few seconds.
  *
  *   node scripts/check-competitors.mjs
  *
@@ -33,3 +33,19 @@ await Promise.all(Array.from({ length: 10 }, async () => {
   }
 }))
 console.log(`\n${Object.keys(list.competitors).length} read, list from ${list.checked}. ${off} to look at, ${unread} not readable.`)
+
+// Prices: is each number our page quotes still on theirs? A number that stays can still have moved
+// to another plan, so a clean run means "nothing vanished", not "every price is right".
+const money = JSON.parse(readFileSync(fileURLToPath(new URL('./competitor-prices.json', import.meta.url)), 'utf8'))
+const priceJobs = Object.entries(money.prices)
+let moved = 0, blank = 0
+await Promise.all(Array.from({ length: 12 }, async () => {
+  for (let job; (job = priceJobs.shift());) {
+    const [slug, { page, shows }] = job
+    const text = words(await read(`https://${page}`)).replace(/&#36;|&dollar;/g, '$').replace(/&pound;/g, '£').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ')
+    if (!/[$£€] ?\d/.test(text)) { blank++; console.log(`${slug}: no prices to read on https://${page}`); continue }
+    const lost = shows.filter(p => !new RegExp(`\\${p[0]} ?${p.slice(1).replace(/[.,]/g, '\\$&')}(?!\\d|,\\d)`).test(text))
+    if (lost.length) { moved++; console.log(`${slug}: ${lost.join(', ')} no longer shown. Read https://${page}`) }
+  }
+}))
+console.log(`${Object.keys(money.prices).length} pricing pages, list from ${money.checked}. ${moved} to look at, ${blank} not readable.`)
