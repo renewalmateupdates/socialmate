@@ -1,9 +1,8 @@
 # Running SocialMate off Vercel
 
-SocialMate runs on Vercel. It can also run as one container on any host, and it fits
-[Railway's free plan](https://docs.railway.com/pricing/free-plan). Nothing here is switched
-on until moving day: without `SELF_HOSTED=1` the site builds and behaves exactly as it does
-on Vercel.
+**SocialMate has run at Railway since December 30, 2026,** as one container behind Cloudflare. It fits
+[Railway's free plan](https://docs.railway.com/pricing/free-plan) and runs on any host. Without
+`SELF_HOSTED=1` it still builds the way Vercel wants it. The steps for moving day are kept below for the next move.
 
 ## What it costs
 

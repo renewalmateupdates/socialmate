@@ -29,13 +29,14 @@ replies expired long ago.)
 5. **Run `supabase/partner_payment_keys_dec2026.sql`** (three unique indexes on empty tables). It has
    to be in before the first partner is paid. Inngest already knows the new daily check (Dec 25).
 6. **Smaller files for our own videos** (`own-videos.mjs --smaller`, deletes nothing) still wait for a
-   yes, wanted well before Jan 13. Second copies and the ones already posted went on Dec 30. The daily
-   tidy of posted ones is built: `scripts\schedule-tidy.ps1` turns it on.
+   yes, wanted well before Jan 13. Second copies and the ones already posted went on Dec 30, and the daily
+   tidy of posted ones is on.
 7. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
-8. **Keys for the two sites that moved** (Dec 25), each pasted on its Worker's page at Cloudflare:
+8. **Keys for the two sites that moved, before about Jan 2** when Vercel may pause them, each pasted on its Worker's page at Cloudflare:
    the tree service form's mail password, and Sacred Shelves' three (Gemini, Stripe, Supabase).
-9. **SocialMate's settings for Railway, before about Jan 2.** Vercel won't be paid (Joshua, Dec 30), so its
-   sites may pause then. One run: `server\check\get-settings.ps1`, then paste into the trial project.
+9. **About Jan 24: press "Downgrade to Free"** on [Railway's Plans page](https://railway.com/workspace/plans).
+   The trial ends then, SocialMate stops, and that button brings it back. It shows only once the trial is over.
+10. **Sign out and back in once** on socialmate.studio, to prove a sign-in on the new host (moved Dec 30).
 
 ## Waiting on a decision
 

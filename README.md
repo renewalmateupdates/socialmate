@@ -13,7 +13,7 @@ sessions is in [`CLAUDE.md`](CLAUDE.md); open decisions are in [`TODO.md`](TODO.
 
 Next.js 16 (App Router) · TypeScript · React 19 · Tailwind CSS 4 · Supabase
 (Postgres, Auth, RLS) · Inngest (scheduled jobs) · Stripe · Google Gemini · Resend ·
-Vercel.
+Railway, behind Cloudflare.
 
 ## Run it locally
 
@@ -26,8 +26,8 @@ cp .env.example .env.local      # then fill in the values (Windows: copy .env.ex
 npm run dev                     # http://localhost:3000
 ```
 
-`.env.local` is gitignored. Fill it from the Vercel project settings, or pull the
-development values with `npx vercel env pull .env.local` (needs a Vercel login).
+`.env.local` is gitignored. `.env.example` lists the names;
+the values come from each service's own dashboard.
 At minimum the app needs the three Supabase variables.
 
 ## Build, test, lint
@@ -47,9 +47,10 @@ explains why ("THE failure mode of this codebase").
 
 ## Deploy
 
-- **Web:** Vercel builds every push to `main` and puts it live at socialmate.studio,
-  except one that changed only notes, tests, SQL or workflows. Another branch gets
-  a preview only when its name starts with `preview/`: each build costs money.
+- **Web:** one container at Railway, behind Cloudflare, live at socialmate.studio. A merge
+  doesn't deploy by itself: push `main` to `try-railway`, then deploy the latest commit at
+  Railway. `/api/up` says which version is live. [`docs/RUN_ANYWHERE.md`](docs/RUN_ANYWHERE.md)
+  has the settings, the costs and the way back.
 - **Database:** SQL in `supabase/` is run by hand in the Supabase SQL editor. Each
   change's PR or CLAUDE.md entry says which file and in what order.
 - **Background jobs:** Inngest serves functions from `/api/inngest`. After a deploy
@@ -58,8 +59,6 @@ explains why ("THE failure mode of this codebase").
   ([`docs/BACKUPS.md`](docs/BACKUPS.md)).
 - **Android:** a signed AAB builds on GitHub Actions when you push a `v*` tag
   (`.github/workflows/android-release.yml`). Setup: [`docs/GOOGLE_PLAY_SETUP.md`](docs/GOOGLE_PLAY_SETUP.md).
-- **Off Vercel:** the same site as one small container, ready but not switched on:
-  [`docs/RUN_ANYWHERE.md`](docs/RUN_ANYWHERE.md).
 
 ## Repository layout
 

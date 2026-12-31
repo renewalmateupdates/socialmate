@@ -2915,3 +2915,19 @@ time, ten seconds each, and remembers a failure only on the server instance that
 - Ask Shelby got the same rule: 21 to 24 seconds before, 4.8 and 1.0 after.
 
 **Rule:** ask the next one while you wait, not after you give up.
+
+## December 30, 2026: SocialMate moved from Vercel to Railway (PRs 1061 to 1068)
+
+- **First try, 10:03 to 10:24 PM, undone.** The name went straight to Railway, which never made a
+  certificate, so new visitors got a warning for about 20 minutes. This computer still knew the old address,
+  so every check passed at Vercel and the move was called done when it wasn't.
+- **Second try, 10:57 PM, through Cloudflare.** Its certificate came first, then Vercel behind it, then
+  Railway. A request every two seconds during the change: none failed.
+- **Checked on the new host:** all 1,001 pages, Stripe's signature, the daily-job key, scheduled posts
+  registered, AI crawlers let in. Not checked that night: a real sign-in and a real post.
+- The daily jobs were off in both places for a while: Railway's "Apply" saves a setting and doesn't restart.
+- Railway's GitHub app was not installed. It asks to change code, workflows and repo settings.
+- The free plan keeps our domain, because the service is a Website of type Server.
+
+**Rules:** prove who answered (`x-railway-request-id`, `x-vercel-id`), never only that something did. Read what a
+permission screen asks for before saying what it does. Look for the answer before posting the question.
