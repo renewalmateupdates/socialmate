@@ -12,7 +12,7 @@ import { isRedirectedPost } from '@/lib/blog/redirects'
 export const revalidate = 86400
 
 export const metadata: Metadata = {
-  title: 'Blog — SocialMate',
+  title: 'Blog',
   description: 'Guides, tips, and insights on social media scheduling, content strategy, AI tools, and growing your audience across Bluesky, Discord, Mastodon, and more.',
   openGraph: {
     type:        'website',

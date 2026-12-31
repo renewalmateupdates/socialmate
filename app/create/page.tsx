@@ -7,7 +7,7 @@ import CreatePageClient from './CreatePageClient'
 import { getSignedInUser } from '@/lib/mfa'
 
 export const metadata: Metadata = {
-  title: 'Creator Studio — SocialMate',
+  title: 'Creator Studio',
   description: 'Edit videos and images for every platform, then schedule or download. All in one place.',
   openGraph: {
     title: 'Creator Studio — SocialMate',

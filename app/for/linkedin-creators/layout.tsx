@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Free LinkedIn Post Scheduler — Schedule LinkedIn Posts Automatically | SocialMate',
+  title: 'Free LinkedIn Post Scheduler for Personal Profiles',
   description: "Schedule LinkedIn posts in advance, free. Write once, and it goes out at the time you picked. No $99/month tool required. SocialMate's LinkedIn scheduler is free on all plans.",
   openGraph: {
     title: 'Free LinkedIn Post Scheduler — SocialMate',

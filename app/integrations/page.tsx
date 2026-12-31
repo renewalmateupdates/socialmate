@@ -7,7 +7,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/integrations' },
-  title: 'Integrations & Webhooks — SocialMate',
+  title: 'Integrations & Webhooks',
   description: 'Connect SocialMate to Zapier, Make, n8n, or any custom automation with outbound webhooks.',
   openGraph: {
     title: 'Integrations & Webhooks — SocialMate',

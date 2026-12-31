@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Free TikTok Scheduler for Creators — SocialMate',
+  title: 'Free TikTok Scheduler for Creators',
   description: 'Schedule TikTok videos to go live automatically. Production API approved. Free for all users — no per-post charges. Plus YouTube Shorts and 5 more free platforms.',
   openGraph: {
     title: 'Free TikTok Scheduler for Creators — SocialMate',

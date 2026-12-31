@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Social Media for Restaurants & Food Businesses — SocialMate',
+  title: 'Social Media for Restaurants & Food Businesses',
   description: 'Free social media scheduling for restaurants and cafes. Schedule menu and special posts to TikTok and more, with AI captions. X needs Pro at $8 a month.',
   openGraph: {
     title: 'Social Media for Restaurants & Food Businesses — SocialMate',

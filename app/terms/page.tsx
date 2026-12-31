@@ -8,7 +8,7 @@ import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtub
 
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/terms' },
-  title: 'Terms of Service — SocialMate',
+  title: 'Terms of Service',
   description: 'The terms for using SocialMate: accounts, acceptable use, AI features, subscriptions, billing and refunds, connected platforms, and ending your account.',
   openGraph: {
     title: 'Terms of Service — SocialMate',

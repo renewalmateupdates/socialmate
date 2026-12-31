@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Free Social Media for Nonprofits & Community Organizations — SocialMate',
+  title: 'Free Social Media for Nonprofits & Community Organizations',
   description: 'Free social media scheduling for nonprofits and community groups. Post to Discord, Telegram, LinkedIn and more, with AI help writing. No credit card.',
   openGraph: {
     title: 'Free Social Media for Nonprofits & Community Organizations — SocialMate',

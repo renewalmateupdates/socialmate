@@ -7,7 +7,7 @@ import TikTokStudioClient from './TikTokStudioClient'
 import { getSignedInUser } from '@/lib/mfa'
 
 export const metadata: Metadata = {
-  title: 'Video Studio — SocialMate',
+  title: 'Video Studio',
   description: 'Edit, schedule, and publish videos to TikTok — directly from SocialMate.',
 }
 

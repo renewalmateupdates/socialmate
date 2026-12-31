@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Social Media for Musicians & Independent Artists — SocialMate',
+  title: 'Social Media for Musicians & Independent Artists',
   description: 'Free social media scheduler for independent musicians and artists. Schedule release campaigns, grow on Bluesky and Mastodon, post to TikTok, and let AI write your music captions — no label required.',
   openGraph: {
     title: 'Social Media for Musicians & Independent Artists — SocialMate',

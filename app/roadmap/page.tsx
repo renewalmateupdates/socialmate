@@ -4,7 +4,7 @@ import RoadmapClient from './RoadmapClient'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'Roadmap — SocialMate',
+  title: 'Roadmap',
   description: 'See what SocialMate is building next. Vote on features, suggest ideas, and follow our progress.',
   openGraph: {
     title:       'SocialMate Roadmap',

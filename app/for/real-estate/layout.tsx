@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Social Media for Real Estate Agents — SocialMate',
+  title: 'Social Media for Real Estate Agents',
   description: 'A free social media scheduler for real estate agents. Schedule listings to LinkedIn and 7 more platforms (X on Pro), with AI help writing. Pro is $8.',
   openGraph: {
     title: 'Social Media for Real Estate Agents — SocialMate',
