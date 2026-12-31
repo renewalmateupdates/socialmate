@@ -16,19 +16,20 @@ export default function VsSocialChampPage() {
           '✅ Free plan and a free trial',
           '✅ Approvals, client management and reports on higher plans',
           '❌ Discord is in the inbox, not in the list of networks it posts to',
-          '❌ X needs a paid plan or an add-on',
+          '❌ X is an add-on at $25 a month for each profile, on a paid plan',
         ],
       }}
       us={{ title: 'One low price for creators', points: SM_POINTS }}
       rows={[
         { feature: 'Free plan',                  them: '✅',                                         us: `✅ ${SM.freePosts} posts a month` },
         { feature: 'Standard paid plan',         them: '$29/mo for 6 accounts',                     us: `$${SM.proPrice}/mo, ${SM.proAccounts} accounts per platform` },
-        { feature: 'Pay per account',            them: 'From $5/mo for each account',               us: 'No, one flat price' },
+        { feature: 'One account',                them: '$5/mo on Starter, pay per account',         us: `$0, or $${SM.proPrice}/mo with X` },
+        { feature: 'Free plan accounts',         them: '3 accounts, 15 scheduled posts on each',    us: `1 per platform, ${SM.freePosts} posts a month` },
         { feature: 'Networks',                   them: '12',                                        us: String(SM.livePlatforms.length) },
         { feature: 'Bluesky, Mastodon, Telegram', them: '✅',                                        us: '✅ Free' },
         { feature: 'Posting to Discord',         them: 'Not listed',                                us: '✅ Free' },
         { feature: 'Instagram, Facebook, Threads, Pinterest', them: '✅',                            us: '❌' },
-        { feature: 'X',                          them: 'Paid plan or add-on',                       us: 'Pro and up' },
+        { feature: 'X',                          them: 'Add-on: $25/mo for each X profile',         us: `Pro, $${SM.proPrice}/mo in total` },
         { feature: 'Clip maker with captions',   them: 'Not listed',                                us: '✅ Free' },
       ]}
       theyWin={[

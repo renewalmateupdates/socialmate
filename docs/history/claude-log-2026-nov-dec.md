@@ -6,6 +6,27 @@ still open is in CLAUDE.md under "Pick up here".
 
 ---
 
+## December 31, 2026 (evening): RenewalMate's posts, and what a $5 plan covers
+
+- **19 blog posts sent people to RenewalMate, whose site is gone.** Joshua picked rewording. The advice
+  stays, a spreadsheet does the app's job, and a post that names it says it is offline. Addresses didn't
+  change. `scripts/blog-corrections-dec31.mjs` holds the edits; the tool also sets category, author and tags now.
+- **A $5 plan is the price of one account.** Publer's own calculator says $28 for seven, and analytics,
+  recycling and competitor analysis are on Business, $49 for seven. The Publer, Hypefury, Buffer, Hopper HQ
+  and Social Champ pages now show one account and several side by side.
+- **Six tools we couldn't confirm that morning.** PostPickr starts at 19 euros, not 8, and has a free plan and
+  Telegram. Ripl schedules only on its $19.99 plan. X lists X Pro under Premium+ only. Shield and Postoplan
+  were offline, so their pages say so and quote no price.
+- **Our Keystroke page described a tool nobody else mentions.** The products by that name do other things.
+  Its address goes to `/for/linkedin-creators`.
+
+**Rules that follow**
+
+- **An entry price needs its unit.** "From $5" and "$8" can't be compared until both say how many accounts.
+- **If our page is the only one that describes a product, look for the product.**
+
+---
+
 ## December 25, 2026 (later): two sites off Vercel, one plan at a time, and a build that asks 28 questions
 
 - **Joshua approved all nine of that night's changes and the moves,** and asked for no cost but domains

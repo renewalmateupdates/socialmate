@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs PostPickr (2026) — Full Comparison',
-  description: 'PostPickr starts at €8/month and is focused on European markets with limited platform support. SocialMate covers 8 platforms including TikTok and LinkedIn, all free except X.',
+  title: "SocialMate vs PostPickr (2026): Prices and Free Plans",
+  description: "PostPickr starts at €19 a month before VAT, with a small free plan of 3 channels. SocialMate's free plan has 250 posts a month on 7 platforms. Pro is $8 a month.",
   openGraph: {
     title:       'SocialMate vs PostPickr (2026)',
-    description: 'PostPickr charges €8+/month with no Discord, Telegram, or Bluesky support. SocialMate is free on 7 platforms (X needs Pro), with 15+ AI tools.',
+    description: "PostPickr starts at €19 a month before VAT, with a small free plan of 3 channels. SocialMate's free plan has 250 posts a month on 7 platforms. Pro is $8 a month.",
     url:         'https://socialmate.studio/vs/postpickr',
     images:      OG_IMAGES,
   },
