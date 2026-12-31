@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',            missinglettr: '$19/month (Solo)',             socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',            missinglettr: '$15/month (Solo)',             socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 missinglettr: '❌ None',                       socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',    missinglettr: '1 user',                       socialmate: '2 users free'            },
   { feature: 'Social accounts (starter)', missinglettr: '4 accounts',                  socialmate: '1 per platform (free tier)' },
@@ -30,7 +30,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'Does MissingLettr have a free plan?',
-    a: 'No. MissingLettr has no free plan. Their Solo plan starts at $19/month and supports 1 user and 4 social accounts. SocialMate is completely free to start with no credit card required.',
+    a: 'No. MissingLettr has no free plan. Their Solo plan starts at $15/month and supports 1 user and 4 social accounts. SocialMate is completely free to start with no credit card required.',
   },
   {
     q: 'What is MissingLettr\'s drip campaign feature?',
@@ -87,7 +87,7 @@ export default function VsMissingLettrPage() {
             SocialMate vs MissingLettr
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            MissingLettr auto-creates campaigns from your blog posts, but has no free plan and starts at $19/month. SocialMate gives you evergreen recycling and RSS import for free.
+            MissingLettr auto-creates campaigns from your blog posts, but has no free plan and starts at $15/month. SocialMate gives you evergreen recycling and RSS import for free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -107,7 +107,7 @@ export default function VsMissingLettrPage() {
             <ul className="space-y-1 text-xs text-ink-muted">
               <li>✅ Auto-drip campaigns from blog content</li>
               <li>✅ RSS-to-social automation</li>
-              <li>❌ No free plan — $19/month minimum</li>
+              <li>❌ No free plan — $15/month minimum</li>
               <li>❌ Very limited platform coverage</li>
               <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
               <li>❌ Minimal AI and analytics features</li>
@@ -160,7 +160,7 @@ export default function VsMissingLettrPage() {
               {
                 n: '2',
                 title: 'No free plan means you commit money before testing fit',
-                desc: 'MissingLettr has no free tier. You can trial it briefly, but then you\'re paying $19/month or you\'re out. SocialMate is free indefinitely, so you can evaluate it on your own schedule without spending a cent.',
+                desc: 'MissingLettr has no free tier. You can trial it briefly, but then you\'re paying $15/month or you\'re out. SocialMate is free indefinitely, so you can evaluate it on your own schedule without spending a cent.',
               },
               {
                 n: '3',
@@ -199,7 +199,7 @@ export default function VsMissingLettrPage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $19/month — start free today</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $15/month — start free today</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate is free forever — bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro), RSS import and evergreen recycling included. No credit card required.
           </p>

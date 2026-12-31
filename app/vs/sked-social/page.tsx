@@ -1,206 +1,44 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import { DollarSign, Heart } from 'lucide-react'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',         skedsocial: '$25/month',              socialmate: '$0 — free forever'       },
-  { feature: 'Free plan',              skedsocial: '7-day trial only',       socialmate: '✅ Genuinely free'        },
-  { feature: 'Platforms supported',    skedsocial: '8 (Instagram-focused)',  socialmate: '8 live (7 free)'               },
-  { feature: 'Team seats',             skedsocial: '1 on Fundamentals',      socialmate: '2 seats free'            },
-  { feature: 'AI writing tools',       skedsocial: 'AI Assist (paid)',       socialmate: '15+ tools, 50 credits/mo free'           },
-  { feature: 'Instagram Stories',      skedsocial: '✅',                     socialmate: '❌ Not yet'               },
-  { feature: 'Visual content calendar',skedsocial: '✅',                     socialmate: '✅ Free'                  },
-  { feature: 'Bulk scheduling',        skedsocial: '✅ (paid)',              socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',            skedsocial: '✅ (paid)',              socialmate: '✅ Free'                  },
-  { feature: 'Analytics',             skedsocial: 'Essential+ plan',        socialmate: '✅ Free'                  },
-  { feature: 'Competitor tracking',    skedsocial: '❌',                     socialmate: '✅ Free'                  },
-  { feature: 'Evergreen recycling',    skedsocial: '❌',                     socialmate: '✅ Free'                  },
-  { feature: 'RSS import',             skedsocial: '❌',                     socialmate: '✅ Free'                  },
-  { feature: 'TikTok scheduling',       skedsocial: '✅ (paid only)',          socialmate: '✅ Free'                  },
-  { feature: 'TikTok Script Generator',skedsocial: '❌',                     socialmate: '✅'                       },
-  { feature: 'Clips Studio (Twitch/YouTube)', skedsocial: '❌',             socialmate: '✅'                       },
-  { feature: 'GIF export',             skedsocial: '❌',                     socialmate: '✅'                       },
-  { feature: 'Bluesky / Mastodon',     skedsocial: '❌',                     socialmate: '✅'                       },
-  { feature: 'Discord / Telegram',     skedsocial: '❌',                     socialmate: '✅'                       },
-  { feature: 'Client workspaces',      skedsocial: 'Agency plan only',       socialmate: 'Pro+: from $8/mo'        },
-]
-
-const FAQ = [
-  {
-    q: 'What does Sked Social cost in 2026?',
-    a: 'Sked Social\'s Fundamentals plan starts at $25/month for 1 user and up to 6 social profiles. The Essential plan is $75/month and the Professional plan is $135/month. There is no free plan, only a 7-day trial.',
-  },
-  {
-    q: 'What is Sked Social best known for?',
-    a: 'Sked Social is popular with Instagram-focused creators and agencies. Their auto-publish for Instagram Stories and drag-and-drop visual calendar are well-regarded. They also have solid collaboration tools for agency workflows.',
-  },
-  {
-    q: 'How does Sked Social compare for agencies?',
-    a: 'Sked Social\'s agency plan has collaboration features and client management, but the pricing is significantly higher than SocialMate. SocialMate\'s Agency plan at $29/month covers client workspaces and 15 team seats — a fraction of Sked\'s comparable tier.',
-  },
-  {
-    q: 'Is Sked Social good for TikTok?',
-    a: 'Sked Social supports TikTok scheduling on paid plans only, starting at $25/month. SocialMate supports TikTok scheduling on the free plan — Production API approved May 2026 — with 20 videos/month free, 60 on Pro, and 200 on Agency.',
-  },
-  {
-    q: 'How does SocialMate compare to Sked Social for video creators?',
-    a: 'SocialMate has features Sked Social does not offer at any price: TikTok scheduling free, Clips Studio for Twitch and YouTube, GIF export and video editing in Creator Studio, and an AI TikTok Script Generator. Sked Social is Instagram-first; SocialMate is built for the full video creator stack.',
-  },
-  {
-    q: 'Does SocialMate support Instagram?',
-    a: 'SocialMate does not post to Instagram yet. It covers 8 live platforms: TikTok (free), YouTube, Bluesky, Discord, Telegram, Mastodon, LinkedIn, and X/Twitter (Pro).',
-  },
-  {
-    q: 'What does SocialMate offer that Sked doesn\'t?',
-    a: 'SocialMate includes 12 AI writing tools, competitor tracking, hashtag collections, evergreen recycling, and RSS import — all for free. Sked Social charges for analytics, doesn\'t offer AI writing tools on base plans, and has no evergreen recycling.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
-export default function VsSkedSocial() {
-  const { t } = useI18n()
+// Sked Social facts read on skedsocial.com, Dec 31, 2026. Re-check before changing a number.
+export default function VsSkedSocialPage() {
   return (
-    <div className="dark min-h-screen bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <header className="sticky top-0 z-50 bg-panel bg-panel backdrop-blur-sm border-b border-edge">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold text-base tracking-tight text-ink-high">
-              SocialMate
-              <span className="text-[10px] font-semibold bg-raised text-ink-high px-1.5 py-0.5 rounded-full align-super ml-1">Beta</span>
-            </span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-1 flex-1 justify-center">
-            {[
-              { label: 'Features',    href: '/features'    },
-              { label: 'Pricing',     href: '/pricing'     },
-              { label: 'Studio Stax', href: '/studio-stax' },
-              { label: 'Roadmap',     href: '/roadmap'     },
-              { label: 'Our Story',   href: '/story'       },
-              { label: 'Blog',        href: '/blog'        },
-            ].map(l => (
-              <Link key={l.label} href={l.href}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-ink-muted hover:text-ink-high dark:hover:text-ink-high hover:bg-raised dark:hover:bg-raised transition-all">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
-            <Link href="/give" className="text-sm font-semibold text-alert hover:text-alert transition-all inline-flex items-center gap-1"><Heart size={13} strokeWidth={2} fill="currentColor" /> Give</Link>
-            <Link href="/partners" className="text-sm font-semibold text-amber hover:text-amber transition-all">Partners</Link>
-            <Link href="/login" className="text-sm font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-all">{t('vs_shared.nav_sign_in')}</Link>
-            <Link href="/signup" className="bg-void bg-panel text-ink-high text-sm font-bold px-4 py-2 rounded-xl hover:opacity-80 transition-all">
-              {t('vs_shared.nav_get_started')}
-            </Link>
-          </div>
-          <div className="flex md:hidden items-center gap-2">
-            <Link href="/login" className="text-sm font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-all px-2 py-1">{t('vs_shared.nav_sign_in')}</Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-4xl mx-auto px-6 py-16">
-
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 bg-amber/10 border border-amber text-amber text-xs font-bold px-4 py-2 rounded-full mb-6">
-            <DollarSign size={13} strokeWidth={2} /> Sked Social starts at $25/month — no free plan
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs Sked Social (2026)
-          </h1>
-          <p className="text-ink-muted max-w-2xl mx-auto text-sm leading-relaxed">
-            Sked Social is a capable scheduling platform popular with Instagram-focused agencies.
-            It&#39;s polished and reliable. But the pricing climbs steeply, and platform breadth is limited.
-            Here&#39;s how it compares to SocialMate.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="border-2 border-amber bg-amber/10 rounded-2xl p-6 text-center">
-            <p className="text-xs font-bold text-amber uppercase tracking-widest mb-2">Sked Social</p>
-            <p className="text-3xl font-extrabold text-amber mb-1">$25/month</p>
-            <p className="text-xs text-amber">1 user · 6 profiles · No free plan</p>
-          </div>
-          <div className="border-2 border-jade/40 bg-jade/10 rounded-2xl p-6 text-center">
-            <p className="text-xs font-bold text-jade uppercase tracking-widest mb-2">SocialMate</p>
-            <p className="text-3xl font-extrabold text-jade mb-1">$0/month</p>
-            <p className="text-xs text-jade">7 platforms free · X on Pro · 15+ AI tools</p>
-          </div>
-        </div>
-
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised bg-raised border-b border-edge border-edge px-5 py-3">
-              <span className="text-xs font-bold text-ink-body uppercase tracking-wide">{t('vs_shared.table_feature')}</span>
-              <span className="text-xs font-bold text-ink-body uppercase tracking-wide text-center">Sked Social</span>
-              <span className="text-xs font-bold text-ink-high uppercase tracking-wide text-center">{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3 items-center border-b border-edge border-edge last:border-0 ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="text-xs font-semibold text-ink-body">{row.feature}</span>
-                <span className="text-xs text-ink-muted text-center">{row.skedsocial}</span>
-                <span className="text-xs font-bold text-ink-high text-center">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        <div className="mb-12 bg-raised rounded-2xl p-6">
-          <h2 className="text-xl font-extrabold tracking-tight mb-4 text-ink-high">The honest take</h2>
-          <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            Sked Social is a solid tool for agencies that live in Instagram and need auto-publish for Stories. The collaboration features are genuinely well-built for small agency teams.
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            The problem is depth vs. breadth. Sked Social is deep on Instagram workflows but narrow on platform support and feature set relative to its price. SocialMate ships AI tools, competitor tracking, evergreen recycling and 8 live platforms (7 free, X on Pro).
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed">
-            For most creators and small agencies, SocialMate is the better value. SocialMate now supports TikTok natively (Production API, free for all users), Clips Studio for Twitch and YouTube, and GIF export — features Sked Social doesn&#39;t offer at any price tier. If Instagram is literally your only platform and you need Story auto-publish today, Sked Social is worth a trial while Instagram support lands in SocialMate.
-          </p>
-        </div>
-
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3 text-ink-high">Start for free today</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            7 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
-          </p>
-          <Link href="/signup"
-            className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-        </div>
-      </div>
-
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Sked Social"
+      checked="Sked Social facts checked against skedsocial.com on Dec 31, 2026."
+      intro="Sked Social is a visual planner for brands and agencies, billed yearly. SocialMate costs less and starts free."
+      them={{ title: "Visual planning for brands", points: [
+        "✅ Visual planner and content approval",
+        "✅ Instagram, Facebook, TikTok, Pinterest, Threads, YouTube and LinkedIn",
+        "✅ 3 users on the first plan",
+        "❌ Grow is $58 a month, billed as $690 a year",
+        "❌ No free plan listed, only a 14-day trial",
+      ] }}
+      us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
+      rows={[
+        { feature: "Cheapest paid plan", them: "Grow $58/mo billed yearly: 3 users, 6 profiles", us: `Pro $${SM.proPrice}/mo: ${SM.proSeats} seats, ${SM.proAccounts} accounts per platform` },
+        { feature: "Next plan up", them: "Accelerate $208/mo billed yearly: 6 users, 10 profiles", us: `Agency $${SM.agencyPrice}/mo: ${SM.agencySeats} seats` },
+        { feature: "Free plan", them: "Not listed", us: `✅ ${SM.freePosts} posts a month` },
+        { feature: "Instagram, Facebook, Threads, Pinterest", them: "✅", us: "❌" },
+        { feature: "Discord, Telegram, Bluesky, Mastodon", them: "Not listed", us: "✅ Free" },
+        { feature: "Visual grid planner", them: "✅", us: "❌" },
+      ]}
+      theyWin={[
+        "Instagram is your main platform and the grid matters.",
+        "Your brand needs sign-off before anything is posted to Instagram or Facebook.",
+      ]}
+      weWin={[
+        { title: "You want to start free", desc: `${SM.freePosts} posts a month on 7 platforms, with no card. X needs Pro.` },
+        { title: "You want a lower price", desc: `Pro is $${SM.proPrice} a month.` },
+        { title: "You run a community", desc: "Discord and Telegram are on the free plan." },
+      ]}
+      faq={[
+        { q: "How much is Sked Social?", a: "Grow is $58 a month, billed as $690 a year. Accelerate is $208 a month, billed as $2,490 a year." },
+        { q: "Does Sked Social have a free plan?", a: "Its pricing page lists a 14-day trial and no free plan." },
+        { q: "Is SocialMate good for Instagram?", a: "It doesn't post to Instagram yet. Sked Social does, and has a grid planner." },
+      ]}
+      closing={{ title: "Not only on Instagram?", body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms.` }}
+    />
   )
 }

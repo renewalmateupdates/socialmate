@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',               brand24: '$79/month',                   socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',               brand24: '$199/month billed yearly ($249 monthly)',                   socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                    brand24: '❌ 14-day trial only',         socialmate: '✅ 50 credits/month'     },
   { feature: 'Post scheduling',              brand24: '❌ Monitoring only',           socialmate: '✅ Full scheduling suite' },
   { feature: 'Platforms supported',           brand24: 'Monitoring only (20+ sources)', socialmate: '8 platforms — scheduling + monitoring' },
@@ -23,7 +23,7 @@ const COMPARISON = [
   { feature: 'Content calendar',             brand24: '❌',                           socialmate: '✅ Free'                  },
   { feature: 'Bulk scheduling',              brand24: '❌',                           socialmate: '✅ Free'                  },
   { feature: 'Link in bio (SIGIL)',           brand24: '❌',                           socialmate: '✅ Built in free'         },
-  { feature: 'Team collaboration',            brand24: '✅ ($149+)',                   socialmate: 'Free (2 seats)'          },
+  { feature: 'Team collaboration',            brand24: '✅ Paid plans',                   socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      brand24: '❌',                           socialmate: '✅ Tip jar + fan subs'   },
   { feature: 'SM-Give charity program',       brand24: '❌',                           socialmate: '✅ 2% of subscriptions' },
 ]
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: 'Why does SocialMate cost less than Brand24 if it does more?',
-    a: "Brand24 is priced for marketing teams and PR agencies who need comprehensive brand monitoring. $79/month for monitoring alone reflects that enterprise positioning. SocialMate is built for individual creators, small businesses, and agencies who need scheduling + AI tools + basic monitoring — priced at $0 to start and $8/month for Pro. Different markets, different pricing models.",
+    a: "Brand24 is priced for marketing teams and PR agencies who need comprehensive brand monitoring. $199/month for monitoring alone reflects that enterprise positioning. SocialMate is built for individual creators, small businesses, and agencies who need scheduling + AI tools + basic monitoring — priced at $0 to start and $8/month for Pro. Different markets, different pricing models.",
   },
   {
     q: 'Does SocialMate have social listening features?',
@@ -91,7 +91,7 @@ export default function VsBrand24Page() {
             SocialMate vs Brand24
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Brand24 charges $79/month for monitoring only — no scheduling. SocialMate schedules, creates, and monitors content across 8 platforms, 7 of them free.
+            Brand24 charges $199/month for monitoring only — no scheduling. SocialMate schedules, creates, and monitors content across 8 platforms, 7 of them free.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -112,7 +112,7 @@ export default function VsBrand24Page() {
               <li>✅ Comprehensive web-wide mention tracking</li>
               <li>✅ Sentiment analysis + influence scores</li>
               <li>✅ 20+ monitored sources (news, forums, podcasts)</li>
-              <li>❌ $79/month — no free plan</li>
+              <li>❌ $199/month — no free plan</li>
               <li>❌ Cannot schedule or publish posts</li>
               <li>❌ No AI writing or content generation</li>
             </ul>
@@ -163,8 +163,8 @@ export default function VsBrand24Page() {
               },
               {
                 n: '2',
-                title: '$79/month for monitoring vs. $0 for everything',
-                desc: "Brand24's lowest plan is $79/month for just monitoring. SocialMate's free plan includes scheduling to 7 platforms (X needs Pro), 15+ AI tools, competitor tracking, and a link-in-bio page. Pro is $8/month. You're comparing $79/month for one narrow function against $8/month for a full creator platform.",
+                title: '$199/month for monitoring vs. $0 for everything',
+                desc: "Brand24's lowest plan is $199/month for just monitoring. SocialMate's free plan includes scheduling to 7 platforms (X needs Pro), 15+ AI tools, competitor tracking, and a link-in-bio page. Pro is $8/month. You're comparing $199/month for one narrow function against $8/month for a full creator platform.",
               },
               {
                 n: '3',

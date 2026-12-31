@@ -1,225 +1,45 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',              zoho: '$15/month (Standard)',       socialmate: '$0 — free forever'        },
-  { feature: 'Free plan',                   zoho: '❌ Trial only (15 days)',     socialmate: '✅ Free forever'          },
-  { feature: 'Professional plan',           zoho: '$40/month',                  socialmate: 'Pro $8/month'            },
-  { feature: 'Platforms supported',         zoho: '9',                          socialmate: '8 live'                   },
-  { feature: 'Discord support',             zoho: '❌',                          socialmate: '✅'                       },
-  { feature: 'Telegram support',            zoho: 'Telegram Business messages',                          socialmate: '✅'                       },
-  { feature: 'Mastodon support',            zoho: '✅',                          socialmate: '✅'                       },
-  { feature: 'Bluesky support',             zoho: '✅',                          socialmate: '✅'                       },
-  { feature: 'AI writing tools',            zoho: 'Basic (Zia AI)',             socialmate: '15+ tools included'        },
-  { feature: 'AI credits (free tier)',       zoho: 'N/A — no free plan',        socialmate: '50/month free'            },
-  { feature: 'Bulk scheduling',             zoho: '✅ Paid plans only',         socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',                 zoho: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'Hashtag manager',             zoho: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'Evergreen recycling',         zoho: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'RSS import',                  zoho: '❌',                          socialmate: '✅ Free'                  },
-  { feature: 'Competitor tracking',         zoho: 'Monitor feature (paid)',     socialmate: '✅ Free (3 accounts)'     },
-  { feature: 'Team seats (starter)',        zoho: '1 user',                     socialmate: '2 users free'             },
-  { feature: 'Zoho CRM integration',        zoho: '✅ Native',                  socialmate: '— (not Zoho-dependent)'  },
-  { feature: 'Standalone value',            zoho: 'Best inside Zoho ecosystem', socialmate: '✅ Works independently'  },
-]
-
-const FAQ = [
-  {
-    q: 'Does Zoho Social have a free plan?',
-    a: 'No. Zoho Social offers a 15-day trial but no permanent free tier. After the trial ends, the cheapest option is the Standard plan at $15/month. SocialMate has a genuine free plan with no expiry and no credit card required.',
-  },
-  {
-    q: 'Why is Zoho Social tied to the Zoho ecosystem?',
-    a: 'Zoho Social was built as a companion to Zoho CRM and Zoho Desk. Its standout integrations — connecting social conversations to CRM contacts, tracking leads from social posts — all depend on other Zoho products. If you are not already using Zoho CRM, you are paying for integrations you cannot use. SocialMate works as a standalone tool with no ecosystem dependency.',
-  },
-  {
-    q: 'Which platforms does SocialMate support that Zoho Social does not?',
-    a: 'Zoho Social posts to Bluesky and Mastodon, and connects Telegram Business for messages. Discord is not on its list. SocialMate posts to Discord servers and Telegram channels on the free plan.',
-  },
-  {
-    q: 'Is SocialMate actually free with no catch?',
-    a: 'Yes. The free tier includes 250 posts a month, 50 AI credits per month, bulk scheduling, link in bio, hashtag manager, competitor tracking, RSS import, and evergreen recycling. No credit card required, no 15-day countdown.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
+// Zoho Social facts read on zoho.com, Dec 31, 2026. Re-check before changing a number.
 export default function VsZohoSocialPage() {
-  const { t } = useI18n()
   return (
-    <div className="dark min-h-dvh bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      {/* NAV */}
-      <nav className="border-b border-edge bg-panel bg-panel sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/blog" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">Blog</Link>
-            <Link href="/pricing" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">Pricing</Link>
-            <Link href="/signup" className="text-xs font-bold px-4 py-2 bg-void text-ink-high rounded-xl hover:opacity-80 transition-all">Try free →</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-6 py-12">
-
-        {/* HERO */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-raised bg-raised border border-edge-lit border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated April 2026
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs Zoho Social
-          </h1>
-          <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Zoho Social is powerful if you live in Zoho CRM — overkill if you just want to schedule posts. SocialMate is free forever with no ecosystem lock-in.
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
-              {t('vs_shared.cta_try_free')}
-            </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-edge font-semibold rounded-2xl hover:border-edge transition-all text-sm text-ink-high">
-              {t('vs_shared.cta_see_pricing')}
-            </Link>
-          </div>
-          <div className="flex items-center justify-center gap-3 mt-5 flex-wrap">
-            {['8 platforms (X on Pro)', '15+ AI tools, 50 credits/mo free', 'No Zoho required', 'Free forever'].map((pill) => (
-              <span key={pill} className="text-xs font-semibold bg-raised text-ink-muted px-3 py-1 rounded-full">
-                {pill}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* VERDICT BANNER */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-panel border-2 border-edge rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">Zoho Social</p>
-            <p className="font-extrabold text-lg mb-2 text-ink-high">Great inside Zoho — expensive outside it</p>
-            <ul className="space-y-1 text-xs text-ink-muted">
-              <li>✅ Native Zoho CRM / Zoho Desk integration</li>
-              <li>✅ Solid analytics and monitoring features</li>
-              <li>❌ No free plan — $15/month minimum</li>
-              <li>❌ Only 9 platforms supported</li>
-              <li>❌ Doesn&apos;t list Discord</li>
-              <li>❌ No link-in-bio, hashtag manager, or evergreen recycling</li>
-            </ul>
-          </div>
-          <div className="bg-void text-ink-high rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">7 platforms. All tools. $0.</p>
-            <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Free forever — no trial countdown</li>
-              <li>✅ 7 platforms including Discord and Telegram (X needs Pro)</li>
-              <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Link in bio, hashtag manager, evergreen recycling</li>
-              <li>✅ No Zoho account needed</li>
-              <li>✅ No credit card required</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* COMPARISON TABLE */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised px-5 py-3 text-xs font-extrabold text-ink-muted uppercase tracking-wide">
-              <span>{t('vs_shared.table_feature')}</span>
-              <span>Zoho Social</span>
-              <span>{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3.5 text-sm border-t border-edge border-edge ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="font-semibold text-ink-body text-xs">{row.feature}</span>
-                <span className="text-xs text-ink-muted">{row.zoho}</span>
-                <span className="text-xs font-semibold text-ink-high">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        {/* WHY SWITCH */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why people switch from Zoho Social</h2>
-          <div className="space-y-4">
-            {[
-              {
-                n: '1',
-                title: 'No free plan means paying before you know if it fits',
-                desc: 'Zoho Social has no permanent free tier — only a 15-day trial. After that, you are at $15/month minimum or starting from scratch. SocialMate is free forever with no trial expiry, so you can use it at full capacity without spending anything.',
-              },
-              {
-                n: '2',
-                title: "It's an ecosystem product — and you're paying for the ecosystem",
-                desc: "Zoho Social's best features — CRM contact linking, lead tracking from social activity, Zoho Desk ticket creation — only work if you are also paying for Zoho CRM and Zoho Desk. Standalone, you are paying $15–$40/month for a tool with 9 platforms and basic scheduling. SocialMate is built as a standalone product with no ecosystem tax.",
-              },
-              {
-                n: '3',
-                title: 'Discord and Telegram channels are on the free plan',
-                desc: 'Zoho Social\'s site lists Bluesky and Mastodon, and Telegram Business for messages, but not Discord. SocialMate posts to Discord servers and Telegram channels on the free plan.',
-              },
-              {
-                n: '4',
-                title: 'Key tools are missing entirely, not just locked to paid tiers',
-                desc: 'Link in bio, hashtag manager, and evergreen recycling are not features Zoho Social offers at any price tier. These are standard tools for solo creators and small teams managing content at scale. SocialMate includes all three on the free plan.',
-              },
-            ].map((r) => (
-              <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
-                <div className="w-8 h-8 bg-void text-ink-high rounded-full flex items-center justify-center text-sm font-extrabold flex-shrink-0">{r.n}</div>
-                <div>
-                  <p className="text-sm font-extrabold mb-1 text-ink-high">{r.title}</p>
-                  <p className="text-xs text-ink-muted leading-relaxed">{r.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $15/month — start free today</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is free forever — 7 platforms (X needs Pro), 15+ AI tools, bulk scheduling, link in bio, hashtag manager. No Zoho account. No credit card required.
-          </p>
-          <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-          <p className="text-ink-muted text-xs mt-3">{t('vs_shared.cta_no_card')}</p>
-        </div>
-      </div>
-      {/* FOOTER */}
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Zoho Social"
+      checked="Zoho Social facts checked against zoho.com on Dec 31, 2026."
+      intro="Zoho Social is a solid scheduler that works best with Zoho CRM, and it has a free plan. SocialMate stands on its own, and posts to Discord and Telegram too."
+      them={{ title: "Best with Zoho CRM", points: [
+        "✅ Free plan: 1 brand, 6 channels, 1 user",
+        "✅ Standard is $10 a month billed yearly",
+        "✅ Connects to Zoho CRM on Premium",
+        "❌ Discord isn't listed, and Telegram is for business messages",
+      ] }}
+      us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
+      rows={[
+        { feature: "Free plan", them: "1 brand, 6 channels, 1 user", us: `✅ ${SM.freePosts} posts a month, ${SM.freeSeats} seats` },
+        { feature: "Cheapest paid plan", them: "Standard $10/mo billed yearly, 1 user", us: `Pro $${SM.proPrice}/mo, ${SM.proSeats} seats` },
+        { feature: "Three people", them: "Premium $40/mo billed yearly", us: `Pro $${SM.proPrice}/mo` },
+        { feature: "Bluesky, Mastodon", them: "✅", us: "✅ Free" },
+        { feature: "Discord", them: "Not listed", us: "✅ Free" },
+        { feature: "Telegram", them: "Business messages", us: "✅ Channels, free" },
+        { feature: "Instagram, Facebook, Pinterest", them: "✅", us: "❌" },
+        { feature: "CRM connection", them: "✅ Zoho CRM", us: "❌" },
+      ]}
+      theyWin={[
+        "You already use Zoho CRM or Zoho Desk.",
+        "You post to Instagram, Facebook or Google Business.",
+      ]}
+      weWin={[
+        { title: "More than one person", desc: `${SM.freeSeats} seats are free, and Pro has ${SM.proSeats}.` },
+        { title: "Community platforms", desc: "Post to Discord servers and Telegram channels." },
+        { title: "Video", desc: "A clip maker with captions is included free." },
+      ]}
+      faq={[
+        { q: "Does Zoho Social have a free plan?", a: "Yes: 1 brand with 6 channels and 1 user." },
+        { q: "How much is Zoho Social?", a: "Billed yearly, Standard is $10 a month, Professional is $30 and Premium is $40 with 3 team members." },
+        { q: "Do I need other Zoho products?", a: "No, but the CRM connection is the main reason to pick it over other schedulers." },
+      ]}
+      closing={{ title: "Not using Zoho already?", body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms.` }}
+    />
   )
 }

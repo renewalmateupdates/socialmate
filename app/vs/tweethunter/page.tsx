@@ -24,7 +24,7 @@ const COMPARISON = [
   { feature: 'Evergreen recycling',           competitor: '✅ (paid)',                    socialmate: '✅ Free'                  },
   { feature: 'Link in bio',                   competitor: '❌',                            socialmate: '✅ Built in free'         },
   { feature: 'Analytics',                     competitor: '✅ X only',                    socialmate: 'Bluesky and Mastodon likes'       },
-  { feature: 'Team collaboration',            competitor: '$79+/month',                   socialmate: 'Free (2 seats)'          },
+  { feature: 'Team collaboration',            competitor: 'Paid plans',                   socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      competitor: '❌',                            socialmate: '✅ Tip jar + fan subs'   },
 ]
 

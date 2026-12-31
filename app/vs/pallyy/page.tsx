@@ -7,10 +7,10 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',              pallyy: '$0 (limited) / $18/month per set', socialmate: '$0 — free forever'        },
+  { feature: 'Starting price',              pallyy: '$0 (limited) / $25/month, 1 social set', socialmate: '$0 — free forever'        },
   { feature: 'Free plan post limit',        pallyy: '15 posts/month hard cap',           socialmate: '250 posts / month'          },
   { feature: 'Pricing model',               pallyy: 'Per social set',                    socialmate: 'Flat rate'                },
-  { feature: 'Multi-brand cost',            pallyy: '$18 × number of brands',            socialmate: 'Included free'            },
+  { feature: 'Multi-brand cost',            pallyy: '$25, plus $10 per extra brand',            socialmate: 'Agency: 5 client workspaces, $29'            },
   { feature: 'Link in bio (free)',          pallyy: '❌ Paid only',                       socialmate: '✅ Free'                  },
   { feature: 'Bluesky support',             pallyy: '✅',                                 socialmate: '✅'                       },
   { feature: 'Discord support',             pallyy: '❌',                                 socialmate: '✅'                       },
@@ -31,11 +31,11 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'What does Pallyy\'s free plan actually allow?',
-    a: 'Pallyy\'s free plan allows 15 posts per month across your connected accounts. Once you hit 15 posts, scheduling stops until the next month. Link in bio is not included on the free plan. There is no analytics access and most features require the paid plan at $18/month per social set.',
+    a: 'Pallyy\'s free plan allows 15 posts per month across your connected accounts. Once you hit 15 posts, scheduling stops until the next month. Link in bio is not included on the free plan. There is no analytics access and most features require the paid plan at $25/month.',
   },
   {
     q: 'How does Pallyy\'s per-social-set pricing work?',
-    a: 'Pallyy charges $18/month per "social set" — their term for a group of accounts for one brand. If you manage one brand, that is $18/month. If you manage three brands, that is $54/month. The costs multiply directly with the number of clients or brands you manage. SocialMate uses flat pricing with no per-brand fees, so managing ten brands costs the same as managing one.',
+    a: 'Pallyy charges $25/month for one "social set", their term for one brand\'s accounts, and $10/month for each extra set. Three brands is $45/month. From five or so, its Agency plan is $99/month with 10 sets. SocialMate Agency is $29/month with 5 client workspaces.',
   },
   {
     q: 'Does Pallyy support Bluesky, Mastodon, Discord, or Telegram?',
@@ -43,7 +43,7 @@ const FAQ = [
   },
   {
     q: 'Is Pallyy good for Instagram?',
-    a: 'Pallyy has a solid visual grid planner for Instagram, which makes it genuinely useful for Instagram-heavy workflows. If Instagram is your primary platform and you only manage one brand, the $18/month can be reasonable. But if you need multi-platform support or manage multiple brands, the per-set pricing and limited platform coverage make SocialMate the stronger choice.',
+    a: 'Pallyy has a solid visual grid planner for Instagram, which makes it genuinely useful for Instagram-heavy workflows. If Instagram is your primary platform and you only manage one brand, the $25/month can be reasonable. But if you need multi-platform support or manage multiple brands, the per-set pricing and limited platform coverage make SocialMate the stronger choice.',
   },
 ]
 
@@ -88,7 +88,7 @@ export default function VsPallyyPage() {
             SocialMate vs Pallyy
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Pallyy caps free users at 15 posts/month and charges $18/month per social set. SocialMate is free forever with 250 posts a month and flat pricing.
+            Pallyy caps free users at 15 posts/month and charges $25/month for one social set. SocialMate is free forever with 250 posts a month and flat pricing.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -109,7 +109,7 @@ export default function VsPallyyPage() {
               <li>✅ Good Instagram grid planner</li>
               <li>✅ Clean scheduling interface</li>
               <li>❌ Free plan: 15 posts/month hard cap</li>
-              <li>❌ $18/month per social set — multiplies per brand</li>
+              <li>❌ $25/month, plus $10 for each extra brand</li>
               <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Link in bio locked to paid plans</li>
             </ul>
@@ -161,7 +161,7 @@ export default function VsPallyyPage() {
               {
                 n: '2',
                 title: 'Per-social-set pricing makes Pallyy expensive for multi-brand work',
-                desc: 'Pallyy charges $18/month per social set. Managing two brands means $36/month. Three brands means $54/month. Agencies managing five or more clients quickly find themselves paying more than many enterprise tools charge. SocialMate uses flat pricing — the cost does not multiply with the number of brands you manage.',
+                desc: 'Pallyy charges $25/month for one social set and $10/month for each extra one. Two brands is $35/month and three is $45/month. The Agency plan is $99/month with 10 sets. SocialMate Agency is $29/month with 5 client workspaces.',
               },
               {
                 n: '3',

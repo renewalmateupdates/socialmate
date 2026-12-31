@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',               competitor: '$49/month',                  socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',               competitor: '$25/month per location',                  socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                    competitor: '❌ No free plan',             socialmate: '✅ 50 credits/month'     },
   { feature: 'TikTok scheduling',             competitor: '❌ No TikTok',               socialmate: '✅ Free (20 videos/mo)'  },
   { feature: 'LinkedIn scheduling',           competitor: '✅ (paid, limited)',          socialmate: '✅ Free'                  },
@@ -23,14 +23,14 @@ const COMPARISON = [
   { feature: 'White label',                   competitor: '✅ (enterprise pricing)',     socialmate: '❌'      },
   { feature: 'Link in bio',                   competitor: '❌',                          socialmate: '✅ Built in free'         },
   { feature: 'Analytics',                     competitor: '✅ Paid',                    socialmate: '✅ Free: Bluesky and Mastodon likes'  },
-  { feature: 'Team collaboration',            competitor: '$79+/month',                 socialmate: 'Free (2 seats)'          },
+  { feature: 'Team collaboration',            competitor: 'Paid plans',                 socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      competitor: '❌',                          socialmate: '✅ Tip jar + fan subs'   },
 ]
 
 const FAQ = [
   {
     q: 'What is PromoRepublic and who uses it?',
-    a: 'PromoRepublic is a social media scheduling and content marketing platform targeting franchises, agencies, and multi-location businesses. It has a large template library and white-label features for agencies. At $49/month minimum (enterprise plans go much higher), it\'s positioned as a business-tier tool. SocialMate undercuts it significantly at $8/month Pro with more platform coverage.',
+    a: 'PromoRepublic is a social media scheduling and content marketing platform targeting franchises, agencies, and multi-location businesses. It has a large template library and white-label features for agencies. At $25/month per location, it\'s positioned as a business-tier tool. SocialMate is $8/month Pro with more platform coverage.',
   },
   {
     q: 'Does PromoRepublic support TikTok?',
@@ -90,7 +90,7 @@ export default function VsPromoRepublicPage() {
             SocialMate vs PromoRepublic
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            PromoRepublic charges $49/month with no TikTok support. SocialMate covers TikTok, LinkedIn, and 5 more platforms — free to start, $8/month Pro.
+            PromoRepublic charges $25/month per location with no TikTok support. SocialMate covers TikTok, LinkedIn, and 5 more platforms — free to start, $8/month Pro.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -112,7 +112,7 @@ export default function VsPromoRepublicPage() {
               <li>✅ White label for agencies</li>
               <li>✅ Multi-location management</li>
               <li>❌ No TikTok scheduling</li>
-              <li>❌ $49/month minimum — no free plan</li>
+              <li>❌ $25/month for each location</li>
               <li>❌ No Discord or Telegram</li>
             </ul>
           </div>
@@ -162,7 +162,7 @@ export default function VsPromoRepublicPage() {
               {
                 n: '2',
                 title: 'A sixth of the price at the Pro tier',
-                desc: 'PromoRepublic starts at $49/month — nearly $600/year. SocialMate Pro is $8/month, or $96 a year ($80 billed yearly), for 8 platforms including TikTok and LinkedIn. That\'s about $490 less a year, with more platforms. Agency plan is $29/month with client workspaces.',
+                desc: 'PromoRepublic starts at $25/month per location, so three locations are $75/month. SocialMate Pro is $8/month, or $96 a year ($80 billed yearly), for 8 platforms including TikTok and LinkedIn. Agency plan is $29/month with client workspaces.',
               },
               {
                 n: '3',
@@ -201,7 +201,7 @@ export default function VsPromoRepublicPage() {
 
         {/* BOTTOM CTA */}
         <div className="text-center py-12 bg-void text-ink-high rounded-3xl px-8">
-          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">$8/month vs $49/month</p>
+          <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-3">$8/month vs $25/month per location</p>
           <h2 className="text-3xl font-extrabold mb-4">More platforms. Way less cost.</h2>
           <p className="text-ink-body mb-6 max-w-lg mx-auto text-sm">
             SocialMate covers TikTok, YouTube, LinkedIn, X, Bluesky, Discord, Telegram, and Mastodon.

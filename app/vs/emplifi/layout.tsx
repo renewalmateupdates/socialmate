@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Emplifi (2026) — Full Comparison',
-  description: 'Emplifi costs $200+ a month for enterprise social management. SocialMate schedules to 8 platforms (7 free, X on Pro) with 15+ AI tools, starting free.',
+  title: "SocialMate vs Emplifi (2026) — Full Comparison",
+  description: "Emplifi starts at $1,249 a month and is built for large teams. SocialMate is free for 250 posts a month on 7 platforms, and Pro is $8 a month.",
   openGraph: {
-    title:       'SocialMate vs Emplifi (2026)',
-    description: 'Emplifi is $200+/month enterprise pricing. SocialMate is free — 7 platforms (X needs Pro), 15+ AI tools, and autonomous content generation.',
+    title:       "SocialMate vs Emplifi (2026)",
+    description: "Emplifi starts at $1,249 a month and is built for large teams. SocialMate is free for 250 posts a month on 7 platforms, and Pro is $8 a month.",
     url:         'https://socialmate.studio/vs/emplifi',
     images:      OG_IMAGES,
   },

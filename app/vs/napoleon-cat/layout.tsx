@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs NapoleonCat (2026) — Full Comparison',
-  description: 'NapoleonCat starts at $32/month for 1 user and 3 profiles. SocialMate starts at $0. See the full feature and pricing comparison.',
+  title: "SocialMate vs NapoleonCat (2026) — Full Comparison",
+  description: "NapoleonCat starts at $79 a month billed yearly and is built for moderating comments. SocialMate is a scheduler with a free plan on 7 platforms.",
   openGraph: {
-    title:       'SocialMate vs NapoleonCat (2026)',
-    description: 'NapoleonCat charges $32–$76+/month. SocialMate is free on 7 platforms (X needs Pro), with 15+ AI tools.',
+    title:       "SocialMate vs NapoleonCat (2026)",
+    description: "NapoleonCat starts at $79 a month billed yearly and is built for moderating comments. SocialMate is a scheduler with a free plan on 7 platforms.",
     url:         'https://socialmate.studio/vs/napoleon-cat',
     images:      OG_IMAGES,
   },

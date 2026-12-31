@@ -7,8 +7,8 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',           vistasoical: '$39/month (3 profiles)',     socialmate: '$0 — free forever'       },
-  { feature: 'Free plan',                vistasoical: '❌ (15-day trial only)',      socialmate: '✅ Free forever'          },
+  { feature: 'Starting price',           vistasoical: '$80/month ($950 billed yearly)',     socialmate: '$0 — free forever'       },
+  { feature: 'Free plan',                vistasoical: '❌ (14-day trial only)',      socialmate: '✅ Free forever'          },
   { feature: 'TikTok support',           vistasoical: '✅ (paid)',                  socialmate: '✅ Free'                  },
   { feature: 'Discord support',          vistasoical: '❌',                         socialmate: '✅'                       },
   { feature: 'Telegram support',         vistasoical: '❌',                         socialmate: '✅'                       },
@@ -19,17 +19,17 @@ const COMPARISON = [
   { feature: 'Link in bio',              vistasoical: '✅ (paid)',                  socialmate: '✅ Free'                  },
   { feature: 'Team seats free tier',     vistasoical: '0',                          socialmate: '2'                        },
   { feature: 'Autonomous AI content',    vistasoical: '❌',                         socialmate: 'SOMA'                     },
-  { feature: 'Minimum monthly cost',     vistasoical: '$39',                        socialmate: '$0'                       },
+  { feature: 'Minimum monthly cost',     vistasoical: '$80',                        socialmate: '$0'                       },
 ]
 
 const FAQ = [
   {
-    q: 'Is Vista Social worth $39/month?',
-    a: "Vista Social is a capable tool for managing Instagram, TikTok, Facebook, Twitter, LinkedIn, YouTube, and Pinterest. It has solid review management and a unified inbox. At $39/month for 3 profiles, it is priced for agencies and small businesses with established budgets. For creators and solo founders just starting out, $39/month before you've validated your content strategy is a significant ask. SocialMate starts free and covers most of the same scheduling workflows at a fraction of the cost.",
+    q: 'Is Vista Social worth $80/month?',
+    a: "Vista Social is a capable tool for managing Instagram, TikTok, Facebook, Twitter, LinkedIn, YouTube, and Pinterest. It has solid review management and a unified inbox. At $80/month, it is priced for agencies and small businesses with established budgets. For creators and solo founders just starting out, $80/month before you've validated your content strategy is a significant ask. SocialMate starts free and covers most of the same scheduling workflows at a fraction of the cost.",
   },
   {
     q: 'Does Vista Social have a free plan?',
-    a: "No. Vista Social offers a 15-day free trial, but there is no permanent free plan. After the trial, you must subscribe at $39/month or higher. SocialMate offers a free plan with no time limit — all core scheduling features, TikTok included, 50 AI credits per month, 2 team seats, and link in bio. No credit card required.",
+    a: "No. Vista Social offers a 14-day free trial, but there is no permanent free plan. After the trial, you must subscribe at $80/month or higher. SocialMate offers a free plan with no time limit — all core scheduling features, TikTok included, 50 AI credits per month, 2 team seats, and link in bio. No credit card required.",
   },
   {
     q: 'Is SocialMate a good Vista Social alternative?',
@@ -77,7 +77,7 @@ export default function VsVistaSocialPage() {
             SocialMate vs Vista Social
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Vista Social starts at $39/month with no free plan — just a 15-day trial. SocialMate is free forever, includes TikTok, and covers Discord, Telegram and Mastodon, which Vista Social doesn&apos;t list.
+            Vista Social starts at $80/month with no free plan — just a 14-day trial. SocialMate is free forever, includes TikTok, and covers Discord, Telegram and Mastodon, which Vista Social doesn&apos;t list.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -97,7 +97,7 @@ export default function VsVistaSocialPage() {
             <ul className="space-y-1 text-xs text-ink-muted">
               <li>✅ Strong review management</li>
               <li>✅ TikTok, Instagram, Facebook, Twitter, LinkedIn, YouTube, Pinterest</li>
-              <li>❌ Starts at $39/month — no free plan</li>
+              <li>❌ Starts at $80/month — no free plan</li>
               <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ AI tools behind paywall</li>
               <li>❌ 0 team seats on entry plan</li>
@@ -144,12 +144,12 @@ export default function VsVistaSocialPage() {
             {[
               {
                 n: '1',
-                title: '$39/month is a high floor for a scheduling tool',
-                desc: "Vista Social's entry plan is $39/month for 3 profiles. That is more than 7× the cost of SocialMate Pro ($8/month), which connects up to 3 accounts on each of its 8 platforms. For creators, small businesses, and solo founders watching every dollar, $39/month before you've validated your content ROI is difficult to justify.",
+                title: '$80/month is a high floor for a scheduling tool',
+                desc: "Vista Social's entry plan is $80/month for 3 profiles. That is more than 7× the cost of SocialMate Pro ($8/month), which connects up to 3 accounts on each of its 8 platforms. For creators, small businesses, and solo founders watching every dollar, $80/month before you've validated your content ROI is difficult to justify.",
               },
               {
                 n: '2',
-                title: "A 15-day trial is not a free plan",
+                title: "A 14-day trial is not a free plan",
                 desc: 'Vista Social advertises a free trial — but it expires. SocialMate has a permanent free tier with 250 posts a month, no credit card required, and no expiry date. You can stay on the free plan indefinitely and upgrade only when the value is obvious.',
               },
               {
@@ -160,7 +160,7 @@ export default function VsVistaSocialPage() {
               {
                 n: '4',
                 title: 'AI tools should not require a premium plan',
-                desc: "Vista Social has basic AI capabilities, but they are not the focus of the product. SocialMate includes 15+ AI tools — caption generation, TikTok script generator, viral hook writer, content repurposer, hashtag research, and more — all on the free tier. You shouldn't have to pay $39/month to write better captions.",
+                desc: "Vista Social has basic AI capabilities, but they are not the focus of the product. SocialMate includes 15+ AI tools — caption generation, TikTok script generator, viral hook writer, content repurposer, hashtag research, and more — all on the free tier. You shouldn't have to pay $80/month to write better captions.",
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -189,7 +189,7 @@ export default function VsVistaSocialPage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Why pay $39 when $0 gets you started?</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Why pay $80 when $0 gets you started?</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate is free forever — TikTok included, 15+ AI tools, 7 platforms (X needs Pro), 2 team seats. No trial. No expiry. No credit card.
           </p>

@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',            contentstudio: '$25/month (Starter)',         socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',            contentstudio: '$19/month billed yearly ($29 monthly)',         socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 contentstudio: '❌ None',                      socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',    contentstudio: '1 user',                      socialmate: '2 users free'            },
   { feature: 'Social accounts (starter)', contentstudio: '5 accounts',                 socialmate: '1 per platform (free tier)' },
@@ -30,7 +30,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'Does ContentStudio have a free plan?',
-    a: 'No. ContentStudio has no free plan. Their Starter plan begins at $25/month for 1 user and 5 social accounts. SocialMate is completely free to start with no credit card required.',
+    a: 'No. ContentStudio has no free plan. Their cheapest plan is $19/month billed yearly, or $29 monthly, for 1 user and 5 social accounts. SocialMate is completely free to start with no credit card required.',
   },
   {
     q: 'Is ContentStudio hard to learn?',
@@ -87,7 +87,7 @@ export default function VsContentStudioPage() {
             SocialMate vs ContentStudio
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            ContentStudio has no free plan, starts at $25/month, and has a complex UI that takes time to master. SocialMate is free forever and ready to use in minutes.
+            ContentStudio has no free plan, starts at $19/month, and has a complex UI that takes time to master. SocialMate is free forever and ready to use in minutes.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -107,7 +107,7 @@ export default function VsContentStudioPage() {
             <ul className="space-y-1 text-xs text-ink-muted">
               <li>✅ Built-in content discovery</li>
               <li>✅ Automation campaigns</li>
-              <li>❌ No free plan — $25/month minimum</li>
+              <li>❌ No free plan — $19/month minimum</li>
               <li>❌ Complex UI with steep learning curve</li>
               <li>❌ Doesn&apos;t list Discord or Mastodon</li>
               <li>❌ Best features locked to higher tiers</li>
@@ -155,7 +155,7 @@ export default function VsContentStudioPage() {
               {
                 n: '1',
                 title: 'No free plan means you pay before knowing if it fits',
-                desc: 'ContentStudio offers no free tier — just a 14-day trial. Once it ends, you\'re paying $25/month or losing access. SocialMate has a permanent free plan with no expiry. Use it as long as you need, at no cost.',
+                desc: 'ContentStudio offers no free tier — just a 14-day trial. Once it ends, you\'re paying $19/month or losing access. SocialMate has a permanent free plan with no expiry. Use it as long as you need, at no cost.',
               },
               {
                 n: '2',
@@ -199,7 +199,7 @@ export default function VsContentStudioPage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $25/month — start free today</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $19/month — start free today</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate is free forever — bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro), no complex setup. No credit card required.
           </p>

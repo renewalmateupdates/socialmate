@@ -24,7 +24,7 @@ const COMPARISON = [
   { feature: 'Link in bio',                   taplio: '❌',                         socialmate: '✅ Built in free'         },
   { feature: 'Competitor tracking',           taplio: '✅ (LinkedIn only, paid)',   socialmate: '✅ Free (3 accounts)'    },
   { feature: 'Engagement analytics',          taplio: '✅ LinkedIn only',           socialmate: 'Bluesky and Mastodon likes'       },
-  { feature: 'Team collaboration',            taplio: '$59+/month',                socialmate: 'Free (2 seats)'          },
+  { feature: 'Team collaboration',            taplio: 'Paid plans',                socialmate: 'Free (2 seats)'          },
   { feature: 'Creator Monetization Hub',      taplio: '❌',                         socialmate: '✅ Tip jar + fan subs'   },
 ]
 

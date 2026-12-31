@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',              plann: '$13/mo (Solo)',               socialmate: '$0 — free forever'         },
+  { feature: 'Starting price',              plann: '$15/mo ($12.50 billed yearly)',               socialmate: '$0 — free forever'         },
   { feature: 'Primary focus',               plann: 'Instagram / visual planning', socialmate: '8-platform Creator OS'     },
   { feature: 'TikTok scheduling',           plann: '✅ Basic',                    socialmate: '✅ Full (Production API)'   },
   { feature: 'Bluesky support',             plann: '❌',                           socialmate: '✅'                         },
@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: "Is SocialMate cheaper than Plann?",
-    a: "Yes. SocialMate is free to start and $8/month for Pro. Plann starts at $13/month. For $8/month, SocialMate gives you more platforms, more AI tools, an autonomous content system (SOMA), and features Plann does not have at any price.",
+    a: "Yes. SocialMate is free to start and $8/month for Pro. Plann starts at $15/month. For $8/month, SocialMate gives you more platforms, more AI tools, an autonomous content system (SOMA), and features Plann does not have at any price.",
   },
   {
     q: "Can SocialMate plan my Instagram feed visually like Plann?",
@@ -104,7 +104,7 @@ export default function VsPlannPage() {
               <li>✅ Beautiful Instagram visual planner</li>
               <li>✅ Feed grid drag-and-drop preview</li>
               <li>❌ No Discord, Telegram, or Bluesky</li>
-              <li>❌ $13/mo starting price</li>
+              <li>❌ $15/mo starting price</li>
               <li>❌ No autonomous AI content system</li>
               <li>❌ No social inbox for replies</li>
             </ul>
@@ -155,7 +155,7 @@ export default function VsPlannPage() {
               {
                 n: '2',
                 title: "SocialMate costs less than half of Plann's starting price",
-                desc: "Plann's Solo plan starts at $13/month. SocialMate Pro is $8/month and includes far more platforms, 15 AI tools, and an autonomous content system. Free plan covers all core scheduling features.",
+                desc: "Plann's paid plan starts at $15/month. SocialMate Pro is $8/month and includes far more platforms, 15 AI tools, and an autonomous content system. Free plan covers all core scheduling features.",
               },
               {
                 n: '3',

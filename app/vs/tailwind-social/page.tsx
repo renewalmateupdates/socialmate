@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',              tailwind: '$12.99/month (Pro)',            socialmate: '$0 — free forever'        },
+  { feature: 'Starting price',              tailwind: '$17.99/month billed yearly ($29.99 monthly)',            socialmate: '$0 — free forever'        },
   { feature: 'Free plan with auto-publish', tailwind: '❌ Manual posting only',        socialmate: '✅ Free auto-publish'     },
   { feature: 'Primary platform focus',      tailwind: 'Pinterest + Instagram',         socialmate: '8 platforms'             },
   { feature: 'Pinterest support',           tailwind: '✅ Core feature',               socialmate: '❌ Not yet'               },
@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: 'Does Tailwind App have a free plan?',
-    a: 'Tailwind App has a free account option, but it does not include automatic publishing. Free users can draft and plan content but must manually click to post. If you want automatic scheduling — the core feature of any scheduling tool — you need the paid plan starting at $12.99/month. SocialMate\'s free plan includes automatic publishing with no manual step.',
+    a: 'Tailwind App has a free account option, but it does not include automatic publishing. Free users can draft and plan content but must manually click to post. If you want automatic scheduling — the core feature of any scheduling tool — you need the paid plan starting at $17.99/month. SocialMate\'s free plan includes automatic publishing with no manual step.',
   },
   {
     q: 'Why is Tailwind App limited to Pinterest and Instagram?',
@@ -108,7 +108,7 @@ export default function VsTailwindSocialPage() {
             <ul className="space-y-1 text-xs text-ink-muted">
               <li>✅ Strong Pinterest scheduling with SmartSchedule</li>
               <li>✅ Good Instagram grid planning</li>
-              <li>❌ No free auto-publish — must pay $12.99/month</li>
+              <li>❌ No free auto-publish — must pay $17.99/month</li>
               <li>❌ Pinterest and Instagram only</li>
               <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
               <li>❌ No AI writing tools</li>
@@ -156,7 +156,7 @@ export default function VsTailwindSocialPage() {
               {
                 n: '1',
                 title: 'Free plan requires manual publishing — that defeats the purpose',
-                desc: 'The entire point of a scheduling tool is that it posts for you. Tailwind App\'s free tier lets you plan content but still requires you to manually hit publish every time. If you want actual auto-publishing on Tailwind, you need to pay $12.99/month. SocialMate\'s free plan publishes automatically — no manual step, no paywall.',
+                desc: 'The entire point of a scheduling tool is that it posts for you. Tailwind App\'s free tier lets you plan content but still requires you to manually hit publish every time. If you want actual auto-publishing on Tailwind, you need to pay $17.99/month. SocialMate\'s free plan publishes automatically — no manual step, no paywall.',
               },
               {
                 n: '2',

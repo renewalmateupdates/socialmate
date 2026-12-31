@@ -5,11 +5,11 @@ import PublicFooter from '@/components/PublicFooter'
 import { useI18n } from '@/contexts/I18nContext'
 
 const COMPARISON = [
-  { feature: 'Starting price',            convertkit: '$25/month (Creator, 1k subs)', socialmate: '$0 — free forever'        },
+  { feature: 'Starting price',            convertkit: '$33/month billed yearly (Creator, 1,000 subscribers)', socialmate: '$0 — free forever'        },
   { feature: 'Primary focus',             convertkit: 'Email newsletters & automation', socialmate: 'Social media scheduling' },
   { feature: 'Social media scheduling',   convertkit: '❌ Not included',              socialmate: '✅ 8 platforms'            },
   { feature: 'Email campaigns',           convertkit: '✅ Core feature',              socialmate: '❌ Not included'           },
-  { feature: 'Free plan',                 convertkit: 'Up to 1,000 subscribers',      socialmate: '✅ Full free plan'         },
+  { feature: 'Free plan',                 convertkit: 'Up to 10,000 subscribers',      socialmate: '✅ Full free plan'         },
   { feature: 'AI writing tools',          convertkit: 'Limited AI assist',            socialmate: '15+ tools, 50 credits/mo free'            },
   { feature: 'Discord scheduling',        convertkit: '❌',                            socialmate: '✅'                       },
   { feature: 'Telegram scheduling',       convertkit: '❌',                            socialmate: '✅'                       },
@@ -77,7 +77,7 @@ export default function VsConvertkitPage() {
             SocialMate vs ConvertKit (Kit)
           </h1>
           <p className="text-lg text-ink-body max-w-2xl mx-auto">
-            ConvertKit (now Kit) is an email platform at $25+/month. SocialMate is an 8-platform social media scheduler with 15+ AI tools, free to start on 7 platforms (X needs Pro). Complementary tools, not competitors.
+            ConvertKit (now Kit) is an email platform at $33+/month. SocialMate is an 8-platform social media scheduler with 15+ AI tools, free to start on 7 platforms (X needs Pro). Complementary tools, not competitors.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-amber/10 text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -96,7 +96,7 @@ export default function VsConvertkitPage() {
             <ul className="space-y-1 text-xs text-ink-body">
               <li>✅ Email automation and sequences</li>
               <li>✅ Landing pages and forms</li>
-              <li>❌ $25+/month for paid features</li>
+              <li>❌ $33+/month for paid features</li>
               <li>❌ No social media scheduling</li>
               <li>❌ No Discord, Telegram, Bluesky, or TikTok</li>
               <li>❌ Not designed for social content workflows</li>

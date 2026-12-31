@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',          sendible: '$29/month (Creator)',      socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',          sendible: '$35/month (Core)',      socialmate: '$0 — free forever'       },
   { feature: 'Free plan',               sendible: '❌ None',                   socialmate: '✅ Free forever'         },
   { feature: 'Users on starting plan',  sendible: '1 user',                   socialmate: '2 users free'            },
   { feature: 'Profiles on starting plan', sendible: '6 profiles',             socialmate: '1 per platform (free tier)' },
@@ -30,7 +30,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'Does Sendible have a free plan?',
-    a: 'No. Sendible has no free plan at all. Their cheapest option is the Creator plan at $29/month, which gives you 1 user and 6 social profiles. SocialMate is completely free to start with no credit card required.',
+    a: 'No. Sendible has no free plan at all. Their cheapest option is the Core plan at $35/month, with 6 social profiles, 1 workspace and unlimited users. SocialMate is completely free to start with no credit card required.',
   },
   {
     q: 'Who is Sendible built for?',
@@ -87,7 +87,7 @@ export default function VsSendiblePage() {
             SocialMate vs Sendible
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Sendible starts at $29/mo for 1 user and 6 profiles — with no free plan. SocialMate is free forever, no credit card required.
+            Sendible starts at $35/mo for 6 profiles — with no free plan. SocialMate is free forever, no credit card required.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -108,7 +108,7 @@ export default function VsSendiblePage() {
               <li>✅ Strong client reporting</li>
               <li>✅ White-label options for agencies</li>
               <li>❌ No free plan at all</li>
-              <li>❌ $29/mo for only 1 user + 6 profiles</li>
+              <li>❌ $35/mo for 6 profiles</li>
               <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Overkill complexity for solo users</li>
             </ul>
@@ -155,12 +155,12 @@ export default function VsSendiblePage() {
               {
                 n: '1',
                 title: 'Sendible has no free plan — at all',
-                desc: 'There is no trial that converts to free. Once your trial ends, you pay $29/month or you are locked out. SocialMate has no trial countdown — the free plan is permanent, with full access to bulk scheduling, AI tools, and more.',
+                desc: 'There is no trial that converts to free. Once your trial ends, you pay $35/month or you are locked out. SocialMate has no trial countdown — the free plan is permanent, with full access to bulk scheduling, AI tools, and more.',
               },
               {
                 n: '2',
-                title: '$29/mo is a lot for 1 user and 6 profiles',
-                desc: 'Sendible\'s Creator plan gives you exactly 1 user seat and 6 social profiles. If you manage more than 6 accounts or want to add a collaborator, you move to the next tier. SocialMate gives you more flexibility at $0.',
+                title: '$35/mo is a lot for 6 profiles',
+                desc: 'Sendible\'s Core plan has 6 social profiles and 1 workspace. Past that, the Plus plan is $99/month. SocialMate gives you more flexibility at $0.',
               },
               {
                 n: '3',
@@ -199,7 +199,7 @@ export default function VsSendiblePage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Why pay $29/mo when $0 works?</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Why pay $35/mo when $0 works?</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate is free forever — bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro), no credit card required.
           </p>

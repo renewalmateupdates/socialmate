@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',            nuelink: '$15/month (Individual)',      socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',            nuelink: '$24/month ($16 billed yearly)',      socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 nuelink: '❌ None',                     socialmate: '✅ Free forever'         },
   { feature: 'Free trial',                nuelink: '7-day trial only',            socialmate: 'Free forever, no trial'  },
   { feature: 'Social accounts (starter)', nuelink: '5 channels',                  socialmate: '1 per platform (free)'   },
@@ -30,7 +30,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'Does Nuelink have a free plan?',
-    a: 'No. Nuelink offers only a 7-day free trial — one of the shortest in the industry. After the trial, you pay $15/month or lose access. SocialMate is completely free to start with no credit card and no expiry date.',
+    a: 'No. Nuelink offers only a 7-day free trial — one of the shortest in the industry. After the trial, you pay $24/month or lose access. SocialMate is completely free to start with no credit card and no expiry date.',
   },
   {
     q: 'What makes Nuelink stand out?',
@@ -42,7 +42,7 @@ const FAQ = [
   },
   {
     q: 'Is SocialMate a good Nuelink alternative for solo creators?',
-    a: 'Yes. SocialMate gives you bulk scheduling, RSS import, 15+ AI tools, competitor tracking, link in bio, evergreen recycling, and team collaboration — all on the free plan. Nuelink charges $15/month with only a 7-day trial.',
+    a: 'Yes. SocialMate gives you bulk scheduling, RSS import, 15+ AI tools, competitor tracking, link in bio, evergreen recycling, and team collaboration — all on the free plan. Nuelink charges $24/month with only a 7-day trial.',
   },
 ]
 
@@ -87,7 +87,7 @@ export default function VsNuelinkPage() {
             SocialMate vs Nuelink
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Nuelink has a clean UI and no free plan — just a 7-day trial before you pay $15/month. SocialMate is free forever with more features at $0.
+            Nuelink has a clean UI and no free plan — just a 7-day trial before you pay $24/month. SocialMate is free forever with more features at $0.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -108,7 +108,7 @@ export default function VsNuelinkPage() {
               <li>✅ Clean, minimal interface</li>
               <li>✅ Bulk scheduling and RSS on all plans</li>
               <li>❌ No free plan — 7-day trial only</li>
-              <li>❌ $15/month minimum</li>
+              <li>❌ $24/month minimum</li>
               <li>❌ Doesn&apos;t list Discord</li>
               <li>❌ Limited AI tools</li>
             </ul>
@@ -199,7 +199,7 @@ export default function VsNuelinkPage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $15/month — start free today</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $24/month — start free today</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate is free forever — bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro), competitor tracking. No credit card required.
           </p>

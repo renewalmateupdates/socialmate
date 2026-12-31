@@ -9,7 +9,7 @@ const COMPARISON = [
   { feature: 'Primary focus',             notion: 'Docs, wikis, databases',        socialmate: 'Social media scheduling'  },
   { feature: 'Social media scheduling',   notion: '❌ Cannot post to platforms',   socialmate: '✅ 8 platforms'            },
   { feature: 'Content calendar',          notion: 'Manual tracking only',          socialmate: '✅ Live calendar + scheduler' },
-  { feature: 'AI writing tools',          notion: 'Notion AI ($10/month add-on)',  socialmate: '15+ social AI tools, 50 credits a month free' },
+  { feature: 'AI writing tools',          notion: 'A trial; full Notion AI on Business ($20 a seat)',  socialmate: '15+ social AI tools, 50 credits a month free' },
   { feature: 'Publish to Bluesky',        notion: '❌',                             socialmate: '✅'                       },
   { feature: 'Publish to Discord',        notion: '❌',                             socialmate: '✅'                       },
   { feature: 'Publish to TikTok',         notion: '❌',                             socialmate: '✅'                       },
@@ -99,7 +99,7 @@ export default function VsNotionhqPage() {
               <li>✅ Flexible content calendar templates</li>
               <li>❌ Cannot connect to any social platform</li>
               <li>❌ Cannot schedule or auto-publish posts</li>
-              <li>❌ AI costs extra ($10/month add-on)</li>
+              <li>❌ Full AI needs the Business plan ($20 a seat)</li>
               <li>❌ Still requires manual copy-paste to post</li>
             </ul>
           </div>

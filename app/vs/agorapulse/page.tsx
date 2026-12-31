@@ -1,217 +1,44 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',            agorapulse: '$49/month (Standard)',        socialmate: '$0 — free forever'       },
-  { feature: 'Free plan',                 agorapulse: '❌ None',                      socialmate: '✅ Free forever'         },
-  { feature: 'Users on starting plan',    agorapulse: '2 users',                     socialmate: '2 users free'            },
-  { feature: 'Social accounts (starter)', agorapulse: '10 accounts',                 socialmate: '1 per platform (free tier)' },
-  { feature: 'Target audience',           agorapulse: 'Agencies',                    socialmate: 'Creators & small teams'  },
-  { feature: 'Pricing complexity',        agorapulse: 'Per-user + per-profile',      socialmate: 'Flat rate'               },
-  { feature: 'Discord support',           agorapulse: '❌',                           socialmate: '✅'                      },
-  { feature: 'Telegram support',          agorapulse: '❌',                           socialmate: '✅'                      },
-  { feature: 'Mastodon support',          agorapulse: '❌',                           socialmate: '✅'                      },
-  { feature: 'Bluesky support',           agorapulse: '✅',                           socialmate: '✅'                      },
-  { feature: 'AI writing tools',          agorapulse: 'AI Compose add-on',           socialmate: '15+ tools included'       },
-  { feature: 'AI credits free tier',      agorapulse: 'N/A (no free plan)',          socialmate: '50/month free'           },
-  { feature: 'Bulk scheduling',           agorapulse: 'Paid plans',                  socialmate: '✅ Free'                 },
-  { feature: 'Link in bio',               agorapulse: '❌',                           socialmate: '✅ Free'                 },
-  { feature: 'Hashtag manager',           agorapulse: 'Paid plans',                  socialmate: '✅ Free'                 },
-  { feature: 'Evergreen recycling',       agorapulse: '❌',                           socialmate: '✅ Free'                 },
-  { feature: 'Competitor tracking',       agorapulse: 'Higher tiers',                socialmate: '✅ Free (3 accounts)'   },
-  { feature: 'Inbox / social listening',  agorapulse: '✅ Strong',                   socialmate: 'Basic'                   },
-  { feature: 'Content approval',          agorapulse: '✅ Strong',                   socialmate: '✅ Free'                 },
-]
-
-const FAQ = [
-  {
-    q: 'Does Agorapulse have a free plan?',
-    a: 'No. Agorapulse has no free plan. Their Standard plan starts at $49/month for 2 users and 10 social profiles. SocialMate is completely free to start with no credit card required.',
-  },
-  {
-    q: 'Why is Agorapulse so expensive compared to other tools?',
-    a: 'Agorapulse is built primarily for agencies and enterprise teams, and its pricing reflects that. It bundles in social inbox management, team reporting, and client access features that most solo creators and small businesses simply don\'t need. You end up paying for an agency toolkit when you just want to schedule posts.',
-  },
-  {
-    q: 'Which platforms does SocialMate support that Agorapulse does not?',
-    a: 'Agorapulse posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
-  },
-  {
-    q: 'Is SocialMate actually free with no catch?',
-    a: 'Yes. The free tier includes 250 posts/month, 50 AI credits/month, bulk scheduling, link in bio, hashtag manager, competitor tracking, RSS import, and evergreen recycling. No credit card required and no trial countdown.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
+// Agorapulse facts read on agorapulse.com, Dec 31, 2026. Re-check before changing a number.
 export default function VsAgorapulsePage() {
-  const { t } = useI18n()
   return (
-    <div className="dark min-h-screen bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      {/* NAV */}
-      <nav className="border-b border-edge bg-panel bg-panel sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>
-            <Link href="/signup" className="text-xs font-bold px-4 py-2 bg-void text-ink-high rounded-xl hover:opacity-80 transition-all">{t('vs_shared.nav_start_free')}</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-6 py-12">
-
-        {/* HERO */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-raised bg-raised border border-edge-lit border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated April 2026
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs Agorapulse
-          </h1>
-          <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Agorapulse has no free plan and starts at $49/month — built for agencies, not solo creators. SocialMate is free forever with no agency overhead.
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
-              {t('vs_shared.cta_try_free')}
-            </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-edge font-semibold rounded-2xl hover:border-edge transition-all text-sm text-ink-high">
-              {t('vs_shared.cta_see_pricing')}
-            </Link>
-          </div>
-        </div>
-
-        {/* VERDICT BANNER */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-panel border-2 border-edge rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">Agorapulse</p>
-            <p className="font-extrabold text-lg mb-2 text-ink-high">Powerful for agencies, overkill for everyone else</p>
-            <ul className="space-y-1 text-xs text-ink-muted">
-              <li>✅ Strong social inbox management</li>
-              <li>✅ Team collaboration and approval flows</li>
-              <li>❌ No free plan — $49/month minimum</li>
-              <li>❌ Per-user pricing gets expensive fast</li>
-              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
-              <li>❌ Bulk scheduling locked to paid plans</li>
-            </ul>
-          </div>
-          <div className="bg-void text-ink-high rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">7 platforms. All tools. $0.</p>
-            <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Free forever — no trial countdown</li>
-              <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Discord, Telegram, Mastodon, Bluesky</li>
-              <li>✅ Bulk scheduling free</li>
-              <li>✅ No per-user fees</li>
-              <li>✅ No credit card required</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* COMPARISON TABLE */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised px-5 py-3 text-xs font-extrabold text-ink-muted uppercase tracking-wide">
-              <span>{t('vs_shared.table_feature')}</span>
-              <span>Agorapulse</span>
-              <span>{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3.5 text-sm border-t border-edge border-edge ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="font-semibold text-ink-body text-xs">{row.feature}</span>
-                <span className="text-xs text-ink-muted">{row.agorapulse}</span>
-                <span className="text-xs font-semibold text-ink-high">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        {/* WHY SWITCH */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why people switch from Agorapulse</h2>
-          <div className="space-y-4">
-            {[
-              {
-                n: '1',
-                title: 'No free plan means you commit $49/month before you know if it fits',
-                desc: 'Agorapulse offers no free tier — just a 30-day trial. Once that ends, you\'re paying $49/month or losing access entirely. SocialMate has a permanent free plan with no expiry, so you can use it indefinitely at no cost.',
-              },
-              {
-                n: '2',
-                title: 'Agency features drive up the price for non-agency users',
-                desc: 'Agorapulse is built around agency workflows — client access, shared inboxes, team reporting. These are valuable for agencies but are priced in for everyone. Solo creators and small teams pay for a toolset designed for a 10-person agency.',
-              },
-              {
-                n: '3',
-                title: 'SocialMate covers the platforms Agorapulse misses',
-                desc: 'Agorapulse\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
-              },
-              {
-                n: '4',
-                title: 'Per-user pricing inflates costs as your team grows',
-                desc: 'Agorapulse charges per user on top of base plan pricing. Add a second team member and your bill jumps. SocialMate\'s flat-rate model means adding team members doesn\'t multiply your monthly cost.',
-              },
-            ].map((r) => (
-              <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
-                <div className="w-8 h-8 bg-void text-ink-high rounded-full flex items-center justify-center text-sm font-extrabold flex-shrink-0">{r.n}</div>
-                <div>
-                  <p className="text-sm font-extrabold mb-1 text-ink-high">{r.title}</p>
-                  <p className="text-xs text-ink-muted leading-relaxed">{r.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Skip the $49/month — start free today</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is free forever — bulk scheduling, 15+ AI tools, 7 platforms (X needs Pro), no agency overhead. No credit card required.
-          </p>
-          <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-          <p className="text-ink-muted text-xs mt-3">{t('vs_shared.cta_no_card')}</p>
-        </div>
-      </div>
-      {/* FOOTER */}
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Agorapulse"
+      checked="Agorapulse facts checked against agorapulse.com on Dec 31, 2026."
+      intro="Agorapulse is a team inbox, publishing and reporting tool, priced per user. SocialMate is a scheduler with a free plan and one price for the whole team."
+      them={{ title: "Strong inbox and reports, priced per user", points: [
+        "✅ One inbox for messages and comments",
+        "✅ Reports for teams and clients",
+        "❌ Standard is $79 a month per user billed yearly, or $99 monthly",
+        "❌ Professional is $119 and Advanced $149 per user, billed yearly",
+      ] }}
+      us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
+      rows={[
+        { feature: "Cheapest paid plan", them: "$79/mo per user billed yearly ($99 monthly)", us: `$${SM.proPrice}/mo for ${SM.proSeats} seats` },
+        { feature: "Free plan", them: "A free plan after the 30-day trial", us: `✅ ${SM.freePosts} posts a month` },
+        { feature: "Three people", them: "$237/mo on Standard, billed yearly", us: `$${SM.proPrice}/mo on Pro` },
+        { feature: "Bluesky", them: "✅", us: "✅ Free" },
+        { feature: "Discord, Telegram, Mastodon", them: "Not listed", us: "✅ Free" },
+        { feature: "Instagram, Facebook", them: "✅", us: "❌" },
+        { feature: "Shared inbox", them: "✅ Its main strength", us: "Basic" },
+      ]}
+      theyWin={[
+        "Several people answer comments and messages all day.",
+        "You need client reports for Instagram and Facebook.",
+      ]}
+      weWin={[
+        { title: "Priced for a team, not per person", desc: `Pro is $${SM.proPrice} a month with ${SM.proSeats} seats included.` },
+        { title: "Free to start", desc: `${SM.freePosts} posts a month on 7 platforms, with no card. X needs Pro.` },
+        { title: "Community platforms", desc: "Post to Discord servers, Telegram channels and Mastodon too." },
+      ]}
+      faq={[
+        { q: "How much does Agorapulse cost?", a: "Standard is $79 a month per user billed yearly, or $99 billed monthly. Professional is $119 and Advanced is $149 per user, billed yearly." },
+        { q: "Does Agorapulse have a free plan?", a: "Its pricing page says you can keep using a free plan after the 30-day trial. Check there for what it includes." },
+        { q: "Can SocialMate replace Agorapulse?", a: "For scheduling and writing, yes. For a busy shared inbox or Instagram and Facebook reports, Agorapulse does more." },
+      ]}
+      closing={{ title: "Need scheduling more than an inbox?", body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms.` }}
+    />
   )
 }

@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',            planable: '$11/month per workspace',  socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',            planable: '$33/month per workspace',  socialmate: '$0 — free forever'       },
   { feature: 'Free plan',                 planable: '50 posts LIFETIME total',  socialmate: '250 posts / month'       },
   { feature: 'Post limits',               planable: '50 posts then forced pay', socialmate: '250/mo free, 1,000 on Pro' },
   { feature: 'Pricing model',             planable: 'Per workspace',            socialmate: 'Flat rate'               },
@@ -25,13 +25,13 @@ const COMPARISON = [
   { feature: 'Competitor tracking',       planable: '❌',                        socialmate: '✅ Free (3 accounts)'    },
   { feature: 'Hashtag manager',           planable: '❌',                        socialmate: '✅ Free'                  },
   { feature: 'Team seats (free)',          planable: '1',                        socialmate: '2'                       },
-  { feature: 'Client workspaces',         planable: '$11+/workspace/month',     socialmate: 'Pro+: from $8/mo'        },
+  { feature: 'Client workspaces',         planable: '$33+/workspace/month',     socialmate: 'Pro+: from $8/mo'        },
 ]
 
 const FAQ = [
   {
     q: "Is Planable's free plan actually free?",
-    a: "Planable's free plan gives you 50 posts total — not per month, not per year. Lifetime. After 50 posts, you must upgrade to $11/month per workspace. For most users this means the free plan runs out in the first month of use. SocialMate's free plan gives you 250 posts every single month, indefinitely.",
+    a: "Planable's free plan gives you 50 posts total — not per month, not per year. Lifetime. After 50 posts, you must upgrade to $33/month per workspace. For most users this means the free plan runs out in the first month of use. SocialMate's free plan gives you 250 posts every single month, indefinitely.",
   },
   {
     q: 'Planable is known for team collaboration — does SocialMate have that?',
@@ -43,7 +43,7 @@ const FAQ = [
   },
   {
     q: 'How many workspaces does SocialMate include?',
-    a: 'The free plan includes a personal workspace. Pro ($8/month) adds a client workspace. Agency ($29/month) includes 5. Planable charges $11/workspace/month. If you manage 5 clients, Planable costs $55/month. On SocialMate Agency, it is $29 flat for all of them.',
+    a: 'The free plan includes a personal workspace. Pro ($8/month) adds a client workspace. Agency ($29/month) includes 5. Planable charges $33/workspace/month. If you manage 5 clients, Planable costs $165/month. On SocialMate Agency, it is $29 flat for all of them.',
   },
 ]
 
@@ -109,7 +109,7 @@ export default function VsPlanablePage() {
               <li>✅ Strong approval workflow for agencies</li>
               <li>✅ Clean content calendar UI</li>
               <li>❌ 50 post LIFETIME cap on free plan</li>
-              <li>❌ $11/workspace/month — adds up fast</li>
+              <li>❌ $33/workspace/month — adds up fast</li>
               <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
               <li>❌ No RSS import, evergreen, or link in bio</li>
             </ul>
@@ -161,7 +161,7 @@ export default function VsPlanablePage() {
               {
                 n: '2',
                 title: 'Per-workspace billing punishes agency growth',
-                desc: "Planable charges $11/month per workspace. Manage 5 clients and you're paying $55/month. SocialMate Agency is $29/month flat for 5 client workspaces, with more on request.",
+                desc: "Planable charges $33/month per workspace. Manage 5 clients and you're paying $165/month. SocialMate Agency is $29/month flat for 5 client workspaces, with more on request.",
               },
               {
                 n: '3',

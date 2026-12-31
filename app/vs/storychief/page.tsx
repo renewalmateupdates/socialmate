@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',               storychief: '$99/month',                 socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',               storychief: '$59/month billed yearly ($69 monthly)',                 socialmate: '$0 — free forever'       },
   { feature: 'Platforms supported',           storychief: '8 platforms (no Discord/Telegram)', socialmate: '8 platforms (Discord + Telegram included)' },
   { feature: 'Free plan',                    storychief: '❌ No free plan',            socialmate: '✅ 50 credits/month'     },
   { feature: 'Discord scheduling',            storychief: '❌',                         socialmate: '✅ Free'                  },
@@ -23,16 +23,16 @@ const COMPARISON = [
   { feature: 'RSS / blog import',             storychief: '✅ (paid)',                  socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',           storychief: '❌',                         socialmate: '✅ Free'                  },
   { feature: 'Link in bio (SIGIL)',           storychief: '❌',                         socialmate: '✅ Built in free'         },
-  { feature: 'Team collaboration',            storychief: '✅ (paid, $99+)',            socialmate: 'Free (2 seats)'          },
-  { feature: 'Client workspaces',             storychief: '✅ ($99+)',                  socialmate: '✅ Agency $29/month'     },
+  { feature: 'Team collaboration',            storychief: '✅ (paid, $59+)',            socialmate: 'Free (2 seats)'          },
+  { feature: 'Client workspaces',             storychief: '✅ ($59+)',                  socialmate: '✅ Agency $29/month'     },
   { feature: 'Creator Monetization Hub',      storychief: '❌',                         socialmate: '✅ Tip jar + fan subs'   },
   { feature: 'SM-Give charity program',       storychief: '❌',                         socialmate: '✅ 2% of subscriptions' },
 ]
 
 const FAQ = [
   {
-    q: 'Is StoryChief worth $99/month for content marketing?',
-    a: "StoryChief combines content creation, multi-channel distribution, and SEO analysis in one platform. If you're running a full editorial team producing blog content + social simultaneously, StoryChief's workflow makes sense. But at $99/month minimum with no free plan, it's priced for marketing departments — not solo creators or small teams. SocialMate gives you the scheduling layer for free and adds Discord, Telegram, and Bluesky that StoryChief doesn't touch.",
+    q: 'Is StoryChief worth $59/month for content marketing?',
+    a: "StoryChief combines content creation, multi-channel distribution, and SEO analysis in one platform. If you're running a full editorial team producing blog content + social simultaneously, StoryChief's workflow makes sense. But at $59/month minimum with no free plan, it's priced for marketing departments — not solo creators or small teams. SocialMate gives you the scheduling layer for free and adds Discord, Telegram, and Bluesky that StoryChief doesn't touch.",
   },
   {
     q: 'Can SocialMate replace StoryChief for social media scheduling?',
@@ -92,7 +92,7 @@ export default function VsStoryChiefPage() {
             SocialMate vs StoryChief
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            StoryChief charges $99/month for content marketing. SocialMate covers 8 platforms including Discord and Telegram, all free except X.
+            StoryChief charges $59/month for content marketing. SocialMate covers 8 platforms including Discord and Telegram, all free except X.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -113,7 +113,7 @@ export default function VsStoryChiefPage() {
               <li>✅ Blog publishing + social syndication in one</li>
               <li>✅ SEO content analysis built in</li>
               <li>✅ Editorial workflow for teams</li>
-              <li>❌ $99/month minimum — no free plan</li>
+              <li>❌ $59/month minimum — no free plan</li>
               <li>❌ No Discord, Telegram, or Bluesky</li>
               <li>❌ No autonomous AI content agent</li>
             </ul>
@@ -159,8 +159,8 @@ export default function VsStoryChiefPage() {
             {[
               {
                 n: '1',
-                title: '$99/month is too much for social scheduling alone',
-                desc: "StoryChief bundles blog publishing, SEO analysis, and social scheduling into one platform. That bundle is powerful if you need all three. But most creators just need reliable social scheduling with AI tools — and paying $99/month for that is hard to justify when SocialMate does it free.",
+                title: '$59/month is too much for social scheduling alone',
+                desc: "StoryChief bundles blog publishing, SEO analysis, and social scheduling into one platform. That bundle is powerful if you need all three. But most creators just need reliable social scheduling with AI tools — and paying $59/month for that is hard to justify when SocialMate does it free.",
               },
               {
                 n: '2',

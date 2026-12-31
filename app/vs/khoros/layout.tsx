@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Khoros (2026) — Full Comparison',
-  description: 'Khoros is an enterprise community and social management platform at $500+/month. SocialMate gives creators and small teams 8 platforms (7 free, X on Pro), 15+ AI tools, and SOMA on Pro, starting free.',
+  title: "SocialMate vs Khoros (2026) — Full Comparison",
+  description: "Khoros runs communities and social care for large companies, sold by quote. SocialMate is a scheduler with a free plan on 7 platforms.",
   openGraph: {
-    title:       'SocialMate vs Khoros (2026)',
-    description: 'Khoros is enterprise-only at $500+/month. SocialMate covers 8 platforms with 15+ AI tools, and 7 of the platforms are free.',
+    title:       "SocialMate vs Khoros (2026)",
+    description: "Khoros runs communities and social care for large companies, sold by quote. SocialMate is a scheduler with a free plan on 7 platforms.",
     url:         'https://socialmate.studio/vs/khoros',
     images:      OG_IMAGES,
   },

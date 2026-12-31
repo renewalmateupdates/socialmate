@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',              unum: '$8/mo (Pro)',               socialmate: '$0 — free forever'          },
+  { feature: 'Starting price',              unum: '$7/mo (Pro)',               socialmate: '$0 — free forever'          },
   { feature: 'Primary focus',               unum: 'Instagram visual planning', socialmate: '8-platform Creator OS'      },
   { feature: 'TikTok scheduling',           unum: '✅',                        socialmate: '✅ Full (Production API)'    },
   { feature: 'Bluesky support',             unum: '❌',                        socialmate: '✅'                          },
@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: "Is SocialMate more expensive than Unum?",
-    a: "No. SocialMate is free to start. Unum Pro starts at $8/month. SocialMate Pro is the same $8/month and includes more platforms, 15 AI tools, autonomous content generation (SOMA), 90 days of posting history, and a social inbox. None of these are available in Unum.",
+    a: "No. SocialMate is free to start. Unum Pro is $7/month. SocialMate Pro is $8/month and includes more platforms, 15 AI tools, autonomous content generation (SOMA), 90 days of posting history, and a social inbox. None of these are available in Unum.",
   },
   {
     q: "Can SocialMate plan Instagram visuals like Unum?",
@@ -150,7 +150,7 @@ export default function VsUnumPage() {
               {
                 n: '1',
                 title: 'SocialMate is cheaper than Unum and covers 3x more platforms',
-                desc: "Unum Pro is $8/month. SocialMate Pro is $8/month — and covers Bluesky, Discord, Telegram, Mastodon, X, TikTok, and YouTube. You get more platforms at a lower price, with 15 AI tools that Unum does not have.",
+                desc: "Unum Pro is $7/month. SocialMate Pro is $8/month — and covers Bluesky, Discord, Telegram, Mastodon, X, TikTok, and YouTube. You get more platforms for $1 more, with 15 AI tools that Unum does not have.",
               },
               {
                 n: '2',

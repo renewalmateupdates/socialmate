@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',           publer: '$12/month (Professional)',  socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',           publer: 'From $5/month ($4 billed yearly)',  socialmate: '$0 — free forever'       },
   { feature: 'Free plan accounts',        publer: '3 social accounts',         socialmate: '1 per platform (Pro: 5)' },
   { feature: 'Free plan post limit',      publer: '10 posts per account',      socialmate: '250 posts / month'               },
   { feature: 'Pricing model',             publer: 'Per workspace',             socialmate: 'Flat rate'               },
@@ -26,13 +26,13 @@ const COMPARISON = [
   { feature: 'Hashtag manager',           publer: 'Limited free',              socialmate: '✅ Free'                  },
   { feature: 'Competitor tracking',       publer: '❌',                         socialmate: '✅ Free (3 accounts)'    },
   { feature: 'Team seats (free)',          publer: '1',                         socialmate: '2'                       },
-  { feature: 'Client workspaces',         publer: '$24+/month',                socialmate: 'Pro+: from $8/mo'        },
+  { feature: 'Client workspaces',         publer: 'Unlimited workspaces on paid plans',                socialmate: 'Pro+: from $8/mo'        },
 ]
 
 const FAQ = [
   {
     q: 'Does Publer have a usable free plan?',
-    a: 'Publer\'s free plan allows 3 social accounts with 10 scheduled posts per account. That\'s 30 total scheduled posts — less than one post per day. For any consistent publishing schedule, you\'ll hit the cap quickly and need to upgrade to $12/month or higher.',
+    a: 'Publer\'s free plan allows 3 social accounts with 10 scheduled posts per account. That\'s 30 total scheduled posts — less than one post per day. For any consistent publishing schedule, you\'ll hit the cap quickly and need to upgrade to a paid plan, from $5/month, which grows with accounts and members.',
   },
   {
     q: 'How does SocialMate compare to Publer for AI tools?',

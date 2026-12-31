@@ -7,7 +7,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',               postbeyond: '$1,000+/month (enterprise)', socialmate: '$0 — free forever'    },
+  { feature: 'Starting price',               postbeyond: '$1,125/month for 100 employees', socialmate: '$0 — free forever'    },
   { feature: 'Free plan',                    postbeyond: '❌ No free plan',             socialmate: '✅ 50 credits/month'  },
   { feature: 'Target audience',              postbeyond: 'Large enterprises only',      socialmate: 'Creators, teams, agencies' },
   { feature: 'Discord scheduling',            postbeyond: '❌',                           socialmate: '✅ Free'               },
@@ -31,7 +31,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'What is PostBeyond and who is it for?',
-    a: "PostBeyond is an employee advocacy platform designed for large enterprises. The idea: your company creates curated content, employees share it to their personal social accounts, and your brand's reach amplifies through the employee network. It's used by Fortune 500 companies to activate their workforce as brand advocates. PostBeyond is not a general-purpose social media scheduler — it's a specialized enterprise tool with pricing to match (typically $1,000+/month based on employee count).",
+    a: "PostBeyond is an employee advocacy platform designed for large enterprises. The idea: your company creates curated content, employees share it to their personal social accounts, and your brand's reach amplifies through the employee network. It's used by Fortune 500 companies to activate their workforce as brand advocates. PostBeyond is not a general-purpose social media scheduler — it's a specialized enterprise tool with pricing to match (typically $1,125/month based on employee count).",
   },
   {
     q: 'Is SocialMate comparable to PostBeyond?',
@@ -91,7 +91,7 @@ export default function VsPostBeyondPage() {
             SocialMate vs PostBeyond
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            PostBeyond is enterprise employee advocacy at $1,000+/month. SocialMate is purpose-built for creators and small teams — 8 platforms (7 free, X on Pro), 15+ AI tools.
+            PostBeyond is enterprise employee advocacy at $1,125/month. SocialMate is purpose-built for creators and small teams — 8 platforms (7 free, X on Pro), 15+ AI tools.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -112,7 +112,7 @@ export default function VsPostBeyondPage() {
               <li>✅ Employee advocacy at scale</li>
               <li>✅ LinkedIn sharing coordination for large teams</li>
               <li>✅ Analytics on employee content sharing</li>
-              <li>❌ $1,000+/month — not for individuals or small teams</li>
+              <li>❌ $1,125/month — not for individuals or small teams</li>
               <li>❌ Not a general social media scheduler</li>
               <li>❌ No AI writing, SOMA, or autonomous agents</li>
             </ul>

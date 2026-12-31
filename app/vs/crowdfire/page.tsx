@@ -1,217 +1,42 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',              crowdfire: '$0 (very limited) / $7.48 Plus', socialmate: '$0 — free forever'        },
-  { feature: 'Free plan post limit',        crowdfire: '10 posts/month hard cap',         socialmate: '250 posts / month'          },
-  { feature: 'Free plan accounts',          crowdfire: '1 social account only',           socialmate: 'Multiple accounts'        },
-  { feature: 'Scheduled posts (free)',       crowdfire: '10/month maximum',               socialmate: '250 posts / month'                },
-  { feature: 'Content curation',            crowdfire: '✅ (free tier)',                  socialmate: 'RSS import (free)'        },
-  { feature: 'Analytics (free)',            crowdfire: '❌ Locked to paid',              socialmate: '✅ Free (30 days)'        },
-  { feature: 'Discord support',             crowdfire: '❌',                              socialmate: '✅'                       },
-  { feature: 'Telegram support',            crowdfire: '❌',                              socialmate: '✅'                       },
-  { feature: 'Mastodon support',            crowdfire: '❌',                              socialmate: '✅'                       },
-  { feature: 'Bluesky support',             crowdfire: '❌',                              socialmate: '✅'                       },
-  { feature: 'AI writing tools',            crowdfire: '❌',                              socialmate: '15+ tools included'        },
-  { feature: 'AI credits free tier',        crowdfire: 'None',                           socialmate: '50/month free'            },
-  { feature: 'Bulk scheduling',             crowdfire: '❌',                              socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',                 crowdfire: '❌',                              socialmate: '✅ Free'                  },
-  { feature: 'Hashtag manager',             crowdfire: 'Basic (paid)',                   socialmate: '✅ Free'                  },
-  { feature: 'Evergreen recycling',         crowdfire: '❌',                              socialmate: '✅ Free'                  },
-  { feature: 'Competitor tracking',         crowdfire: '❌',                              socialmate: '✅ Free (3 accounts)'     },
-  { feature: 'Team seats (free)',           crowdfire: '1 (solo only)',                  socialmate: '2 seats free'             },
-  { feature: 'RSS import',                  crowdfire: '❌',                              socialmate: '✅ Free'                  },
-]
-
-const FAQ = [
-  {
-    q: 'What does Crowdfire\'s free plan actually include?',
-    a: 'Crowdfire\'s free plan allows you to connect 1 social account and schedule up to 10 posts per month. That is the hard limit — once you hit 10 posts, you cannot schedule anything else until the next month. Analytics are locked to paid plans. For most people posting more than twice a week, the free plan is not usable.',
-  },
-  {
-    q: 'Is Crowdfire\'s Plus plan ($7.48/month) worth it?',
-    a: 'Crowdfire\'s Plus plan increases the account limit to 2 and raises the post cap, but still comes with restrictions that the base paid plan of most competitors does not have. You also get analytics on Plus, which are not available at all on the free tier. Whether it is worth it depends on whether Crowdfire\'s specific feature set matches your workflow. For most users, SocialMate\'s free plan covers more ground for $0.',
-  },
-  {
-    q: 'Does Crowdfire support Discord, Telegram, or Mastodon?',
-    a: 'No. Crowdfire does not support Discord, Telegram, or Mastodon. It also does not support Bluesky. Crowdfire is focused on mainstream social platforms like Instagram, Twitter/X, Facebook, and LinkedIn. SocialMate supports Discord, Telegram, Mastodon, and Bluesky on the free plan.',
-  },
-  {
-    q: 'What is Crowdfire\'s content curation feature?',
-    a: 'Crowdfire has a content curation feature that suggests articles and images to share based on topics you follow. It\'s one of its more distinctive features and can be useful for finding content to share. SocialMate handles content importing through RSS feeds, which you control directly rather than having content suggested to you.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
+// Crowdfire facts read on crowdfireapp.com, Dec 31, 2026. Re-check before changing a number.
 export default function VsCrowdfirePage() {
-  const { t } = useI18n()
   return (
-    <div className="dark min-h-dvh bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      {/* NAV */}
-      <nav className="border-b border-edge bg-panel bg-panel sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>
-            <Link href="/signup" className="text-xs font-bold px-4 py-2 bg-void text-ink-high rounded-xl hover:opacity-80 transition-all">{t('vs_shared.nav_start_free')}</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-6 py-12">
-
-        {/* HERO */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-raised bg-raised border border-edge-lit border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated April 2026
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs Crowdfire
-          </h1>
-          <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Crowdfire free plan caps at 10 posts/month across 1 account. SocialMate is free forever with 250 posts a month and no card.
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
-              {t('vs_shared.cta_try_free')}
-            </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-edge font-semibold rounded-2xl hover:border-edge transition-all text-sm text-ink-high">
-              {t('vs_shared.cta_see_pricing')}
-            </Link>
-          </div>
-        </div>
-
-        {/* VERDICT BANNER */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-panel border-2 border-edge rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">Crowdfire</p>
-            <p className="font-extrabold text-lg mb-2 text-ink-high">10-post free plan cap</p>
-            <ul className="space-y-1 text-xs text-ink-muted">
-              <li>✅ Content curation feature</li>
-              <li>✅ Affordable entry price ($7.48/month Plus)</li>
-              <li>❌ Free plan: 1 account, 10 posts/month hard cap</li>
-              <li>❌ Analytics locked to paid plans</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
-              <li>❌ No AI writing tools</li>
-            </ul>
-          </div>
-          <div className="bg-void text-ink-high rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">250 posts / month. 7 platforms. $0.</p>
-            <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ Free forever — 250 posts/month</li>
-              <li>✅ Analytics included free (30 days)</li>
-              <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Discord, Telegram, Mastodon, Bluesky</li>
-              <li>✅ Bulk scheduling free</li>
-              <li>✅ No credit card required</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* COMPARISON TABLE */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised px-5 py-3 text-xs font-extrabold text-ink-muted uppercase tracking-wide">
-              <span>{t('vs_shared.table_feature')}</span>
-              <span>Crowdfire</span>
-              <span>{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3.5 text-sm border-t border-edge border-edge ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="font-semibold text-ink-body text-xs">{row.feature}</span>
-                <span className="text-xs text-ink-muted">{row.crowdfire}</span>
-                <span className="text-xs font-semibold text-ink-high">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        {/* WHY SWITCH */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why people switch from Crowdfire</h2>
-          <div className="space-y-4">
-            {[
-              {
-                n: '1',
-                title: '10 posts per month is not enough for anyone posting regularly',
-                desc: 'If you post once a day, Crowdfire\'s free plan runs out in 10 days. If you post three times a week, you hit the wall by day 25. The hard cap forces you to either pay or stop scheduling — that is not a free plan, it is a trial with a monthly reset. SocialMate\'s free plan allows 250 posts a month, enough room for daily posting across every platform you connect (X needs Pro).',
-              },
-              {
-                n: '2',
-                title: 'One social account on the free plan is not a real workflow',
-                desc: 'Managing one account is fine if you are just starting out, but most creators and businesses operate across two or more platforms. Crowdfire\'s free plan locks you to a single account, which means you are already at the ceiling before you have set up your full presence. SocialMate allows multiple accounts on the free tier.',
-              },
-              {
-                n: '3',
-                title: 'Analytics locked behind a paywall means flying blind on the free plan',
-                desc: 'Knowing what is working is as important as posting in the first place. Crowdfire locks all analytics to paid plans — on the free tier, you have no visibility into engagement, reach, or performance. SocialMate includes 30 days of analytics on the free plan so you can see what is landing without paying for the privilege.',
-              },
-              {
-                n: '4',
-                title: 'SocialMate covers community and decentralized platforms Crowdfire skips',
-                desc: 'Crowdfire does not support Discord, Telegram, Mastodon, or Bluesky. If your audience or community lives on any of these platforms, Crowdfire cannot reach them. SocialMate supports all four on the free plan — community servers, messaging channels, the fediverse, and the growing Bluesky network are all covered.',
-              },
-            ].map((r) => (
-              <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
-                <div className="w-8 h-8 bg-void text-ink-high rounded-full flex items-center justify-center text-sm font-extrabold flex-shrink-0">{r.n}</div>
-                <div>
-                  <p className="text-sm font-extrabold mb-1 text-ink-high">{r.title}</p>
-                  <p className="text-xs text-ink-muted leading-relaxed">{r.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">No 10-post cap here — start free today</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            SocialMate is free forever — 250 posts/month, bulk scheduling, 15+ AI tools, analytics included, 7 platforms (X needs Pro). No credit card required.
-          </p>
-          <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-          <p className="text-ink-muted text-xs mt-3">{t('vs_shared.cta_no_card')}</p>
-        </div>
-      </div>
-      {/* FOOTER */}
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Crowdfire"
+      checked="Crowdfire facts checked against crowdfireapp.com on Dec 31, 2026."
+      intro="Crowdfire's site now says it is becoming a media platform for news about social media, Web3 and AI, and it no longer shows its scheduler or any prices. If you used it to schedule posts, here is what SocialMate does."
+      them={{ title: "Now a media site", points: [
+        "✅ 15 years of helping creators manage social media",
+        "✅ Its site promises daily news and insights",
+        "❌ The site no longer shows a scheduling product",
+        "❌ No plans or prices are listed",
+      ] }}
+      us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
+      rows={[
+        { feature: "What it is now", them: "A media platform, by its own description", us: "A scheduler with writing and video tools" },
+        { feature: "Scheduling", them: "Not shown on its site", us: "✅ 8 platforms, 7 of them free" },
+        { feature: "Free plan", them: "None shown", us: `✅ ${SM.freePosts} posts a month` },
+        { feature: "Paid plan", them: "None shown", us: `$${SM.proPrice}/mo Pro` },
+        { feature: "Instagram, Facebook, Pinterest", them: "Not shown", us: "❌" },
+        { feature: "Bring in articles to share", them: "Not shown", us: "✅ RSS import, free" },
+      ]}
+      theyWin={[
+        "You want news about social media, which is what Crowdfire says it does now.",
+      ]}
+      weWin={[
+        { title: "A scheduler that's still here", desc: `${SM.freePosts} posts a month on 7 platforms, with no card. X needs Pro.` },
+        { title: "Articles to share", desc: "RSS import brings in posts from the sites you choose." },
+        { title: "Best times and evergreen posts", desc: "Both are on the free plan." },
+      ]}
+      faq={[
+        { q: "Is Crowdfire shut down?", a: "Its site says it is becoming a media platform, and it no longer shows a scheduling product. We read it on Dec 31, 2026." },
+        { q: "What can I use instead of Crowdfire?", a: "SocialMate schedules to TikTok, YouTube, LinkedIn, Bluesky, Mastodon, Discord and Telegram free, and X on Pro. It doesn't post to Instagram, Facebook or Pinterest, so pick another tool if you need those." },
+        { q: "Can I move my Crowdfire posts over?", a: "If you still have your posts in a spreadsheet, SocialMate's bulk scheduler can take them in one go." },
+      ]}
+      closing={{ title: "Looking for a new home for your posts?", body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms.` }}
+    />
   )
 }

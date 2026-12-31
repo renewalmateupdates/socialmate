@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',         hypefury: '$19/month',               socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',         hypefury: '$6/month per platform, or $19 (Creator)',               socialmate: '$0 — free forever'       },
   { feature: 'Free plan',              hypefury: '7-day trial only',        socialmate: '✅ Genuinely free'        },
   { feature: 'Platforms supported',    hypefury: 'X, LinkedIn, Instagram',  socialmate: '8 live (7 free, X on Pro)'               },
   { feature: 'X/Twitter threads',      hypefury: '✅ Core feature',         socialmate: '✅ (Pro+)'                },
@@ -29,7 +29,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'What does Hypefury cost in 2026?',
-    a: 'Hypefury\'s Standard plan is $19/month and the Premium plan is $49/month. There is no free plan — only a 7-day trial. Pricing is per account (not per user), and each additional account costs extra.',
+    a: 'Hypefury\'s Flexible plan is $6/month per platform and Creator is $19/month. Pro is $39/month billed yearly. There is no free plan — only a 7-day trial. On Flexible, each platform you add costs another $6.',
   },
   {
     q: 'What is Hypefury best at?',
@@ -122,8 +122,8 @@ export default function VsHypefury() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
           <div className="border-2 border-edge-lit bg-raised rounded-2xl p-6 text-center">
             <p className="text-xs font-bold text-ink-muted uppercase tracking-widest mb-2">Hypefury</p>
-            <p className="text-3xl font-extrabold text-ink-muted mb-1">$19/month</p>
-            <p className="text-xs text-ink-muted">X/Twitter focused · No free plan</p>
+            <p className="text-3xl font-extrabold text-ink-muted mb-1">$6/month</p>
+            <p className="text-xs text-ink-muted">Per platform · No free plan</p>
           </div>
           <div className="border-2 border-jade/40 bg-jade/10 rounded-2xl p-6 text-center">
             <p className="text-xs font-bold text-jade uppercase tracking-widest mb-2">SocialMate</p>

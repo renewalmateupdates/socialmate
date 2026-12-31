@@ -1,194 +1,43 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import { DollarSign, Heart } from 'lucide-react'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',         eclincher: '$65/month',              socialmate: '$0 — free forever'       },
-  { feature: 'Free plan',              eclincher: '14-day trial only',      socialmate: '✅ Genuinely free'        },
-  { feature: 'Platforms supported',    eclincher: '10+ (paid)',              socialmate: '8 live (7 free)'               },
-  { feature: 'Team seats',             eclincher: '1 user on Basic',        socialmate: '2 seats free'            },
-  { feature: 'AI writing tools',       eclincher: 'AI Assist (paid)',       socialmate: '15+ tools, 50 credits/mo free'           },
-  { feature: 'Bulk scheduling',        eclincher: '✅ All plans',           socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',            eclincher: '❌',                     socialmate: '✅ Free'                  },
-  { feature: 'Competitor tracking',    eclincher: 'Premier+ only',          socialmate: '✅ Free'                  },
-  { feature: 'Evergreen recycling',    eclincher: '✅ Auto post queues',    socialmate: '✅ Free'                  },
-  { feature: 'RSS import',             eclincher: '✅',                     socialmate: '✅ Free'                  },
-  { feature: 'Unified inbox',          eclincher: '✅ All plans',           socialmate: '✅ Bluesky, Mastodon, Telegram, Discord' },
-  { feature: 'Analytics',             eclincher: 'Basic (paid)',           socialmate: '✅ Free'                  },
-  { feature: 'Bluesky / Mastodon',     eclincher: '❌',                     socialmate: '✅'                       },
-  { feature: 'Discord / Telegram',     eclincher: '❌',                     socialmate: '✅'                       },
-  { feature: 'Client workspaces',      eclincher: 'Agency plan ($425/mo)', socialmate: 'Pro+: from $8/mo'        },
-  { feature: 'White label',            eclincher: 'Agency plan only',       socialmate: '❌'                       },
-]
-
-const FAQ = [
-  {
-    q: 'What does eClincher cost in 2026?',
-    a: 'eClincher\'s Basic plan starts at $65/month for 1 user and 10 social profiles. The Premier plan is $175/month, and the Agency plan is $425/month. There is no free plan — only a 14-day trial.',
-  },
-  {
-    q: 'What does eClincher have that SocialMate doesn\'t?',
-    a: 'eClincher has a robust unified social inbox and a longer track record with enterprise clients. If real-time DM management across multiple platforms is your primary need, eClincher\'s inbox features are more mature.',
-  },
-  {
-    q: 'Does SocialMate support auto queues like eClincher?',
-    a: 'Yes — SocialMate includes evergreen recycling which re-queues your best-performing posts automatically. This covers the core use case of eClincher\'s auto-post queue feature.',
-  },
-  {
-    q: 'Is eClincher good for agencies?',
-    a: 'eClincher has an agency plan with white label and client management. However, at $425/month it\'s a significant commitment. SocialMate\'s Agency plan is $29/month with client workspaces. It has no white label.',
-  },
-  {
-    q: 'Why is SocialMate so much cheaper than eClincher?',
-    a: 'SocialMate is bootstrapped with lean infrastructure. We don\'t have enterprise sales teams or heavy overhead. We pass those savings to users — which is why the free tier is genuinely usable, not a bait-and-switch.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
-export default function VsEclincher() {
-  const { t } = useI18n()
+// eClincher facts read on eclincher.com, Dec 31, 2026. Re-check before changing a number.
+export default function VseClincherPage() {
   return (
-    <div className="dark min-h-screen bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <header className="sticky top-0 z-50 bg-panel bg-panel backdrop-blur-sm border-b border-edge">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold text-base tracking-tight text-ink-high">
-              SocialMate
-              <span className="text-[10px] font-semibold bg-raised text-ink-high px-1.5 py-0.5 rounded-full align-super ml-1">Beta</span>
-            </span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-1 flex-1 justify-center">
-            {[
-              { label: 'Features',    href: '/features'    },
-              { label: 'Pricing',     href: '/pricing'     },
-              { label: 'Studio Stax', href: '/studio-stax' },
-              { label: 'Roadmap',     href: '/roadmap'     },
-              { label: 'Our Story',   href: '/story'       },
-              { label: 'Blog',        href: '/blog'        },
-            ].map(l => (
-              <Link key={l.label} href={l.href}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-ink-muted hover:text-ink-high dark:hover:text-ink-high hover:bg-raised dark:hover:bg-raised transition-all">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
-            <Link href="/give" className="text-sm font-semibold text-alert hover:text-alert transition-all inline-flex items-center gap-1"><Heart size={13} strokeWidth={2} fill="currentColor" /> Give</Link>
-            <Link href="/partners" className="text-sm font-semibold text-amber hover:text-amber transition-all">Partners</Link>
-            <Link href="/login" className="text-sm font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-all">{t('vs_shared.nav_sign_in')}</Link>
-            <Link href="/signup" className="bg-void bg-panel text-ink-high text-sm font-bold px-4 py-2 rounded-xl hover:opacity-80 transition-all">
-              {t('vs_shared.nav_get_started')}
-            </Link>
-          </div>
-          <div className="flex md:hidden items-center gap-2">
-            <Link href="/login" className="text-sm font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-all px-2 py-1">{t('vs_shared.nav_sign_in')}</Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-4xl mx-auto px-6 py-16">
-
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 bg-amber/10 border border-amber text-amber text-xs font-bold px-4 py-2 rounded-full mb-6">
-            <DollarSign size={13} strokeWidth={2} /> eClincher starts at $65/month — no free plan
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs eClincher (2026)
-          </h1>
-          <p className="text-ink-muted max-w-2xl mx-auto text-sm leading-relaxed">
-            eClincher is a well-established social media management platform with solid
-            auto-post queue and inbox features. But at $65/month to start with no free plan,
-            it&#39;s a steep entry point for independent creators and small teams.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="border-2 border-amber bg-amber/10 rounded-2xl p-6 text-center">
-            <p className="text-xs font-bold text-amber uppercase tracking-widest mb-2">eClincher</p>
-            <p className="text-3xl font-extrabold text-amber mb-1">$65/month</p>
-            <p className="text-xs text-amber">1 user · 10 profiles · No free plan</p>
-          </div>
-          <div className="border-2 border-jade/40 bg-jade/10 rounded-2xl p-6 text-center">
-            <p className="text-xs font-bold text-jade uppercase tracking-widest mb-2">SocialMate</p>
-            <p className="text-3xl font-extrabold text-jade mb-1">$0/month</p>
-            <p className="text-xs text-jade">7 platforms free · X on Pro · 15+ AI tools</p>
-          </div>
-        </div>
-
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised bg-raised border-b border-edge border-edge px-5 py-3">
-              <span className="text-xs font-bold text-ink-body uppercase tracking-wide">{t('vs_shared.table_feature')}</span>
-              <span className="text-xs font-bold text-ink-body uppercase tracking-wide text-center">eClincher</span>
-              <span className="text-xs font-bold text-ink-high uppercase tracking-wide text-center">{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3 items-center border-b border-edge border-edge last:border-0 ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="text-xs font-semibold text-ink-body">{row.feature}</span>
-                <span className="text-xs text-ink-muted text-center">{row.eclincher}</span>
-                <span className="text-xs font-bold text-ink-high text-center">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        <div className="mb-12 bg-raised rounded-2xl p-6">
-          <h2 className="text-xl font-extrabold tracking-tight mb-4 text-ink-high">The honest take</h2>
-          <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            eClincher is a serious tool with a strong feature set. Their unified inbox and auto-post queues are genuinely well-built, and the platform has been around long enough to have worked out most bugs.
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            But $65/month just to get started — with no free tier — is a hard sell when SocialMate covers scheduling, AI writing, analytics, evergreen recycling, and link in bio at $0. For solo creators and growing teams, the value math doesn&#39;t work in eClincher&#39;s favor.
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed">
-            If you&#39;re an enterprise-level agency needing deep inbox management and are already paying $400+/month for social tools, eClincher may fit. For everyone else, SocialMate gets you there for free.
-          </p>
-        </div>
-
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3 text-ink-high">Start for free today</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            7 platforms, 15+ AI tools, 250 posts/month, link in bio, competitor tracking, all free (X needs Pro). No card required.
-          </p>
-          <Link href="/signup"
-            className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-        </div>
-      </div>
-
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="eClincher"
+      checked="eClincher facts checked against eclincher.com on Dec 31, 2026."
+      intro="eClincher is a suite for agencies and brands with an inbox, reviews and local listings. SocialMate is a scheduler for creators and small teams."
+      them={{ title: "A suite for agencies", points: [
+        "✅ Inbox, reviews, listings and reports",
+        "✅ Instagram, Facebook, Google Business and Pinterest",
+        "❌ Standard is $149 a month, or $134 billed yearly",
+        "❌ No free plan listed, only a 14-day trial",
+      ] }}
+      us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
+      rows={[
+        { feature: "Cheapest paid plan", them: "Standard $149/mo ($134 billed yearly)", us: `Pro $${SM.proPrice}/mo` },
+        { feature: "Next plan up", them: "Professional $349/mo ($314 billed yearly)", us: `Agency $${SM.agencyPrice}/mo` },
+        { feature: "Free plan", them: "Not listed", us: `✅ ${SM.freePosts} posts a month` },
+        { feature: "Inbox and reviews", them: "✅ Its main strength", us: "Basic inbox" },
+        { feature: "Instagram, Facebook, Pinterest, Google Business", them: "✅", us: "❌" },
+        { feature: "Discord, Telegram, Bluesky, Mastodon", them: "Not listed", us: "✅ Free" },
+      ]}
+      theyWin={[
+        "You manage reviews and local listings for clients.",
+        "You need one inbox for Instagram and Facebook.",
+      ]}
+      weWin={[
+        { title: "You mostly need to schedule", desc: `Pro is $${SM.proPrice} a month.` },
+        { title: "Free to start", desc: `${SM.freePosts} posts a month on 7 platforms, with no card. X needs Pro.` },
+        { title: "You run a community", desc: "Discord and Telegram are on the free plan." },
+      ]}
+      faq={[
+        { q: "How much is eClincher?", a: "Standard is $149 a month and Professional is $349, or $134 and $314 billed yearly. Listings and AI search tools are priced separately." },
+        { q: "Does eClincher have a free plan?", a: "Its pricing page lists a 14-day trial and no free plan." },
+        { q: "Can SocialMate replace eClincher?", a: "For scheduling and writing, yes. It has no review management or local listings." },
+      ]}
+      closing={{ title: "Just need to schedule?", body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms.` }}
+    />
   )
 }

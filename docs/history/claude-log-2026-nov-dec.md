@@ -2985,3 +2985,15 @@ Every check passed: 1,001 pages, 698 posts, no open claim. None of them reads an
 - Not checked that day: most competitors' prices, and tools whose sites couldn't be read.
 
 **Rule:** a claim about someone else needs a date and a way to check it again.
+
+## December 31, 2026 (later): competitor prices
+
+- **About 45 comparison pages had an old price.** Loomly was $32 and is $49, Agorapulse $49 and is $79 per user, eClincher $65
+  and is $149, Vista Social $39 and is $80. Some had gone down: Publer, Zoho Social, Iconosquare, Hopper HQ.
+- **Three products are gone:** SocialOomph shut down, Crowdfire says it is becoming a media site, and combin.com opens
+  another product. Their pages say so now.
+- Agorapulse, Iconosquare, Onlypult, Postcron and Zoho Social have a free plan we said they lacked, and RecurPost no longer has one.
+  Preview and FeedHive post to TikTok, and Linktree schedules posts.
+- Eight tools sold by quote had prices nobody publishes. Their pages say "not published".
+- 26 pages were written again, 13 blog posts corrected. `scripts/check-competitors.mjs` now reads 55 pricing pages too.
+- Not confirmed: Shield (site offline), Keystroke, POSTOPLAN, PostPickr, Ripl, and what X charges for X Pro.
