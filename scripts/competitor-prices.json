@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-31",
-  "note": "Prices our /vs pages quote, and the page each was read on. scripts/check-competitors.mjs reads the page again and says which numbers are gone. Only pages a plain request can read: check the others in a browser (publer, typefully, zoho-social, napoleon-cat, iconosquare, canva, hubspot-social, onlypult, postcron).",
+  "note": "Prices our /vs pages quote, and the page each was read on. scripts/check-competitors.mjs reads the page again and says which numbers are gone. Only pages a plain request can read: check the others in a browser (publer, typefully, zoho-social, napoleon-cat, iconosquare, canva, hubspot-social, onlypult, postcron), postpickr (euros, at postpickr.com/pricing.md) and ripl.",
   "prices": {
     "agorapulse": { "page": "www.agorapulse.com/pricing/", "shows": ["$79", "$99", "$119", "$149"] },
     "beehiiv": { "page": "www.beehiiv.com/pricing", "shows": ["$49"] },

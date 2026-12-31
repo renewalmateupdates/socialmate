@@ -14,6 +14,7 @@ import { useI18n } from '@/contexts/I18nContext'
 const COMPARISON = [
   { feature: 'How you pay',                  buffer: 'Per channel',                            socialmate: 'One flat monthly price'                  },
   { feature: 'Cheapest paid plan',           buffer: '$6/channel/mo ($5 billed yearly)',       socialmate: '$8/mo Pro ($80/yr)'                      },
+  { feature: '1 account, cheapest plan',     buffer: '$6/mo ($5 billed yearly)',               socialmate: '$0, or $8/mo with X'                     },
   { feature: '7 accounts, cheapest plan',    buffer: '$42/mo ($35 billed yearly)',             socialmate: '$8/mo (Pro)'                             },
   { feature: 'Free plan accounts',           buffer: '3 channels',                             socialmate: '1 per platform (X needs Pro)'            },
   { feature: 'Free plan posting limit',      buffer: '10 queued posts per channel',            socialmate: '250 posts/month, up to 2 weeks ahead'    },

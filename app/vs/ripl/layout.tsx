@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
-  title: 'SocialMate vs Ripl (2026) — Full Comparison',
-  description: "Ripl is a video/animated post tool for small businesses at $15/mo. SocialMate covers 8 platforms, has 15 AI tools, SOMA autonomous content on Pro and a free plan on 7 platforms.",
+  title: "SocialMate vs Ripl (2026): Prices and Features",
+  description: "Ripl is $12.99 a month, or $19.99 with scheduling. SocialMate schedules 250 posts a month free on 7 platforms, with no card.",
   openGraph: {
     title:       'SocialMate vs Ripl (2026)',
-    description: "Ripl: $15/mo, video animations, limited platforms. SocialMate: $8/mo — 8 platforms, 15 AI tools, SOMA, free plan on 7 platforms.",
+    description: "Ripl is $12.99 a month, or $19.99 with scheduling. SocialMate schedules 250 posts a month free on 7 platforms, with no card.",
     url:         'https://socialmate.studio/vs/ripl',
     images:      OG_IMAGES,
   },

@@ -94,6 +94,13 @@ const nextConfig: NextConfig = {
         destination: '/vs/fedica',
         permanent: true,
       },
+      // Nothing shows that the LinkedIn scheduler this page described exists: the tools named
+      // Keystroke do other things, and our page was the only one about it (Dec 31, 2026).
+      {
+        source: '/vs/keystroke',
+        destination: '/for/linkedin-creators',
+        permanent: true,
+      },
       // Contact → Support
       {
         source: '/contact',

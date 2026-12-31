@@ -18,6 +18,7 @@ export default function VsHopperHQPage() {
       us={{ title: "A scheduler with a free plan", points: SM_POINTS }}
       rows={[
         { feature: "Price", them: "Grow: $6/mo per account ($5 billed yearly)", us: `Free, or $${SM.proPrice}/mo Pro` },
+        { feature: "One account", them: "$6/mo on Grow ($5 billed yearly)", us: `$0, or $${SM.proPrice}/mo with X` },
         { feature: "Five accounts", them: "$30/mo on Grow ($25 billed yearly)", us: `$0, or $${SM.proPrice}/mo with X` },
         { feature: "More than one user", them: "Scale: $12/mo per account ($10 billed yearly)", us: `${SM.freeSeats} seats free, ${SM.proSeats} on Pro` },
         { feature: "Free plan", them: "Not listed", us: `✅ ${SM.freePosts} posts a month` },

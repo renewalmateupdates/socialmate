@@ -13,7 +13,7 @@
 //   del: has                   remove the one line containing `has`
 //   after: [has, newLine]      add a line under the one containing `has`
 //   span: [from, to, new]      replace from `from` through the next `to`
-// A post may also set title, excerpt, excerptR: [old, new] or content (a rewrite).
+// A post may also set title, category, author, tags, excerpt, excerptR: [old, new] or content (a rewrite).
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -87,6 +87,8 @@ function correct(post, row) {
   if (content !== row.content) patch.content = content
   if (post.title && post.title !== row.title) patch.title = post.title
   if (post.excerpt && post.excerpt !== row.excerpt) patch.excerpt = post.excerpt
+  for (const k of ['category', 'author']) if (post[k] && post[k] !== row[k]) patch[k] = post[k]
+  if (post.tags && JSON.stringify(post.tags) !== JSON.stringify(row.tags)) patch.tags = post.tags
   if (post.excerptR) {
     const [oldS, newS] = post.excerptR
     if (row.excerpt?.includes(oldS)) patch.excerpt = row.excerpt.replace(oldS, newS)

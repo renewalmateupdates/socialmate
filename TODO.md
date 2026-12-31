@@ -55,8 +55,6 @@ replies expired long ago.)
 6. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
    which is ours. Nobody has one today. Either Claude finds a free way, or it comes off the pricing page.
 
-7. **RenewalMate's website is gone** (the domain expired), and 18 blog posts still talk about it as a live product. Renew
-   it, or have Claude reword or retire those posts.
 
 ## Decided (Dec 4, 2026)
 

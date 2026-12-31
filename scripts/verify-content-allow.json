@@ -68,7 +68,6 @@
 
     { "rule": "mailbox", "file": "lib/internal-accounts.ts", "contains": "googlereview@socialmate.studio", "reason": "A reviewer login listed so it is left out of metrics. Never shown as a contact address." },
 
-    { "rule": "plan-price", "file": "app/vs/hypefury/page.tsx", "contains": "Pro is $39/month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
     { "rule": "plan-price", "file": "app/vs/pallyy/page.tsx", "contains": "its Agency plan is $99/month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
     { "rule": "plan-price", "file": "app/vs/pallyy/page.tsx", "contains": "The Agency plan is $99/month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },
     { "rule": "plan-price", "file": "app/vs/preview-app/page.tsx", "contains": "Pro is $6.67 a month", "reason": "The competitor's own plan, read on its pricing page Dec 31, 2026." },

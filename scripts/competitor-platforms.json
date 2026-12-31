@@ -130,6 +130,12 @@
         "Bluesky"
       ]
     },
+    "postpickr": {
+      "site": "postpickr.com/pricing.md",
+      "has": [
+        "Telegram"
+      ]
+    },
     "postiz": {
       "site": "postiz.com",
       "has": [
@@ -248,7 +254,6 @@
       "oktopost",
       "planable",
       "planoly",
-      "postpickr",
       "preview-app",
       "predis-ai",
       "sked-social",

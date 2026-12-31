@@ -1,218 +1,57 @@
-'use client'
+import VsComparison from '@/components/vs/VsComparison'
+import { SM, SM_POINTS } from '@/lib/vs-facts'
 
-import Link from 'next/link'
-import PublicFooter from '@/components/PublicFooter'
-import { useI18n } from '@/contexts/I18nContext'
-
-
-
-const COMPARISON = [
-  { feature: 'Starting price',           publer: 'From $5/month ($4 billed yearly)',  socialmate: '$0 — free forever'       },
-  { feature: 'Free plan accounts',        publer: '3 social accounts',         socialmate: '1 per platform (Pro: 5)' },
-  { feature: 'Free plan post limit',      publer: '10 posts per account',      socialmate: '250 posts / month'               },
-  { feature: 'Pricing model',             publer: 'Per workspace',             socialmate: 'Flat rate'               },
-  { feature: 'Platforms supported',       publer: '12+',                       socialmate: '8 live'                  },
-  { feature: 'TikTok scheduling',          publer: '✅ (paid plans)',             socialmate: '✅ Free'                  },
-  { feature: 'TikTok on free plan',        publer: '❌',                         socialmate: '✅ (20 videos/month)'    },
-  { feature: 'Discord support',           publer: '❌',                         socialmate: '✅'                      },
-  { feature: 'Telegram support',          publer: '✅',                         socialmate: '✅'                      },
-  { feature: 'Mastodon support',          publer: '✅',                         socialmate: '✅'                      },
-  { feature: 'Bluesky support',           publer: '✅',                         socialmate: '✅'                      },
-  { feature: 'AI writing tools',          publer: 'AI Assist (paid)',           socialmate: '15+ tools included'       },
-  { feature: 'Bulk scheduling',           publer: 'Paid plans',                socialmate: '✅ Free'                  },
-  { feature: 'RSS import',                publer: 'Paid plans',                socialmate: '✅ Free'                  },
-  { feature: 'Evergreen recycling',       publer: 'Paid plans',                socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',               publer: 'Basic (Bio.fm)',             socialmate: '✅ Built in free'         },
-  { feature: 'Hashtag manager',           publer: 'Limited free',              socialmate: '✅ Free'                  },
-  { feature: 'Competitor tracking',       publer: '❌',                         socialmate: '✅ Free (3 accounts)'    },
-  { feature: 'Team seats (free)',          publer: '1',                         socialmate: '2'                       },
-  { feature: 'Client workspaces',         publer: 'Unlimited workspaces on paid plans',                socialmate: 'Pro+: from $8/mo'        },
-]
-
-const FAQ = [
-  {
-    q: 'Does Publer have a usable free plan?',
-    a: 'Publer\'s free plan allows 3 social accounts with 10 scheduled posts per account. That\'s 30 total scheduled posts — less than one post per day. For any consistent publishing schedule, you\'ll hit the cap quickly and need to upgrade to a paid plan, from $5/month, which grows with accounts and members.',
-  },
-  {
-    q: 'How does SocialMate compare to Publer for AI tools?',
-    a: 'Publer includes AI Assist on paid plans. SocialMate includes 15+ AI tools on the free tier: caption generation, hashtag research, viral hook writing, content repurposing, thread generation, post scoring, trend scanning, and more.',
-  },
-  {
-    q: 'What platforms does SocialMate have that Publer does not?',
-    a: 'Publer posts to Bluesky, Mastodon and Telegram. Discord is not on its list. SocialMate posts to all four on the free plan.',
-  },
-  {
-    q: 'Can I import RSS feeds on SocialMate for free?',
-    a: 'Yes. RSS import is available on SocialMate\'s free tier. On Publer, RSS feed automation is locked to paid plans. If you want to share blog posts or podcast episodes, import them from your feed and schedule them without upgrading.',
-  },
-]
-
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
-
+// Publer facts read on publer.com/plans, Dec 31, 2026. The prices for 3, 5 and 7 accounts come
+// from the calculator on that page. Re-check before changing a number.
 export default function VsPublerPage() {
-  const { t } = useI18n()
   return (
-    <div className="dark min-h-screen bg-panel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      {/* NAV */}
-      <nav className="border-b border-edge bg-panel bg-panel sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>
-            <Link href="/signup" className="text-xs font-bold px-4 py-2 bg-void text-ink-high rounded-xl hover:opacity-80 transition-all">{t('vs_shared.nav_start_free')}</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-6 py-12">
-
-        {/* HERO */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-raised bg-raised border border-edge-lit border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated May 2026
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
-            SocialMate vs Publer
-          </h1>
-          <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Publer's free tier caps at 10 posts per account. SocialMate gives you 250 a month, with 15+ AI tools and no credit card needed.
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
-              {t('vs_shared.cta_try_free')}
-            </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-edge font-semibold rounded-2xl hover:border-edge transition-all text-sm text-ink-high">
-              {t('vs_shared.cta_see_pricing')}
-            </Link>
-          </div>
-        </div>
-
-        {/* VERDICT */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-panel border-2 border-edge rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">Publer</p>
-            <p className="font-extrabold text-lg mb-2 text-ink-high">Clean UI, tight free tier</p>
-            <ul className="space-y-1 text-xs text-ink-muted">
-              <li>✅ Clean scheduling calendar</li>
-              <li>✅ Good for Instagram + Facebook</li>
-              <li>❌ 10 posts/account cap on free plan</li>
-              <li>❌ Doesn&apos;t list Discord</li>
-              <li>❌ AI tools require paid plan</li>
-              <li>❌ RSS import requires paid plan</li>
-            </ul>
-          </div>
-          <div className="bg-void text-ink-high rounded-2xl p-6">
-            <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
-            <p className="font-extrabold text-lg mb-2">250 posts / month. 15+ AI tools. Free.</p>
-            <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ 250 scheduled posts / month</li>
-              <li>✅ 15+ AI tools, 50 credits a month free</li>
-              <li>✅ Discord, Telegram, Mastodon, Bluesky</li>
-              <li>✅ RSS import free</li>
-              <li>✅ Bulk scheduling free</li>
-              <li>✅ No credit card required</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* TABLE */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.feature_comparison')}</h2>
-          <div className="overflow-x-auto"><div className="bg-panel border border-edge rounded-2xl overflow-hidden min-w-[480px]">
-            <div className="grid grid-cols-3 bg-raised px-5 py-3 text-xs font-extrabold text-ink-muted uppercase tracking-wide">
-              <span>{t('vs_shared.table_feature')}</span>
-              <span>Publer</span>
-              <span>{t('vs_shared.table_socialmate')}</span>
-            </div>
-            {COMPARISON.map((row, i) => (
-              <div key={i} className={`grid grid-cols-3 px-5 py-3.5 text-sm border-t border-edge border-edge ${i % 2 === 0 ? 'bg-panel' : 'bg-raised bg-raised'}`}>
-                <span className="font-semibold text-ink-body text-xs">{row.feature}</span>
-                <span className="text-xs text-ink-muted">{row.publer}</span>
-                <span className="text-xs font-semibold text-ink-high">{row.socialmate}</span>
-              </div>
-            ))}
-          </div>
-          </div>
-        </div>
-
-        {/* WHY SWITCH */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">Why teams switch from Publer</h2>
-          <div className="space-y-4">
-            {[
-              {
-                n: '1',
-                title: '10 posts per account is not a real free plan',
-                desc: 'Publer\'s free tier gives you 10 scheduled posts per account. If you manage 3 accounts, that\'s 30 total posts in your queue at any time. For a weekly posting schedule across platforms, you\'ll burn through that in 2–3 weeks. SocialMate gives you 250 posts a month, and the count resets every month.',
-              },
-              {
-                n: '2',
-                title: 'Discord is on the free plan',
-                desc: 'Publer\'s site lists Bluesky, Mastodon and Telegram, but not Discord. If that is where your people are, SocialMate posts there on the free plan.',
-              },
-              {
-                n: '3',
-                title: 'AI tools should not be a paid upgrade',
-                desc: 'Publer\'s AI Assist is locked to paid plans. SocialMate includes 15+ AI tools on the free tier — caption generation, hashtag research, post scoring, trend scanning, content repurposing, and more. You should not have to pay extra to write better content.',
-              },
-              {
-                n: '4',
-                title: 'RSS import, bulk scheduling, and evergreen recycling — all free',
-                desc: 'Publer locks these to paid plans. SocialMate includes all three at zero cost. Build your content pipeline once and let it run without a monthly bill.',
-              },
-            ].map((r) => (
-              <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
-                <div className="w-8 h-8 bg-void text-ink-high rounded-full flex items-center justify-center text-sm font-extrabold flex-shrink-0">{r.n}</div>
-                <div>
-                  <p className="text-sm font-extrabold mb-1 text-ink-high">{r.title}</p>
-                  <p className="text-xs text-ink-muted leading-relaxed">{r.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="mb-12">
-          <h2 className="text-xl font-extrabold tracking-tight mb-6 text-ink-high">{t('vs_shared.faq_heading')}</h2>
-          <div className="space-y-4">
-            {FAQ.map((faq, i) => (
-              <div key={i} className="p-5 bg-panel border border-edge border-edge rounded-2xl">
-                <p className="text-sm font-extrabold mb-2 text-ink-high">{faq.q}</p>
-                <p className="text-xs text-ink-muted leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Ready to stop counting posts?</h2>
-          <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
-            250 posts a month, 15+ AI tools, 7 platforms (X needs Pro). SocialMate is free forever — no credit card required.
-          </p>
-          <Link href="/signup" className="inline-block bg-panel text-ink-high font-bold px-8 py-3.5 rounded-2xl hover:opacity-90 transition-all text-sm">
-            {t('vs_shared.cta_create_free')}
-          </Link>
-          <p className="text-ink-muted text-xs mt-3">{t('vs_shared.cta_no_card')}</p>
-        </div>
-      </div>
-      {/* FOOTER */}
-      <PublicFooter />
-    </div>
+    <VsComparison
+      competitor="Publer"
+      checked="Publer facts checked against publer.com/plans on Dec 31, 2026."
+      intro={`Publer's $5 plan is the price for one social account. SocialMate's free plan covers one account on each of 7 platforms, and Pro is $${SM.proPrice} a month in total.`}
+      them={{ title: 'Low entry price, billed per account', points: [
+        '✅ Instagram, Facebook, Threads, Pinterest, Google Business and WordPress',
+        '✅ No monthly post count on paid plans, with daily limits',
+        '✅ Free plan with 3 accounts',
+        '❌ $5 a month covers one account, and seven cost $28',
+        '❌ Analytics, competitor analysis and post recycling need Business, from $10',
+        "❌ Discord isn't on its list",
+      ] }}
+      us={{ title: 'One price for all your accounts', points: SM_POINTS }}
+      rows={[
+        { feature: 'One account', them: '$5/mo ($4 billed yearly)', us: '$0' },
+        { feature: 'Three accounts', them: '$12/mo ($9.60 billed yearly)', us: `$0, or $${SM.proPrice}/mo with X` },
+        { feature: 'Seven accounts', them: '$28/mo ($22.40 billed yearly)', us: `$0, or $${SM.proPrice}/mo with X` },
+        { feature: 'Seven accounts with analytics, recycling and competitor tracking', them: 'Business: $49/mo ($39.20 billed yearly)', us: `$0, or $${SM.proPrice}/mo with X` },
+        { feature: 'Free plan', them: '3 accounts, 10 scheduled posts on each, no X', us: `1 account per platform, ${SM.freePosts} posts a month, no X` },
+        { feature: 'People', them: '1, more cost extra', us: `${SM.freeSeats} free, ${SM.proSeats} on Pro` },
+        { feature: 'Posts on the paid plan', them: 'No monthly count, daily limits apply', us: `${SM.proPosts} a month` },
+        { feature: 'AI writing', them: 'Unlimited AI prompts on Business', us: `${SM.freeCredits} credits a month free, ${SM.proCredits} on Pro` },
+        { feature: 'Competitor tracking', them: 'Business', us: '✅ Free (3 accounts)' },
+        { feature: 'Evergreen recycling', them: 'Business', us: '✅ Free' },
+        { feature: 'RSS', them: 'Professional and up', us: '✅ Free' },
+        { feature: 'Discord', them: 'Not listed', us: '✅ Free' },
+        { feature: 'Bluesky, Mastodon, Telegram', them: '✅', us: '✅ Free' },
+        { feature: 'Instagram, Facebook, Threads, Pinterest', them: '✅', us: '❌' },
+        { feature: 'Clip maker with captions', them: 'Not listed', us: '✅ Free' },
+      ]}
+      theyWin={[
+        'You post to Instagram, Facebook, Threads, Pinterest or Google Business.',
+        `You need X on one account and nothing else. $5 is less than our $${SM.proPrice}.`,
+        `You post more than ${SM.proPosts} times a month.`,
+      ]}
+      weWin={[
+        { title: 'You have more than one account', desc: `Publer adds to the bill with each one. Pro stays $${SM.proPrice} for up to ${SM.proAccounts} accounts on each platform.` },
+        { title: 'You want the extras without the higher plan', desc: 'AI writing, competitor tracking, recycling and RSS are on our free plan.' },
+        { title: 'You run a community', desc: 'Discord and Telegram are both on the free plan.' },
+      ]}
+      faq={[
+        { q: 'How much does Publer cost?', a: 'Professional is $5 a month for one social account, $12 for three, $20 for five and $28 for seven. Business is $10, $21, $35 and $49. Billed yearly, each is 20% less.' },
+        { q: 'Is Publer cheaper than SocialMate?', a: `For one account that has to include X, yes: $5 against $${SM.proPrice}. Without X, SocialMate is free for one account on each of 7 platforms. From three accounts up, Publer costs more than Pro.` },
+        { q: 'Does Publer have a free plan?', a: `Yes. It covers 3 accounts, not X, with 10 scheduled posts on each. SocialMate's free plan is ${SM.freePosts} posts a month with one account per platform.` },
+        { q: 'Does SocialMate post to Instagram or Facebook?', a: 'No, not yet. Publer does, so it is the better pick if you need them.' },
+      ]}
+      closing={{ title: 'More than one account?', body: `SocialMate is free for ${SM.freePosts} posts a month on 7 platforms, with no card.` }}
+    />
   )
 }

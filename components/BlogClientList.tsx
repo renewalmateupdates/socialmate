@@ -35,7 +35,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   'Studio Stax':  Store,
   'SocialMate':   Sparkles,
   'SOMA':         Bot,
-  'RenewalMate':  Package,
+  'Subscriptions': Package,
   'Founder Story': Heart,
 }
 
@@ -61,7 +61,7 @@ const CATEGORY_PRIORITY = [
   'Studio Stax',
   'SocialMate',
   'SOMA',
-  'RenewalMate',
+  'Subscriptions',
   'Founder Story',
 ]
 
