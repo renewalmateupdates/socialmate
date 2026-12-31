@@ -9,6 +9,7 @@ import { I18nProvider } from '@/contexts/I18nContext'
 // Vercel's Analytics and Speed Insights, without our own visits.
 import VercelInsights from '@/components/VercelInsights'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
+import VisitCounter from '@/components/VisitCounter'
 // ssr:false dynamic imports must live in a 'use client' module — see LazyClientComponents
 import LazyClientComponents from '@/components/LazyClientComponents'
 
@@ -224,8 +225,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Fonts are self-hosted via next/font/local (app/fonts.ts) — no font CDN to
             preconnect to, and next/font emits its own <link rel=preload> for each face. */}
-        <link rel="dns-prefetch" href="https://vercel-insights-api.vercel.sh" />
-        <link rel="dns-prefetch" href="https://vitals.vercel-analytics.com" />
         {/* Anti-flash: must be first script to prevent white flash on dark mode */}
         <script dangerouslySetInnerHTML={{ __html: antiFlashScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />
@@ -247,6 +246,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </ThemeProvider>
         <LazyClientComponents />
         {process.env.SELF_HOSTED !== '1' && <VercelInsights />}
+        <VisitCounter />
         <GoogleAnalytics />
       </body>
     </html>

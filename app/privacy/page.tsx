@@ -31,7 +31,7 @@ export default function PrivacyPolicy() {
           <img src="/logo.png" alt="SocialMate" className="w-24 h-24 rounded-3xl" />
         </div>
         <h1 className="text-4xl font-extrabold tracking-tight mb-2 text-gray-900 dark:text-gray-100">Privacy Policy</h1>
-        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 24, 2026 · Gilgamesh Enterprise LLC</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 31, 2026 · Gilgamesh Enterprise LLC</p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mb-12">Your privacy matters to us. This policy explains what data we collect, why we collect it, and how we protect it.</p>
 
         <div className="space-y-10 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
@@ -79,7 +79,7 @@ export default function PrivacyPolicy() {
               <li>Browser type and version, operating system, device type for compatibility and debugging</li>
               <li>Session identifiers and authentication tokens</li>
               <li>Error logs and diagnostic data when the Service encounters issues</li>
-              <li>Vercel Analytics data: page views, navigation patterns (anonymized, no personal identifiers)</li>
+              <li>Our own visit counts: the page opened, the site you came from, your country, device type, browser and operating system, and how fast the page loaded. Your IP address and browser details are used to make a code that changes every day, so we can count people without knowing who they are. The address itself isn&apos;t kept with it, and these records are deleted after 90 days.</li>
               <li>Google Analytics (GA4) data: page views, the page or site you arrived from, device and browser type, approximate location, and a few product steps such as reaching the signup page</li>
               <li>Product usage events tied to your account, stored by us: steps like connecting a platform or scheduling a post, the platforms involved, and your device type. Never the text of your posts.</li>
             </ul>
@@ -146,7 +146,8 @@ export default function PrivacyPolicy() {
               <li><span className="font-semibold">Google Gemini API</span> — AI content generation. Your prompts, and any video or sound you send to the AI video features, are transmitted to Google for processing under its own terms. <a href="https://ai.google.dev/terms" target="_blank" rel="noopener noreferrer" className="underline">ai.google.dev/terms</a></li>
               <li><span className="font-semibold">Hugging Face and jsDelivr</span>: when you ask the clip maker for captions, your browser downloads the speech model and its code from them, so they see your IP address as any download does. Your video and its sound are not sent to them. <a href="https://huggingface.co/privacy" target="_blank" rel="noopener noreferrer" className="underline">huggingface.co/privacy</a>, <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener noreferrer" className="underline">jsdelivr.com privacy policy</a></li>
               <li><span className="font-semibold">Resend</span> — transactional email delivery (account, billing, team invites). <a href="https://resend.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">resend.com/privacy</a></li>
-              <li><span className="font-semibold">Vercel</span> — application hosting, CDN, and privacy-friendly analytics. <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline">vercel.com/legal/privacy-policy</a></li>
+              <li><span className="font-semibold">Railway</span>: application hosting. <a href="https://railway.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="underline">railway.com/legal/privacy</a></li>
+              <li><span className="font-semibold">Cloudflare</span>: domain, delivery and protection for the site. Requests pass through it, so it sees your IP address. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="underline">cloudflare.com/privacypolicy</a></li>
               <li><span className="font-semibold">Google</span>: Google Analytics 4, to measure site traffic and which steps people reach. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">policies.google.com/privacy</a></li>
               <li><span className="font-semibold">Inngest</span> — background job and scheduled task processing. <a href="https://inngest.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">inngest.com/privacy</a></li>
               <li><span className="font-semibold">Twitch</span> — when you connect Twitch, we use your OAuth token to fetch your clips via the Twitch API and, when you turn on Catch live, to make clips on your account. While Catch live is on, your browser connects to Twitch chat, so Twitch sees your IP address. The "Search Any Channel" feature uses app-level credentials (not your account) to access public clip data from any channel you search. <a href="https://www.twitch.tv/p/legal/privacy-policy/" target="_blank" rel="noopener noreferrer" className="underline">twitch.tv privacy policy</a></li>
@@ -310,7 +311,7 @@ export default function PrivacyPolicy() {
             <ul className="list-disc pl-5 space-y-2 mt-2">
               <li><span className="font-semibold">Essential / Authentication Cookies:</span> Required for you to log in and use the Service. Cannot be disabled. These include session tokens managed by Supabase Auth.</li>
               <li><span className="font-semibold">Preference Cookies:</span> Remember your settings like dark/light mode.</li>
-              <li><span className="font-semibold">Analytics Cookies (Vercel):</span> Privacy-friendly, cookieless analytics from Vercel. No personal identifiers, no cross-site tracking.</li>
+              <li><span className="font-semibold">Our visit counts:</span> No cookie at all. We count visits on our own server and share them with no one. No cross-site tracking.</li>
               <li><span className="font-semibold">Analytics Cookies (Google Analytics):</span> GA4 sets first-party cookies (such as <code>_ga</code>) to count visits and tell new visitors from returning ones. We don&apos;t use them for advertising. Decline on the cookie banner stops it and removes them. In Europe it starts only if you press Accept. SocialMate works the same either way.</li>
             </ul>
             <p className="mt-3">We do <span className="font-semibold">not</span> use advertising cookies, Facebook Pixel or retargeting cookies, and we don&apos;t use analytics for advertising. Google Analytics is the only third-party analytics service we use.</p>
@@ -327,7 +328,7 @@ export default function PrivacyPolicy() {
           {/* ── 16. Do Not Track ── */}
           <section>
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">16. Do Not Track</h2>
-            <p>Some browsers transmit "Do Not Track" signals. Because there is no consistent industry standard for how to respond to these signals, SocialMate does not currently alter its data collection practices based on Do Not Track signals. Our use of analytics is limited to the privacy-friendly Vercel Analytics described in Section 14.</p>
+            <p>Some browsers transmit "Do Not Track" signals. Because there is no consistent industry standard for how to respond to these signals, SocialMate does not currently alter its data collection practices based on Do Not Track signals. Our use of analytics is limited to our own visit counts and Google Analytics, both described in Section 14.</p>
           </section>
 
           {/* ── 17. Changes ── */}

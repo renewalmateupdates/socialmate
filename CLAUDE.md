@@ -122,7 +122,7 @@ GitHub: github.com/renewalmateupdates/socialmate
 | Payments | Stripe (subscriptions + webhooks) |
 | AI | Google Gemini API |
 | Deployment | Railway (one container) behind Cloudflare since Dec 30, 2026; updates are started by hand |
-| Analytics | Our own `usage_events` (`/admin`); Vercel Analytics ended with the move |
+| Analytics | Our own: visits on `/admin/analytics` and page speed on `/admin/speed` (`lib/visits.ts`, since Dec 31, 2026), funnel events in `usage_events`. No cookie, no address kept, 90 days. Countries come from Cloudflare's header, so they stop if the domain goes to DNS only |
 
 ---
 

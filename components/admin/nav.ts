@@ -1,5 +1,5 @@
 import {
-  Activity, AlertTriangle, BarChart3, Crown, CircleDollarSign, Filter, Flag, Gauge, HandCoins, Lock, MessageSquare, Orbit, Radar, Send, Share2, Store, Tag, Ticket, Users,
+  Activity, AlertTriangle, BarChart3, Crown, CircleDollarSign, Filter, Flag, Gauge, HandCoins, Lock, MessageSquare, Orbit, Radar, Send, Share2, Store, Tag, Ticket, Users, ChartLine, Zap,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -15,6 +15,8 @@ export const ADMIN_NAV: AdminGroup[] = [
     { href: '/admin/overview',       label: 'God Mode',        sub: 'Full metrics: users, revenue, churn',           icon: Radar,         keywords: 'overview metrics churn' },
   ] },
   { name: 'Growth', screens: [
+    { href: '/admin/analytics',      label: 'Analytics',       sub: 'Who visits, from where, and what they open',    icon: ChartLine,     keywords: 'visitors traffic views bounce countries referrers google vercel online' },
+    { href: '/admin/speed',          label: 'Speed',           sub: 'How fast pages are for real visitors',          icon: Zap,           keywords: 'speed insights performance vitals lcp inp cls ttfb slow' },
     { href: '/admin/funnel',         label: 'Funnel',          sub: 'Signup, connect, publish, paid',                icon: Filter,        keywords: 'activation sources landing' },
     { href: '/admin/platform-stats', label: 'Platform Stats',  sub: 'Posts by platform and trends',                  icon: BarChart3 },
     { href: '/admin/iris',           label: 'IRIS Dispatch',   sub: 'The weekly build-in-public newsletter',         icon: Send,          keywords: 'email newsletter' },

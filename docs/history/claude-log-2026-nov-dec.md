@@ -2940,3 +2940,13 @@ permission screen asks for before saying what it does. Look for the answer befor
 - **To take one down:** set `is_published` to false on its `bio_pages` row. Setting it to true puts it back.
 
 **Rule:** after switching something off, open the page and look.
+
+## December 31, 2026: we count visits and page speed ourselves
+
+- Vercel's two charts ended with the move, and Google Analytics only sees people who accept cookies.
+  `/admin/analytics` has visitors, pages, sources, countries, devices, who is here now, and what sign-ups came
+  from. `/admin/speed` has Google's five speed numbers from real browsers, by page and device.
+- `components/VisitCounter.tsx` sends one row per page opened and one per page left to `/api/visit`. Our own
+  devices, `/admin` and robots that say so are left out. A visitor is a code that changes every day.
+- The Privacy Policy says all of it, and names Railway and Cloudflare, which it had missed since the move.
+- Google Analytics is a link on the page. Showing its numbers there needs a key Joshua would have to make.
