@@ -2931,3 +2931,12 @@ time, ten seconds each, and remembers a failure only on the server instance that
 
 **Rules:** prove who answered (`x-railway-request-id`, `x-vercel-id`), never only that something did. Read what a
 permission screen asks for before saying what it does. Look for the answer before posting the question.
+
+## December 31, 2026: a Link in Bio page could not be taken down
+
+- A new account's page sold replica sneakers, and Joshua asked for it to come down. Setting `is_published`
+  to false did nothing: no page read it, and every save set it back to true.
+- `/l/` reads it now, and saving a page we took down is refused with a reason and our address.
+- **To take one down:** set `is_published` to false on its `bio_pages` row. Setting it to true puts it back.
+
+**Rule:** after switching something off, open the page and look.

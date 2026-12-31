@@ -1285,7 +1285,7 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
 - `last_sign_in_at` and `last_active` don't move when someone returns on a saved
   session. Read `usage_events` before saying a person hasn't been back.
 
-*Not proven with a real run yet:* a Link in Bio page saved on the live site (Dec 24), Telegram finding a channel with a real bot (Dec 23), one Gemini video answer in the AI Video Editor
+*Not proven with a real run yet:* Telegram finding a channel with a real bot (Dec 23), one Gemini video answer in the AI Video Editor
 (#925), browser push on a real browser (#877), a TikTok pack purchase (#854), one
 Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/google`
 (#979), and the 320 px Video Studio header on a real phone.
