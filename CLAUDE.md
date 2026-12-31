@@ -1221,8 +1221,8 @@ fees, and put no card anywhere without asking him.*
 - **SocialMate moved to Railway on Dec 30, 10:57 PM,** through Cloudflare, with no failed visit
   (`docs/RUN_ANYWHERE.md`). The daily jobs run there and are off at Vercel. The way back is one record at
   Cloudflare, and only while Vercel still answers. Left: a real sign-in, a real post,
-  and **a home for our domain before the trial ends about Jan 24**: Railway's free page says no custom domain on
-  a server ("If that domain is refused" in the guide). Railway stops at $5 of use, no card.
+  and **the day the trial ends, about Jan 24**: the site
+  stops until "Downgrade to Free" is pressed on Railway's Plans page. The free plan keeps our domain. Railway stops at $5 of use, no card.
 - **Sacred Shelves and the tree service site moved to Cloudflare on Dec 25.** A merge there still
   deploys to Vercel only: run `wrangler deploy` from their repo too, until Cloudflare builds them.
   The tree service's form, Ask Shelby and membership still answer at Vercel until their keys are at

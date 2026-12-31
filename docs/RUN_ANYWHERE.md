@@ -40,15 +40,17 @@ This is an offer Railway can change, not free hosting for good. **Vercel's $20 a
 only when every site on that account has left.** Its free plan is for personal,
 non-commercial use ([terms](https://vercel.com/terms)).
 
-**If that domain is refused.** Read again on Dec 30, 2026, Railway's
-[free page](https://docs.railway.com/pricing/free-trial) says custom domains: "container services: No", and our
-service is marked "Server". The trial ends about January 24, 2027, or when its $5 is used. Decide before then:
+**The free plan keeps our domain** (settled Dec 30, 2026). Railway's
+[page about Websites](https://docs.railway.com/websites): every Website "includes 1 custom domain even on the Free
+plan", one that runs a server too, and ours is one: Settings, Website type, Server. The free page's "container
+services: No" is about services that aren't Websites. Never change that setting.
 
-- **$0: ask Railway** whether our service, which its own page called a "Server Website", keeps its domain on the
-  free plan. Don't pass visitors from our domain to the free `up.railway.app` address with a Cloudflare Worker:
-  [Railway's rules](https://railway.com/legal/fair-use) name "evading usage or billing limits" as abuse, and
-  the live site would be what they switch off.
-- **$5 a month:** Railway's Hobby plan, which includes $5 of use. It needs a card.
+**The day the trial ends the site stops,** about January 24, 2027, or when its $5 is used. Railway
+[says](https://station.railway.com/questions/can-two-website-domains-stay-online-thro-cbf17b7f) Free can't be picked
+early: "Downgrade to Free" shows on the [Plans page](https://railway.com/workspace/plans), below Hobby and Pro, once the
+trial is over, and what was running then starts again by itself. Only the $5 Hobby plan, picked before that, has no
+gap. **If that domain is refused** after all, Hobby is the way out, not a Cloudflare Worker in front of the free
+`up.railway.app` address: [Railway's rules](https://railway.com/legal/fair-use) name "evading usage or billing limits".
 
 ### If Railway falls through
 
