@@ -121,8 +121,8 @@ GitHub: github.com/renewalmateupdates/socialmate
 | Background jobs | Inngest (scheduled post delivery) |
 | Payments | Stripe (subscriptions + webhooks) |
 | AI | Google Gemini API |
-| Deployment | Vercel (auto-deploy from GitHub) |
-| Analytics | Vercel Analytics |
+| Deployment | Railway (one container) behind Cloudflare since Dec 30, 2026; updates are started by hand |
+| Analytics | Our own `usage_events` (`/admin`); Vercel Analytics ended with the move |
 
 ---
 
@@ -323,10 +323,10 @@ claiming otherwise. Enterprise seats are the single exception.
 Deploys: **the live site is Railway since Dec 30, 2026, behind Cloudflare** (`docs/RUN_ANYWHERE.md`). **A merge
 doesn't reach it by itself**: push `main` to `try-railway`, then deploy the latest commit at Railway, and ask
 `/api/up` for the version. Its GitHub app stays off: it asks to change code, workflows and repo settings (Dec 30).
-Vercel no longer builds `main`; only a branch named `preview/` gets a preview there.
+Vercel no longer builds `main`; only a branch named `preview/` gets a preview there. Production settings
+live at Railway, under Variables.
 
-SocialMate also runs off Vercel, as one container that fits half a gigabyte, for Railway's free
-plan: `docs/RUN_ANYWHERE.md`. That is the live site. A change to `server/`, `Dockerfile`
+The live site is one container that fits half a gigabyte, for Railway's free plan. A change to `server/`, `Dockerfile`
 or `proxy.ts` runs the container on GitHub. A build there gets no secret, so a
 finished page that needs our key goes in `PAGES` in `app/api/cron/refresh-pages`, and a file is read
 by a name written out in full, or the build packs the whole project.
@@ -1208,7 +1208,8 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 25, 2026).** Everything through PR 1057 is merged and live;
+**Pick up here (updated Dec 30, 2026).** Everything through PR 1068 is merged. **First thing next session:
+did the Dec 31 posts go out from Railway?** The first were due 8 AM Eastern. Everything that changes the site is live;
 `gh pr list` shows what was opened since. Never write "no signup" or
 "no account" about the clip maker, the free tools or the guide PDFs, in copy, posts or videos
 (PR 1022). Joshua's standing yes (Dec 21): fix any leak you find; the
@@ -1217,12 +1218,14 @@ ask-first list still holds.
 *Leaving Vercel for $0. Joshua approved it on Dec 25: spend on nothing but domains and Stripe's
 fees, and put no card anywhere without asking him.*
 - **Joshua won't pay Vercel's overdue bill** (Dec 30), so its sites may pause from about Jan 2. Don't ask him
-  to pay it. SocialMate can go without Cloudflare: "Without Cloudflare" in `docs/RUN_ANYWHERE.md`.
+  to pay it. SocialMate no longer depends on it.
 - **SocialMate moved to Railway on Dec 30, 10:57 PM,** through Cloudflare, with no failed visit
   (`docs/RUN_ANYWHERE.md`). The daily jobs run there and are off at Vercel. The way back is one record at
   Cloudflare, and only while Vercel still answers. Left: a real sign-in, a real post,
-  and **a home for our domain before the trial ends about Jan 24**: Railway's free page says no custom domain on
-  a server ("If that domain is refused" in the guide). Railway stops at $5 of use, no card.
+  and **the day the trial ends, about Jan 24**: the site
+  stops until "Downgrade to Free" is pressed on Railway's Plans page. The free plan keeps our domain.
+  Railway stops at $5 of use, no card. TikTok pulls videos through Cloudflare while it is in front, which its
+  free plan doesn't allow for long: once Railway has its own certificate, set the bare name to DNS only.
 - **Sacred Shelves and the tree service site moved to Cloudflare on Dec 25.** A merge there still
   deploys to Vercel only: run `wrangler deploy` from their repo too, until Cloudflare builds them.
   The tree service's form, Ask Shelby and membership still answer at Vercel until their keys are at
@@ -1300,8 +1303,8 @@ Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/googl
   (`META_SETUP.md`). Not a public claim.
 - **Google Play closed test:** 9 of 12 testers on Dec 21, then 14 days with at least 12
   opted in. Testers join the Google Group socialmate-testers, then the opt-in page.
-- **Kick go-live alerts:** off until `KICK_CLIENT_ID` and `KICK_CLIENT_SECRET` are in
-  Vercel.
+- **Kick go-live alerts:** off until `KICK_CLIENT_ID` and `KICK_CLIENT_SECRET` are at
+  Railway.
 - **MCP server:** submitted to Claude's directory Dec 18 (`docs/MCP_LISTING.md`).
 - **Creator Hub tips** stay unannounced until a streamer has used them for real. Go-live alerts
   have been; announcing them is Joshua's call.
