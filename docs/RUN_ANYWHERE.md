@@ -167,7 +167,7 @@ account and have it ask `https://socialmate.studio/api/up` every 5 minutes. Its
   and it can't be skipped: our free domain depends on being one.
   Over 90 days [Railway counts](https://status.railway.com/) 98.2% for building and deploying and 98.3%
   for reaching a site from outside. In [a slowdown](https://status.railway.com/cmi7pwzhe00hywh17pqrexpf8) free accounts wait first.
-- Vercel's own visitor and speed charts. Google Analytics stays.
+- Vercel's own visitor and speed charts. `/admin/analytics` and `/admin/speed` replace them. Google Analytics stays.
 - Preview links for a branch.
 - Log lines older than a few days.
 - Room for other names. Pro promises a domain of your own for a Link in Bio, and Railway's
