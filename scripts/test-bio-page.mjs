@@ -132,6 +132,18 @@ test('what can’t be saved is explained, not dropped', () => {
   assert.match(bad({ links: Array.from({ length: 51 }, () => ({ title: 'a', url: 'a.com' })) }), /50 links/)
   assert.equal(cleanBioPage({ ...FORM, links: [{ title: '', url: '' }] }).page.links.length, 0, 'the empty row the page starts with')
 })
+test('a page we took down stays down, whatever its owner saves', async () => {
+  const a = app(); await a.save(FORM)
+  assert.equal(a.tables.bio_pages[0].is_published, true)
+  a.tables.bio_pages[0].is_published = false
+  const before = structuredClone(a.tables.bio_pages[0])
+  const answer = await a.save({ ...FORM, bio: 'back again' })
+  assert.equal(answer.status, 403)
+  assert.match(answer.body.error, /taken down/)
+  assert.deepEqual(a.tables.bio_pages, [before])
+  // Read before the plan and domain checks, so it holds for /l/name and a person's own domain.
+  assert.match(read('app/l/[slug]/page.tsx'), /if \(page\?\.is_published === false\) return null\s+if \(!page \|\| !byDomain/)
+})
 test('only addresses that open get through', () => {
   for (const [typed, opens] of [['myshop.com', 'https://myshop.com/'], ['http://a.co/x?y=1#z', 'http://a.co/x?y=1#z'], ['me@site.com', 'mailto:me@site.com'], ['mailto:me@site.com', 'mailto:me@site.com'], ['tel:+15551234', 'tel:+15551234'], ['site.com:8080/a', 'https://site.com:8080/a']]) assert.equal(openableUrl(typed), opens)
   for (const typed of ['', 'shop', 'javascript:alert(1)', 'javascript://a.com/%0aalert(1)', 'data:text/html,x', 'JaVaScRiPt:x', 'https://a.com@evil.com', 'file:///etc/x', 'two words.com', 'https://localhost', null, 5, {}]) assert.equal(openableUrl(typed), null, String(typed))

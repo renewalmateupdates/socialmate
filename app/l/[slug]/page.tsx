@@ -49,6 +49,8 @@ const loadPage = cache(async (slug: string): Promise<PageData | null> => {
     .from('bio_pages').select('*').eq(byDomain ? 'custom_domain' : 'slug', slug.toLowerCase()).limit(1)
   if (error) throw new Error(`bio page read failed: ${error.message}`)
   const page = (data?.[0] ?? null) as PageData | null
+  // Taken down: only we set this to false, and saving can't set it back (api/bio/page).
+  if (page?.is_published === false) return null
   if (!page || !byDomain || (await resolveWorkspacePlan(db, page.user_id, null)) !== 'free') return page
   const { data: settings } = await db.from('user_settings').select('custom_domain_unlocked').eq('user_id', page.user_id).maybeSingle()
   return settings?.custom_domain_unlocked ? page : null
@@ -84,6 +86,7 @@ interface PageData {
   btn_style: string
   links: BioLink[]
   socials: Record<string, string>
+  is_published?: boolean | null
 }
 
 export default async function BioPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -7,6 +7,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getSignedInUser } from '@/lib/mfa'
 import { recordFunnel } from '@/lib/usage'
 import { cleanBioPage } from '@/lib/bio-page'
+import { SUPPORT_EMAIL } from '@/lib/contact'
 
 // The signed-in person's own Link in Bio page: read it, check a page URL is
 // free (?slug=), save it. Every read and write below names their user id.
@@ -60,10 +61,17 @@ export async function PUT(request: NextRequest) {
   const { page: existing, failed } = await ownPage(db, user.id)
   if (failed) return NextResponse.json({ error: 'Could not save your page. Try again in a moment.' }, { status: 500 })
 
-  const row = { ...fields, is_published: true, updated_at: new Date().toISOString() }
+  // Until Dec 31, 2026 nothing read is_published and every save set it to true, so a
+  // page couldn't be taken down. Only we set it to false, by hand.
+  if (existing?.is_published === false) {
+    recordFunnel(db, user.id, 'bio_page_save_failed', { reason: 'taken_down' })
+    return NextResponse.json({ error: `This page was taken down because it breaks our Terms. Write to ${SUPPORT_EMAIL} if that’s a mistake.` }, { status: 403 })
+  }
+
+  const row = { ...fields, updated_at: new Date().toISOString() }
   const { data, error } = existing
     ? await db.from('bio_pages').update(row).eq('id', existing.id).eq('user_id', user.id).select().single()
-    : await db.from('bio_pages').insert({ user_id: user.id, ...row }).select().single()
+    : await db.from('bio_pages').insert({ user_id: user.id, is_published: true, ...row }).select().single()
 
   if (error) {
     const taken = error.code === '23505' // the page URL is unique across everyone
