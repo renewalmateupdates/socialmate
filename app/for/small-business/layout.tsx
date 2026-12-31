@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Free Social Media Scheduler for Small Business — SocialMate',
+  title: 'Free Social Media Scheduler for Small Business',
   description: 'Small business social media scheduling that actually fits your budget. Schedule posts to 8 platforms (7 free, X on Pro), use 15+ AI tools, and grow your audience — free forever or $8/month Pro.',
   openGraph: {
     title: 'Free Social Media Scheduler for Small Business — SocialMate',

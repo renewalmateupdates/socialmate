@@ -15,7 +15,7 @@ const CATEGORIES = [
 ]
 
 export const metadata = {
-  title: 'Curated Listings — SocialMate',
+  title: 'Curated Listings',
   description: 'Founder-approved tools for creators, builders, and communities. Ranked by generosity, not budget.',
 }
 

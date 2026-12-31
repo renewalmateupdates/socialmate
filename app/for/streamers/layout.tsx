@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Social Media Tools for Streamers & Clippers — SocialMate',
+  title: 'Social Media Tools for Streamers & Clippers',
   description: 'Turn Twitch clips and YouTube videos into scheduled posts, and upload videos to TikTok and YouTube. Free tools for streamers and clippers; X needs Pro.',
   openGraph: {
     title: 'Social Media Tools for Streamers & Clippers — SocialMate',

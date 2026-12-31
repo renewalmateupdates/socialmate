@@ -4,7 +4,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 import { CHANGELOG, type BadgeType } from '@/lib/changelog'
 
 export const metadata: Metadata = {
-  title: 'Changelog — SocialMate',
+  title: 'Changelog',
   description: 'Every update, improvement, and fix — tracked publicly. See what we\'ve shipped at SocialMate.',
   openGraph: {
     title: 'SocialMate Changelog',

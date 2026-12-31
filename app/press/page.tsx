@@ -4,7 +4,7 @@ import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 
 export const metadata: Metadata = {
-  title: 'Press & Media — SocialMate',
+  title: 'Press & Media',
   description: 'Press kit, brand assets, founder bio, and media contact for SocialMate. Building something worth writing about.',
   openGraph: {
     title: 'Press & Media — SocialMate',

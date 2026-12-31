@@ -7,7 +7,7 @@ import CookieChoice from '@/components/CookieChoice'
 
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/privacy' },
-  title: 'Privacy Policy — SocialMate',
+  title: 'Privacy Policy',
   description: 'How SocialMate collects, uses, protects and deletes your personal data, including what we read from connected accounts like YouTube and TikTok.',
   openGraph: {
     title: 'Privacy Policy — SocialMate',

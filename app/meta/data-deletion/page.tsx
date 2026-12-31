@@ -6,7 +6,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata = {
   alternates: { canonical: 'https://socialmate.studio/meta/data-deletion' },
-  title: 'Instagram, Facebook and Threads Data Deletion — SocialMate',
+  title: 'Instagram, Facebook and Threads Data Deletion',
   description: 'How to delete the Instagram, Facebook and Threads data SocialMate stores, and the status of a deletion request.',
   openGraph: {
     title: 'Instagram, Facebook and Threads Data Deletion — SocialMate',

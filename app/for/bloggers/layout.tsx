@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Social Media for Bloggers — SocialMate',
+  title: 'Social Media for Bloggers',
   description: 'You wrote the post. Now promote it on 8 platforms (7 free, X on Pro) without the manual work. Import posts from your RSS feed as drafts and schedule them. Free forever or $8/month.',
   openGraph: {
     title: 'Social Media for Bloggers — SocialMate',

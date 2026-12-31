@@ -3,7 +3,7 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://socialmate.studio/faq' },
-  title: 'FAQ — SocialMate',
+  title: 'FAQ',
   description: 'Answers to common questions about SocialMate, SOMA, Studio Stax, pricing, and how everything works.',
   openGraph: {
     title: 'SocialMate FAQ',
