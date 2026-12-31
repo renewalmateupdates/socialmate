@@ -72,7 +72,7 @@ test('both pages use the button, keep the redirect fallback, and sign-up waits f
   }
   const signup = read('app/signup/page.tsx')
   assert.match(signup, /enabled=\{tosAccepted\}/)
-  assert.match(signup, /setNewsletterNoCookie\(!newsletterOptIn\)[^\n]*\}\}/)
+  assert.match(signup, /setNewsletterCookie\(newsletterOptIn\)[^\n]*\}\}/)
   const btn = read('components/auth/GoogleIdButton.tsx')
   assert.match(btn, /isAndroidApp\(/, 'the Android app keeps its own path')
 })

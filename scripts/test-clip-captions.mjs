@@ -132,6 +132,11 @@ test('only a real, recent clip is handed to Video Studio', () => {
   assert.equal(H.parseHandoff({ blob: new Blob(['x'], { type: 'text/html' }), savedAt: now }, now), null)
   assert.equal(H.parseHandoff({ blob: 'x', savedAt: now }, now), null)
   assert.equal(H.parseHandoff(null, now), null)
+  // Clips saved together wait in order, and what doesn't fit is left to the downloads.
+  const sized = n => ({ blob: { size: n } })
+  assert.equal(H.clipsThatFit([sized(5), sized(5), sized(5)], 20, 11).length, 2)
+  assert.equal(H.clipsThatFit(Array.from({ length: 30 }, () => sized(1)), 20, 1e9).length, 20)
+  assert.equal(H.clipsThatFit([sized(99)], 20, 11).length, 0)
 })
 
 test('what the page promises about the caption tool is what the worker does', () => {

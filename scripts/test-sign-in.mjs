@@ -394,8 +394,8 @@ test('a new account that finishes a link goes to onboarding with its source, and
   const r = await finish({ user, onboarded: false, redirect: '/compose', cookies: { [REFERRAL_COOKIE]: 'pat10' } })
 
   assert.equal(r.next, '/onboarding', 'onboarding first, whatever the link said')
-  // Before the hand-off: the two reads, and every cookie change.
-  assert.deepEqual(r.db.kinds(), ['workspaces.select', 'profiles.select'])
+  // Before the hand-off: the two reads, the newsletter's "nobody asked, so no", and every cookie change.
+  assert.deepEqual(r.db.kinds(), ['workspaces.select', 'profiles.select', 'user_settings.upsert'])
   const laterAt = r.events.indexOf('later')
   assert.equal(laterAt, r.events.length - 1, 'after() is handed the bookkeeping last')
   assert.ok(r.events.includes(`set ${ONBOARDING_LEAD_COOKIE}`))
@@ -404,7 +404,7 @@ test('a new account that finishes a link goes to onboarding with its source, and
   // The bookkeeping itself: the referral, the signup and welcome, the login count.
   assert.equal(r.tasks.length, 1)
   await r.tasks[0]()
-  const kinds = r.db.kinds().slice(2)
+  const kinds = r.db.kinds().slice(3)
   assert.ok(kinds.includes('usage_events.insert'), 'signup_completed recorded')
   assert.ok(kinds.includes('rpc:increment_login_count'))
   assert.equal(r.sent.length, 1, 'the welcome emails start')
@@ -429,31 +429,39 @@ test('a returning person who finished onboarding goes where the link said, if it
   }
 })
 
-test('a "no" to the newsletter pressed before Google is recorded before setup opens', async () => {
-  const { NEWSLETTER_NO_COOKIE } = newAccount
+test('only a yes subscribes: the box carried past Google is recorded, and silence is a no', async () => {
+  const { NEWSLETTER_COOKIE } = newAccount
   const user = linkUser()
-  const r = await finish({ user, onboarded: false, cookies: { [NEWSLETTER_NO_COOKIE]: '1' } })
-
-  // Written with the two reads, before the redirect: setup shows the box next.
-  assert.deepEqual(r.db.kinds(), ['workspaces.select', 'profiles.select', 'user_settings.upsert'])
-  assert.deepEqual(r.db.row(2), { user_id: user.id, iris_opt_in: false })
-  assert.deepEqual(r.db.opts(2), { onConflict: 'user_id' })
-  assert.ok(r.events.includes(`delete ${NEWSLETTER_NO_COOKIE}`), 'spent once')
-  assert.equal(r.events.indexOf('later'), r.events.length - 1)
-
-  // No cookie, no write: a "yes" or silence is left as it is.
-  const quiet = await finish({ user, onboarded: false })
-  assert.ok(!quiet.db.kinds().includes('user_settings.upsert'))
+  for (const [value, saved] of [['no', false], ['yes', true]]) {
+    const r = await finish({ user, onboarded: false, cookies: { [NEWSLETTER_COOKIE]: value } })
+    // Written with the two reads, before the redirect: setup shows the box next.
+    assert.deepEqual(r.db.kinds(), ['workspaces.select', 'profiles.select', 'user_settings.upsert'])
+    assert.deepEqual(r.db.row(2), { user_id: user.id, iris_opt_in: saved })
+    assert.deepEqual(r.db.opts(2), { onConflict: 'user_id' })
+    assert.ok(r.events.includes(`delete ${NEWSLETTER_COOKIE}`), 'spent once')
+    assert.equal(r.events.indexOf('later'), r.events.length - 1)
+  }
+  const now = new Date().toISOString()
+  // A new Google account from /login was never asked, and the column says yes by itself.
+  const fresh = await finish({ user: { ...user, created_at: now, user_metadata: {} }, onboarded: false })
+  assert.deepEqual(fresh.db.row(2), { user_id: user.id, iris_opt_in: false })
+  // The email form's answer is on the account, and someone returning is left as they are.
+  const asked = await finish({ user: { ...user, created_at: now, user_metadata: { newsletter_opted_in: true } }, onboarded: false })
+  assert.ok(!asked.db.kinds().includes('user_settings.upsert'))
+  const old = '2026-06-01T00:00:00Z'
+  const back = await finish({ user: { ...user, created_at: old, email_confirmed_at: old, user_metadata: {} }, onboarded: true })
+  assert.ok(!back.db.kinds().includes('user_settings.upsert'))
 })
 
-test('wiring: /signup carries the box past Google, and the email form forgets an old "no"', () => {
+test('wiring: the box starts empty, rides past Google, and the email form forgets an old answer', () => {
   const page = read('app/signup/page.tsx')
+  assert.match(page, /\[newsletterOptIn, setNewsletterOptIn\] = useState\(false\)/)
   const google = page.slice(page.indexOf('const handleGoogleSignup'), page.indexOf('const passwordStrength'))
   const terms = google.indexOf('if (!tosAccepted)')
-  const carry = google.indexOf('setNewsletterNoCookie(!newsletterOptIn)')
+  const carry = google.indexOf('setNewsletterCookie(newsletterOptIn)')
   assert.ok(terms > -1 && carry > terms && carry < google.indexOf('signInWithOAuth('))
   const email = page.slice(page.indexOf('const handleSignup'), page.indexOf('supabase.auth.signUp('))
-  assert.match(email, /setNewsletterNoCookie\(false\)/)
+  assert.match(email, /setNewsletterCookie\(null\)/)
 })
 
 test('only a path on this site is a redirect, and only Supabase\'s email link types are accepted', () => {

@@ -1208,9 +1208,8 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 30, 2026).** Everything through PR 1068 is merged. **First thing next session:
-did the Dec 31 posts go out from Railway?** The first were due 8 AM Eastern. Everything that changes the site is live;
-`gh pr list` shows what was opened since. Never write "no signup" or
+**Pick up here (updated Dec 31, 2026).** The first posts from Railway went out on Dec 31, on all ten
+platforms. `gh pr list` shows what is open, and `/api/up` which version is live. Never write "no signup" or
 "no account" about the clip maker, the free tools or the guide PDFs, in copy, posts or videos
 (PR 1022). Joshua's standing yes (Dec 21): fix any leak you find; the
 ask-first list still holds.
@@ -1221,7 +1220,7 @@ fees, and put no card anywhere without asking him.*
   to pay it. SocialMate no longer depends on it.
 - **SocialMate moved to Railway on Dec 30, 10:57 PM,** through Cloudflare, with no failed visit
   (`docs/RUN_ANYWHERE.md`). The daily jobs run there and are off at Vercel. The way back is one record at
-  Cloudflare, and only while Vercel still answers. Left: a real sign-in, a real post,
+  Cloudflare, and only while Vercel still answers. Left: an existing account signing back in,
   and **the day the trial ends, about Jan 24**: the site
   stops until "Downgrade to Free" is pressed on Railway's Plans page. The free plan keeps our domain.
   Railway stops at $5 of use, no card. TikTok pulls videos through Cloudflare while it is in front, which its
@@ -1242,6 +1241,9 @@ fees, and put no card anywhere without asking him.*
   at today's size the month's free storage is used up by then, and past it Supabase answers 402.
 - **The newsletter takes 60 of the 100 emails a day** (`IRIS_PER_DAY`), so a busy day of sign-ups
   could run out and nobody could confirm an account. Who still gets it is Joshua's call (`TODO.md`).
+  Since Dec 31 a new account gets it only by ticking the box; the column's own default is still yes.
+- **A custom domain for Link in Bio is sold on Pro and can't be delivered on Railway,** whose free plan
+  takes one domain. Nobody has one. Find a free way or take it off `/pricing` (his call, `TODO.md`).
 
 *Clipping, shipped Dec 23 (PRs 1016, 1017 and Catch live):* AI picks answered for
 real on production that day (39 s for three clips). Still to prove: one Twitch clip made by
@@ -1268,7 +1270,14 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
    `starter_saved` by `source` (own, starter, starter_edited) and whether own posts go up.
    Count those three groups apart: a fix that works on the 9 looks like a failure on 25.
 
+3. **Let people bring in an old post** (a Reddit idea, Dec 31). Of 139 connected people with nothing
+   published, 9 had a post fail, 14 hold a draft, and the rest never tried: an empty box is the problem.
+   Bluesky and Mastodon can list a person's own posts for free.
+
 *To read:*
+- About Jan 7: `clip_to_post` by `after` (saved, next). It was 0 for all time before Dec 31, while people
+  saved up to twelve clips at once. And `/admin/funnel` by first action: people who came for a Link in Bio
+  page never connect, so they aren't a failed setup.
 - About Dec 29, did the Dec 22 leak fixes work? Before: of 20 outside signups who
   connected in 10 days, 13 scheduled or published nothing (9 TikTok, stopped on
   setup's last screens; 4 Telegram, from before the Dec 17 and 18 connect form that

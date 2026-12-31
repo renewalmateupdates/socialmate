@@ -32,7 +32,10 @@ export function looksLikeBotToken(raw: string): boolean {
 /** People paste the whole BotFather message; keep only the token in it. */
 export function extractBotToken(raw: string): string {
   const found = raw.match(/\d{5,15}:[A-Za-z0-9_-]{30,}/)
-  return found ? found[0] : raw.trim()
+  if (found) return found[0]
+  // A token alone, broken by a space, a line break or a mark nobody can see.
+  const joined = raw.replace(/[\s\u200B-\u200F\u2060\uFEFF]/g, '')
+  return looksLikeBotToken(joined) ? joined : raw.trim()
 }
 
 /** What was pasted where the token goes, when it isn't one. */

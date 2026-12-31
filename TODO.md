@@ -52,6 +52,8 @@ replies expired long ago.)
 5. **Who still gets the weekly newsletter.** It sends 60 a day from Monday on, and in early February the
    list outgrows the week: two parts would land on one day, 120 emails where 100 are allowed. Either
    only people seen in the last 90 days, or every second week.
+6. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
+   which is ours. Nobody has one today. Either Claude finds a free way, or it comes off the pricing page.
 
 ## Decided (Dec 4, 2026)
 

@@ -244,7 +244,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     setStep(next === 'studio' ? 5 : next)
   }
   const [displayName, setDisplayName] = useState('')
-  const [irisOptIn, setIrisOptIn] = useState(true)
+  const [irisOptIn, setIrisOptIn] = useState(false)
   // Whether the person pressed the newsletter box here. Without a press, a "no"
   // already on record is never written over.
   const irisTouched = useRef(false)
@@ -402,8 +402,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>
       const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
       const knownName = text(settings?.display_name) || text(meta.full_name) || text(meta.name) || authUser.email?.split('@')[0] || ''
-      // A "no" given on the signup form or since shows here as an empty box.
-      const newsletterBefore = meta.newsletter_opted_in !== false && settings?.iris_opt_in !== false
+      // Ticked only for someone who said yes on the signup form and hasn't turned it off since.
+      const newsletterBefore = meta.newsletter_opted_in === true || (settings?.iris_opt_in === true && meta.newsletter_opted_in !== false)
       const saved = parseSetupSnapshot(readStoredSetup(), authUser.id, Date.now())
 
       setUser(authUser)
@@ -1136,6 +1136,15 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                       to /accounts in a new tab with no indication of which of
                       the seven platforms they had just chosen, and no mention
                       that Bluesky wants a credential from another website. */}
+                  {/* On Free nothing can go out to X, and three people in two weeks
+                      connected it here, saved a draft and never came back. */}
+                  {selectedPlatform === 'twitter' && !isUpgraded && (
+                    <div className="mb-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50">
+                      <p className="text-xs font-bold text-amber-800 dark:text-amber-300">Posting to X needs Pro or an X Booster pack</p>
+                      <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">You can connect it now and post later. To send something today for free, start with another platform.</p>
+                      <button type="button" onClick={() => setStep(2)} className="min-h-[44px] text-xs font-bold text-amber-800 dark:text-amber-300 underline underline-offset-2">Pick a free platform</button>
+                    </div>
+                  )}
                   {platformData?.needs && (
                     <div className="mb-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50">
                       <p className="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">
@@ -1452,6 +1461,13 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                     : tiktokFirst
                     ? <><Smartphone size={14} strokeWidth={2} /> Make Your First TikTok →</>
                     : <><PenLine size={14} strokeWidth={2} /> Write Your First Post →</>}
+                </Link>
+              )}
+
+              {/* The draft can go somewhere today: X is the one platform Free can't post to. */}
+              {!saving && didDraft && saveResult?.why === 'x' && (
+                <Link href="/accounts" className="flex items-center justify-center gap-2 w-full min-h-[48px] py-3 mb-5 border-2 border-violet-500 text-violet-700 dark:text-violet-300 text-sm font-extrabold rounded-2xl hover:bg-violet-50 dark:hover:bg-violet-950/30 transition-all">
+                  <Link2 size={14} strokeWidth={2} /> Connect a free platform and post it today
                 </Link>
               )}
 

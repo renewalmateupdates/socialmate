@@ -8,7 +8,7 @@ import { track, trackOnce } from '@/lib/analytics'
 import { isDisposableEmail } from '@/lib/disposable-email-domains'
 import { suggestEmailFix, inboxLinkFor } from '@/lib/email-help'
 import { readBrowserAttribution } from '@/lib/attribution-client'
-import { safeRedirectPath, setNewsletterNoCookie } from '@/lib/new-account'
+import { safeRedirectPath, setNewsletterCookie } from '@/lib/new-account'
 import ResendConfirmation from '@/components/auth/ResendConfirmation'
 import InAppBrowserNote from '@/components/auth/InAppBrowserNote'
 import GoogleIdButton from '@/components/auth/GoogleIdButton'
@@ -79,7 +79,7 @@ function SignupForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [done, setDone] = useState(false)
   const [tosAccepted, setTosAccepted] = useState(false)
-  const [newsletterOptIn, setNewsletterOptIn] = useState(true)
+  const [newsletterOptIn, setNewsletterOptIn] = useState(false)
   // A Google press with the box unticked says so under that button. It used to
   // say so above "Create account", below the fold on a phone, so people pressed
   // it again and again and saw nothing happen (Dec 3, 2026).
@@ -140,7 +140,7 @@ function SignupForm() {
     setGoogleNeedsTos(false)
     setGoogleLoading(true)
     setError('')
-    setNewsletterNoCookie(!newsletterOptIn)
+    setNewsletterCookie(newsletterOptIn)
     const callbackUrl = redirectTo
       ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectTo)}`
       : `${window.location.origin}/auth/callback`
@@ -190,8 +190,8 @@ function SignupForm() {
     if (password.length < 6) { setError('Password must be at least 6 characters'); return }
     if (password !== confirmPassword) { setError('Passwords do not match'); return }
     setLoading(true)
-    // This form carries the box itself; forget a "no" from an abandoned Google press.
-    setNewsletterNoCookie(false)
+    // This form carries the box itself; forget the answer from an abandoned Google press.
+    setNewsletterCookie(null)
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
@@ -320,7 +320,7 @@ function SignupForm() {
         enabled={tosAccepted}
         redirect={redirectTo || null}
         text="signup_with"
-        onStart={() => { track('signup_started', { method: 'google', via: 'gis' }); setGoogleNeedsTos(false); setError(''); setNewsletterNoCookie(!newsletterOptIn) }}
+        onStart={() => { track('signup_started', { method: 'google', via: 'gis' }); setGoogleNeedsTos(false); setError(''); setNewsletterCookie(newsletterOptIn) }}
         onError={setError}
         fallback={
           <button

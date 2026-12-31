@@ -17,6 +17,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'December 31, 2026',
+    version: 'From saved clips to posted clips',
+    changes: [
+      { type: 'New',      text: 'Clips you save from the clip maker can go straight to Video Studio. It offers them one after another, and sets each one a day after the last if you\'re scheduling.' },
+      { type: 'Improved', text: 'Setup now says before you connect X that posting there needs Pro or an X Booster pack, and points to a platform you can post to for free.' },
+      { type: 'Improved', text: 'The newsletter box on the sign-up page starts empty, so you only get the newsletter if you ask for it.' },
+      { type: 'Improved', text: 'A Telegram bot token still works if a space or line break sneaks in when you paste it.' },
+    ],
+  },
+  {
     date: 'December 30, 2026',
     version: 'Connecting Telegram is harder to get wrong',
     changes: [

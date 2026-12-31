@@ -6,32 +6,30 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 
+// Metricool's side is from metricool.com/pricing and its list of networks, read Dec 31, 2026.
+// Until then this page said Metricool had no Bluesky (it does) and 50 free posts (it is 20).
 const COMPARISON = [
-  { feature: 'Starting price',          metricool: '$22/month (Starter)',    socialmate: '$0 — free forever'       },
-  { feature: 'Free plan post limit',    metricool: '50 posts/month',         socialmate: '250 posts / month'               },
-  { feature: 'Free plan brands',        metricool: '1 brand',                socialmate: 'Multiple workspaces'     },
-  { feature: 'Pricing model',           metricool: 'Per brand',              socialmate: 'Flat rate'               },
-  { feature: 'Platforms supported',     metricool: '12+',                    socialmate: '8 live'                  },
-  { feature: 'Discord support',         metricool: '❌',                      socialmate: '✅'                      },
-  { feature: 'Telegram support',        metricool: '❌',                      socialmate: '✅'                      },
-  { feature: 'Mastodon support',        metricool: '❌',                      socialmate: '✅'                      },
-  { feature: 'Bluesky support',         metricool: '❌',                      socialmate: '✅'                      },
-  { feature: 'AI writing tools',        metricool: 'Basic AI captions',      socialmate: '15+ tools included'       },
-  { feature: 'AI credits free tier',    metricool: 'Limited',                socialmate: '50/month free'            },
-  { feature: 'Bulk scheduling',         metricool: 'Paid plans',             socialmate: '✅ Free'                  },
-  { feature: 'Link in bio',             metricool: 'Paid plans only',        socialmate: '✅ Free'                  },
-  { feature: 'Hashtag manager',         metricool: 'Paid plans',             socialmate: '✅ Free'                  },
-  { feature: 'Competitor tracking',     metricool: 'Paid plans',             socialmate: '✅ Free (3 accounts)'    },
-  { feature: 'RSS import',              metricool: 'Paid plans',             socialmate: '✅ Free'                  },
-  { feature: 'Evergreen recycling',     metricool: '❌',                      socialmate: '✅ Free'                  },
-  { feature: 'Team seats (free)',        metricool: '1',                      socialmate: '2'                       },
-  { feature: 'Client workspaces',       metricool: 'Agency plan ($83+/mo)', socialmate: 'Pro+: from $8/mo'        },
+  { feature: 'Cheapest paid plan',      metricool: '$25/mo Starter ($20 billed yearly)', socialmate: '$8/mo Pro ($80/yr)' },
+  { feature: 'Free plan post limit',    metricool: '20 posts/month',         socialmate: '250 posts/month'         },
+  { feature: 'Free plan brands',        metricool: '1 brand',                socialmate: '1 workspace'             },
+  { feature: 'LinkedIn on Free',        metricool: '❌',                      socialmate: '✅'                      },
+  { feature: 'X',                       metricool: 'Paid add-on, Starter and up', socialmate: 'Pro and up'         },
+  { feature: 'Instagram, Facebook, Threads, Pinterest', metricool: '✅',      socialmate: '❌'                      },
+  { feature: 'TikTok and YouTube',      metricool: '✅',                      socialmate: '✅ Free'                  },
+  { feature: 'Bluesky',                 metricool: '✅',                      socialmate: '✅ Free'                  },
+  { feature: 'Discord',                 metricool: 'Not listed',             socialmate: '✅ Free'                  },
+  { feature: 'Telegram',                metricool: 'Not listed',             socialmate: '✅ Free'                  },
+  { feature: 'Mastodon',                metricool: 'Not listed',             socialmate: '✅ Free'                  },
+  { feature: 'Analytics',               metricool: '30 days on Free, full history on paid', socialmate: 'Likes and replies from Bluesky and Mastodon' },
+  { feature: 'Competitor tracking',     metricool: '5 on Free, 100 on Starter', socialmate: '3 on Free'            },
+  { feature: 'AI writing tools',        metricool: 'AI assistant on Free',   socialmate: '15+ tools, 50 credits/month free' },
+  { feature: 'Team and client access',  metricool: 'Advanced, from $67/mo',  socialmate: '2 seats on Free, 5 on Pro' },
 ]
 
 const FAQ = [
   {
     q: 'Does Metricool have a real free plan?',
-    a: 'Metricool has a free tier but it caps at 50 scheduled posts per month and 1 brand. If you post daily across multiple platforms, you will hit that cap fast. SocialMate\'s free tier allows 250 posts a month, five times the room.',
+    a: 'Yes. It covers 1 brand and 20 scheduled posts a month, with 30 days of analytics. LinkedIn and X are not part of it. SocialMate\'s free plan allows 250 posts a month and includes LinkedIn.',
   },
   {
     q: 'Does SocialMate have analytics like Metricool?',
@@ -39,11 +37,11 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that Metricool does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — all platforms Metricool does not cover. If your audience is on decentralized or community platforms, SocialMate is the only option.',
+    a: 'Discord, Telegram and Mastodon. Metricool does not list any of them. It does support Instagram, Facebook, Threads and Pinterest, which SocialMate does not post to yet, so if you need those, Metricool is the better fit.',
   },
   {
-    q: 'Is SocialMate actually free with no catch?',
-    a: 'Yes. Free tier includes 250 posts/month, 50 AI credits/month, bulk scheduling, link in bio, hashtag manager, competitor tracking, RSS import, and evergreen recycling. No credit card required.',
+    q: 'What does SocialMate\'s free plan include?',
+    a: '250 posts a month, 50 AI credits a month, bulk scheduling, link in bio, a hashtag manager, competitor tracking, RSS import and evergreen recycling. X needs Pro. You do not need a credit card.',
   },
 ]
 
@@ -82,13 +80,13 @@ export default function VsMetricoolPage() {
         {/* HERO */}
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-raised bg-raised border border-edge-lit border-edge-lit rounded-full px-4 py-1.5 text-xs font-bold text-ink-muted mb-4">
-            Updated April 2026
+            Updated December 2026
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
             SocialMate vs Metricool
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Metricool's free plan caps at 50 posts per month. SocialMate gives you 250 a month, and includes 15+ AI tools at zero cost.
+            Metricool is the stronger analytics tool. SocialMate gives you more room to post for free, and covers Discord, Telegram and Mastodon.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -107,18 +105,17 @@ export default function VsMetricoolPage() {
             <p className="font-extrabold text-lg mb-2 text-ink-high">Strong analytics, limited free tier</p>
             <ul className="space-y-1 text-xs text-ink-muted">
               <li>✅ Deep Instagram &amp; TikTok analytics</li>
-              <li>✅ Good calendar UI</li>
-              <li>❌ 50 post/month cap on free plan</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
-              <li>❌ Bulk scheduling locked to paid plans</li>
-              <li>❌ AI tools limited on free</li>
+              <li>✅ Instagram, Facebook, Threads and Pinterest</li>
+              <li>❌ 20 posts a month on the free plan</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
+              <li>❌ No LinkedIn or X on the free plan</li>
             </ul>
           </div>
           <div className="bg-void text-ink-high rounded-2xl p-6">
             <p className="text-xs font-bold text-ink-body uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">250 posts / month. 15+ AI tools. $0.</p>
             <ul className="space-y-1 text-xs text-ink-body">
-              <li>✅ 250 posts / month, double Metricool's free cap</li>
+              <li>✅ 250 posts a month on the free plan</li>
               <li>✅ 15+ AI tools, 50 credits a month free</li>
               <li>✅ Discord, Telegram, Mastodon, Bluesky</li>
               <li>✅ Bulk scheduling free</li>
@@ -155,23 +152,23 @@ export default function VsMetricoolPage() {
             {[
               {
                 n: '1',
-                title: 'The 50-post cap hits fast',
-                desc: 'If you post once a day across just 2 platforms, you hit Metricool\'s free tier limit in 25 days. Then you\'re either paying $22/month or throttling your output. SocialMate\'s free plan allows 250 posts a month, with 1,000 on Pro and 5,000 on Agency.',
+                title: '20 posts a month go quickly',
+                desc: 'Metricool\'s free plan is less than one post a day. After that, Starter is $25 a month, or $20 billed yearly. SocialMate\'s free plan allows 250 posts a month, with 1,000 on Pro and 5,000 on Agency.',
               },
               {
                 n: '2',
-                title: 'SocialMate covers platforms Metricool ignores',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are where some of the fastest-growing communities live. Metricool does not support any of them. If your audience is there, Metricool is not an option.',
+                title: 'Discord, Telegram and Mastodon',
+                desc: 'If you run a server, a channel or a Mastodon account, SocialMate posts there on the free plan. Metricool doesn\'t list any of the three.',
               },
               {
                 n: '3',
-                title: '15+ AI tools vs a basic AI assistant',
+                title: '15+ AI writing tools',
                 desc: 'SocialMate includes caption generation, hashtag research, viral hook writing, content repurposing, thread generation, post scoring, trend scanning, competitor intelligence, and more — all on the free tier.',
               },
               {
                 n: '4',
-                title: 'Bulk scheduling and RSS import are not paid features here',
-                desc: 'Metricool locks bulk scheduling and RSS import to paid plans. On SocialMate, both are free. Upload a month of content at once and import posts from any RSS feed without paying a cent.',
+                title: 'Bulk scheduling and RSS import are free',
+                desc: 'Schedule up to 10 posts at a time and import posts from an RSS feed on the free plan. Pro raises a batch to 50.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">
@@ -200,7 +197,7 @@ export default function VsMetricoolPage() {
 
         {/* CTA */}
         <div className="bg-void text-ink-high rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Done hitting the 50-post cap?</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight mb-3">Need more than 20 posts a month?</h2>
           <p className="text-ink-body text-sm mb-6 max-w-lg mx-auto">
             SocialMate gives you 250 posts/month, 15+ AI tools, 7 platforms (X needs Pro), completely free to start. No credit card required.
           </p>

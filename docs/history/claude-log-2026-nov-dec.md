@@ -2950,3 +2950,19 @@ permission screen asks for before saying what it does. Look for the answer befor
   devices, `/admin` and robots that say so are left out. A visitor is a code that changes every day.
 - The Privacy Policy says all of it, and names Railway and Cloudflare, which it had missed since the move.
 - Google Analytics is a link on the page. Showing its numbers there needs a key Joshua would have to make.
+
+## December 31, 2026: twenty people who connected and never posted, read one by one
+
+Commenters on three Reddit posts pointed at the same gap: 170 connected, 32 ever published.
+
+- **Clips stopped at "Saved to your downloads".** Two of the twenty had made clips (twelve, for one of them) and
+  nobody had ever carried one into a post. Saved clips now wait in the browser, and Video Studio offers the next
+  one after each post, a day later when scheduling. It asks who can see each video again; that had carried over.
+- **X on Free.** Three connected it in setup, where a post could only be a draft. Setup says so before
+  connecting and offers a free platform, and the last screen does too.
+- **The newsletter was a yes unless you objected:** a ticked box, a column that defaults to true, and Google
+  sign-ins from /login that were never asked. For new accounts only a yes subscribes now. Nobody's saved choice changed.
+- **`/admin/funnel`** counts the first hour apart, and groups people by the first thing they did.
+- **`/vs/metricool` was wrong since April:** it said no Bluesky (they have it) and 50 free posts (it is 20).
+
+**Rule:** read single journeys, not only totals. The dead ends had no error and no failed post to count.

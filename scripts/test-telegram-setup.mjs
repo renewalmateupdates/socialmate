@@ -37,6 +37,8 @@ test('the whole BotFather message is reduced to its token', () => {
   const msg = `Done! Congratulations on your new bot.\nUse this token to access the HTTP API:\n${TOKEN}\nKeep your token secure`
   assert.equal(extractBotToken(msg), TOKEN)
   assert.equal(extractBotToken('not a token'), 'not a token')
+  const [id, code] = TOKEN.split(':')
+  for (const broken of [`${id}: ${code}`, `${id}:\n${code}`, `\u200B${id}:${code.slice(0, 12)}\n${code.slice(12)}`]) assert.equal(extractBotToken(broken), TOKEN)
 })
 
 test('the add-to links ask Telegram for posting rights', () => {
