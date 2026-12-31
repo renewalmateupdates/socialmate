@@ -12,7 +12,7 @@ import PhotoComposer from '@/components/tiktok/PhotoComposer'
 import {
   AlertTriangle, ArrowRight, CalendarDays, Check, CheckCircle2, HelpCircle, Image as ImageIcon, Loader2,
   Mic, Music, Pause, Play, Rocket, Smartphone, Sparkles, Volume2, VolumeX,
-  MessageCircle, Palette, XCircle, Zap,
+  MessageCircle, Palette, Scissors, Type, XCircle, Zap,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { track, type TrackParams } from '@/lib/analytics'
@@ -768,6 +768,8 @@ function PostSettingsPanel({
 
 // ── Main component ────────────────────────────────────────────────────────────
 
+const noVideoCard = 'flex min-h-[44px] flex-col items-start gap-1 rounded-2xl border border-edge bg-panel p-3.5 text-left text-sm transition-colors hover:border-edge-lit'
+
 export default function TikTokStudioClient({ initialConnected }: {
   /**
    * Whether our own database has a TikTok connection for this person, read by
@@ -1512,6 +1514,7 @@ export default function TikTokStudioClient({ initialConnected }: {
   // A clip made in the clip maker. Straight in when the person has just come
   // from there (or from connecting TikTok to post it); offered otherwise, since
   // a clip from days ago shouldn't open by itself.
+  const noVideo = (choice: 'words' | 'photos' | 'clips' | 'plan') => track('studio_no_video', { choice })
   const [clipWaiting, setClipWaiting] = useState<ClipHandoff | null>(null)
   // Clips saved together wait behind it, and are offered after each post.
   const [clipsLeft, setClipsLeft] = useState(0)
@@ -2449,8 +2452,8 @@ export default function TikTokStudioClient({ initialConnected }: {
                   </div>
 
                   <div className="relative flex flex-col items-center gap-7 px-6">
-                    {/* The shape of the thing they are making. */}
-                    <div className={`relative aspect-[9/16] w-40 rounded-[26px] border transition-all duration-300 ${
+                    {/* The shape of the thing they are making. Not on a phone: it pushed the choices off the screen. */}
+                    <div className={`relative hidden aspect-[9/16] w-40 rounded-[26px] md:block border transition-all duration-300 ${
                       dragOver
                         ? 'border-[#fe2c55] scale-[1.04] shadow-[0_0_60px_-12px_rgba(254,44,85,0.65)]'
                         : 'border-edge-lit/70 group-hover:border-[#fe2c55]/60 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.9)]'
@@ -2497,35 +2500,34 @@ export default function TikTokStudioClient({ initialConnected }: {
                         <span className="[@media(pointer:coarse)]:hidden">Browse files</span>
                         <span className="hidden [@media(pointer:coarse)]:inline">Choose a video</span>
                       </button>
-                      <button
-                        onClick={e => { e.stopPropagation(); setComposerOpen(true) }}
-                        className="min-h-[44px] px-3 text-xs font-semibold text-ink-muted hover:text-ink-high underline underline-offset-4 decoration-edge-lit transition-colors"
-                      >
-                        or build one from photos
-                      </button>
-                      <Link
-                        href="/clips"
-                        onClick={e => e.stopPropagation()}
-                        className="inline-flex min-h-[44px] items-center px-3 text-xs font-semibold text-ink-muted hover:text-ink-high underline underline-offset-4 decoration-edge-lit transition-colors"
-                      >
-                        Long video or stream? Find its best clips
-                      </Link>
-                      <Link
-                        href="/clips?tab=words"
-                        onClick={e => e.stopPropagation()}
-                        className="inline-flex min-h-[44px] items-center px-3 text-xs font-semibold text-ink-muted hover:text-ink-high underline underline-offset-4 decoration-edge-lit transition-colors"
-                      >
-                        No video? Make one from your words
-                      </Link>
-                      {/* No video on hand yet: save the caption and time now.
-                          TikTok won't post without a video, so this waits for
-                          one, with a reminder (lib/tiktok-slots.ts). */}
-                      <button
-                        onClick={e => { e.stopPropagation(); setPlannerOpen(true) }}
-                        className="min-h-[44px] px-3 text-xs font-semibold text-ink-muted hover:text-ink-high underline underline-offset-4 decoration-edge-lit transition-colors"
-                      >
-                        No video yet? Plan the caption and time
-                      </button>
+                    </div>
+
+                    {/* Of 36 people who opened Studio in December 2026, 18 never added a video
+                        and 12 of them never tried. These were four small gray links. */}
+                    <div className="w-full max-w-md" onClick={e => e.stopPropagation()}>
+                      <p className="mb-2 text-center text-sm font-semibold text-ink-high">No video? Start with what you have</p>
+                      <div className="grid grid-cols-1 gap-2 text-left min-[360px]:grid-cols-2">
+                        <Link href="/clips?tab=words" onClick={() => noVideo('words')} className={noVideoCard}>
+                          <Type size={18} className="text-[#fe2c55]" aria-hidden="true" />
+                          <span className="font-bold text-ink-high">A few words</span>
+                          <span className="text-xs text-ink-muted">Type a line and it becomes a video with music</span>
+                        </Link>
+                        <button type="button" onClick={() => { noVideo('photos'); setComposerOpen(true) }} className={noVideoCard}>
+                          <ImageIcon size={18} className="text-[#fe2c55]" aria-hidden="true" />
+                          <span className="font-bold text-ink-high">Your photos</span>
+                          <span className="text-xs text-ink-muted">Turn pictures into a slideshow video</span>
+                        </button>
+                        <Link href="/clips" onClick={() => noVideo('clips')} className={noVideoCard}>
+                          <Scissors size={18} className="text-[#fe2c55]" aria-hidden="true" />
+                          <span className="font-bold text-ink-high">A long recording</span>
+                          <span className="text-xs text-ink-muted">Find the best clips in a stream or podcast</span>
+                        </Link>
+                        <button type="button" onClick={() => { noVideo('plan'); setPlannerOpen(true) }} className={noVideoCard}>
+                          <CalendarDays size={18} className="text-[#fe2c55]" aria-hidden="true" />
+                          <span className="font-bold text-ink-high">Just an idea</span>
+                          <span className="text-xs text-ink-muted">Save the caption and time, add the video later</span>
+                        </button>
+                      </div>
                     </div>
 
                     <SlotList slots={slots} justSaved={justSavedSlot} onAddVideo={addVideoToSlot} onDelete={deleteSlot} />

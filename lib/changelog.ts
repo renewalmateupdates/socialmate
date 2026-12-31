@@ -21,6 +21,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: 'From saved clips to posted clips',
     changes: [
       { type: 'New',      text: 'Clips you save from the clip maker can go straight to Video Studio. It offers them one after another, and sets each one a day after the last if you\'re scheduling.' },
+      { type: 'Improved', text: 'Video Studio now helps when you have no video. You can start from a few words, your photos, a long recording or just an idea.' },
       { type: 'Improved', text: 'Setup now says before you connect X that posting there needs Pro or an X Booster pack, and points to a platform you can post to for free.' },
       { type: 'Improved', text: 'The newsletter box on the sign-up page starts empty, so you only get the newsletter if you ask for it.' },
       { type: 'Improved', text: 'A Telegram bot token still works if a space or line break sneaks in when you paste it.' },

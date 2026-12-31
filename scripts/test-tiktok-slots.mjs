@@ -138,7 +138,7 @@ test('the funnel events are allowed', () => {
 
 test('Studio offers the planner on the empty stage and sends the slot id with the video', () => {
   const studio = read('app/tiktok/studio/TikTokStudioClient.tsx')
-  assert.match(studio, /No video yet\? Plan the caption and time/)
+  assert.match(studio, /noVideo\('plan'\); setPlannerOpen\(true\)[\s\S]{0,400}Just an idea[\s\S]{0,200}add the video later/)
   assert.match(studio, /slot_id:\s+activeSlot\?\.id \?\? null/)
   assert.match(studio, /<SlotList /)
   const ui = read('app/tiktok/studio/TikTokSlots.tsx')

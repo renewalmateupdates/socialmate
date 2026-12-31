@@ -2958,6 +2958,8 @@ Commenters on three Reddit posts pointed at the same gap: 170 connected, 32 ever
 - **Clips stopped at "Saved to your downloads".** Two of the twenty had made clips (twelve, for one of them) and
   nobody had ever carried one into a post. Saved clips now wait in the browser, and Video Studio offers the next
   one after each post, a day later when scheduling. It asks who can see each video again; that had carried over.
+- **No video.** 94 of the 139 connected people with nothing published are on TikTok, and half the people who
+  opened Video Studio in December never added a video. Its empty screen offers four ways to start without one.
 - **X on Free.** Three connected it in setup, where a post could only be a draft. Setup says so before
   connecting and offers a free platform, and the last screen does too.
 - **The newsletter was a yes unless you objected:** a ticked box, a column that defaults to true, and Google
