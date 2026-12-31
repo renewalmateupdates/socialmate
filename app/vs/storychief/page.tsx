@@ -164,7 +164,7 @@ export default function VsStoryChiefPage() {
               },
               {
                 n: '2',
-                title: 'Discord and Telegram are SocialMate-exclusive',
+                title: 'Discord and Telegram are on the free plan',
                 desc: "StoryChief supports Facebook, Instagram, LinkedIn, Twitter, and Pinterest. No Discord. No Telegram. If you run a community on either platform — and millions of creators do — you need a separate tool. SocialMate built Discord and Telegram scheduling first, not as an afterthought.",
               },
               {

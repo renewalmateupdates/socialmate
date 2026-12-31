@@ -165,15 +165,15 @@ export default function LocalBusinessWebsiteGuidePage() {
             </p>
             <p className="mb-4 font-semibold text-white">Static HTML (what I use for most local sites):</p>
             <ul className="mb-4 space-y-2 text-gray-400">
-              <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Zero build step. Open files in any editor, push to GitHub, Vercel or Netlify deploys automatically.</li>
-              <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Hosting is free on Vercel/Netlify for static sites. Domain is $10-15/year at Porkbun. Total recurring cost for the client: $15/year.</li>
+              <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Zero build step. Open files in any editor, push to GitHub, and Netlify or Cloudflare deploys automatically.</li>
+              <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Hosting a static site is free on Netlify or Cloudflare. (Vercel&apos;s free plan is for personal projects, not client work.) Domain is $10-15/year at Porkbun. Total recurring cost for the client: $15/year.</li>
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Loads instantly. No React hydration, no framework overhead, nothing to update.</li>
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Easy to hand off. A client who knows nothing about tech can understand "this is just a folder of files."</li>
             </ul>
             <p className="mb-4 font-semibold text-white">Next.js (when they need more):</p>
             <ul className="mb-4 space-y-2 text-gray-400">
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Use when they need a blog, dynamic content, a booking form with backend, or an admin panel for content updates.</li>
-              <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Still deploys free on Vercel. More complex, but scales further.</li>
+              <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>Needs a host that runs Next.js. More complex, but scales further.</li>
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">—</span>TypeScript + Tailwind + Supabase (if they need auth or a database) is the full stack you need for anything a local business would ever want.</li>
             </ul>
             <p className="mb-4 font-semibold text-white">For contact forms:</p>
@@ -369,7 +369,7 @@ export default function LocalBusinessWebsiteGuidePage() {
             <ul className="mb-6 space-y-2 text-gray-400">
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">1.</span>Domain access — the registrar login or transfer to their own account. They own their domain. Full stop.</li>
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">2.</span>GitHub repo access (or a zip of the code) — they shouldn&apos;t be locked into you. If you disappear, they should be able to hire someone else without starting over.</li>
-              <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">3.</span>Vercel/Netlify access — or walk them through reconnecting if they ever need to.</li>
+              <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">3.</span>Hosting account access — or walk them through reconnecting if they ever need to.</li>
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">4.</span>Email credentials for their business email (Zoho, Google Workspace, etc.)</li>
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">5.</span>Google Business Profile manager access — add their personal Gmail as an owner, not just a manager</li>
               <li className="flex gap-3"><span className="text-amber-500 flex-shrink-0">6.</span>Google Search Console access — so they can see impressions, clicks, and indexing status</li>

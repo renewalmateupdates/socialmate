@@ -8,7 +8,7 @@ import { useI18n } from '@/contexts/I18nContext'
 
 
 const COMPARISON = [
-  { feature: 'Starting price',         hootsuite: '$99/month',            socialmate: '$0 — free forever'       },
+  { feature: 'Starting price',         hootsuite: '$69/mo billed yearly',            socialmate: '$0 — free forever'       },
   { feature: 'Free plan',              hootsuite: '❌ No free plan',       socialmate: '✅ Genuinely free'        },
   { feature: 'Posts per month (free)', hootsuite: '—',                     socialmate: '250 posts / month'                },
   { feature: 'Platforms',              hootsuite: '20+ (paid)',            socialmate: '8 live (7 free)'               },
@@ -22,7 +22,7 @@ const COMPARISON = [
   { feature: 'RSS import',             hootsuite: '❌',                    socialmate: '✅ Free'                  },
   { feature: 'Hashtag manager',        hootsuite: '❌',                    socialmate: '✅ Free'                  },
   { feature: 'Client workspaces',      hootsuite: 'Enterprise only',      socialmate: 'Pro+: from $8/mo'        },
-  { feature: 'Mastodon/Bluesky',       hootsuite: '❌',                    socialmate: '✅'                       },
+  { feature: 'Mastodon/Bluesky',       hootsuite: 'Bluesky only',                    socialmate: '✅'                       },
   { feature: 'Discord/Telegram',       hootsuite: '❌',                    socialmate: '✅'                       },
   { feature: 'Analytics (30 days)',    hootsuite: 'Basic on paid plans',  socialmate: '✅ Free'                  },
 ]
@@ -30,7 +30,7 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'Is Hootsuite really $99/month?',
-    a: 'Hootsuite\'s Professional plan starts at $99/month (billed annually) for 1 user and up to 10 social accounts. The Team plan is $249/month. There is no free plan.',
+    a: 'That is its Standard plan, billed yearly, for up to 10 accounts. On Dec 31, 2026 it also listed Essentials at $69 a month for up to 5 accounts, Professional at $199 and Advanced at $399, each per user and billed yearly. There is a 14-day trial and no free plan.',
   },
   {
     q: 'What does SocialMate not have that Hootsuite does?',
@@ -108,7 +108,7 @@ export default function VsHootsuite() {
 
         <div className="text-center mb-14">
           <div className="inline-flex items-center gap-2 bg-amber/10 border border-amber text-amber text-xs font-bold px-4 py-2 rounded-full mb-6">
-            <DollarSign size={13} strokeWidth={2} /> Hootsuite starts at $99/month — no free plan
+            <DollarSign size={13} strokeWidth={2} /> Hootsuite starts at $69/month billed yearly, with no free plan
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-ink-high">
             SocialMate vs Hootsuite (2026)
@@ -161,7 +161,7 @@ export default function VsHootsuite() {
             For everyone else — individual creators, small businesses, startups, lean agencies — you're paying for infrastructure you don't need. SocialMate covers scheduling, AI tools, analytics, team collaboration, link in bio, and competitor tracking at $0/month to start.
           </p>
           <p className="text-sm text-ink-muted leading-relaxed">
-            The $99/month Hootsuite charges for its entry plan would cover 19 months of SocialMate's Pro plan, or 59 months free.
+            One month of Hootsuite's cheapest plan ($69) costs more than 8 months of SocialMate Pro.
           </p>
         </div>
 

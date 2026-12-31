@@ -20,7 +20,7 @@ const COMPARISON = [
   { feature: 'Link in bio',            hypefury: '❌',                      socialmate: '✅ Free'                  },
   { feature: 'Analytics',             hypefury: 'Basic (paid)',            socialmate: '✅ Free'                  },
   { feature: 'Competitor tracking',    hypefury: '❌',                      socialmate: '✅ Free'                  },
-  { feature: 'Bluesky / Mastodon',     hypefury: '❌',                      socialmate: '✅'                       },
+  { feature: 'Bluesky / Mastodon',     hypefury: 'Bluesky only',                      socialmate: '✅'                       },
   { feature: 'Discord / Telegram',     hypefury: '❌',                      socialmate: '✅'                       },
   { feature: 'Client workspaces',      hypefury: '❌',                      socialmate: 'Pro+: from $8/mo'        },
   { feature: 'RSS import',             hypefury: '❌',                      socialmate: '✅ Free'                  },
@@ -157,7 +157,7 @@ export default function VsHypefury() {
             Hypefury is a well-designed tool for X/Twitter-first creators. If you&#39;re building a personal brand on X and want features like auto-retweet and a ghostwriter-friendly interface, it&#39;s optimized for exactly that workflow.
           </p>
           <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            But X/Twitter is increasingly one channel among many. Most creators today need to be on Bluesky, Mastodon, Discord, and other platforms as audiences diversify. Hypefury doesn&#39;t support those.
+            But X/Twitter is increasingly one channel among many. Hypefury has added Bluesky, Threads and others. It doesn&#39;t list Discord, Telegram or Mastodon.
           </p>
           <p className="text-sm text-ink-muted leading-relaxed">
             SocialMate covers X/Twitter on Pro (threads, scheduling, quota management) plus 7 other platforms, 15+ AI tools, and competitor tracking for free. If you&#39;re paying $19/month for Hypefury and also managing other platforms, SocialMate consolidates everything.

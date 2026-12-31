@@ -82,6 +82,18 @@ const nextConfig: NextConfig = {
         destination: '/studio-stax/apply',
         permanent: true,
       },
+      // Social Report is part of Sendible now, and socialreport.com goes there (Dec 31, 2026).
+      {
+        source: '/vs/social-report',
+        destination: '/vs/sendible',
+        permanent: true,
+      },
+      // Tweepsmap became Fedica.
+      {
+        source: '/vs/tweepsmap',
+        destination: '/vs/fedica',
+        permanent: true,
+      },
       // Contact → Support
       {
         source: '/contact',

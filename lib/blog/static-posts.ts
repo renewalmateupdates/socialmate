@@ -86,7 +86,7 @@ The social media scheduling market has a language problem.
 
 "Free" usually means: free for 7 days, then $29/month. Or: free for one user, one platform, three scheduled posts per month. Or: free to sign up, but every feature you'd actually use is behind a paywall.
 
-Hootsuite removed their free plan entirely. Buffer's free plan gives you 3 channels and 10 posts per channel — not enough for any real social presence. Sprout Social starts at $249/month.
+Hootsuite removed their free plan entirely. Buffer's free plan gives you 3 channels and 10 posts per channel — not enough for any real social presence. Sprout Social starts at $79 a seat each month, billed yearly.
 
 This guide covers what a genuinely free scheduler actually looks like in 2026, and how to find one without getting burned.
 
@@ -251,7 +251,7 @@ If you manage social media for a living — or even just for your own brand — 
 
 Buffer charges $6/month per channel on monthly billing ($5/month if you pay a full year upfront). Manage 5 platforms and you're at $30/month — $360/year — before you add a single team member. Add teammates and you're looking at $10/channel/month on their Team plan. For 10 channels and 3 users, that's $100/month. $1,200/year. To schedule posts.
 
-Hootsuite doesn't even offer a free plan. Their Standard plan starts at $99/month. Bulk scheduling and a link-in-bio tool aren't available until their Advanced tier at $249/month.
+Hootsuite doesn't even offer a free plan. Their cheapest plan, Essentials, is $69 a month billed yearly for up to 5 accounts, and Standard is $99 for up to 10.
 
 These aren't small numbers for individual creators, small businesses, or lean agencies. And the frustrating part is that the underlying cost structure doesn't justify the pricing.
 
@@ -290,7 +290,7 @@ Here's a direct comparison for a real-world use case: a small business managing 
 
 Buffer Team plan: 6 channels × $10/month = $60/month. That's $720/year.
 
-Hootsuite Standard: $99/month for up to 10 accounts, 1 user. Add a second user and you're negotiating with their sales team.
+Hootsuite Standard: $99/month for up to 10 accounts, 1 user. Each extra user is billed the same again.
 
 SocialMate: $0/month. 7 of the 8 platforms (X needs Pro), both team members, bulk scheduler, analytics, link in bio, hashtag collections, AI credits — included.
 
@@ -1545,11 +1545,11 @@ SocialMate is free to start — no credit card required.
     category: 'Comparisons',
     date:     'Apr 4, 2026',
     readTime: '5 min read',
-    excerpt:  'Hootsuite removed their free plan. Prices start at $99/month. Here are the best free alternatives that actually work.',
+    excerpt:  'Hootsuite removed their free plan. Prices start at $69 a month billed yearly. Here are the best free alternatives that actually work.',
     content: `
 ## What Happened to Hootsuite's Free Plan
 
-Hootsuite removed their free plan in 2023. What used to be available at no cost now starts at $99/month for their Standard plan — and that gets you one user and up to 10 social accounts. Bulk scheduling and many features that were previously included require the Advanced plan at $249/month.
+Hootsuite removed their free plan in 2023. What used to be available at no cost now starts at $69 a month billed yearly for one user and up to 5 accounts. The Standard plan, with up to 10 accounts, is $99. Bulk scheduling and many features that were previously included require the Advanced plan at $249/month.
 
 For a lot of users — solo creators, small businesses, freelance social media managers — that pricing jump happened with no real warning and no comparable free alternative waiting for them.
 
@@ -3158,7 +3158,7 @@ We evaluated tools on: free plan quality, paid plan value, platform support, eas
 ## The Major Players
 
 **Hootsuite**
-Hootsuite is the legacy enterprise player. They removed their free plan entirely in 2023. Pricing starts around $99/month. If you're a solo creator or small team, you're almost certainly overpaying for features you won't use.
+Hootsuite is the legacy enterprise player. They removed their free plan entirely in 2023. Pricing starts at $69 a month billed yearly. If you're a solo creator or small team, you're almost certainly overpaying for features you won't use.
 
 **Buffer**
 Buffer's free plan allows 3 channels and 10 scheduled posts per channel. This is more useful than Hootsuite's non-existent free tier, but 10 posts per channel is limiting for anyone posting daily. Paid plans start around $6/month per channel.
@@ -3170,7 +3170,7 @@ Later focuses on visual platforms — Instagram, TikTok, Pinterest. If those are
 SocialPilot positions as a budget-friendly agency tool. More affordable than Hootsuite or Sprout Social. Better suited for teams managing multiple client accounts than solo creators.
 
 **Sprout Social**
-Enterprise-grade pricing ($249+/month) for enterprise-grade features. Not relevant for most individual creators or small businesses.
+Enterprise-grade pricing (from $79 a seat each month, and $199 for Standard, billed yearly) for enterprise-grade features. Not relevant for most individual creators or small businesses.
 
 **SocialMate**
 The free plan includes Bluesky, Mastodon, Discord, Telegram, and LinkedIn scheduling. No credit card required. Genuinely free — not a trial. Paid plans add more advanced features but the free tier is fully functional for most individual creator workflows.
@@ -3601,9 +3601,9 @@ That's it. Most creators don't need team collaboration features, approval workfl
 
 **SocialPilot** — $30/month for Essential (8 platforms)
 
-**Hootsuite** — $99/month Essentials (no free plan)
+**Hootsuite** — $69/month Essentials, $99/month Standard, billed yearly (no free plan)
 
-**Sprout Social** — $249/month Standard per user (no free plan)
+**Sprout Social** — $79/month Essentials, $199/month Standard per seat, billed yearly (no free plan)
 
 **CoSchedule** — $29/month for individual creators
 
@@ -3616,10 +3616,10 @@ For a solo creator wanting 5 platforms:
 | SocialMate (free) | $0 |
 | Buffer (3 channels paid) | ~$215 |
 | SocialPilot Essential | ~$360 |
-| Hootsuite Essentials | ~$1,188 |
-| Sprout Social Standard | ~$2,988 |
+| Hootsuite Essentials | ~$828 |
+| Sprout Social Standard | ~$2,388 |
 
-The difference between SocialMate's free tier and Sprout Social is nearly $3,000 per year. For most creators, that's real money.
+The difference between SocialMate's free tier and Sprout Social Standard is about $2,400 per year. For most creators, that's real money.
 
 ## Where the Expensive Tools Spend Their Budget
 

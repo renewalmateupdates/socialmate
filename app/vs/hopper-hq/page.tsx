@@ -20,7 +20,7 @@ const COMPARISON = [
   { feature: 'Competitor tracking',    hopperhq: '❌',                       socialmate: '✅ Free'                  },
   { feature: 'Evergreen recycling',    hopperhq: '❌',                       socialmate: '✅ Free'                  },
   { feature: 'RSS import',             hopperhq: '❌',                       socialmate: '✅ Free'                  },
-  { feature: 'Bluesky / Mastodon',     hopperhq: '❌',                       socialmate: '✅'                       },
+  { feature: 'Bluesky / Mastodon',     hopperhq: 'Bluesky only',                       socialmate: '✅'                       },
   { feature: 'Discord / Telegram',     hopperhq: '❌',                       socialmate: '✅'                       },
   { feature: 'Client workspaces',      hopperhq: 'Extra cost per client',    socialmate: 'Pro+: from $8/mo'        },
   { feature: 'Hashtag manager',        hopperhq: '❌',                       socialmate: '✅ Free'                  },
@@ -157,7 +157,7 @@ export default function VsHopperHq() {
             Hopper HQ is clean, simple, and great for Instagram-first creators who care about feed aesthetics. The grid preview is a real differentiator for visual brands.
           </p>
           <p className="text-sm text-ink-muted leading-relaxed mb-3">
-            But the per-social-set pricing model gets expensive fast — especially for agencies managing multiple clients. And with no support for emerging platforms like Bluesky, Mastodon, or Discord, it&#39;s a limiting choice for creators building audience across channels.
+            But the per-social-set pricing model gets expensive fast — especially for agencies managing multiple clients. And without Discord, Telegram or Mastodon on its list, it&#39;s a limiting choice for creators building audience across channels.
           </p>
           <p className="text-sm text-ink-muted leading-relaxed">
             SocialMate is the better choice if you post beyond Instagram and want AI tools and a free starting point. If Instagram is your main platform, Hopper HQ covers it and SocialMate does not yet.

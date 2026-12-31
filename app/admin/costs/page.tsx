@@ -18,7 +18,7 @@ const levelClass = (percent: number) => (percent >= 90 ? 'is-red' : percent >= 7
 
 /** The numbers no key of ours can read. Each is on the company's own page. */
 const ELSEWHERE = [
-  { name: 'Vercel', href: 'https://vercel.com/dashboard', what: 'Usage: what hosting and builds cost this month' },
+  { name: 'Railway', href: 'https://railway.com/workspace/usage', what: 'What is left of the trial, then of $5 a month' },
   { name: 'Supabase', href: 'https://supabase.com/dashboard', what: 'Organization, Usage: traffic out (5 GB a month) and logs (1 GB)' },
   { name: 'Inngest', href: 'https://app.inngest.com', what: 'Billing: the exact number of runs' },
   { name: 'Google AI Studio', href: 'https://aistudio.google.com/rate-limit', what: 'Requests left on the free tier' },

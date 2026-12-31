@@ -12,9 +12,9 @@ const COMPARISON = [
   { feature: 'Professional plan',           zoho: '$40/month',                  socialmate: 'Pro $8/month'            },
   { feature: 'Platforms supported',         zoho: '9',                          socialmate: '8 live'                   },
   { feature: 'Discord support',             zoho: '❌',                          socialmate: '✅'                       },
-  { feature: 'Telegram support',            zoho: '❌',                          socialmate: '✅'                       },
-  { feature: 'Mastodon support',            zoho: '❌',                          socialmate: '✅'                       },
-  { feature: 'Bluesky support',             zoho: '❌',                          socialmate: '✅'                       },
+  { feature: 'Telegram support',            zoho: 'Telegram Business messages',                          socialmate: '✅'                       },
+  { feature: 'Mastodon support',            zoho: '✅',                          socialmate: '✅'                       },
+  { feature: 'Bluesky support',             zoho: '✅',                          socialmate: '✅'                       },
   { feature: 'AI writing tools',            zoho: 'Basic (Zia AI)',             socialmate: '15+ tools included'        },
   { feature: 'AI credits (free tier)',       zoho: 'N/A — no free plan',        socialmate: '50/month free'            },
   { feature: 'Bulk scheduling',             zoho: '✅ Paid plans only',         socialmate: '✅ Free'                  },
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that Zoho Social does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which Zoho Social covers. Zoho Social supports 9 platforms, SocialMate posts to 8. If any part of your audience is on community-first or decentralized platforms, Zoho Social cannot help.',
+    a: 'Zoho Social posts to Bluesky and Mastodon, and connects Telegram Business for messages. Discord is not on its list. SocialMate posts to Discord servers and Telegram channels on the free plan.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -118,7 +118,7 @@ export default function VsZohoSocialPage() {
               <li>✅ Solid analytics and monitoring features</li>
               <li>❌ No free plan — $15/month minimum</li>
               <li>❌ Only 9 platforms supported</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord</li>
               <li>❌ No link-in-bio, hashtag manager, or evergreen recycling</li>
             </ul>
           </div>
@@ -173,8 +173,8 @@ export default function VsZohoSocialPage() {
               },
               {
                 n: '3',
-                title: 'Missing the platforms where your audience actually is',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by Zoho Social. Community servers, group channels, the fediverse, and the Bluesky timeline are growing — Zoho Social cannot reach them. SocialMate covers all four on the free plan.',
+                title: 'Discord and Telegram channels are on the free plan',
+                desc: 'Zoho Social\'s site lists Bluesky and Mastodon, and Telegram Business for messages, but not Discord. SocialMate posts to Discord servers and Telegram channels on the free plan.',
               },
               {
                 n: '4',

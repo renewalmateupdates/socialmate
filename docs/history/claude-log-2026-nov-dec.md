@@ -2968,3 +2968,20 @@ Commenters on three Reddit posts pointed at the same gap: 170 connected, 32 ever
 - **`/vs/metricool` was wrong since April:** it said no Bluesky (they have it) and 50 free posts (it is 20).
 
 **Rule:** read single journeys, not only totals. The dead ends had no error and no failed post to count.
+
+## December 31, 2026: what we said about competitors was a year old
+
+Every check passed: 1,001 pages, 698 posts, no open claim. None of them reads anyone else's site.
+
+- **24 comparison pages said a competitor had no Bluesky when it did,** Hootsuite included. Publer, Fedica,
+  Social Champ and Nuelink also had Mastodon and Telegram. OneUp, Postly, Blotato and Postiz post to Discord, so
+  "unique to SocialMate" is gone.
+- **Hootsuite starts at $69 and Sprout Social at $79 a seat** (billed yearly), not $99 and $249. "What competitors charge
+  $99 for" still holds: Hootsuite's Standard plan is $99.
+- Seven pages were written again from the competitor's own site. Social Report is part of Sendible and Tweepsmap is
+  Fedica, so both pages redirect. Highlightz has its December 26 prices.
+- 65 blog posts and three guides were corrected: prices, YouTube, and Vercel's free plan, which is for personal projects.
+- `scripts/check-competitors.mjs` reads the sites again, and `scripts/test-competitor-platforms.mjs` holds the pages to the list.
+- Not checked that day: most competitors' prices, and tools whose sites couldn't be read.
+
+**Rule:** a claim about someone else needs a date and a way to check it again.

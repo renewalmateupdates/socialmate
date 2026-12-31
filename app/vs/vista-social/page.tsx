@@ -12,7 +12,7 @@ const COMPARISON = [
   { feature: 'TikTok support',           vistasoical: '✅ (paid)',                  socialmate: '✅ Free'                  },
   { feature: 'Discord support',          vistasoical: '❌',                         socialmate: '✅'                       },
   { feature: 'Telegram support',         vistasoical: '❌',                         socialmate: '✅'                       },
-  { feature: 'Mastodon / Bluesky',       vistasoical: '❌',                         socialmate: '✅'                       },
+  { feature: 'Mastodon / Bluesky',       vistasoical: 'Bluesky only',                         socialmate: '✅'                       },
   { feature: 'AI writing tools',         vistasoical: 'Basic',                      socialmate: '15+ tools, 50 credits/mo free'            },
   { feature: 'AI credits free tier',     vistasoical: 'None',                       socialmate: '50/month free'            },
   { feature: 'Bulk scheduling',          vistasoical: '✅',                         socialmate: '✅ Free'                  },
@@ -33,7 +33,7 @@ const FAQ = [
   },
   {
     q: 'Is SocialMate a good Vista Social alternative?',
-    a: "Yes for creators and small teams. SocialMate covers TikTok scheduling free (Production API approved), plus Discord, Telegram, Mastodon, and Bluesky — platforms Vista Social does not support. SocialMate includes 15+ AI tools on the free tier vs Vista Social's basic AI behind a paywall. The gap: Vista Social has stronger review management and Pinterest support. If review monitoring is your primary need, Vista Social is worth evaluating. If you want cross-platform scheduling with open-web coverage and a $0 starting point, SocialMate wins.",
+    a: "Yes for creators and small teams. SocialMate covers TikTok scheduling free, plus Discord, Telegram and Mastodon, which Vista Social does not list. Both post to Bluesky. SocialMate includes 15+ AI tools on the free plan. Vista Social has stronger review management, and posts to Instagram and Pinterest, which SocialMate does not. If those are your main need, Vista Social is worth a look. If you want to start at $0, SocialMate is the better fit.",
   },
 ]
 
@@ -77,7 +77,7 @@ export default function VsVistaSocialPage() {
             SocialMate vs Vista Social
           </h1>
           <p className="text-lg text-ink-muted max-w-2xl mx-auto">
-            Vista Social starts at $39/month with no free plan — just a 15-day trial. SocialMate is free forever, includes TikTok, and covers Discord, Telegram, Mastodon, and Bluesky that Vista Social doesn&apos;t support.
+            Vista Social starts at $39/month with no free plan — just a 15-day trial. SocialMate is free forever, includes TikTok, and covers Discord, Telegram and Mastodon, which Vista Social doesn&apos;t list.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Link href="/signup" className="px-6 py-3 bg-void text-ink-high font-bold rounded-2xl hover:opacity-80 transition-all text-sm">
@@ -98,7 +98,7 @@ export default function VsVistaSocialPage() {
               <li>✅ Strong review management</li>
               <li>✅ TikTok, Instagram, Facebook, Twitter, LinkedIn, YouTube, Pinterest</li>
               <li>❌ Starts at $39/month — no free plan</li>
-              <li>❌ No Discord, Telegram, Mastodon, or Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ AI tools behind paywall</li>
               <li>❌ 0 team seats on entry plan</li>
             </ul>
@@ -155,7 +155,7 @@ export default function VsVistaSocialPage() {
               {
                 n: '3',
                 title: 'Discord and Telegram are real platforms now',
-                desc: 'Vista Social covers the mainstream social networks but skips Discord, Telegram, Mastodon, and Bluesky entirely. For any community builder, streamer, or creator with an audience on these platforms, Vista Social is a dead end. SocialMate covers all eight live platforms from the same dashboard.',
+                desc: 'Vista Social\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
               {
                 n: '4',

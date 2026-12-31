@@ -13,7 +13,7 @@ const COMPARISON = [
   { feature: 'Bluesky support',             canva: '❌',                          socialmate: '✅'                          },
   { feature: 'Discord scheduling',          canva: '❌',                          socialmate: '✅ Free'                     },
   { feature: 'Telegram scheduling',         canva: '❌',                          socialmate: '✅ Free'                     },
-  { feature: 'AI writing tools',            canva: 'Magic Write (design-focused)', socialmate: '20+ social-specific tools'  },
+  { feature: 'AI writing tools',            canva: 'Magic Write (design-focused)', socialmate: '15+ writing tools'  },
   { feature: 'Autonomous content (SOMA)',   canva: '❌',                          socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             canva: '❌',                          socialmate: '✅ Free'                     },
   { feature: 'Analytics dashboard',         canva: 'Basic',                      socialmate: '✅ Analytics + Content DNA' },

@@ -412,7 +412,7 @@ export default function StartingABusinessGuidePage() {
                   <li className="flex gap-3">
                     <span className="mt-1 text-amber-500 shrink-0">▸</span>
                     <span><strong className="text-white">Next.js (free)</strong> — The framework I build on. Server-side rendering,
-                    API routes, everything in one. Deployed on Vercel with a generous free tier.</span>
+                    API routes, everything in one. It runs on most hosts.</span>
                   </li>
                   <li className="flex gap-3">
                     <span className="mt-1 text-amber-500 shrink-0">▸</span>
@@ -422,8 +422,8 @@ export default function StartingABusinessGuidePage() {
                   </li>
                   <li className="flex gap-3">
                     <span className="mt-1 text-amber-500 shrink-0">▸</span>
-                    <span><strong className="text-white">Vercel (free Hobby tier)</strong> — Deploys your Next.js app to the internet in
-                    seconds. Custom domain, automatic HTTPS, edge network. Free until you scale.</span>
+                    <span><strong className="text-white">Vercel (free for personal projects)</strong> — Deploys your Next.js app to the internet in
+                    seconds. Custom domain, automatic HTTPS, edge network. A business pays $20/month. I moved SocialMate to Railway, where one container costs a few dollars.</span>
                   </li>
                   <li className="flex gap-3">
                     <span className="mt-1 text-amber-500 shrink-0">▸</span>
@@ -831,7 +831,7 @@ export default function StartingABusinessGuidePage() {
 
                 <h3 className="mb-3 mt-8 text-lg font-bold text-amber-400">Bridge income from skills you already have</h3>
                 <p className="mb-4 leading-relaxed text-gray-300">
-                  The same skills that power SocialMate (Next.js, Vercel, AI-assisted
+                  The same skills that power SocialMate (Next.js, Supabase, AI-assisted
                   development) are skills other people will pay for right now, today, before
                   SocialMate has found product-market fit. So I also build local-business
                   websites: landing pages, conversion-focused, mobile-first, flat fee. Real

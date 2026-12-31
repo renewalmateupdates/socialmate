@@ -171,7 +171,7 @@ export default function VsPromoRepublicPage() {
               },
               {
                 n: '4',
-                title: 'Discord and Telegram scheduling — no other tool offers this',
+                title: 'Discord and Telegram scheduling',
                 desc: 'PromoRepublic can\'t touch Discord or Telegram. If you run a community on either platform, SocialMate is the only affordable scheduler that covers all your channels. Schedule Discord announcements, Telegram posts, and social media from the same content queue.',
               },
             ].map((r) => (

@@ -15,9 +15,9 @@ const COMPARISON = [
   { feature: 'TikTok scheduling',          publer: '✅ (paid plans)',             socialmate: '✅ Free'                  },
   { feature: 'TikTok on free plan',        publer: '❌',                         socialmate: '✅ (20 videos/month)'    },
   { feature: 'Discord support',           publer: '❌',                         socialmate: '✅'                      },
-  { feature: 'Telegram support',          publer: '❌',                         socialmate: '✅'                      },
-  { feature: 'Mastodon support',          publer: '❌',                         socialmate: '✅'                      },
-  { feature: 'Bluesky support',           publer: '❌',                         socialmate: '✅'                      },
+  { feature: 'Telegram support',          publer: '✅',                         socialmate: '✅'                      },
+  { feature: 'Mastodon support',          publer: '✅',                         socialmate: '✅'                      },
+  { feature: 'Bluesky support',           publer: '✅',                         socialmate: '✅'                      },
   { feature: 'AI writing tools',          publer: 'AI Assist (paid)',           socialmate: '15+ tools included'       },
   { feature: 'Bulk scheduling',           publer: 'Paid plans',                socialmate: '✅ Free'                  },
   { feature: 'RSS import',                publer: 'Paid plans',                socialmate: '✅ Free'                  },
@@ -40,7 +40,7 @@ const FAQ = [
   },
   {
     q: 'What platforms does SocialMate have that Publer does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky. Publer does not support any of these. If your community is on decentralized or messaging platforms, SocialMate is the only scheduling tool that covers them.',
+    a: 'Publer posts to Bluesky, Mastodon and Telegram. Discord is not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Can I import RSS feeds on SocialMate for free?',
@@ -110,7 +110,7 @@ export default function VsPublerPage() {
               <li>✅ Clean scheduling calendar</li>
               <li>✅ Good for Instagram + Facebook</li>
               <li>❌ 10 posts/account cap on free plan</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord</li>
               <li>❌ AI tools require paid plan</li>
               <li>❌ RSS import requires paid plan</li>
             </ul>
@@ -161,8 +161,8 @@ export default function VsPublerPage() {
               },
               {
                 n: '2',
-                title: 'The communities are on Discord and Telegram now',
-                desc: 'A growing slice of engaged audiences lives on Discord servers and Telegram channels. Publer does not support either. SocialMate does — alongside Mastodon and Bluesky — so you can reach your whole audience from one tool.',
+                title: 'Discord is on the free plan',
+                desc: 'Publer\'s site lists Bluesky, Mastodon and Telegram, but not Discord. If that is where your people are, SocialMate posts there on the free plan.',
               },
               {
                 n: '3',

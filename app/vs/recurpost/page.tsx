@@ -15,7 +15,7 @@ const COMPARISON = [
   { feature: 'Discord support',           recurpost: '❌',                         socialmate: '✅'                      },
   { feature: 'Telegram support',          recurpost: '❌',                         socialmate: '✅'                      },
   { feature: 'Mastodon support',          recurpost: '❌',                         socialmate: '✅'                      },
-  { feature: 'Bluesky support',           recurpost: '❌',                         socialmate: '✅'                      },
+  { feature: 'Bluesky support',           recurpost: '✅',                         socialmate: '✅'                      },
   { feature: 'AI writing tools',          recurpost: 'Limited AI assist',          socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',      recurpost: 'Very limited',               socialmate: '50/month free'           },
   { feature: 'Link in bio',               recurpost: '❌',                         socialmate: '✅ Free'                 },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that RecurPost does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which RecurPost covers. If any part of your audience is on community or decentralized platforms, RecurPost cannot help.',
+    a: 'RecurPost posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate a good RecurPost alternative for evergreen content?',
@@ -109,7 +109,7 @@ export default function VsRecurPostPage() {
               <li>✅ Content libraries</li>
               <li>❌ 100-post lifetime cap on free plan</li>
               <li>❌ $25/month to remove the cap</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Bulk scheduling locked to paid plans</li>
             </ul>
           </div>
@@ -170,7 +170,7 @@ export default function VsRecurPostPage() {
               {
                 n: '4',
                 title: 'SocialMate covers platforms RecurPost does not',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are not supported by RecurPost. SocialMate covers all four on the free plan, plus the full range of mainstream platforms.',
+                desc: 'RecurPost\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
             ].map((r) => (
               <div key={r.n} className="flex gap-4 p-5 bg-panel border border-edge border-edge rounded-2xl hover:border-edge dark:hover:border-edge transition-all">

@@ -13,7 +13,7 @@ const COMPARISON = [
   { feature: 'Bluesky support',             plann: '❌',                           socialmate: '✅'                         },
   { feature: 'Discord scheduling',          plann: '❌',                           socialmate: '✅ Free'                    },
   { feature: 'Telegram scheduling',         plann: '❌',                           socialmate: '✅ Free'                    },
-  { feature: 'AI writing tools',            plann: 'Basic captions',              socialmate: '20+ social-specific tools' },
+  { feature: 'AI writing tools',            plann: 'Basic captions',              socialmate: '15+ writing tools' },
   { feature: 'Autonomous content (SOMA)',   plann: '❌',                           socialmate: '✅ (Autopilot/Full Send)'   },
   { feature: 'Bulk scheduling',             plann: '❌',                           socialmate: '✅ Free'                    },
   { feature: 'Analytics dashboard',         plann: '✅ (paid plans)',              socialmate: '✅ Analytics + Content DNA' },

@@ -229,8 +229,8 @@ export default function VibeCodingGuidePage() {
                     {
                       layer: 'Deployment',
                       choice: 'Vercel',
-                      why: 'Push to GitHub, it deploys. Preview URLs for every PR. Environment variables in a UI. Domain management. Zero DevOps. Free tier is genuinely usable for early products.',
-                      free: 'Free tier: unlimited personal projects, 100GB bandwidth/mo',
+                      why: 'Push to GitHub, it deploys. Preview URLs for every PR. Environment variables in a UI. Domain management. Zero DevOps. The free plan is for personal projects, so plan on $20/month once you charge people.',
+                      free: 'Personal projects only: 100GB bandwidth/mo',
                     },
                     {
                       layer: 'Payments',
@@ -487,7 +487,7 @@ export default function VibeCodingGuidePage() {
                 <h3 className="text-lg font-bold text-amber-400 mt-8 mb-3">Domain, Analytics, Error Tracking</h3>
                 <ul className="text-gray-300 space-y-2 mb-4 list-disc list-inside">
                   <li><strong className="text-white">Domain:</strong> Get a real domain from Porkbun or Namecheap ($10–$15/year). Vercel handles SSL automatically. Point your domain to Vercel's nameservers in 10 minutes.</li>
-                  <li><strong className="text-white">Analytics:</strong> Vercel Analytics is built-in and free. Install it. Know how many people are actually using each page before you decide what to build next.</li>
+                  <li><strong className="text-white">Analytics:</strong> If you host on Vercel, its analytics are built in. Install them, or any simple counter. Know how many people are actually using each page before you decide what to build next.</li>
                   <li><strong className="text-white">Error tracking:</strong> Sentry has a free tier. Wire it in on day one. You want to know when something breaks in production before a user emails you about it.</li>
                 </ul>
               </section>

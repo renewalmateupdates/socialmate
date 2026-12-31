@@ -3,10 +3,10 @@ import { OG_IMAGES } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   title: 'SocialMate vs Social Champ (2026) — Full Comparison',
-  description: "Social Champ starts at $29/mo with no Discord, Telegram, or Bluesky. SocialMate is $8/mo with 8 platforms, 15 AI tools, SOMA autonomous content, and a free plan on 7 platforms.",
+  description: 'Social Champ posts to 12 networks, from $29 a month for 6 accounts. SocialMate Pro is $8, posts to Discord, and includes a clip maker and AI writing tools.',
   openGraph: {
     title:       'SocialMate vs Social Champ (2026)',
-    description: "Social Champ: $29/mo, no Discord/Telegram/Bluesky. SocialMate: $8/mo — 8 platforms, 15 AI tools, SOMA, free plan on 7 platforms.",
+    description: "Social Champ: 12 networks, $29 a month for 6 accounts. SocialMate: $8 a month, with Discord and video tools.",
     url:         'https://socialmate.studio/vs/social-champ',
     images:      OG_IMAGES,
   },

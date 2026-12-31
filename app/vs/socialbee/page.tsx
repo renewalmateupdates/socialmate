@@ -16,7 +16,7 @@ const COMPARISON = [
   { feature: 'Discord support',           socialbee: '❌',                            socialmate: '✅'                      },
   { feature: 'Telegram support',          socialbee: '❌',                            socialmate: '✅'                      },
   { feature: 'Mastodon support',          socialbee: '❌',                            socialmate: '✅'                      },
-  { feature: 'Bluesky support',           socialbee: '❌',                            socialmate: '✅'                      },
+  { feature: 'Bluesky support',           socialbee: '✅',                            socialmate: '✅'                      },
   { feature: 'AI writing tools',          socialbee: 'AI Copilot add-on',            socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',      socialbee: 'N/A (no free plan)',           socialmate: '50/month free'           },
   { feature: 'Bulk scheduling',           socialbee: 'Paid plans',                   socialmate: '✅ Free'                 },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that SocialBee does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky. SocialBee does not support any of these platforms. If your audience is on community platforms or decentralized networks, SocialBee cannot reach them.',
+    a: 'SocialBee posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -109,7 +109,7 @@ export default function VsSocialBeePage() {
               <li>✅ Evergreen content recycling</li>
               <li>❌ No free plan — $29/month minimum</li>
               <li>❌ Best features locked to higher tiers</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Bulk scheduling behind paywall</li>
             </ul>
           </div>
@@ -164,8 +164,8 @@ export default function VsSocialBeePage() {
               },
               {
                 n: '3',
-                title: 'SocialMate covers platforms SocialBee ignores entirely',
-                desc: 'Discord, Telegram, Mastodon, and Bluesky are absent from SocialBee\'s platform list. If your community lives on Discord, your audience uses Telegram, or you\'re building on Bluesky or Mastodon, SocialBee can\'t help you. SocialMate covers all four for free.',
+                title: 'Discord, Telegram and Mastodon are on the free plan',
+                desc: 'SocialBee\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
               {
                 n: '4',

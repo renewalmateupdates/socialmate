@@ -15,7 +15,7 @@ const COMPARISON = [
   { feature: 'Discord scheduling',          kontentino: '❌',                    socialmate: '✅ Free'                     },
   { feature: 'Telegram scheduling',         kontentino: '❌',                    socialmate: '✅ Free'                     },
   { feature: 'Client approval workflows',   kontentino: '✅ Core feature',       socialmate: '✅ Built-in free'            },
-  { feature: 'AI writing tools',            kontentino: 'Basic AI assist',       socialmate: '20+ social-specific tools'  },
+  { feature: 'AI writing tools',            kontentino: 'Basic AI assist',       socialmate: '15+ writing tools'  },
   { feature: 'Autonomous content (SOMA)',   kontentino: '❌',                    socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             kontentino: '✅',                    socialmate: '✅ Free'                     },
   { feature: 'Analytics dashboard',         kontentino: '✅',                    socialmate: '✅ Analytics + Content DNA' },

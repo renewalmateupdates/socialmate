@@ -10,7 +10,7 @@ export default function VsBlotatoPage() {
     <VsComparison
       competitor="Blotato"
       checked="Blotato facts checked against blotato.com/pricing.md on Nov 12, 2026."
-      intro="Blotato starts at $29 a month for 20 accounts after a 7-day trial that needs a card, with AI image and video generation and 9 platforms including Instagram and YouTube. SocialMate is free to start, $8 a month for Pro, and posts to Discord, Telegram and Mastodon."
+      intro="Blotato starts at $29 a month for 20 accounts after a 7-day trial that needs a card, with AI image and video generation and 9 platforms including Instagram and YouTube. SocialMate is free to start, $8 a month for Pro, and posts to Telegram and Mastodon."
       them={{
         title: 'AI images and video, 9 platforms, from $29/month',
         points: [
@@ -18,11 +18,11 @@ export default function VsBlotatoPage() {
           '✅ AI image and video generation (1,250 credits a month on Starter)',
           '✅ REST API, MCP, n8n and Make on paid plans',
           '❌ No free plan: a 7-day trial with a card, then $29/month',
-          '❌ No Discord, Telegram or Mastodon',
+          '❌ No Telegram or Mastodon',
           '❌ Starter holds 200 scheduled posts at a time',
         ],
       }}
-      us={{ title: 'Free to start, with Discord, Telegram and Mastodon', points: SM_POINTS }}
+      us={{ title: 'Free to start, with Telegram and Mastodon', points: SM_POINTS }}
       rows={[
         { feature: 'Cheapest paid plan',           them: '$29/mo Starter, 20 accounts',               us: `$${SM.proPrice}/mo Pro ($${SM.proAnnual}/yr)` },
         { feature: 'Free option',                  them: '7-day trial, card required',                us: `Free plan: ${SM.freePosts} posts a month, no card` },
@@ -30,7 +30,7 @@ export default function VsBlotatoPage() {
         { feature: 'Posting volume',               them: 'No monthly cap; 200 queued at once on Starter', us: `${SM.freePosts} Free, ${SM.proPosts.toLocaleString('en-US')} Pro, ${SM.agencyPosts.toLocaleString('en-US')} Agency a month` },
         { feature: 'Instagram, Facebook, Threads, Pinterest', them: '✅',                              us: '❌ Not yet' },
         { feature: 'TikTok, YouTube, LinkedIn, X, Bluesky', them: '✅',                                        us: '✅ (X on Pro and up)' },
-        { feature: 'Discord, Telegram, Mastodon',  them: '❌',                                        us: '✅' },
+        { feature: 'Telegram, Mastodon',  them: '❌',                                        us: '✅' },
         { feature: 'AI',                           them: 'AI image and video generation',             us: `15+ AI writing tools; ${SM.freeCredits} credits/month free` },
         { feature: 'Team seats',                   them: 'Not listed',                                us: `${SM.freeSeats} Free, ${SM.proSeats} Pro, ${SM.agencySeats} Agency` },
         { feature: 'Public API',                   them: '✅ REST API and MCP',                        us: '❌ Not yet' },
@@ -43,7 +43,7 @@ export default function VsBlotatoPage() {
       ]}
       weWin={[
         { title: 'Start without a card', desc: `Blotato's trial needs a card and ends after 7 days. SocialMate's free plan is ${SM.freePosts} posts a month with no card and no clock.` },
-        { title: 'Discord, Telegram and Mastodon', desc: 'Blotato lists 9 platforms and none of these three. SocialMate schedules community announcements to Discord and Telegram, and posts to Mastodon.' },
+        { title: 'Telegram and Mastodon', desc: 'Blotato posts to Discord and Slack, but lists neither of these two. SocialMate posts to Telegram channels and any Mastodon server.' },
         { title: 'A small team on a small budget', desc: `SocialMate Pro is $${SM.proPrice} a month with ${SM.proSeats} seats and ${PLAN_ACCOUNTS_PER_PLATFORM.pro} accounts per platform. Agency is $${SM.agencyPrice} with ${SM.agencySeats} seats.` },
       ]}
       faq={[

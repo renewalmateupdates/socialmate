@@ -15,7 +15,7 @@ const COMPARISON = [
   { feature: 'Discord support',         socialpilot: '❌',                     socialmate: '✅'                      },
   { feature: 'Telegram support',        socialpilot: '❌',                     socialmate: '✅'                      },
   { feature: 'Mastodon support',        socialpilot: '❌',                     socialmate: '✅'                      },
-  { feature: 'Bluesky support',         socialpilot: '❌',                     socialmate: '✅'                      },
+  { feature: 'Bluesky support',         socialpilot: '✅',                     socialmate: '✅'                      },
   { feature: 'AI writing tools',        socialpilot: 'AI Assistant (basic)',  socialmate: '15+ tools included'       },
   { feature: 'AI credits free tier',    socialpilot: 'N/A (no free plan)',    socialmate: '50/month free'            },
   { feature: 'Bulk scheduling',         socialpilot: '✅ Paid plans',          socialmate: '✅ Free'                  },
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Which platforms does SocialMate support that SocialPilot does not?',
-    a: 'SocialMate supports Discord, Telegram, Mastodon, and Bluesky — none of which SocialPilot covers. SocialPilot is heavily focused on Instagram, Facebook, Twitter/X, and LinkedIn. If your community lives on newer or decentralized platforms, SocialPilot simply does not reach them.',
+    a: 'SocialPilot posts to Bluesky. Discord, Telegram and Mastodon are not on its list. SocialMate posts to all four on the free plan.',
   },
   {
     q: 'Is SocialMate actually free with no catch?',
@@ -109,7 +109,7 @@ export default function VsSocialPilotPage() {
               <li>✅ Client management for agencies</li>
               <li>❌ No free plan at all</li>
               <li>❌ $25.50/mo minimum commitment</li>
-              <li>❌ No Discord, Telegram, Mastodon, Bluesky</li>
+              <li>❌ Doesn&apos;t list Discord, Telegram or Mastodon</li>
               <li>❌ Heavy Instagram/Facebook focus</li>
             </ul>
           </div>
@@ -160,7 +160,7 @@ export default function VsSocialPilotPage() {
               {
                 n: '2',
                 title: 'SocialPilot is built around Instagram and Facebook',
-                desc: 'SocialPilot\'s platform support is weighted toward Meta properties and Twitter/X. Discord, Telegram, Mastodon, and Bluesky are not supported at all. If any part of your audience is on community or decentralized platforms, you need a different tool — like SocialMate.',
+                desc: 'SocialPilot\'s site lists Bluesky, but not Discord, Telegram or Mastodon. If that is where your people are, SocialMate posts there on the free plan.',
               },
               {
                 n: '3',
