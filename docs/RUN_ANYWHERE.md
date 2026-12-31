@@ -40,6 +40,15 @@ This is an offer Railway can change, not free hosting for good. **Vercel's $20 a
 only when every site on that account has left.** Its free plan is for personal,
 non-commercial use ([terms](https://vercel.com/terms)).
 
+**If that domain is refused.** Read again on Dec 30, 2026, Railway's
+[free page](https://docs.railway.com/pricing/free-trial) says custom domains: "container services: No", and our
+service is marked "Server". The trial ends about January 24, 2027, or when its $5 is used. Decide before then:
+
+- **$0, not built or tried:** the free plan does give each service an `up.railway.app` address. A small Cloudflare
+  Worker on our domain could pass every request to it: 100,000 a day free, 100 MB a request. Read both companies'
+  terms first, and TikTok's videos need another way out (see "What Cloudflare is for").
+- **$5 a month:** Railway's Hobby plan, which includes $5 of use. It needs a card.
+
 ### If Railway falls through
 
 | | Can it send a bill? | What it takes |
@@ -103,7 +112,7 @@ A copy at any other address can't finish these: the sign-in ends on the live sit
 | Never hands out the last version's pages | `server/fresh-pages.mjs`. Next tells whatever stands in front to keep a page for a year |
 | Tells browsers to use https only | `next.config.ts` sends the same line |
 | Builds with every key | A build gets only what visitors can see. Three pages need more, and are made again when the server starts (`app/api/cron/refresh-pages`) |
-| Builds and deploys a merge | Railway does, once its GitHub app may read this repository, the way its Settings page says (step 2 of "Before moving day") |
+| Builds and deploys a merge | By hand: push `main` to `try-railway`, then deploy the latest commit at Railway. Its GitHub app would do it, and asks for write access to code, workflows and repo settings, so it stays off (Dec 30, 2026) |
 | Lets work finish during an update | The old version gets up to 110 seconds, longer than any post takes |
 | Replaces a server that stops answering | `server/self-watch.mjs` |
 

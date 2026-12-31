@@ -320,8 +320,9 @@ claiming otherwise. Enterprise seats are the single exception.
 | Submit URLs to IndexNow | `node scripts/indexnow-submit.mjs` |
 | Redraw the share image | `node scripts/make-og-image.mjs` (after any price, free-cap or platform change; `npm test` fails until it's run) |
 
-Deploys: **the live site is Railway since Dec 30, 2026, behind Cloudflare** (`docs/RUN_ANYWHERE.md`). A merge
-reaches it only once Railway's GitHub app is installed; until then push `main` to `try-railway` and redeploy.
+Deploys: **the live site is Railway since Dec 30, 2026, behind Cloudflare** (`docs/RUN_ANYWHERE.md`). **A merge
+doesn't reach it by itself**: push `main` to `try-railway`, then deploy the latest commit at Railway, and ask
+`/api/up` for the version. Its GitHub app stays off: it asks to change code, workflows and repo settings (Dec 30).
 Vercel no longer builds `main`; only a branch named `preview/` gets a preview there.
 
 SocialMate also runs off Vercel, as one container that fits half a gigabyte, for Railway's free
@@ -1219,8 +1220,9 @@ fees, and put no card anywhere without asking him.*
   to pay it. SocialMate can go without Cloudflare: "Without Cloudflare" in `docs/RUN_ANYWHERE.md`.
 - **SocialMate moved to Railway on Dec 30, 10:57 PM,** through Cloudflare, with no failed visit
   (`docs/RUN_ANYWHERE.md`). The daily jobs run there and are off at Vercel. The way back is one record at
-  Cloudflare, and only while Vercel still answers. Left: Railway's GitHub app, a real sign-in, a real post,
-  and what happens when the trial's credit ends (about Jan 24). Railway stops at $5 of use, no card.
+  Cloudflare, and only while Vercel still answers. Left: a real sign-in, a real post,
+  and **a home for our domain before the trial ends about Jan 24**: Railway's free page says no custom domain on
+  a server ("If that domain is refused" in the guide). Railway stops at $5 of use, no card.
 - **Sacred Shelves and the tree service site moved to Cloudflare on Dec 25.** A merge there still
   deploys to Vercel only: run `wrangler deploy` from their repo too, until Cloudflare builds them.
   The tree service's form, Ask Shelby and membership still answer at Vercel until their keys are at
