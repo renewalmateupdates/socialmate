@@ -91,3 +91,50 @@ test('what we say a connect allows is what it asks for', () => {
   assert.match(CONNECT_PROMISE.linkedin, /email/)
   assert.deepEqual(Object.keys(CONNECT_PROMISE).sort(), ['linkedin', 'tiktok'], 'a new one needs its scopes read first')
 })
+
+/** post_destinations and connected_accounts as they are, with deletes really done. */
+function saved(chats, bots = 1, fail = null) {
+  const rows = { post_destinations: chats.map((destination_id, i) => ({ id: `c${i}`, destination_id })), connected_accounts: Array.from({ length: bots }, (_, i) => ({ id: `b${i}` })) }
+  const from = table => {
+    let remove = false, ids = null
+    const q = { select: () => q, eq: () => q, is: () => q, delete: () => { remove = true; return q }, in: (_, v) => { ids = v; return q },
+      then: (ok, bad) => {
+        if (remove && !fail) rows[table] = rows[table].filter(r => !ids.includes(r.id))
+        return Promise.resolve({ data: remove ? null : rows[table], error: remove ? fail : null }).then(ok, bad)
+      } }
+    return q
+  }
+  return { db: { from }, left: () => rows.post_destinations.map(r => r.destination_id) }
+}
+const { dropDeadChannels } = loadTs(join(repoRoot, 'lib/telegram-ready.ts'))
+const sayAbout = answers => { globalThis.fetch = async url => {
+  const chat = new URL(url).searchParams.get('chat_id'), a = answers[chat]
+  if (a instanceof Error) throw a
+  return { json: async () => (/getChatMember/.test(url) ? admin : a) }
+} }
+const itself = { ok: true, result: { id: 7, type: 'private' } }, gone = { ok: false, error_code: 400, description: 'Bad Request: chat not found' }
+const drop = s => dropDeadChannels(s.db, 'u1', null, { token: 't', id: 7 }, '@works')
+
+test('reconnecting clears the channels the bot can never reach, so the working one is first', async () => {
+  sayAbout({ '@mybot': itself, '@typo': gone, '@also': channel })
+  const s = saved(['@mybot', '@typo', '@also', '@works'])
+  assert.equal(await drop(s), 2)
+  assert.deepEqual(s.left(), ['@also', '@works'])
+})
+
+test('nothing goes on a guess: a silent Telegram, missing rights, or a second bot', async () => {
+  sayAbout({ '@slow': new Error('timed out'), '@busy': { ok: false, error_code: 429, description: 'Too Many Requests' } })
+  const quiet = saved(['@slow', '@busy', '@works'])
+  assert.equal(await drop(quiet), 0)
+  assert.equal(quiet.left().length, 3)
+  sayAbout({ '@mybot': itself })
+  const two = saved(['@mybot', '@works'], 2)
+  assert.equal(await drop(two), 0)
+  assert.equal(await drop(saved(['@mybot', '@works'], 1, { message: 'down' })), 0, 'a failed delete does not fail the connect')
+})
+
+test('the connect route clears them only after the new channel is saved', () => {
+  const src = read('app/api/accounts/telegram/connect/route.ts')
+  assert.match(src, /if \(channelSaved\) await dropDeadChannels\(/)
+  assert.ok(src.indexOf('dropDeadChannels(supabase') > src.indexOf("from('post_destinations').insert("))
+})
