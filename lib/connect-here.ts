@@ -12,6 +12,16 @@ export const TEXT_PLATFORMS: { id: string; name: string; hint: string }[] = [
   { id: 'telegram', name: 'Telegram', hint: 'A channel or group. Needs a free bot.' },
 ]
 
+/**
+ * What saying yes allows, said before the consent screen: three people in a
+ * month pressed Cancel on TikTok's. True of the scopes each connect route asks for
+ * (scripts/test-first-post-now.mjs).
+ */
+export const CONNECT_PROMISE: Record<string, string> = {
+  tiktok:   'SocialMate can see your name and picture and post the videos you choose. It can\u2019t read your messages or see your password.',
+  linkedin: 'SocialMate can see your name, picture and email and post what you write. It can\u2019t read your messages or see your password.',
+}
+
 /** The ones that leave for a consent screen. The others open a form over the post. */
 export const CONNECT_ROUTES: Record<string, string> = {
   linkedin: '/api/accounts/linkedin/connect',

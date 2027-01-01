@@ -30,6 +30,7 @@ import { firstVideo } from '@/lib/publish/video'
 import { postMediaUrls } from '@/lib/publish/post-inputs'
 import { getSignedInUser } from '@/lib/mfa'
 import { pickAccounts, staleAccountMessage, withAccountPicks } from '@/lib/post-accounts'
+import { telegramNotReady } from '@/lib/telegram-ready'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 
@@ -241,6 +242,13 @@ export async function POST(request: NextRequest) {
     }
 
     const isScheduled = !!scheduledAt
+
+    // Asked now, while they are here: a refusal at the post's time reached people
+    // the next morning, and none of them came back (lib/telegram-ready.ts).
+    if (isScheduled && platforms.includes('telegram')) {
+      const problem = await telegramNotReady(getSupabaseAdmin(), access, accountPicks.telegram?.id, destinations?.telegram)
+      if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+    }
 
     // ── SCHEDULED PATH ─────────────────────────────────────────
     if (isScheduled) {

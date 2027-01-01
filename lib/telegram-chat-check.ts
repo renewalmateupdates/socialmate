@@ -9,13 +9,17 @@ import { addedChats, botCanPost, isTheBotItself, type TelegramChat } from '@/lib
 export const TELEGRAM_TIMEOUT_MS = 8000
 
 /** The chat's name, or why the bot can't post there. */
-export async function checkChat(botToken: string, chatId: string, botId: number): Promise<{ title: string | null } | { error: string; code: 'chat_not_found' | 'is_the_bot' | 'not_admin' | 'unreachable' }> {
+export async function checkChat(botToken: string, chatId: string, botId: number): Promise<{ title: string | null } | { error: string; code: 'chat_not_found' | 'is_the_bot' | 'not_admin' | 'invalid_token' | 'unreachable' }> {
   const api = async (method: string, query: string) => {
     const res = await fetch(`https://api.telegram.org/bot${botToken}/${method}?${query}`, { signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS) })
-    return res.json()
+    const answer = await res.json()
+    // Busy or broken says nothing about the channel. Only a real answer may refuse one.
+    if (!answer.ok && (answer.error_code === 429 || answer.error_code >= 500)) throw new Error(`${method}: ${answer.description}`)
+    return answer
   }
   try {
     const chat = await api('getChat', `chat_id=${encodeURIComponent(chatId)}`)
+    if (chat.error_code === 401) return { error: 'Telegram no longer accepts this bot\u2019s token. Connect the bot again in Accounts.', code: 'invalid_token' }
     if (!chat.ok) return { error: "Telegram can't find that chat. Check the name, and add your bot to it first.", code: 'chat_not_found' }
     const { type, title, username } = chat.result
     if (isTheBotItself(chat.result, botId)) {

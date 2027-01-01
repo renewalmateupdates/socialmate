@@ -3053,6 +3053,11 @@ Terms said 30 days, and the partner agreement said refunds were deducted, but no
   `/compose` by a second cookie in `lib/setup-state.ts`, with the post saved as a draft and the platform ticked.
 - **Setup's last screen told people with nothing connected "You're all set!"** 11 skipped connecting in two weeks and none posted. It offers
   the same connect buttons now, and their first post opens in Compose once the account is there.
+- **"Connected and never posted" was Telegram refusing them.** All 12 were on Telegram, and at least five had tried. The causes were already
+  fixed (the bot saved as its own channel, a channel nobody checked, a refusal reported as "published"), but setup still scheduled the first
+  post for later, so a refusal arrived after the person had gone. Setup sends it at once now, through `/api/posts/create`, and scheduling to
+  Telegram asks the channel first. A busy or silent Telegram never holds a post back.
+- **Count what arrived, not what connected.** 21 of 29 people finished connecting Telegram and the number looked fine.
 - **The Link in Bio "gap" was spam.** A count said about 10 of 73 came for that page and stopped; reading the 8 saved pages showed paper cups,
   a crypto exchange and replica sneakers. Look at what a group made before building for it. The page still got one button that writes a post.
 - **"It's been a week" went to people who had been back.** `last_sign_in_at` doesn't move on a saved session. `lib/comeback.ts` asks for activity.

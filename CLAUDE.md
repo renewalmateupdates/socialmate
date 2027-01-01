@@ -1269,6 +1269,9 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
    post with nothing connected and none sent it. About Jan 15, read `connect_clicked` and `connect_succeeded` with
    `where: compose`, then a post after it, and `compose_left` with `nothing_connected_to_post_to` (5 people before).
    Setup's last screen does the same for people who skipped connecting (`where: setup_end`; 11 in two weeks, none posted).
+   Setup sends the first post at once (`kind: sent` in `starter_saved`), and a Telegram post is checked when it is scheduled
+   (`lib/telegram-ready.ts`): all 12 who connected a text platform in 30 days and never posted were on Telegram, and of 17
+   people who ever sent one there 7 had it arrive. About Jan 15 compare that with the new ones.
    **Leave out people who only made a Link in Bio page** before reading a funnel: 23 of 131 in 30 days, and all 8 saved
    pages were businesses after a backlink (the pages are `noindex` and their links `nofollow`, so they gain nothing).
 2. **People who connect with nothing to post.** Of 35 ChatGPT signups in those 30 days,

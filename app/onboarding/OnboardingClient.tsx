@@ -19,6 +19,7 @@ import {
   parseSetupSnapshot, readSetupDone, readStoredSetup, setSetupReturnCookie, writeStoredSetup,
 } from '@/lib/setup-state'
 import { noteConnectLeft, takeConnectLeft } from '@/lib/connect-left'
+import { CONNECT_PROMISE } from '@/lib/connect-here'
 import ConnectHere, { useConnectHere } from '@/components/ConnectHere'
 import { keepPost } from '@/lib/compose-keep'
 import { useWorkspace } from '@/contexts/WorkspaceContext'
@@ -275,7 +276,10 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   // What actually happened when we tried to save. Step 5 reads this instead of
   // asserting success, because it used to claim "5 posts scheduled" after an
   // insert that never ran.
-  const [saveResult, setSaveResult] = useState<{ kind: 'scheduled' | 'draft' | 'none' | 'error'; why?: DraftOnlyReason | null; detail?: string; postId?: string } | null>(null)
+  const [sendingFirst, setSendingFirst] = useState(false)
+  /** What became of a first post sent from here: gone out, or refused and kept as a failed post that Compose can reopen. */
+  const [firstPost, setFirstPost] = useState<{ sent: boolean; postId?: string } | null>(null)
+  const [saveResult, setSaveResult] = useState<{ kind: 'sent' | 'scheduled' | 'draft' | 'none' | 'error'; why?: DraftOnlyReason | null; detail?: string; postId?: string } | null>(null)
   // Why step 4's post can only be a draft on the platform picked, once checked.
   const [draftCheck, setDraftCheck] = useState<{ platform: string; why: DraftOnlyReason | null } | null>(null)
   const [saving, setSaving] = useState(false)
@@ -353,9 +357,9 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     writeStoredSetup({
       userId: user.id, savedAt: Date.now(), step, name: displayName, goal: onboardingGoal,
       irisOptIn, irisTouched: irisTouched.current, platform: selectedPlatform,
-      connected: connectionDetected, quickMode, post: starterPost, date: scheduleDate, time: scheduleTime,
+      connected: connectionDetected, quickMode, post: sendingFirst ? '' : starterPost, date: scheduleDate, time: scheduleTime,
     })
-  }, [ready, user, step, displayName, onboardingGoal, irisOptIn, selectedPlatform, connectionDetected, quickMode, starterPost, scheduleDate, scheduleTime])
+  }, [ready, user, step, displayName, onboardingGoal, irisOptIn, selectedPlatform, connectionDetected, quickMode, starterPost, sendingFirst, scheduleDate, scheduleTime])
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const checkConnectionRef = useRef<(() => Promise<boolean>) | null>(null)
 
@@ -689,7 +693,20 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     // discarded, so the work survives and shows up in /drafts. And whatever
     // happens is recorded in saveResult, which step 5 reports honestly.
     const content = starterPost.trim()
-    if (!content) {
+    if (content && firstPost) {
+      // Already sent, or refused and kept: a second row would be a second copy.
+      const { sent, postId } = firstPost
+      if (toolDraftFrom) clearToolDraft()
+      track('starter_saved', {
+        source: starterSource(content, lastGenerated.current, Boolean(toolDraftFrom)),
+        from_tool: Boolean(toolDraftFrom),
+        edited: content !== lastGenerated.current.trim(),
+        kind: sent ? 'sent' : 'draft',
+        ...(sent ? {} : { blocked: 'refused' }),
+        where: 'onboarding',
+      })
+      setSaveResult({ kind: sent ? 'sent' : 'draft', postId })
+    } else if (!content) {
       setSaveResult({ kind: 'none' })
     } else {
       const when = localTime(scheduleDate, scheduleTime)
@@ -771,6 +788,56 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     // handleFinish is stable enough for this guard; hasFinished is the latch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, user, hasFinished])
+
+  // The first post goes out now unless they pick a time. It used to be scheduled for
+  // later, so people left without seeing it work, and one that was refused told them
+  // the next morning. Of the 12 who connected Telegram in the month to Jan 1, 2027
+  // and never posted, at least five had tried.
+  const [pickTime, setPickTime] = useState(false)
+  const [firstPostError, setFirstPostError] = useState<string | null>(null)
+  const sendFirstPost = async () => {
+    if (sendingFirst) return
+    setSendingFirst(true)
+    setFirstPostError(null)
+    try {
+      // keepalive: a phone that drops this page mid-way still sends it, once.
+      const res = await fetch('/api/posts/create', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: starterPost.trim(), platforms: [selectedPlatform], draftId: firstPost?.postId }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.success) {
+        setFirstPost({ sent: true, postId: data.postId })
+        setStep(5)
+        return
+      }
+      if (data.postId) setFirstPost({ sent: false, postId: data.postId })
+      const why = data.results?.find((r: { success: boolean; error?: string }) => !r.success)?.error || data.error
+      setFirstPostError(why || `${platformData?.label} did not take it. Try again, or pick a time.`)
+      track('post_failed', { reason: 'refused', where: 'onboarding', platform: selectedPlatform })
+    } catch {
+      // It may have gone out. Never invite a second copy.
+      setFirstPostError('We lost the connection while sending. Check your account before trying again: the post may be there already.')
+      track('post_failed', { reason: 'network', where: 'onboarding', platform: selectedPlatform })
+    } finally {
+      setSendingFirst(false)
+    }
+  }
+
+  /** They chose a time after a refusal: the refused copy goes, and the scheduled one is saved in its place. */
+  const dropRefused = async () => {
+    const id = firstPost?.postId
+    const { error } = id ? await supabase.from('posts').delete().eq('id', id).eq('status', 'failed') : { error: null }
+    if (error) {
+      console.warn('[onboarding] refused post not removed:', error.message)
+      setFirstPostError('Could not save that. Try again in a moment.')
+      return false
+    }
+    setFirstPost(null)
+    return true
+  }
 
   // Skipped connecting. Of the 11 who did in the two weeks to Jan 1, 2027 none
   // posted, and this screen told them they were all set. Asked of the database,
@@ -858,6 +925,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
   // skipped entirely.
   const didSchedule = saveResult?.kind === 'scheduled'
   const didDraft    = saveResult?.kind === 'draft'
+  const didSend     = saveResult?.kind === 'sent'
   // Their draft is waiting on a channel: the last button goes to add one.
   const needsChannel = didDraft && saveResult?.why === 'channel'
   // Connected only TikTok: the last step goes to Video Studio, not Compose.
@@ -1208,6 +1276,9 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                   <p className="text-xs text-center text-gray-400 dark:text-gray-500 mb-4">
                     {platformData && connectHint(platformData)}
                   </p>
+                  {CONNECT_PROMISE[selectedPlatform] && (
+                    <p className="-mt-2 mb-4 text-center text-xs leading-relaxed text-gray-500 dark:text-gray-400">{CONNECT_PROMISE[selectedPlatform]}</p>
+                  )}
                   {selectedPlatform === 'discord' && (
                     <p className="text-xs text-center text-gray-500 dark:text-gray-400 -mt-2 mb-4 leading-relaxed">
                       {DISCORD_NEEDS_SERVER}{' '}
@@ -1302,7 +1373,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 <h2 className="font-display text-2xl font-semibold tracking-tight mb-2">{toolDraftFrom ? 'Your first post is ready' : 'What do you want to say?'}</h2>
                 <p className="text-gray-400 dark:text-gray-500 text-sm">
                   {toolDraftFrom
-                    ? `This is the post you wrote in our free ${TOOL_LABELS[toolDraftFrom]}. Change anything you like${canScheduleText ? ', then pick when it goes out' : ''}.`
+                    ? `This is the post you wrote in our free ${TOOL_LABELS[toolDraftFrom]}. Change anything you like${canScheduleText ? ', then send it' : ''}.`
                     : `One line is enough. ${canScheduleText ? 'It goes out' : "It's saved"} exactly as you type it.`}
                 </p>
               </div>
@@ -1357,7 +1428,19 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 </p>
               )}
 
-              {canScheduleText ? (
+              {canScheduleText && firstPostError && (
+                <div role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30">
+                  <p className="text-xs font-bold text-red-700 dark:text-red-300">{firstPostError}</p>
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">Your words are still here.</p>
+                </div>
+              )}
+
+              {canScheduleText && !pickTime ? (
+                <p className="mb-5 text-center text-xs text-gray-500 dark:text-gray-400">
+                  Goes to {platformData?.label} as soon as you press Post it now.{' '}
+                  <button type="button" onClick={() => setPickTime(true)} className="min-h-[44px] font-bold underline underline-offset-2">Pick a time instead</button>
+                </p>
+              ) : canScheduleText ? (
                 <div className="mb-5">
                   <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide block mb-2">
                     When should it go out?
@@ -1378,7 +1461,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                     />
                   </div>
                   <p className="text-xs text-gray-400 dark:text-gray-500 mt-1.5">
-                    Goes to {platformData?.label} in your local time. Change it anytime from the calendar.
+                    Goes to {platformData?.label} in your local time.{' '}
+                    <button type="button" onClick={() => setPickTime(false)} className="min-h-[44px] font-bold underline underline-offset-2">Post it now instead</button>
                   </p>
                 </div>
               ) : draftOnly === undefined ? null : (
@@ -1406,17 +1490,20 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                   </button>
                 )}
                 {/* Never greyed out for an empty box: a press says what is missing. */}
-                <button onClick={() => {
+                <button onClick={async () => {
                     if (!starterPost.trim()) { setNeedsWords(true); starterRef.current?.focus(); starterRef.current?.scrollIntoView({ block: 'center' }); return }
+                    if (canScheduleText && !pickTime) { void sendFirstPost(); return }
+                    // A refused try is reopened from the last screen unless they schedule it here.
+                    if (canScheduleText && firstPost?.postId && !(await dropRefused())) return
                     setStep(5)
                   }}
-                  disabled={canScheduleText && tooLong}
+                  disabled={sendingFirst || (canScheduleText && tooLong)}
                   className="min-[360px]:flex-1 py-3 bg-black text-white dark:bg-white dark:text-black text-sm font-bold rounded-2xl hover:opacity-80 active:scale-[0.98] transition-all duration-150 disabled:opacity-40">
-                  {canScheduleText ? 'Schedule it →' : draftOnly === undefined ? 'Next →' : 'Save as draft →'}
+                  {sendingFirst ? 'Posting...' : canScheduleText ? (pickTime ? 'Schedule it →' : 'Post it now') : draftOnly === undefined ? 'Next →' : 'Save as draft →'}
                 </button>
               </div>
 
-              <button onClick={() => { setStarterPost(''); setStep(5) }}
+              <button disabled={sendingFirst} onClick={() => { if (!firstPost) setStarterPost(''); setStep(5) }}
                 className="w-full text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors py-2">
                 Skip for now
               </button>
@@ -1439,13 +1526,15 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
 
               <Tomo name={nothingConnected ? 'happy' : 'celebrating'} size={nothingConnected ? 80 : 112} className="mx-auto mb-3" />
               <h2 className="font-display text-3xl font-semibold tracking-tight mb-2">
-                {nothingConnected ? `One thing left, ${displayName || 'friend'}` : `You're all set, ${displayName || 'friend'}!`}
+                {nothingConnected ? `One thing left, ${displayName || 'friend'}` : didSend ? `It's live, ${displayName || 'friend'}!` : `You're all set, ${displayName || 'friend'}!`}
               </h2>
               <p className="text-gray-400 dark:text-gray-500 mb-6 text-sm">
                 {nothingConnected
                   ? didDraft
                     ? 'Your first post is saved. Connect an account and it opens, ready to send.'
                     : 'Connect an account so your first post has somewhere to go. It takes about a minute.'
+                  : didSend
+                  ? `Your first post is on ${platformData?.label ?? 'your account'}. Go and look, then line up the next one.`
                   : didSchedule
                   ? `Your first post is scheduled for ${saveResult?.detail ?? 'the time you picked'}.`
                   : didDraft
@@ -1453,6 +1542,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                       ? 'Your first post is saved in Drafts. Posting to X needs the Pro plan; once you have it, schedule it from there.'
                       : saveResult?.why === 'channel'
                       ? `Your first post is saved in Drafts. Add your ${platformData?.label} channel, then schedule it from there.`
+                      : firstPostError
+                      ? `${platformData?.label ?? 'The platform'} didn't take your first post yet. Open it to fix what's wrong and send it again.`
                       : 'Your first post is saved in Drafts. Connect a platform and you can schedule it in one click.'
                     : saveResult?.kind === 'error'
                       ? 'Your account is ready, but we could not save that post. Nothing was lost — write it again from Compose.'
@@ -1489,13 +1580,15 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
               ) : nothingConnected && !toolDraftWaiting ? null : (
                 // The draft itself, in Compose, where it can be sent once a
                 // platform is connected. /drafts could only list it.
-                <Link href={didSchedule ? '/calendar'
+                <Link href={didSend ? '/compose' : didSchedule ? '/calendar'
                   : needsChannel ? (selectedPlatform === 'telegram' ? '/accounts/destinations' : '/accounts#needs-channel-discord')
                   : didDraft ? (saveResult?.postId ? `/compose?draft=${saveResult.postId}` : '/drafts')
                   : toolDraftWaiting ? '/compose?from=tool'
                   : tiktokFirst ? '/tiktok/studio?from=onboarding' : '/compose'}
                   className="flex items-center justify-center gap-2 w-full py-4 mb-5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold rounded-2xl transition-all">
-                  {didSchedule
+                  {didSend
+                    ? <><CalendarDays size={14} strokeWidth={2} /> Schedule Your Next Post →</>
+                    : didSchedule
                     ? <><CalendarDays size={14} strokeWidth={2} /> View Your Scheduled Post →</>
                     : needsChannel
                     ? <><Link2 size={14} strokeWidth={2} /> Add Your Channel →</>

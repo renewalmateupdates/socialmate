@@ -225,7 +225,7 @@ test('coming back to a finished setup is not counted as starting it', () => {
 
 test('setup never schedules a first post the platform will refuse for its length', () => {
   assert.match(client, /const hardLimit = PLATFORM_TEXT_LIMITS\[selectedPlatform\] \?\? Infinity/)
-  assert.match(client, /disabled=\{canScheduleText && tooLong\}/)
+  assert.match(client, /disabled=\{sendingFirst \|\| \(canScheduleText && tooLong\)\}/)
 })
 
 test('a "no" to the newsletter is never turned into a yes by setup', () => {
@@ -294,7 +294,7 @@ test('a saved first post says whose words it holds, never the words', () => {
 test('someone who skipped connecting is offered it on the last screen, never told they are all set', () => {
   const last = client.slice(client.indexOf('{step === 5 && ('))
   assert.match(client, /const nothingConnected = !connectionDetected && foundNone !== false/, 'until the database says otherwise')
-  assert.match(last, /\{nothingConnected \? `One thing left, [^`]*` : `You're all set/)
+  assert.match(last, /\{nothingConnected \? `One thing left, [^`]*` : didSend \? `It's live, [^`]*` : `You're all set/)
   assert.match(last, /<ConnectHere [^>]*withTikTok first=\{selectedPlatform\}/)
   // The form leaves without a page load, so the draft travels in the address, and Compose keeps it there.
   assert.match(client, /router\.push\(`\/compose\?\$\{draftPostId \? `draft=\$\{draftPostId\}&` : ''\}connected=/)
