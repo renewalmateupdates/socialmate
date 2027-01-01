@@ -48,15 +48,8 @@ export async function dripRecipient(db: SupabaseClient, email: string): Promise<
   return user.id
 }
 
-/** Who the weekly newsletter goes to: the cron, the admin send and its count. */
+/** Who the newsletter goes to: the cron, the admin send and its count. */
 export async function irisRecipients(db: SupabaseClient): Promise<string[]> {
-  // Opted in BY DEFAULT: include true AND null. .eq('iris_opt_in', true)
-  // silently dropped legacy rows whose flag was never set.
-  const [list, optOut, users] = await Promise.all([
-    selectAll<{ user_id: string }>('newsletter list', () =>
-      db.from('user_settings').select('user_id').or('iris_opt_in.eq.true,iris_opt_in.is.null').order('user_id', { ascending: true })),
-    emailOptOutIds(db),
-    listAllAuthUsers(db),
-  ])
-  return irisAudience(users, list.map(r => r.user_id), optOut)
+  const [optOut, users] = await Promise.all([emailOptOutIds(db), listAllAuthUsers(db)])
+  return irisAudience(users, optOut)
 }

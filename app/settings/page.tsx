@@ -173,7 +173,7 @@ function SettingsInner() {
   const activeTab = pickedTab === 'White Label' && !TABS.includes(pickedTab) ? 'Profile' : pickedTab
 
   const [creditPref, setCreditPref] = useState<'monthly_first' | 'bank_first'>('monthly_first')
-  const [irisOptIn, setIrisOptIn]   = useState(true)
+  const [irisOptIn, setIrisOptIn]   = useState(false)
   const [irisSaving, setIrisSaving] = useState(false)
 
   // X Booster state
@@ -247,7 +247,8 @@ function SettingsInner() {
 
       if (settings) {
         if (settings.referral_code) setReferralCode(settings.referral_code)
-        if (settings.iris_opt_in !== undefined && settings.iris_opt_in !== null) setIrisOptIn(settings.iris_opt_in)
+        // On only for someone who said yes: the column's own default is yes too (lib/iris-dispatch.ts).
+        setIrisOptIn(user.user_metadata?.newsletter_opted_in === true && settings.iris_opt_in !== false)
         if (Array.isArray(settings.default_platforms)) setDefaultPlatforms(settings.default_platforms)
         setWhiteLabelActive(settings.white_label_active || false)
         setWhiteLabelTier(settings.white_label_tier || null)
@@ -408,7 +409,8 @@ function SettingsInner() {
     const { data: { user } } = await supabase.auth.getUser()
     if (user) {
       // A failed save must not look like a "no" that was kept.
-      const { error } = await supabase.from('user_settings').update({ iris_opt_in: newVal }).eq('user_id', user.id)
+      const saved = await supabase.from('user_settings').update({ iris_opt_in: newVal }).eq('user_id', user.id)
+      const error = saved.error ?? (await supabase.auth.updateUser({ data: { newsletter_opted_in: newVal } })).error
       if (error) {
         console.warn('[settings] newsletter choice not saved:', error.message)
         setIrisOptIn(!newVal)
@@ -1159,7 +1161,7 @@ function SettingsInner() {
               <p className="text-xs text-gray-400 dark:text-gray-500 mb-5">{tSettings('app_settings.notifications_tab.email_prefs_sub')}</p>
               <div className="space-y-4">
                 {([
-                  { key: 'post_published' as const, label: 'Email me when a post publishes successfully', desc: 'Get notified every time a scheduled post goes live' },
+                  { key: 'post_published' as const, label: 'Email me when my first post goes live', desc: 'Every post after that shows in the app only' },
                   { key: 'post_failed'    as const, label: 'Email me when a post fails to publish',      desc: 'Get notified so you can retry or reschedule'       },
                   { key: 'credits_low'    as const, label: 'Tell me when I have fewer than 10 credits', desc: 'A notification in the app, not an email'            },
                   { key: 'team_joined'    as const, label: 'Email me when a team member joins',          desc: 'Know when someone accepts your workspace invite'   },

@@ -233,7 +233,7 @@ test('a "no" to the newsletter is never turned into a yes by setup', () => {
   const payload = finish.slice(finish.indexOf('const upsertPayload'), finish.indexOf('}', finish.indexOf('const upsertPayload')))
   assert.ok(!payload.includes('iris_opt_in'), 'not part of the unconditional write')
   assert.match(finish, /if \(irisTouched\.current \|\| currentSettings\?\.iris_opt_in == null\) \{\s+upsertPayload\.iris_opt_in = irisOptIn/)
-  assert.match(client, /meta\.newsletter_opted_in === true \|\| \(settings\?\.iris_opt_in === true && meta\.newsletter_opted_in !== false\)/)
+  assert.match(client, /newsletterBefore = meta\.newsletter_opted_in === true && settings\?\.iris_opt_in !== false/, 'the column defaults to yes, so it alone is nobody\'s answer')
   assert.match(client, /\[irisOptIn, setIrisOptIn\] = useState\(false\)/)
 })
 

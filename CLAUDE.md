@@ -1247,9 +1247,9 @@ fees, and put no card anywhere without asking him.*
 - **Our older videos were made smaller on Jan 1, 2027** (115 files, 509 MB to 232 MB, same addresses, nothing deleted). All stored
   files came to 858 MB that day, customers' included. The month to Jan 25 heads for an average of 982 of 1,024 MB, so keep new uploads small.
   Read the total on `/admin/costs`: `own-videos.mjs` counts only ours.
-- **The newsletter takes 60 of the 100 emails a day** (`IRIS_PER_DAY`), so a busy day of sign-ups
-  could run out and nobody could confirm an account. Who still gets it is Joshua's call (`TODO.md`).
-  Since Dec 31 a new account gets it only by ticking the box; the column's own default is still yes.
+- **The newsletter goes out every two weeks, only to accounts whose box was ticked** (Joshua, Jan 1): the yes is
+  `newsletter_opted_in` on the account, because the column's own default is yes. "Your post is live" is emailed for a first post
+  only. Before that, 300 newsletters an edition took 60 of the 100 emails a day for five days, and Jan 1 reached 98.
 - **A custom domain for Link in Bio is sold on Pro and can't be delivered on Railway,** whose free plan
   takes one domain. Nobody has one. Find a free way or take it off `/pricing` (his call, `TODO.md`).
 
@@ -1293,6 +1293,8 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
    and `words_video_made`, about Jan 7. Bringing in old posts (a Reddit idea) would reach 5 people: Bluesky's.
 
 *To read:*
+- About Jan 20: whether the sign-up note "Instagram, Facebook and Threads aren't open yet" (Jan 1) cost sign-ups: `signup_viewed` against
+  `funnel_signup_completed`, two weeks either side.
 - `/admin/funnel` compares each week's sign-ups at the same age (`lib/signup-groups.ts`, Dec 31): connected, scheduled and
   published in 7 days, and who came back on days 8 to 14. In its first reading almost nobody came back, so read that column
   first after any change to setup.

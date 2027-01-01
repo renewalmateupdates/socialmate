@@ -27,6 +27,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       { type: 'New',      text: 'After you save your Link in Bio page, one button writes a post that shares it.' },
       { type: 'Improved', text: 'The "It\'s been a week" emails now skip anyone who has used SocialMate since.' },
       { type: 'Improved', text: 'Our logo and page titles now say SocialMate Studio, because another company is called SocialMate too. Your account, plan and links stay the same.' },
+      { type: 'Improved', text: 'You now get fewer emails from us. We email you when your first post goes live, and later posts show in the app. We still email you if a post fails.' },
+      { type: 'Improved', text: 'The newsletter now comes every two weeks, and only to people who had its box ticked. You can turn it on in Settings, under Notifications.' },
     ],
   },
   {

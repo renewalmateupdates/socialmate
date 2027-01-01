@@ -42,12 +42,15 @@ replies expired long ago.)
 3. **SM-Give's share of merch and of support donations.** The pages and the partner agreement don't
    say the same number. The same goes for a balance forfeited over a missing tax form: 75% on /give and in the
    Terms, 50% in the partner agreement.
-4. **Who still gets the weekly newsletter.** It sends 60 a day from Monday on, and in early February the
-   list outgrows the week: two parts would land on one day, 120 emails where 100 are allowed. Either
-   only people seen in the last 90 days, or every second week.
-5. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
+4. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
    which is ours. Nobody has one today. Either Claude finds a free way, or it comes off the pricing page.
 
+
+## Decided (Jan 1, 2027)
+
+1. **The name stays, and we say SocialMate Studio.** No lawyer. The free US trademark lookup found nothing for "socialmate" or "social mate".
+2. **The newsletter goes every two weeks, to people who ticked its box,** and only a first post gets a "live" email.
+3. **A page of our real accounts,** and every page with the footer says we never ask for a password.
 
 ## Decided (Dec 31, 2026)
 

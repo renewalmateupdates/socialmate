@@ -7,7 +7,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { Resend } from 'resend'
 import { SOMA_MONTHLY_CREDITS } from '@/lib/soma-costs'
 import { buildIrisEmailHtml, escapeHtml } from '@/lib/iris-email'
-import { CHANGELOG_URL, NEXT_TEXT, changesSince, irisNumbers, irisPrompt, numbersText, shippedText, wordsFrom } from '@/lib/iris-dispatch'
+import { CHANGELOG_URL, NEXT_TEXT, changesSince, irisDue, irisNumbers, irisPrompt, numbersText, shippedText, wordsFrom } from '@/lib/iris-dispatch'
 import { emailOptOutIds, hasOptedOut, dripRecipient, irisRecipients } from '@/lib/email-optouts'
 import { COMEBACK_DAYS, daysSince, onlyStillAway } from '@/lib/comeback'
 import { runBulkSend, sendOrThrow } from '@/lib/bulk-email'
@@ -1361,9 +1361,9 @@ export const onboardingSequence = inngest.createFunction(
 
             <!-- IRIS Newsletter mention -->
             <div style="background:#111111;border:1px solid #222222;border-radius:12px;padding:16px 20px;margin-bottom:28px;">
-              <p style="font-size:12px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;">📨 IRIS Dispatch — our weekly newsletter</p>
+              <p style="font-size:12px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;">📨 IRIS Dispatch, our newsletter</p>
               <p style="font-size:13px;color:#a1a1aa;line-height:1.6;margin:0 0 10px;">
-                Every week I send out the IRIS Dispatch — creator tips, product updates, and what we're shipping next. You only get it if you ask for it. You can turn it on or off anytime in settings.
+                Every two weeks I send out the IRIS Dispatch: a creator tip, what changed and what comes next. You only get it if you ask for it. You can turn it on or off anytime in settings.
               </p>
               <a href="${appUrl}/settings?tab=Notifications" style="font-size:13px;color:#7C3AED;font-weight:600;text-decoration:none;">Newsletter preferences →</a>
             </div>
@@ -3092,7 +3092,7 @@ export const comebackEmails = inngest.createFunction(
 // (lib/iris-dispatch.ts); the model only writes the words around them.
 //
 // Resend's free plan allows 100 emails per UTC day, sign-up confirmations and
-// password resets included, and the list is past 260. So the edition goes out
+// password resets included. So the edition goes out
 // IRIS_PER_DAY at a time, each part just after the UTC day resets (00:05 UTC,
 // Sunday evening in the US for the first part), leaving the rest of each day's
 // allowance for app mail. Each part is its own step, so a retry never sends a
@@ -3102,6 +3102,15 @@ export const irisAutoDispatch = inngest.createFunction(
   { id: 'iris-auto-dispatch', name: 'IRIS Auto-Dispatch', retries: 1 },
   { cron: '5 0 * * 1' },
   async ({ step }) => {
+    // Every two weeks. A failed read throws, so the run reports it instead of skipping in silence.
+    const due = await step.run('is-it-time', async () => {
+      const { data, error } = await getSupabaseAdmin().from('iris_dispatches')
+        .select('created_at').order('created_at', { ascending: false }).limit(1).maybeSingle()
+      if (error) throw new Error(`last newsletter: ${error.message}`)
+      return irisDue(data?.created_at, new Date())
+    })
+    if (!due) return { success: true as const, skipped: 'an edition went out last week' }
+
     const facts = await step.run('gather-week-data', async () => {
       const now = new Date()
       const changes = changesSince(now)
@@ -3128,8 +3137,7 @@ export const irisAutoDispatch = inngest.createFunction(
       const { count } = await db.from('iris_dispatches').select('*', { count: 'exact', head: true })
       const edition = (count ?? 0) + 1
 
-      // Opted in by default; anyone who said no anywhere, or never confirmed,
-      // is left out (lib/email-optouts.ts).
+      // Only people who ticked the box and never said no since (lib/iris-dispatch.ts).
       const emails = await irisRecipients(db)
       if (emails.length === 0) return { edition: 0, emails: [] as string[], rowId: null as string | null }
 
@@ -3219,7 +3227,7 @@ export const irisAutoDispatch = inngest.createFunction(
           subject: `✅ IRIS Dispatch #${result.edition} sent automatically — ${draft.subject}`,
           html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;background:#f9fafb;">
             <h2 style="color:#111;margin:0 0 8px;">IRIS Dispatch #${result.edition} sent</h2>
-            <p style="color:#6b7280;font-size:14px;margin:0 0 16px;">Resend took ${result.sent} of ${result.total} subscribers, ${IRIS_PER_DAY} a day. ${facts.changes.length} changelog ${facts.changes.length === 1 ? 'item' : 'items'} this week.${draft.fellBack ? ' Plain words stood in for some of the AI text.' : ''}</p>
+            <p style="color:#6b7280;font-size:14px;margin:0 0 16px;">Resend took ${result.sent} of ${result.total} subscribers, ${IRIS_PER_DAY} a day. ${facts.changes.length} changelog ${facts.changes.length === 1 ? 'item' : 'items'} since the last one.${draft.fellBack ? ' Plain words stood in for some of the AI text.' : ''}</p>
             <p style="color:#374151;font-size:14px;"><strong>Subject:</strong> ${escapeHtml(draft.subject)}</p>
           </div>`,
         }))

@@ -451,6 +451,8 @@ export function planLine(tier: PlanTier): string {
 
 export const SENTENCES = {
   platforms: `SocialMate posts to ${listWords(LIVE_PLATFORM_NAMES)}.`,
+  /** Under the sign-up headline, so nobody finds out after making an account (Joshua, Jan 1, 2027). */
+  signupNote: `Free plan, no card, about a minute. ${listWords(SOON_PLATFORM_NAMES)} aren't open yet.`,
   freePlatforms: `The free plan covers ${listWords(FREE_PLATFORM_NAMES)}. ${listWords(PAID_ONLY_PLATFORM_NAMES)} needs Pro or Agency, because X charges for every post made through its API.`,
   notAvailable: `SocialMate does not post to ${listWords(UNAVAILABLE_PLATFORM_NAMES, 'or')}.`,
   soon: `${listWords(SOON_PLATFORM_NAMES)} come next, once Meta approves SocialMate. ${listWords(DECLINED_PLATFORM_NAMES)} declined SocialMate's applications.`,

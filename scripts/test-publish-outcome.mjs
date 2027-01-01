@@ -151,6 +151,19 @@ test('a post that went out everywhere says so once', async () => {
   assert.deepEqual(w.mails.map(m => m.subject), ['Your post is live ✓'])
 })
 
+test('only a first post is emailed; later ones are told in the app', async () => {
+  const again = world({ platforms: { 'api.telegram.org': telegramOk } })
+  again.db.tables.posts.push({ ...POST, id: 'p0', status: 'published', published_at: PAST })
+  await again.runJob()
+  assert.equal(again.post().status, 'published')
+  assert.equal(again.mails.length, 0)
+  assert.equal(again.notices().length, 1)
+  const drafts = world({ platforms: { 'api.telegram.org': telegramOk } })
+  drafts.db.tables.posts.push({ ...POST, id: 'p0', status: 'failed' }, { ...POST, id: 'p00', status: 'published', user_id: 'someone-else' })
+  await drafts.runJob()
+  assert.equal(drafts.mails.length, 1, 'one that failed, or someone else\'s, is not an earlier post')
+})
+
 test('a post one platform refused names that one, and is not called published everywhere', async () => {
   const w = world({ post: { platforms: ['discord', 'telegram'] }, platforms: { 'api.telegram.org': chatNotFound, 'discord.com': discordOk } })
   await w.runJob()

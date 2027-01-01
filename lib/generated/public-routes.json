@@ -11,7 +11,7 @@
     },
     {
       "path": "/affiliates",
-      "lastModified": "2026-07-20"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/beta",
@@ -27,7 +27,7 @@
     },
     {
       "path": "/changelog",
-      "lastModified": "2026-12-05"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/discount",
@@ -39,7 +39,7 @@
     },
     {
       "path": "/faq",
-      "lastModified": "2026-12-24"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/features",
@@ -103,7 +103,7 @@
     },
     {
       "path": "/for/tiktok-creators",
-      "lastModified": "2026-12-24"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/for/video-creators",
@@ -115,7 +115,7 @@
     },
     {
       "path": "/give",
-      "lastModified": "2026-09-10"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/glossary",
@@ -195,7 +195,7 @@
     },
     {
       "path": "/integrations",
-      "lastModified": "2026-12-05"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/mcp",
@@ -203,7 +203,7 @@
     },
     {
       "path": "/meta/data-deletion",
-      "lastModified": "2026-12-02"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/milestones",
@@ -219,7 +219,7 @@
     },
     {
       "path": "/press",
-      "lastModified": "2026-12-04"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/pricing",
@@ -230,16 +230,20 @@
       "lastModified": "2026-12-31"
     },
     {
+      "path": "/real-accounts",
+      "lastModified": null
+    },
+    {
       "path": "/referral",
       "lastModified": "2026-12-24"
     },
     {
       "path": "/roadmap",
-      "lastModified": "2026-12-02"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/signup",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/soma",
@@ -251,7 +255,7 @@
     },
     {
       "path": "/studio-stax",
-      "lastModified": "2026-12-02"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/studio-stax/apply",
@@ -263,7 +267,7 @@
     },
     {
       "path": "/terms",
-      "lastModified": "2026-12-24"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/tiktok",
@@ -311,7 +315,7 @@
     },
     {
       "path": "/vs",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/agorapulse",
@@ -327,7 +331,7 @@
     },
     {
       "path": "/vs/beehiiv",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/blotato",
@@ -335,7 +339,7 @@
     },
     {
       "path": "/vs/brand24",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/brandwatch",
@@ -343,11 +347,11 @@
     },
     {
       "path": "/vs/buffer",
-      "lastModified": "2026-12-04"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/canva",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/circleboom",
@@ -359,19 +363,19 @@
     },
     {
       "path": "/vs/contentstudio",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/convertkit",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/coschedule",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/creatorstudio",
-      "lastModified": "2026-12-24"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/crowdfire",
@@ -379,7 +383,7 @@
     },
     {
       "path": "/vs/discord-bots",
-      "lastModified": "2026-12-15"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/eclincher",
@@ -399,11 +403,11 @@
     },
     {
       "path": "/vs/flick",
-      "lastModified": "2026-12-04"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/gain-app",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/highlightz",
@@ -411,7 +415,7 @@
     },
     {
       "path": "/vs/hootsuite",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/hopper-hq",
@@ -419,7 +423,7 @@
     },
     {
       "path": "/vs/hubspot-social",
-      "lastModified": "2026-12-24"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/hypefury",
@@ -435,19 +439,19 @@
     },
     {
       "path": "/vs/klaviyo",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/kontentino",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/later",
-      "lastModified": "2026-12-24"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/later-free",
-      "lastModified": "2026-12-24"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/linktree",
@@ -455,15 +459,15 @@
     },
     {
       "path": "/vs/loomly",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/mailchimp",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/meetedgar",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/mention",
@@ -471,11 +475,11 @@
     },
     {
       "path": "/vs/metricool",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/missinglettr",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/mixpost",
@@ -487,11 +491,11 @@
     },
     {
       "path": "/vs/notionhq",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/nuelink",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/ocoya",
@@ -515,19 +519,19 @@
     },
     {
       "path": "/vs/pallyy",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/planable",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/planly",
-      "lastModified": "2026-12-04"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/plann",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/planoly",
@@ -535,7 +539,7 @@
     },
     {
       "path": "/vs/post-beyond",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/post-bridge",
@@ -555,15 +559,15 @@
     },
     {
       "path": "/vs/postoplan",
-      "lastModified": "2026-12-24"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/vs/postpickr",
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/vs/postplanner",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/predis-ai",
@@ -575,7 +579,7 @@
     },
     {
       "path": "/vs/promo-republic",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/publer",
@@ -599,11 +603,11 @@
     },
     {
       "path": "/vs/sendible",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/shield-app",
-      "lastModified": "2026-12-24"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/vs/sked-social",
@@ -611,7 +615,7 @@
     },
     {
       "path": "/vs/smarterqueue",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/social-champ",
@@ -619,7 +623,7 @@
     },
     {
       "path": "/vs/socialbee",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/socialoomph",
@@ -627,11 +631,11 @@
     },
     {
       "path": "/vs/socialpilot",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/socialrails",
-      "lastModified": "2026-12-04"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/sprinklr",
@@ -643,15 +647,15 @@
     },
     {
       "path": "/vs/statusbrew",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/storychief",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/substack",
-      "lastModified": "2026-12-04"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/supergrow",
@@ -659,7 +663,7 @@
     },
     {
       "path": "/vs/tailwind-social",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/talkwalker",
@@ -667,23 +671,23 @@
     },
     {
       "path": "/vs/taplio",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/tiktok-native",
-      "lastModified": "2026-12-24"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/tiktok-scheduler",
-      "lastModified": "2026-12-24"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/tweetdeck",
-      "lastModified": "2026-12-24"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/vs/tweethunter",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/typefully",
@@ -691,11 +695,11 @@
     },
     {
       "path": "/vs/unum",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/vista-social",
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/vs/zoho-social",

@@ -14,6 +14,7 @@ import InAppBrowserNote from '@/components/auth/InAppBrowserNote'
 import GoogleIdButton from '@/components/auth/GoogleIdButton'
 import { useI18n } from '@/contexts/I18nContext'
 import AuthShell from '@/components/instrument/AuthShell'
+import { SENTENCES } from '@/lib/site-facts'
 import { Label, Input, ErrorNote, Submit } from '@/components/instrument/form'
 import SignupSkeleton from './SignupSkeleton'
 
@@ -299,7 +300,7 @@ function SignupForm() {
             ? 'Your clip is saved in this browser and opens in Video Studio. Free plan, no card, about a minute.'
             : comingBack
               ? 'Free plan, no card, about a minute. Then you go straight back to what you came for.'
-              : 'Free plan, no card, about a minute.'}
+              : SENTENCES.signupNote}
       mascot
       altHref={loginHref}
       altLabel="Sign in"
@@ -452,8 +453,8 @@ function SignupForm() {
             className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-edge bg-void accent-[var(--color-amber)]"
           />
           <span className="text-small leading-relaxed text-ink-muted">
-            Send me <span className="text-ink-body">IRIS Dispatch</span>, the weekly
-            build-in-public newsletter. Unsubscribe anytime.
+            Send me <span className="text-ink-body">IRIS Dispatch</span>, our build-in-public
+            newsletter, every two weeks. Unsubscribe anytime.
           </span>
         </label>
 
