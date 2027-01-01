@@ -290,3 +290,20 @@ test('a saved first post says whose words it holds, never the words', () => {
   assert.equal(starterSource('ours, changed', 'ours', false), 'starter_edited')
   assert.equal(starterSource('from a tool', 'from a tool', true), 'tool')
 })
+
+test('someone who skipped connecting is offered it on the last screen, never told they are all set', () => {
+  const last = client.slice(client.indexOf('{step === 5 && ('))
+  assert.match(client, /const nothingConnected = !connectionDetected && foundNone !== false/, 'until the database says otherwise')
+  assert.match(last, /\{nothingConnected \? `One thing left, [^`]*` : `You're all set/)
+  assert.match(last, /<ConnectHere [^>]*withTikTok first=\{selectedPlatform\}/)
+  // The form leaves without a page load, so the draft travels in the address, and Compose keeps it there.
+  assert.match(client, /router\.push\(`\/compose\?\$\{draftPostId \? `draft=\$\{draftPostId\}&` : ''\}connected=/)
+  assert.match(read('app/compose/page.tsx'), /replaceState\(null, '', draftId \? `\/compose\?draft=/)
+})
+
+test('a saved Link in Bio page leads to a post with its link', () => {
+  const bio = read('app/link-in-bio/page.tsx')
+  assert.match(bio, /setJustSaved\(true\)/)
+  assert.match(bio, /\/compose\?content=\$\{encodeURIComponent\(`[^`]*\$\{pageUrl\}`\)\}/)
+  assert.ok(read('lib/analytics.ts').includes("'bio_post_started'"))
+})

@@ -21,6 +21,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: 'Connect an account without leaving your post',
     changes: [
       { type: 'Improved', text: 'When you write a post with nothing connected, you can now connect an account right there. You come back to the same post, ready to send.' },
+      { type: 'Improved', text: 'If you skip connecting during setup, the last step now lets you do it there and opens your first post, ready to send.' },
+      { type: 'New',      text: 'After you save your Link in Bio page, one button writes a post that shares it.' },
       { type: 'Improved', text: 'The "It\'s been a week" emails now skip anyone who has used SocialMate since.' },
     ],
   },

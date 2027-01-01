@@ -19,4 +19,7 @@ export const CONNECT_ROUTES: Record<string, string> = {
   discord:  '/api/accounts/discord/bot-connect',
 }
 
+/** TikTok takes a video, so it lands in Video Studio and not back on a post. Setup offers it; Compose links the Studio. */
+export const TIKTOK = { id: 'tiktok', name: 'TikTok', hint: 'For videos. Two clicks.', route: '/api/tiktok/auth' }
+
 export const connectsHere = (platform: string) => TEXT_PLATFORMS.some(p => p.id === platform)

@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { track } from '@/lib/analytics'
-import { CONNECT_ROUTES, TEXT_PLATFORMS, connectsHere } from '@/lib/connect-here'
+import { CONNECT_ROUTES, TEXT_PLATFORMS, TIKTOK, connectsHere } from '@/lib/connect-here'
 import { noteConnectLeft } from '@/lib/connect-left'
 import { rememberConnectWorkspace } from '@/lib/pending-workspace'
-import { setComposeReturnCookie } from '@/lib/setup-state'
+import { clearComposeReturnCookie, clearSetupReturnCookie, setComposeReturnCookie } from '@/lib/setup-state'
 import { readTelegramDraft } from '@/lib/telegram-setup'
 import PlatformIcon from '@/components/landing/PlatformIcon'
 
@@ -32,15 +32,19 @@ type Workspace = { id: string; is_personal?: boolean | null } | null | undefined
  * six posted. Here a form opens over the post, and a consent screen comes back to it
  * (lib/setup-state.ts).
  *
+ * Setup's last screen uses it too, for someone who skipped connecting (`where`), and
+ * either way a consent screen comes back to the post in Compose.
+ *
  * `beforeLeaving` saves the post and answers false when the person has to wait.
  * `holdWords` keeps what is on screen in this tab, for the form that leaves by itself.
  */
-export function useConnectHere({ workspace, userId, beforeLeaving, holdWords, onConnected }: {
+export function useConnectHere({ workspace, userId, beforeLeaving, holdWords, onConnected, where = 'compose' }: {
   workspace: Workspace
   userId: string | null
   beforeLeaving: () => Promise<boolean>
   holdWords: () => void
   onConnected: (platform: string) => void
+  where?: 'compose' | 'setup_end'
 }) {
   const [modal, setModal] = useState<string | null>(null)
   const [leavingFor, setLeavingFor] = useState<string | null>(null)
@@ -58,8 +62,20 @@ export function useConnectHere({ workspace, userId, beforeLeaving, holdWords, on
   }, [userId, workspaceId])
 
   const connect = async (platform: string) => {
-    if (leavingFor || !connectsHere(platform)) return
-    track('connect_clicked', { platform, where: 'compose' })
+    if (leavingFor) return
+    if (platform === TIKTOK.id) {
+      track('connect_clicked', { platform, where })
+      setLeavingFor(platform)
+      rememberConnectWorkspace(workspace)
+      // /accounts sends a fresh TikTok on to Video Studio by itself.
+      clearComposeReturnCookie()
+      clearSetupReturnCookie()
+      noteConnectLeft(platform)
+      window.location.assign(TIKTOK.route)
+      return
+    }
+    if (!connectsHere(platform)) return
+    track('connect_clicked', { platform, where })
     const route = CONNECT_ROUTES[platform]
     if (!route) { markTelegram(platform === 'telegram'); setModal(platform); return }
     setLeavingFor(platform)
@@ -73,7 +89,7 @@ export function useConnectHere({ workspace, userId, beforeLeaving, holdWords, on
   const close = () => { markTelegram(false); setModal(null) }
   const done = (platform: string) => {
     close()
-    track('connect_succeeded', { platform, where: 'compose' })
+    track('connect_succeeded', { platform, where })
     onConnected(platform)
   }
 
@@ -98,15 +114,20 @@ export function useConnectHere({ workspace, userId, beforeLeaving, holdWords, on
 }
 
 /** The platforms that take a written post on Free, each a press away. */
-export default function ConnectHere({ connect, leavingFor, withX }: {
+export default function ConnectHere({ connect, leavingFor, withX, first, withTikTok = false }: {
   connect: (platform: string) => void
   leavingFor: string | null
   /** X needs Pro or a Booster pack, so it is offered only to someone who can post there. */
   withX: boolean
+  /** The platform they already picked, put at the top. */
+  first?: string
+  withTikTok?: boolean
 }) {
+  const list = TEXT_PLATFORMS.filter(p => p.id !== 'twitter' || withX)
+  const all = withTikTok ? [list[0], TIKTOK, ...list.slice(1)] : list
   return (
     <div className="mt-3 grid gap-2 sm:grid-cols-2">
-      {TEXT_PLATFORMS.filter(p => p.id !== 'twitter' || withX).map(p => (
+      {[...all.filter(p => p.id === first), ...all.filter(p => p.id !== first)].map(p => (
         <button key={p.id} type="button" onClick={() => connect(p.id)} disabled={!!leavingFor}
           className="flex min-h-[52px] items-center gap-3 rounded-xl border border-theme bg-surface px-3 py-2 text-left transition-colors hover:border-amber-500 disabled:opacity-60">
           <PlatformIcon name={p.id} size={20} className="flex-shrink-0" />

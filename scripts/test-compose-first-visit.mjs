@@ -106,7 +106,8 @@ test('every platform offered over a post takes a written post on Free, except X,
   assert.match(here, /p\.id !== 'twitter' \|\| withX/)
   // A platform with no route needs a form, or the press does nothing.
   for (const p of TEXT_PLATFORMS) if (!CONNECT_ROUTES[p.id]) assert.match(here, new RegExp(`modal === '${p.id}'`), p.id)
-  const connect = here.slice(here.indexOf('const connect ='), here.indexOf('const close'))
+  // TikTok leaves on its own, for Video Studio: there is no written post to save.
+  const connect = here.slice(here.indexOf('if (!connectsHere(platform)) return'), here.indexOf('const close'))
   assert.ok(connect.indexOf('beforeLeaving()') < connect.indexOf('window.location.assign'), 'saved before the page goes')
   assert.ok(connect.indexOf('setComposeReturnCookie') < connect.indexOf('window.location.assign'))
 })

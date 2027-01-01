@@ -13,6 +13,7 @@ import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon
 import type { BioLink } from '@/lib/bio-page'
 import Toast from '@/components/Toast'
 import { uploadMediaFile } from '@/lib/media-upload'
+import { track } from '@/lib/analytics'
 
 const NON_PLATFORM_LINK_ICONS: Record<string, LucideIcon> = {
   custom: Link2,
@@ -129,6 +130,7 @@ export default function LinkInBio() {
   const [showQr, setShowQr] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const [copied, setCopied] = useState(false)
+  const [justSaved, setJustSaved] = useState(false)
   const [creatorHandle, setCreatorHandle] = useState<string | null>(null)
   const [paywalledPosts, setPaywalledPosts] = useState<{ id: string; title: string }[]>([])
 
@@ -283,6 +285,7 @@ export default function LinkInBio() {
     }
     showSaved(answer.page)
     setSlugAvailable(null)
+    setJustSaved(true)
     showToast('Saved. Your page is live.', 'success')
   }
 
@@ -303,6 +306,11 @@ export default function LinkInBio() {
 
   // Always our own address: a custom domain only works once it is switched on.
   const pageUrl = `https://${PUBLIC_BASE}/${savedSlug}`
+
+  const writePost = () => {
+    track('bio_post_started')
+    router.push(`/compose?content=${encodeURIComponent(`All my links are in one place now:\n${pageUrl}`)}`)
+  }
 
   const copyLink = () => {
     navigator.clipboard.writeText(pageUrl)
@@ -474,6 +482,20 @@ export default function LinkInBio() {
           {showPreview && (
             <div className="lg:hidden mb-6">
               {renderPreviewPanel()}
+            </div>
+          )}
+
+          {/* A page nobody is told about gets no visits, so the next step is right here. */}
+          {justSaved && savedSlug && (
+            <div className="mb-6 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4">
+              <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Your page is live. Now tell people.</p>
+              <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">Put the link in your profile, then post it once so your followers see it.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={writePost}
+                  className="min-h-[44px] rounded-xl bg-amber-500 px-4 text-xs font-bold text-black transition-colors hover:bg-amber-400">Write the post</button>
+                <button type="button" onClick={copyLink}
+                  className="min-h-[44px] rounded-xl border border-amber-300 dark:border-amber-700 px-4 text-xs font-bold text-amber-800 dark:text-amber-300">{copied ? 'Copied' : 'Copy the link'}</button>
+              </div>
             </div>
           )}
 
