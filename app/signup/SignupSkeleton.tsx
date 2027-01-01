@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { AuthMascot } from '@/components/instrument/AuthShell'
+import { SENTENCES } from '@/lib/site-facts'
 
 // Static signup skeleton: the route's loading state AND the Suspense fallback
 // around SignupForm. SignupForm reads useSearchParams(), which bails the page out
@@ -35,7 +36,7 @@ export default function SignupSkeleton() {
           <div className="w-full max-w-sm">
             <AuthMascot />
             <h1 className="font-display text-display-md text-balance text-ink-high">Create your account</h1>
-            <p className="mt-3 text-body text-ink-muted">Free plan, no card, about a minute.</p>
+            <p className="mt-3 text-body text-ink-muted">{SENTENCES.signupNote}</p>
 
             <div className="mt-9">
               {/* Google button */}

@@ -37,8 +37,8 @@ test('the signup page falls back to a skeleton that carries its real heading', (
   const headline = /headline="([^"]+)"\s+sub=\{fromTool/.exec(page)?.[1]
   assert.ok(headline, 'the form passes AuthShell a headline')
   assert.ok(skeleton.includes(`>${headline}</h1>`), `the skeleton's <h1> says "${headline}"`)
-  assert.ok(page.includes(": 'Free plan, no card, about a minute.'}"), 'the form still ends on this default sub line')
-  assert.ok(skeleton.includes('Free plan, no card, about a minute.'), 'the skeleton opens with the same default sub line')
+  assert.ok(page.includes(': SENTENCES.signupNote}'), 'the form still ends on this default sub line')
+  assert.ok(skeleton.includes('{SENTENCES.signupNote}'), 'the skeleton opens with the same default sub line')
 })
 
 test('the route-transition skeleton is the same one', () => {

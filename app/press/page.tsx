@@ -2,6 +2,7 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
+import { AI_TOOLS } from '@/lib/site-facts'
 
 export const metadata: Metadata = {
   title: 'Press & Media',
@@ -23,11 +24,10 @@ export const metadata: Metadata = {
 
 const STATS = [
   { value: '8',    label: 'Live platforms',                  note: 'Bluesky, X, TikTok, YouTube, LinkedIn, Discord, Telegram, Mastodon' },
-  { value: '480+', label: 'Published blog posts',           note: 'SEO-targeted content library' },
-  { value: '8',    label: 'Autonomous AI agents',           note: 'Newsletter, repurpose, caption, outreach, and more' },
+  { value: '700+', label: 'Published blog posts',           note: 'Guides, comparisons and how-tos' },
   { value: '$8',   label: 'Pro plan — per month',           note: 'What competitors charge $99 for' },
   { value: '$0',   label: 'Free plan — forever',            note: '50 AI credits, 7 platforms (X needs Pro), no credit card' },
-  { value: '20+',  label: 'Built-in AI tools',              note: 'Caption, hook, thread, hashtag, repurpose, score, and more' },
+  { value: String(AI_TOOLS.length), label: 'Built-in AI tools',              note: 'Caption, hook, thread, hashtag, repurpose, score, and more' },
 ]
 
 export default function PressPage() {
@@ -75,8 +75,8 @@ export default function PressPage() {
           </h2>
           <p className="text-gray-300 text-base leading-relaxed mb-6">
             That&apos;s the pitch. And it&apos;s real. SocialMate is a full-featured social media scheduler
-            with built-in AI tools, an autonomous content generation system (SOMA),
-            8 AI agents, and 8 live platforms (7 on the free plan) — starting at $0.
+            with an autonomous content generation system (SOMA),
+            {AI_TOOLS.length} AI writing tools, and 8 live platforms (7 on the free plan) — starting at $0.
           </p>
           <p className="text-gray-400 text-sm">
             The story: solo founder, bootstrapped, no VC, no co-founder, working day jobs while building nights and weekends.
@@ -234,7 +234,7 @@ export default function PressPage() {
               </p>
               <p>
                 The product launched March 26, 2026, reached Product Hunt in April 2026, and has since grown
-                to include 8 live social media platforms, 8 autonomous AI agents, an AI content generation
+                to include 8 live social media platforms, {AI_TOOLS.length} AI tools, an AI content generation
                 system (SOMA), and over 700 published blog posts.
               </p>
               <p>

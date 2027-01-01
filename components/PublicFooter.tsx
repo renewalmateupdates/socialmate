@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { NEVER_ASK } from '@/lib/real-accounts'
 import { shopHomeUrl } from '@/lib/shop/merch-shop'
 
 // Single source of truth for the public footer. Rendered by PublicLayout (which
@@ -54,6 +55,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms',   href: '/terms'   },
       { label: 'SM-Give', href: '/give'    },
+      { label: 'Our Real Accounts', href: '/real-accounts' },
     ],
   },
 ]
@@ -201,9 +203,10 @@ export default function PublicFooter({ className = 'mt-16' }: { className?: stri
             Featured on Product Hunt
           </a>
           <p className="font-mono text-eyebrow uppercase text-ink-faint">
-            © 2026 SocialMate · All rights reserved
+            © 2026-2027 SocialMate Studio · All rights reserved
           </p>
         </div>
+        <p className="mt-6 text-xs text-ink-faint">{NEVER_ASK}</p>
 
       </div>
     </footer>
