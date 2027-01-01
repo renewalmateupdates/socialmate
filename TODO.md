@@ -26,15 +26,12 @@ replies expired long ago.)
 4. **Turn the backups on** (built Dec 24, not running). Four steps, all in `docs/BACKUPS.md`: run
    `scripts\schedule-backup.ps1`, run `supabase/backup_definitions_dec2026.sql` once, copy the key
    file into a password manager, and start OneDrive so a copy leaves the PC.
-5. **Smaller files for our own videos** (`own-videos.mjs --smaller`, deletes nothing) still wait for a
-   yes, wanted well before Jan 13. Second copies and the ones already posted went on Dec 30, and the daily
-   tidy of posted ones is on.
-6. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
-7. **Keys for the two sites that moved, before about Jan 2** when Vercel may pause them, each pasted on its Worker's page at Cloudflare:
+5. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
+6. **Keys for the two sites that moved, before about Jan 2** when Vercel may pause them, each pasted on its Worker's page at Cloudflare:
    the tree service form's mail password, and Sacred Shelves' three (Gemini, Stripe, Supabase).
-8. **About Jan 24: press "Downgrade to Free"** on [Railway's Plans page](https://railway.com/workspace/plans).
+7. **About Jan 24: press "Downgrade to Free"** on [Railway's Plans page](https://railway.com/workspace/plans).
    The trial ends then, SocialMate stops, and that button brings it back. It shows only once the trial is over.
-9. **Sign out and back in once** on socialmate.studio, to prove a sign-in on the new host (moved Dec 30).
+8. **Sign out and back in once** on socialmate.studio, to prove a sign-in on the new host (moved Dec 30).
 
 ## Waiting on a decision
 

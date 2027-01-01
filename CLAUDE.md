@@ -1239,9 +1239,10 @@ fees, and put no card anywhere without asking him.*
 - **A whole copy to test big changes on:** the branch `try/whole-copy` starts the container,
   Supabase's own software, Inngest's own server, a real Chrome and pretend platforms on GitHub's
   free machines. Merge what you want to test into it and push. Don't merge it into `main`.
-- **Backups and our own videos** each wait for a step or a yes in `TODO.md`. Never
-  call backups running before all four steps are done. The videos are wanted well before Jan 13:
-  at today's size the month's free storage is used up by then, and past it Supabase answers 402.
+- **Backups** wait for four steps in `TODO.md`. Never call them running before all four are done.
+- **Our older videos were made smaller on Jan 1, 2027** (115 files, 509 MB to 232 MB, same addresses, nothing deleted). All stored
+  files came to 858 MB that day, customers' included. The month to Jan 25 heads for an average of 982 of 1,024 MB, so keep new uploads small.
+  Read the total on `/admin/costs`: `own-videos.mjs` counts only ours.
 - **The newsletter takes 60 of the 100 emails a day** (`IRIS_PER_DAY`), so a busy day of sign-ups
   could run out and nobody could confirm an account. Who still gets it is Joshua's call (`TODO.md`).
   Since Dec 31 a new account gets it only by ticking the box; the column's own default is still yes.
