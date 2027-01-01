@@ -3018,3 +3018,14 @@ Every check passed: 1,001 pages, 698 posts, no open claim. None of them reads an
 - Eight tools sold by quote had prices nobody publishes. Their pages say "not published".
 - 26 pages were written again, 13 blog posts corrected. `scripts/check-competitors.mjs` now reads 55 pricing pages too.
 - Not confirmed: Shield (site offline), Keystroke, POSTOPLAN, PostPickr, Ripl, and what X charges for X Pro.
+
+## December 31, 2026 (night): each week's sign-ups at the same age
+
+A Reddit commenter pointed out that a new group always looks worse than an old one unless both are read at
+the same age, that a first post planned for next Tuesday is not a failure, and that a queue emptying by itself
+is not someone coming back. `/admin/funnel` now lists the last twelve weeks and the sources people came from,
+with connected, scheduled and published in the first 7 days and an action of their own on days 8 to 14, each
+out of the people who have had that long (`lib/signup-groups.ts`, `scripts/test-signup-groups.mjs`).
+
+- **Read from the events, not from `posts`.** A scheduled post that failed or was deleted later leaves the table.
+- **Our jobs' sends carry a source or the mode `scheduled_fire`.** That is how a batch is told from a person.
