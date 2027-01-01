@@ -59,7 +59,7 @@ export const FUNNEL_EVENTS = [
 
   // ── The wall: 62 of 74 accounts never got past this ──────────────────────
   'connect_screen_viewed',
-  'connect_clicked',      // { platform, where? } — intent; where: compose = from a post
+  'connect_clicked',      // { platform, where? } — intent; where: compose = from a post, setup_end = setup's last screen
   'connect_succeeded',    // { platform, where? } — outcome
   'connect_failed',       // { platform, reason } — the gap between the two
   // Server: the platform sent them back to our callback, whatever the page after
@@ -109,6 +109,7 @@ export const FUNNEL_EVENTS = [
   'clip_saved',            // { where, count, layout, captions, title, images }
   'words_video_made',      // { to: save | post, look, seconds, music, photos } words turned into a video
   // Dec 24, 2026: Link in Bio had never saved for anyone, and no event said so.
+  'bio_post_started',      // pressed "Write the post" after saving a Link in Bio page
   'bio_page_saved',        // server: { first, links, socials, theme }
   'bio_page_save_failed',  // server: { reason: taken | database, or the message shown }
   'studio_no_video',       // { choice: words | photos | clips | plan } picked in Video Studio with no video on hand

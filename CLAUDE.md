@@ -1268,6 +1268,9 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
    **Since Jan 1, 2027 Compose connects in place** (`components/ConnectHere.tsx`): 6 of 73 sign-ups in two weeks wrote a
    post with nothing connected and none sent it. About Jan 15, read `connect_clicked` and `connect_succeeded` with
    `where: compose`, then a post after it, and `compose_left` with `nothing_connected_to_post_to` (5 people before).
+   Setup's last screen does the same for people who skipped connecting (`where: setup_end`; 11 in two weeks, none posted).
+   **Leave out people who only made a Link in Bio page** before reading a funnel: 23 of 131 in 30 days, and all 8 saved
+   pages were businesses after a backlink (the pages are `noindex` and their links `nofollow`, so they gain nothing).
 2. **People who connect with nothing to post.** Of 35 ChatGPT signups in those 30 days,
    the seven whose first-hour post still stands brought their own video, text or
    sentence; none was setup's stock starter. Of the 25 who scheduled nothing, 12 never

@@ -3051,6 +3051,10 @@ Terms said 30 days, and the partner agreement said refunds were deducted, but no
 - **Compose connects an account over the post.** Of 73 sign-ups in two weeks, 6 wrote a post with nothing connected and left, because
   the button opened the Accounts page and started them over. The same forms setup uses now open there; a consent screen comes back to
   `/compose` by a second cookie in `lib/setup-state.ts`, with the post saved as a draft and the platform ticked.
+- **Setup's last screen told people with nothing connected "You're all set!"** 11 skipped connecting in two weeks and none posted. It offers
+  the same connect buttons now, and their first post opens in Compose once the account is there.
+- **The Link in Bio "gap" was spam.** A count said about 10 of 73 came for that page and stopped; reading the 8 saved pages showed paper cups,
+  a crypto exchange and replica sneakers. Look at what a group made before building for it. The page still got one button that writes a post.
 - **"It's been a week" went to people who had been back.** `last_sign_in_at` doesn't move on a saved session. `lib/comeback.ts` asks for activity.
 - **The walk runs the real pages:** `dev-real.mjs` and `compose-connect-walk.mjs` in `Videos/SocialMate demo/capture/sample-account` stand in for
   Supabase only, so the proxy's redirect is the real one. A sample page would have skipped the part most likely to break.

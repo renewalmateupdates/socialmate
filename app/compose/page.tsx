@@ -579,7 +579,8 @@ function ComposeInner() {
     returnRead.current = true
     if (first && connected && connectsHere(connected)) {
       justConnected.current = connected
-      track('connect_succeeded', { platform: connected, where: 'compose' })
+      // A form on setup's last screen has already counted it.
+      if (!params.get('from_setup')) track('connect_succeeded', { platform: connected, where: 'compose' })
       void markActivated()
     } else if (first && refused) {
       const [platform, ...why] = refused.split('_')
@@ -683,9 +684,11 @@ function ComposeInner() {
       }
       keepOwner.current = owner
       setOwnUserId(data.user.id)
-      // A reload must not count the same connection twice. With a saved draft the
-      // address has already changed.
-      if (searchParams.get('connected') || searchParams.get('connect_error')) window.history.replaceState(null, '', '/compose')
+      // A reload must not count the same connection twice. A draft named in the
+      // address stays there.
+      if (searchParams.get('connected') || searchParams.get('connect_error')) {
+        window.history.replaceState(null, '', draftId ? `/compose?draft=${encodeURIComponent(draftId)}` : '/compose')
+      }
 
       // Load draft/post if editing (?draft=id or ?id=id from calendar retry)
       if (draftId && ownDraftRes) {

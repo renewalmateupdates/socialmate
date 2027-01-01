@@ -19,6 +19,9 @@ import {
   parseSetupSnapshot, readSetupDone, readStoredSetup, setSetupReturnCookie, writeStoredSetup,
 } from '@/lib/setup-state'
 import { noteConnectLeft, takeConnectLeft } from '@/lib/connect-left'
+import ConnectHere, { useConnectHere } from '@/components/ConnectHere'
+import { keepPost } from '@/lib/compose-keep'
+import { useWorkspace } from '@/contexts/WorkspaceContext'
 import { readTelegramDraft } from '@/lib/telegram-setup'
 import { PLATFORM_TEXT_LIMITS } from '@/lib/post-length'
 import {
@@ -769,6 +772,38 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, user, hasFinished])
 
+  // Skipped connecting. Of the 11 who did in the two weeks to Jan 1, 2027 none
+  // posted, and this screen told them they were all set. Asked of the database,
+  // because someone who came back to setup may have connected earlier.
+  const [foundNone, setFoundNone] = useState<boolean | null>(null)
+  const nothingConnected = !connectionDetected && foundNone !== false
+  useEffect(() => {
+    if (step !== 5 || !user || connectionDetected) return
+    let stale = false
+    void connectionRowsFor(supabase, user.id).then(rows => { if (!stale && rows) setFoundNone(rows.length === 0) })
+    return () => { stale = true }
+  }, [step, user, connectionDetected])
+
+  // The draft opens in Compose once the account is there (components/ConnectHere.tsx).
+  const { activeWorkspace } = useWorkspace()
+  const draftPostId = saveResult?.kind === 'draft' ? saveResult.postId : undefined
+  const holdDraft = () => {
+    if (user && draftPostId) keepPost({ userId: user.id, workspaceId: activeWorkspace?.id || null }, { text: '', draftId: draftPostId })
+  }
+  const connectLast = useConnectHere({
+    workspace: activeWorkspace,
+    userId: user?.id ?? null,
+    where: 'setup_end',
+    beforeLeaving: async () => { holdDraft(); return true },
+    holdWords: holdDraft,
+    onConnected: platform => {
+      void markActivated(user?.id)
+      // The draft is named in the address: this opens Compose without a page load,
+      // where what the tab holds can be read twice and lost the second time.
+      router.push(`/compose?${draftPostId ? `draft=${draftPostId}&` : ''}connected=${platform}&from_setup=1`)
+    },
+  })
+
   // Leaves only once the save has settled, and by replace, so Back from Video
   // Studio doesn't land in setup again.
   useEffect(() => {
@@ -1402,12 +1437,16 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                 </div>
               )}
 
-              <Tomo name="celebrating" size={112} className="mx-auto mb-3" />
+              <Tomo name={nothingConnected ? 'happy' : 'celebrating'} size={nothingConnected ? 80 : 112} className="mx-auto mb-3" />
               <h2 className="font-display text-3xl font-semibold tracking-tight mb-2">
-                You're all set, {displayName || 'friend'}!
+                {nothingConnected ? `One thing left, ${displayName || 'friend'}` : `You're all set, ${displayName || 'friend'}!`}
               </h2>
               <p className="text-gray-400 dark:text-gray-500 mb-6 text-sm">
-                {didSchedule
+                {nothingConnected
+                  ? didDraft
+                    ? 'Your first post is saved. Connect an account and it opens, ready to send.'
+                    : 'Connect an account so your first post has somewhere to go. It takes about a minute.'
+                  : didSchedule
                   ? `Your first post is scheduled for ${saveResult?.detail ?? 'the time you picked'}.`
                   : didDraft
                     ? saveResult?.why === 'x'
@@ -1419,6 +1458,12 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                       ? 'Your account is ready, but we could not save that post. Nothing was lost — write it again from Compose.'
                       : 'Your account is ready.'}
               </p>
+
+              {nothingConnected && !saving && (
+                <div className="mb-5 text-left">
+                  <ConnectHere connect={connectLast.connect} leavingFor={connectLast.leavingFor} withX={isUpgraded} withTikTok first={selectedPlatform} />
+                </div>
+              )}
 
               <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-2xl p-5 mb-5 text-left">
                 <div className="flex items-center gap-3">
@@ -1441,7 +1486,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   Setting up your account…
                 </div>
-              ) : (
+              ) : nothingConnected && !toolDraftWaiting ? null : (
                 // The draft itself, in Compose, where it can be sent once a
                 // platform is connected. /drafts could only list it.
                 <Link href={didSchedule ? '/calendar'
@@ -1565,6 +1610,8 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
           {toast.type === 'info' ? <Lightbulb size={16} strokeWidth={2} className="inline align-text-bottom mr-1" /> : <XCircle size={16} strokeWidth={2} className="inline align-text-bottom mr-1" />} {toast.message}
         </div>
       )}
+
+      {connectLast.forms}
 
       {/* The same connect forms /accounts uses, mounted here so connecting
           never requires leaving onboarding. Mastodon has no onSuccess because
