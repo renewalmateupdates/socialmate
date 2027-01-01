@@ -18,11 +18,11 @@ function PlatformGlyph({ id, size = 16, className = '' }: { id: string; size?: n
 const FAQ = [
   {
     q: 'Is TikTok scheduling really free on SocialMate?',
-    a: "Yes. TikTok scheduling is free on every SocialMate plan including the free tier. Unlike X/Twitter, which charges us for every post, TikTok's Content Posting API has no per-post cost. We pass that saving directly to you — zero extra charge.",
+    a: "Yes. The free plan schedules 20 TikTok videos a month, and posting one right away never counts against a limit. TikTok charges us nothing per post, so we don't charge you for it. Need more? 20 extra scheduled videos are $1.99, one time, and they never expire.",
   },
   {
     q: 'What is the TikTok video limit per month?',
-    a: 'Free plan: 20 TikTok videos per month. Pro ($8/month): 60 videos per month. Agency ($29/month): 200 videos per month. These are generous limits based on realistic posting schedules. The cost to us is only Supabase storage egress (~$0.09/GB), not a per-post API charge.',
+    a: 'Free plan: 20 TikTok videos per month. Pro ($8/month): 60 videos per month. Agency ($29/month): 200 videos per month. Those are scheduled videos. Post now and Send to drafts keep working after you reach the number.',
   },
   {
     q: 'Do I need a TikTok Pro or Business account to use SocialMate?',
@@ -34,7 +34,19 @@ const FAQ = [
   },
   {
     q: 'Can I post the same video to YouTube Shorts?',
-    a: `Yes. TikTok videos go out from Video Studio. For YouTube, upload the same clip in Compose, tick YouTube, add a title, answer the made-for-kids question and pick a time. A vertical or square video of up to 3 minutes becomes a Short. Use your original file rather than a download with a TikTok watermark. It is free on every plan, up to ${YOUTUBE_UPLOADS_PER_DAY} uploads a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month per account.`,
+    a: `Yes, from one upload. Add the video in Video Studio, tick "Also post to YouTube Shorts", and it goes to both, now or at the time you pick. A vertical or square video of up to 3 minutes becomes a Short. Use your original file rather than a download with a TikTok watermark. It is free on every plan, up to ${YOUTUBE_UPLOADS_PER_DAY} uploads a day and ${YOUTUBE_UPLOADS_PER_MONTH} a month per account.`,
+  },
+  {
+    q: 'Can I schedule TikTok videos from my computer?',
+    a: 'Yes. SocialMate runs in any browser, on a computer or a phone. Open Video Studio, choose an MP4 or MOV file of up to 50 MB, write the caption, pick who can see it and set the time. Your computer can be off when it posts.',
+  },
+  {
+    q: 'What if I have no video to post?',
+    a: 'Make one in your browser. Words to video turns a few lines of text into a vertical video with music, the clip maker cuts a long recording into captioned clips, and Video Studio can turn your photos into a video. All three are free with an account and add no watermark.',
+  },
+  {
+    q: 'Does SocialMate put a watermark on my videos?',
+    a: 'No. Nothing is added to your video on any plan, including Free.',
   },
 ]
 
@@ -89,21 +101,21 @@ const FEATURES = [
   },
   {
     title: 'Video Studio',
-    desc:  'Browse and manage your TikTok content in one place. Connect your account at /accounts and access Video Studio at /tiktok/studio for a full content management experience.',
+    desc:  'Trim your video, choose who can see it, add a caption, then post it now, schedule it or send it to your TikTok drafts.',
     icon:  Clapperboard,
     live:  true,
     badge: 'Live now',
   },
   {
     title: 'TikTok Script Generator',
-    desc:  'AI-powered TikTok script generator that writes hooks, body, and CTA optimized for TikTok format. Uses 5 AI credits per script. Available to all plans.',
+    desc:  'Describe your idea and get a script with a hook, a body and a closing line to film from. Uses 5 AI credits per script, on every plan.',
     icon:  Bot,
     live:  true,
     badge: 'Live now',
   },
   {
     title: 'Cross-Platform Posting',
-    desc:  'Post TikTok videos from Video Studio, then upload the same clip in Compose and it goes to YouTube as a Short. Bluesky, X, Mastodon, Discord, Telegram and LinkedIn go out from there too.',
+    desc:  'One upload in Video Studio posts to TikTok and YouTube Shorts together. Bluesky, Mastodon, Discord, Telegram and LinkedIn go out from Compose on the same calendar, and X on Pro.',
     icon:  Rocket,
     live:  true,
     badge: 'Live now',
