@@ -2225,7 +2225,7 @@
     "flow_step2_label": "50% des dons de soutien",
     "flow_step2_detail": "Lorsque quelqu'un soutient volontairement SocialMate, 50% de cette contribution va directement à SM-Give.",
     "flow_step3_label": "Produits d'affiliés non réclamés",
-    "flow_step3_detail": "Les affiliés qui manquent la date limite de paiement perdent leur solde. 75% de ces fonds non réclamés vont à SM-Give.",
+    "flow_step3_detail": "Les affiliés qui ne remettent pas à temps un formulaire fiscal obligatoire perdent leur solde. 75% de ces fonds non réclamés vont à SM-Give.",
     "flow_step4_label": "Colis assemblés et distribués",
     "flow_step4_detail": "Les fonds sont regroupés trimestriellement. Nous achetons des fournitures et distribuons via des refuges, écoles et programmes communautaires.",
     "why_75_title": "Pourquoi 75% ?",

@@ -1210,7 +1210,8 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Dec 31, 2026).** The first posts from Railway went out on Dec 31, on all ten
+**Pick up here (updated Jan 1, 2027).** Start with the first post: of 179 sign-ups with two weeks behind them, the
+only 5 who came back were among the 20 who published in their first week. The first posts from Railway went out on Dec 31, on all ten
 platforms. `gh pr list` shows what is open, and `/api/up` which version is live. Never write "no signup" or
 "no account" about the clip maker, the free tools or the guide PDFs, in copy, posts or videos
 (PR 1022). Joshua's standing yes (Dec 21): fix any leak you find; the
@@ -1238,7 +1239,7 @@ fees, and put no card anywhere without asking him.*
 - **A whole copy to test big changes on:** the branch `try/whole-copy` starts the container,
   Supabase's own software, Inngest's own server, a real Chrome and pretend platforms on GitHub's
   free machines. Merge what you want to test into it and push. Don't merge it into `main`.
-- **Backups, the partner payment SQL and our own videos** each wait for a step or a yes in `TODO.md`. Never
+- **Backups and our own videos** each wait for a step or a yes in `TODO.md`. Never
   call backups running before all four steps are done. The videos are wanted well before Jan 13:
   at today's size the month's free storage is used up by then, and past it Supabase answers 402.
 - **The newsletter takes 60 of the 100 emails a day** (`IRIS_PER_DAY`), so a busy day of sign-ups

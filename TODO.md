@@ -26,33 +26,29 @@ replies expired long ago.)
 4. **Turn the backups on** (built Dec 24, not running). Four steps, all in `docs/BACKUPS.md`: run
    `scripts\schedule-backup.ps1`, run `supabase/backup_definitions_dec2026.sql` once, copy the key
    file into a password manager, and start OneDrive so a copy leaves the PC.
-5. **Run `supabase/partner_payment_keys_dec2026.sql`** (three unique indexes on empty tables). It has
-   to be in before the first partner is paid. Inngest already knows the new daily check (Dec 25).
-6. **Smaller files for our own videos** (`own-videos.mjs --smaller`, deletes nothing) still wait for a
+5. **Smaller files for our own videos** (`own-videos.mjs --smaller`, deletes nothing) still wait for a
    yes, wanted well before Jan 13. Second copies and the ones already posted went on Dec 30, and the daily
    tidy of posted ones is on.
-7. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
-8. **Keys for the two sites that moved, before about Jan 2** when Vercel may pause them, each pasted on its Worker's page at Cloudflare:
+6. **A spending limit in X's console,** so a mistake or an abuser can't run up a bill.
+7. **Keys for the two sites that moved, before about Jan 2** when Vercel may pause them, each pasted on its Worker's page at Cloudflare:
    the tree service form's mail password, and Sacred Shelves' three (Gemini, Stripe, Supabase).
-9. **About Jan 24: press "Downgrade to Free"** on [Railway's Plans page](https://railway.com/workspace/plans).
+8. **About Jan 24: press "Downgrade to Free"** on [Railway's Plans page](https://railway.com/workspace/plans).
    The trial ends then, SocialMate stops, and that button brings it back. It shows only once the trial is over.
-10. **Sign out and back in once** on socialmate.studio, to prove a sign-in on the new host (moved Dec 30).
+9. **Sign out and back in once** on socialmate.studio, to prove a sign-in on the new host (moved Dec 30).
 
 ## Waiting on a decision
 
 (The AI video editor was decided and built Dec 10: a $5/mo add-on, #925.)
 
-1. **Two old partner terms that don't fit the new payout rules.** Terms section 11 says unclaimed commissions over
-   90 days old may go to SM-Give, but a small partner needs longer than that to reach $25. It also says partners need
-   a paid plan, while /affiliates says they don't. No code does either one.
-2. **What a post with a link counts as on X.** Asked in chat Dec 25, with the numbers.
-3. **Gemini's free tier or the prepaid one.** Asked in chat Dec 25, with the reasons.
-4. **SM-Give's share of merch and of support donations.** The pages and the partner agreement don't
-   say the same number.
-5. **Who still gets the weekly newsletter.** It sends 60 a day from Monday on, and in early February the
+1. **What a post with a link counts as on X.** Asked in chat Dec 25, with the numbers.
+2. **Gemini's free tier or the prepaid one.** Asked in chat Dec 25, with the reasons.
+3. **SM-Give's share of merch and of support donations.** The pages and the partner agreement don't
+   say the same number. The same goes for a balance forfeited over a missing tax form: 75% on /give and in the
+   Terms, 50% in the partner agreement.
+4. **Who still gets the weekly newsletter.** It sends 60 a day from Monday on, and in early February the
    list outgrows the week: two parts would land on one day, 120 emails where 100 are allowed. Either
    only people seen in the last 90 days, or every second week.
-6. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
+5. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
    which is ours. Nobody has one today. Either Claude finds a free way, or it comes off the pricing page.
 
 
@@ -61,6 +57,8 @@ replies expired long ago.)
 1. **Partner payouts.** Joshua: "go with your payout rules and update the terms and pages". A refund or chargeback
    cancels the commission, each commission is held 60 days, and payouts are sent by hand on request from $25.
    Opened the same day, with no commissions in the ledger yet.
+2. **Two old partner terms removed.** Joshua: "choose whatever you think is best". Commissions don't expire, and a
+   partner needs no paid plan. The three unique indexes on the partner tables ran the same night (checked).
 
 ## Decided (Dec 4, 2026)
 
