@@ -106,7 +106,7 @@ export default function AuthShell({
           <Link href="/" className="flex items-center gap-2.5">
             <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" />
             <span className="font-display text-body font-medium tracking-tight text-ink-high">
-              SocialMate
+              SocialMate Studio
             </span>
           </Link>
           {altHref && altLabel && (

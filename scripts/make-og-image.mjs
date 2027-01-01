@@ -100,7 +100,7 @@ function cardHtml(f) {
 </style></head><body>
   <div class="grid"></div>
   <div class="top">
-    <div class="mark"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><div class="name">SocialMate</div></div>
+    <div class="mark"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><div class="name">SocialMate Studio</div></div>
     <div class="url">socialmate.studio</div>
   </div>
   <div class="main">

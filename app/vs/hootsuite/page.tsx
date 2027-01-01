@@ -70,12 +70,12 @@ export default function VsHootsuite() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
             <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold text-base tracking-tight text-ink-high">
-              SocialMate
+            <span className="font-bold text-base tracking-tight text-ink-high leading-tight">
+              SocialMate Studio
               <span className="text-[10px] font-semibold bg-raised text-ink-high px-1.5 py-0.5 rounded-full align-super ml-1">Beta</span>
             </span>
           </Link>
-          <nav className="hidden md:flex items-center gap-1 flex-1 justify-center">
+          <nav className="hidden xl:flex items-center gap-1 flex-1 justify-center">
             {[
               { label: 'Features',    href: '/features'    },
               { label: 'Pricing',     href: '/pricing'     },
@@ -90,7 +90,7 @@ export default function VsHootsuite() {
               </Link>
             ))}
           </nav>
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
+          <div className="hidden xl:flex items-center gap-3 flex-shrink-0">
             <Link href="/give" className="text-sm font-semibold text-alert hover:text-alert transition-all inline-flex items-center gap-1"><Heart size={13} strokeWidth={2} fill="currentColor" /> Give</Link>
             <Link href="/partners" className="text-sm font-semibold text-amber hover:text-amber transition-all">Partners</Link>
             <Link href="/login" className="text-sm font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-all">{t('vs_shared.nav_sign_in')}</Link>
@@ -98,7 +98,7 @@ export default function VsHootsuite() {
               {t('vs_shared.nav_get_started')}
             </Link>
           </div>
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex xl:hidden items-center gap-2">
             <Link href="/login" className="text-sm font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-all px-2 py-1">{t('vs_shared.nav_sign_in')}</Link>
           </div>
         </div>

@@ -57,7 +57,7 @@ export function lifecycleEmail(opts: {
 
   return `<div style="background:${VOID};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:580px;margin:0 auto;padding:40px 24px;color:${INK_HIGH};">
     <div style="margin-bottom:32px;">
-      <span style="font-weight:900;font-size:18px;color:${INK_HIGH};letter-spacing:-0.5px;">SocialMate</span>
+      <span style="font-weight:900;font-size:18px;color:${INK_HIGH};letter-spacing:-0.5px;">SocialMate Studio</span>
     </div>
     <h1 style="font-size:24px;font-weight:800;color:${INK_HIGH};margin:0 0 16px;letter-spacing:-0.5px;line-height:1.25;">${headline}</h1>
     ${body}

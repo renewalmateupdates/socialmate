@@ -199,7 +199,7 @@ export default function PressPage() {
             </div>
             <div>
               <p className="text-sm font-extrabold mb-2 text-gray-300">Product</p>
-              <p className="text-base font-bold mb-2">SocialMate</p>
+              <p className="text-base font-bold mb-2">SocialMate Studio</p>
               <p className="text-xs text-gray-400 mb-6">socialmate.studio</p>
 
               <p className="text-sm font-extrabold mb-2 text-gray-300">Launched</p>

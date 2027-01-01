@@ -23,7 +23,7 @@ export default function SignupSkeleton() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" />
             <span className="font-display text-body font-medium tracking-tight text-ink-high">
-              SocialMate
+              SocialMate Studio
             </span>
           </Link>
           <Link href="/login" className="text-small text-ink-muted transition-colors hover:text-ink-high">

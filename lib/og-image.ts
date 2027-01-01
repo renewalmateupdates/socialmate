@@ -12,5 +12,5 @@
  * scripts/test-og-images.mjs holds every `openGraph` under app/ to naming one.
  */
 export const OG_IMAGES = [
-  { url: '/og-image.png', width: 1270, height: 760, alt: 'SocialMate. Post everywhere. All at once.' },
+  { url: '/og-image.png', width: 1270, height: 760, alt: 'SocialMate Studio. Post everywhere. All at once.' },
 ]

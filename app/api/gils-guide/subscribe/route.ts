@@ -19,7 +19,7 @@ function generateGuideEmail(name: string | null): string {
         <div style="width:32px;height:32px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;">
           <span style="color:black;font-weight:900;font-size:16px;">S</span>
         </div>
-        <span style="color:white;font-weight:700;font-size:16px;">SocialMate</span>
+        <span style="color:white;font-weight:700;font-size:16px;">SocialMate Studio</span>
       </div>
     </div>
 

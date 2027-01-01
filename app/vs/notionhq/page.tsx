@@ -60,7 +60,7 @@ export default function VsNotionhqPage() {
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
+            <span className="font-bold tracking-tight text-ink-high leading-tight">SocialMate Studio</span>
           </Link>
           <div className="flex items-center gap-3">
             <Link href="/login" className="text-xs font-semibold text-ink-body hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>

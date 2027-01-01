@@ -144,7 +144,7 @@ export default function PublicFooter({ className = 'mt-16' }: { className?: stri
         <div className="mb-10 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <img src="/logo.png" alt="SocialMate" className="h-8 w-8 rounded-lg" />
-            <span className="text-small font-medium text-ink-high">SocialMate</span>
+            <span className="text-small font-medium text-ink-high whitespace-nowrap">SocialMate Studio</span>
             <span className="font-mono text-eyebrow uppercase text-ink-faint">
               Gilgamesh Enterprise LLC
             </span>

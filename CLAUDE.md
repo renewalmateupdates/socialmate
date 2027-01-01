@@ -105,6 +105,10 @@ Live at: **socialmate.studio**
 Soft launched: March 26, 2026. Official Product Hunt launch: April 1, 2026. 100% bootstrapped.
 GitHub: github.com/renewalmateupdates/socialmate
 
+**The name on the logo, page titles, share cards and video endings is "SocialMate Studio"** (Joshua, Jan 1, 2027: another company,
+at socialmate.app, is called SocialMate too). `BRAND.fullName` and `BRAND.notThem` in `lib/site-facts.ts`; sentences may still say SocialMate,
+and the sign-in screens at Google and TikTok do. Don't change those: a new name there means a new review.
+
 **The pitch:** What competitors charge $99/month for, we give for $8 — or free.
 
 ---

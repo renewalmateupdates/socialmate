@@ -43,6 +43,13 @@ import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from './youtube-li
 
 export const BRAND = {
   name: 'SocialMate',
+  /** What the logo, page titles, share cards and video endings say (Joshua, Jan 1, 2027): another
+      company, at socialmate.app, is called SocialMate too. Sentences about the product may still
+      say SocialMate, and the sign-in screens at Google and TikTok do. */
+  fullName: 'SocialMate Studio',
+  /** One calm line, for the FAQ and the files AI assistants read. */
+  notThem:
+    'SocialMate Studio is the social media scheduler at socialmate.studio, made by Gilgamesh Enterprise LLC. It is not connected to socialmate.app, a WhatsApp tool from a different company with a similar name.',
   domain: 'socialmate.studio',
   /** The one canonical origin: https, no www, no trailing slash. */
   url: 'https://socialmate.studio',

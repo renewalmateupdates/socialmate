@@ -938,7 +938,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       <div className="bg-surface border-b border-theme px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <img src="/logo.png" alt="SocialMate" className="w-7 h-7 rounded-lg" />
-          <span className="font-bold text-base tracking-tight">SocialMate</span>
+          <span className="font-bold text-base tracking-tight">SocialMate Studio</span>
         </div>
         <div className="flex items-center gap-4">
           {!restoring && !toStudio && <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold">Step {step} of {STEPS.length}</span>}

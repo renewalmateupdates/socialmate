@@ -63,7 +63,7 @@ export default function VsComparison(p: VsComparisonProps) {
           <Link href="/" className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold tracking-tight text-ink-high">SocialMate</span>
+            <span className="font-bold tracking-tight text-ink-high leading-tight">SocialMate Studio</span>
           </Link>
           <div className="flex items-center gap-3">
             <Link href="/login" className="text-xs font-semibold text-ink-muted hover:text-ink-high transition-colors">{t('vs_shared.nav_login')}</Link>

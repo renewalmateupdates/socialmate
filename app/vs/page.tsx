@@ -616,7 +616,7 @@ export default function VsIndex() {
       <nav className="border-b border-edge px-6 py-4 flex items-center justify-between max-w-5xl mx-auto">
         <Link href="/" className="flex items-center gap-2">
           <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-          <span className="text-sm font-extrabold tracking-tight text-ink-high">SocialMate</span>
+          <span className="text-sm font-extrabold tracking-tight text-ink-high leading-tight">SocialMate Studio</span>
         </Link>
         <div className="flex items-center gap-4">
           <Link href="/blog" className="text-xs font-semibold text-ink-muted hover:text-ink-high dark:hover:text-ink-high transition-colors">
@@ -677,7 +677,7 @@ export default function VsIndex() {
               key={c.slug}
               href={`/vs/${c.slug}`}
               className="group bg-panel border border-edge rounded-2xl p-5 hover:border-edge dark:hover:border-edge transition-all block">
-              <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-3">
                   <c.icon className="w-6 h-6 text-ink-body" strokeWidth={1.75} />
                   <p className="text-sm font-extrabold text-ink-high">
