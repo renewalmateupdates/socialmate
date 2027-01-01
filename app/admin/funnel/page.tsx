@@ -4,6 +4,7 @@ import {
   CheckCircle2, CircleDollarSign, Plug, TrendingDown, UserPlus, Users,
 } from 'lucide-react'
 import PageHeader from '@/components/admin/PageHeader'
+import type { SignupGroup, SignupGroups } from '@/lib/signup-groups'
 
 /**
  * The page that answers the questions nothing was counting.
@@ -34,6 +35,8 @@ type Funnel = {
   signupSources: { label: string; users: number }[]
   signupLandings: { label: string; users: number }[]
   signupsBeforeSourceTracking: number
+  signupGroups?: SignupGroups | null
+  signupGroupsError?: string | null
   firstPublish?: {
     signups: number; within1h: number; within24h: number; ever: number; tooRecent: number
     byLanding: { label: string; signups: number; within24h: number; ever: number }[]
@@ -98,6 +101,41 @@ function Bars({ rows, empty }: { rows: { label: string; a: number; b?: number }[
           </span>
         </div>
       ))}
+    </div>
+  )
+}
+
+/** "3/12 25%", or a dash while nobody has had the time yet. */
+function Share({ n, of }: { n: number; of: number }) {
+  if (of === 0) return <span className="text-ink-faint" title="Nobody has had the time yet">&ndash;</span>
+  return <><span className="text-ink-high">{n}</span>/{of} <span className="text-ink-faint">{Math.round((n / of) * 100)}%</span></>
+}
+
+function GroupTable({ name, rows }: { name: string; rows: (SignupGroup & { note?: string })[] }) {
+  return (
+    <div className="overflow-x-auto border-b border-edge">
+      <table className="w-full min-w-[620px] text-left">
+        <thead>
+          <tr>{[name, 'Signed up', 'Connected', 'Scheduled', 'Published', 'Came back'].map(h => (
+            <th key={h} scope="col" className="px-3 pb-2 pt-4 font-normal first:pl-5 last:pr-5"><Label>{h}</Label></th>
+          ))}</tr>
+        </thead>
+        <tbody className="font-mono text-xs tabular-nums text-ink-muted">
+          {rows.map(g => (
+            <tr key={g.label} className="border-t border-edge align-top">
+              <th scope="row" className="px-3 py-2.5 pl-5 font-normal text-ink-body">
+                {g.label}
+                {g.note && <span className="block text-[11px] text-ink-faint">{g.note}</span>}
+              </th>
+              <td className="px-3 py-2.5 text-ink-high">{g.signups}</td>
+              <td className="whitespace-nowrap px-3 py-2.5"><Share n={g.connected} of={g.ready} /></td>
+              <td className="whitespace-nowrap px-3 py-2.5"><Share n={g.scheduled} of={g.ready} /></td>
+              <td className="whitespace-nowrap px-3 py-2.5"><Share n={g.published} of={g.ready} /></td>
+              <td className="whitespace-nowrap px-3 py-2.5 pr-5"><Share n={g.returned} of={g.returnReady} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }
@@ -205,6 +243,26 @@ export default function AdminFunnelPage() {
               )}
               <p className="border-t border-edge px-5 py-3 text-[11px] text-ink-faint">
                 Posts from Compose's Post Now only started saving a reason on Oct 2, 2026. Older failures read "No reason recorded".
+              </p>
+            </Panel>
+
+            {/* ── Sign-up weeks, read at the same age ──────────────────── */}
+            <Panel className="min-w-0">
+              <div className="border-b border-edge px-5 py-3.5">
+                <Label>Each week&apos;s sign-ups at the same age · last 12 weeks</Label>
+              </div>
+              {data.signupGroups ? (
+                <>
+                  <GroupTable name="Week of" rows={data.signupGroups.weeks.map(w => ({ ...w, note: w.sources.map(s => `${s.label} ${s.signups}`).join(', ') }))} />
+                  <GroupTable name="Came from" rows={data.signupGroups.sources} />
+                </>
+              ) : (
+                <p className="px-5 py-4 text-xs text-alert">Could not load: {data.signupGroupsError ?? 'no answer'}</p>
+              )}
+              <p className="px-5 py-3 text-[11px] text-ink-faint">
+                Connected, scheduled and published are in the first 7 days, out of the people who have had 7 days.
+                Came back means they scheduled or sent something themselves on days 8 to 14, out of the people who have
+                had 14. Posts that went out by themselves don&apos;t count as coming back. Weeks start on Monday, UTC.
               </p>
             </Panel>
 

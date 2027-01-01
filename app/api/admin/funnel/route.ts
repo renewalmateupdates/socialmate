@@ -4,6 +4,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { loadAccountFacts, oldestFirst, selectAll } from '@/lib/admin-metrics'
 import { firstActionOf, summarizeFirstPublish, type FirstPublishSignup } from '@/lib/first-publish'
+import { GROUP_EVENTS, firstWeekStart, groupSignups, type GroupEvent, type SignupGroups } from '@/lib/signup-groups'
 
 /**
  * The funnel, counted.
@@ -165,6 +166,23 @@ export async function GET(req: NextRequest) {
     .map(u => ({ userId: u.id, createdAt: u.created_at, landing: landingOf.get(u.id) ?? null, action: actions.get(u.id) ?? null }))
   const firstPublish = summarizeFirstPublish(windowSignups, facts.firstPublishedAt)
 
+  // Each week's sign-ups read at the same age. Always the last twelve weeks,
+  // whatever window the rest of the page shows: a group needs 14 days to fill.
+  let signupGroups: SignupGroups | null = null
+  let signupGroupsError: string | null = null
+  try {
+    const now = Date.now()
+    const groupEvents = await selectAll<GroupEvent>('usage_events (groups)', () => oldestFirst(db
+      .from('usage_events')
+      .select('user_id, event_type, metadata, created_at')
+      .in('event_type', [...GROUP_EVENTS])
+      .gte('created_at', new Date(firstWeekStart(now)).toISOString())))
+    signupGroups = groupSignups(customers, groupEvents, facts.firstPublishedAt, now)
+  } catch (e) {
+    signupGroupsError = e instanceof Error ? e.message : String(e)
+    console.warn('[admin/funnel] sign-up groups failed (non-fatal):', signupGroupsError)
+  }
+
   const ranked = (sets: Record<string, Set<string>>) =>
     Object.entries(sets)
       .map(([label, users]) => ({ label, users: users.size }))
@@ -236,6 +254,8 @@ export async function GET(req: NextRequest) {
     publishFailures,
     publishFailuresError,
     firstPublish,
+    signupGroups,
+    signupGroupsError,
     signupSources:  ranked(sourceUsers),
     signupLandings: ranked(landingUsers),
     signupsBeforeSourceTracking,

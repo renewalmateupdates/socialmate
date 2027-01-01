@@ -1277,6 +1277,9 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
    and `words_video_made`, about Jan 7. Bringing in old posts (a Reddit idea) would reach 5 people: Bluesky's.
 
 *To read:*
+- `/admin/funnel` compares each week's sign-ups at the same age (`lib/signup-groups.ts`, Dec 31): connected, scheduled and
+  published in 7 days, and who came back on days 8 to 14. In its first reading almost nobody came back, so read that column
+  first after any change to setup.
 - About Jan 7: `clip_to_post` by `after` (saved, next). It was 0 for all time before Dec 31, while people
   saved up to twelve clips at once. And `/admin/funnel` by first action: people who came for a Link in Bio
   page never connect, so they aren't a failed setup.
