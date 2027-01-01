@@ -40,11 +40,12 @@ export function outcomeOf(results: PublishResult[]): Outcome {
   return { status: sent === 0 ? 'failed' : sent < results.length ? 'partial' : 'published', ids, errors }
 }
 
-/** "Your post is live", with anything that was refused listed under it. */
+/** "Your post is live" for a first post, and any post that some platform refused, with the reasons. */
 export async function emailLive(db: SupabaseClient, post: Told, { ids, errors }: Outcome, tryingAgain = false): Promise<void> {
   const sent = listPlatformNames(Object.keys(ids))
   const refused = Object.keys(errors)
   if (refused.length === 0) {
+    if (!(await isFirstPost(db, post))) return
     return email(db, post, ['post_published'], { good: true, title: 'Your post is live ✓', lines: [`Published to ${sent}.`] })
   }
   return email(db, post, ['post_published', 'post_failed'], {
@@ -52,6 +53,17 @@ export async function emailLive(db: SupabaseClient, post: Told, { ids, errors }:
     title: `Your post went out to ${sent}, but not to ${listPlatformNames(refused)}`,
     lines: partialLines(errors, tryingAgain),
   })
+}
+
+/**
+ * Whether nothing of theirs went out before. Only a first post is emailed (Joshua, Jan 1, 2027): the
+ * app says it for every post, and 100 emails a day are shared with sign-ups and password resets.
+ */
+async function isFirstPost(db: SupabaseClient, post: Told): Promise<boolean> {
+  const { data, error } = await db.from('posts').select('id')
+    .eq('user_id', post.user_id).in('status', ['published', 'partial']).limit(2)
+  if (error) { console.warn('[publish] could not read earlier posts, not emailing:', error.message); return false }
+  return !(data ?? []).some(p => p.id !== post.id)
 }
 
 const partialLines = (errors: Outcome['errors'], tryingAgain: boolean) =>

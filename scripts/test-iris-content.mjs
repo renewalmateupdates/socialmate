@@ -83,7 +83,7 @@ test('the model’s words are used only when they claim nothing of their own', (
   assert.equal(bad.fellBack, true)
 
   const silent = wordsFrom(null, [])
-  assert.equal(silent.subject, 'This week at SocialMate')
+  assert.equal(silent.subject, 'What is new at SocialMate')
   assert.equal(silent.fellBack, true)
 })
 
@@ -99,15 +99,17 @@ test('what comes next names only what is waiting on Meta', () => {
   assert.match(NEXT_TEXT, /^Instagram, Facebook and Threads open once Meta approves SocialMate\./)
 })
 
-test('the newsletter goes only to confirmed people on the list who never said no', () => {
+test('the newsletter goes only to confirmed people who ticked the box and never said no', () => {
+  const yes = { newsletter_opted_in: true }
   const users = [
-    { id: 'a', email: 'a@example.com', email_confirmed_at: '2026-01-01' },
-    { id: 'b', email: 'b@example.com', email_confirmed_at: null },
-    { id: 'c', email: 'c@example.com', email_confirmed_at: '2026-01-01' },
-    { id: 'd', email: 'd@example.com', email_confirmed_at: '2026-01-01' },
-    { id: 'e', email: null, email_confirmed_at: '2026-01-01' },
+    { id: 'a', email: 'a@example.com', email_confirmed_at: '2026-01-01', user_metadata: yes },
+    { id: 'b', email: 'b@example.com', email_confirmed_at: null, user_metadata: yes },
+    { id: 'c', email: 'c@example.com', email_confirmed_at: '2026-01-01', user_metadata: yes },
+    { id: 'd', email: 'd@example.com', email_confirmed_at: '2026-01-01', user_metadata: {} },
+    { id: 'e', email: null, email_confirmed_at: '2026-01-01', user_metadata: yes },
+    { id: 'f', email: 'f@example.com', email_confirmed_at: '2026-01-01', user_metadata: { newsletter_opted_in: false } },
   ]
-  assert.deepEqual(irisAudience(users, ['a', 'b', 'c', 'e'], new Set(['c'])), ['a@example.com'])
+  assert.deepEqual(irisAudience(users, new Set(['c'])), ['a@example.com'], 'd was never asked, f said no on the form')
 })
 
 test('an empty box is left out, and nobody is told they opted in', () => {

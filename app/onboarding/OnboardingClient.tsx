@@ -410,7 +410,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
       const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
       const knownName = text(settings?.display_name) || text(meta.full_name) || text(meta.name) || authUser.email?.split('@')[0] || ''
       // Ticked only for someone who said yes on the signup form and hasn't turned it off since.
-      const newsletterBefore = meta.newsletter_opted_in === true || (settings?.iris_opt_in === true && meta.newsletter_opted_in !== false)
+      const newsletterBefore = meta.newsletter_opted_in === true && settings?.iris_opt_in !== false
       const saved = parseSetupSnapshot(readStoredSetup(), authUser.id, Date.now())
 
       setUser(authUser)
@@ -647,6 +647,10 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
     // signup form back into a yes.
     if (irisTouched.current || currentSettings?.iris_opt_in == null) {
       upsertPayload.iris_opt_in = irisOptIn
+    }
+    if (irisTouched.current) {
+      const { error: newsletterError } = await supabase.auth.updateUser({ data: { newsletter_opted_in: irisOptIn } })
+      if (newsletterError) console.warn('[onboarding] newsletter choice not kept on the account:', newsletterError.message)
     }
 
     if (!currentSettings?.onboarding_completed) {
@@ -1084,7 +1088,7 @@ export default function OnboardingInner({ initialReferralCode, leadWithTiktok, r
                   {irisOptIn && <Check size={10} strokeWidth={3} className="text-white" />}
                 </div>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  <span className="font-bold text-gray-800 dark:text-gray-200 inline-flex items-center gap-1"><Mailbox size={12} strokeWidth={2} /> IRIS Dispatch</span> — weekly build-in-public newsletter. No spam.
+                  <span className="font-bold text-gray-800 dark:text-gray-200 inline-flex items-center gap-1"><Mailbox size={12} strokeWidth={2} /> IRIS Dispatch</span>: our build-in-public newsletter, every two weeks. No spam.
                 </p>
               </button>
 

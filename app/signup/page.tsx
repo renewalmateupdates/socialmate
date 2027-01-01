@@ -452,8 +452,8 @@ function SignupForm() {
             className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-edge bg-void accent-[var(--color-amber)]"
           />
           <span className="text-small leading-relaxed text-ink-muted">
-            Send me <span className="text-ink-body">IRIS Dispatch</span>, the weekly
-            build-in-public newsletter. Unsubscribe anytime.
+            Send me <span className="text-ink-body">IRIS Dispatch</span>, our build-in-public
+            newsletter, every two weeks. Unsubscribe anytime.
           </span>
         </label>
 

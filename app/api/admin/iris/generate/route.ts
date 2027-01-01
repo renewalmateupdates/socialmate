@@ -34,7 +34,7 @@ export async function POST(req: Request) {
 
     // A hand-sent edition can skip a week, so look back two.
     const now = new Date()
-    const changes = changesSince(now, 14)
+    const changes = changesSince(now)
     const numbers = numbersText(await irisNumbers(getSupabaseAdmin(), now))
 
     let raw: string | null = null

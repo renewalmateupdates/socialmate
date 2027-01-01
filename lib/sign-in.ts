@@ -293,6 +293,12 @@ async function saveNewsletterChoice(admin: SupabaseClient, userId: string, choic
       .from('user_settings')
       .upsert({ user_id: userId, iris_opt_in: choice }, { onConflict: 'user_id' })
     if (error) console.error('[sign-in] newsletter answer write failed:', error.message)
+    // The newsletter goes by the yes on the account (lib/iris-dispatch.ts). Someone who ticked the
+    // box and left for Google has nothing there yet.
+    if (choice) {
+      const { error: yesError } = await admin.auth.admin.updateUserById(userId, { user_metadata: { newsletter_opted_in: true } })
+      if (yesError) console.error('[sign-in] newsletter yes not kept on the account:', yesError.message)
+    }
   } catch (err) {
     console.error('[sign-in] newsletter answer error:', err)
   }
