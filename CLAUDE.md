@@ -219,9 +219,10 @@ claiming otherwise. Enterprise seats are the single exception.
   (Inngest, 09:45 UTC) records what it missed and emails only then. Money is sent by hand:
   a payout is `paid` only once "Mark as sent" on /admin/partners has a transfer ID, which
   Stripe is asked about (`lib/partner-transfer.ts`). Approved is not paid.
-  **Payouts are closed** (`PAYOUTS_OPEN` in `lib/partner-payouts.ts`) until Joshua picks the refund
-  rule, the 30 or 60 day hold, and by hand or by Stripe. Commissions are recorded meanwhile, and
-  no page or email may promise one of the three until then (`scripts/test-partner-payouts.mjs`).
+  **Payouts are open since Dec 31, 2026, by Joshua's three rules** (`lib/partner-payouts.ts`): a refund or
+  chargeback cancels the commission, each one is held 60 days, and he sends the money by hand on request, from
+  $25. `lib/partner-refunds.ts` asks Stripe about each payment every day, when a partner asks, and when he
+  approves. Every page and language says the same rules (`scripts/test-partner-payouts.mjs`).
 
 **X/Twitter quota enforcement:**
 - Free: 0 tweets/month (X charges for every post) | Pro: 150/month | Agency: 400/month. A Free account posts to X only with X Booster posts (Dec 4, 2026; `lib/x-posting.ts`)
@@ -1237,7 +1238,7 @@ fees, and put no card anywhere without asking him.*
 - **A whole copy to test big changes on:** the branch `try/whole-copy` starts the container,
   Supabase's own software, Inngest's own server, a real Chrome and pretend platforms on GitHub's
   free machines. Merge what you want to test into it and push. Don't merge it into `main`.
-- **Backups, partner payouts and our own videos** each wait for a step or a yes in `TODO.md`. Never
+- **Backups, the partner payment SQL and our own videos** each wait for a step or a yes in `TODO.md`. Never
   call backups running before all four steps are done. The videos are wanted well before Jan 13:
   at today's size the month's free storage is used up by then, and past it Supabase answers 402.
 - **The newsletter takes 60 of the 100 emails a day** (`IRIS_PER_DAY`), so a busy day of sign-ups

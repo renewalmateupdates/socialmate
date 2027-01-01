@@ -1,6 +1,7 @@
 import { createHash } from 'crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { oldestFirst, selectAll } from '@/lib/supabase-paging'
+import { MIN_PAYOUT_CENTS, PAYOUT_HOLD_DAYS } from '@/lib/partner-payouts'
 import { partnerRate } from '@/lib/partner-rate'
 import { PAYING_STATUSES } from '@/lib/referral-stats'
 
@@ -19,11 +20,9 @@ import { PAYING_STATUSES } from '@/lib/referral-stats'
  * cents columns on `affiliate_profiles`). Nothing reads or writes those now.
  */
 
-/** New commission waits out the refund and chargeback window, as /affiliates promises. */
-export const PAYOUT_HOLD_DAYS = 60
-export const MIN_PAYOUT_CENTS = 2500
+export { MIN_PAYOUT_CENTS, PAYOUT_HOLD_DAYS }
 
-/** A reversed or forfeited commission is neither owed nor earned. */
+/** A commission that was reversed (its payment was given back, lib/partner-refunds.ts) or forfeited is neither owed nor earned. */
 export const COUNTED_COMMISSIONS = ['pending', 'holding', 'available', 'paid']
 export const OPEN_PAYOUTS = ['requested', 'approved', 'processing']
 

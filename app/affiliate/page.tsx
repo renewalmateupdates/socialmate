@@ -5,7 +5,7 @@ import Sidebar from '@/components/Sidebar'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { countReferrals } from '@/lib/referral-stats'
-import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
+import { PAYOUTS_OPEN, PAYOUT_NOTE, REFUND_NOTE } from '@/lib/partner-payouts'
 import {
   CheckCircle2, Clock, CreditCard, DollarSign, Link2, PenLine,   Receipt, Repeat2, Target, Users, Video, XCircle, Zap,
 } from 'lucide-react'
@@ -693,7 +693,7 @@ export default function AffiliatePage() {
                   },
                   {
                     q: 'What happens if they downgrade or cancel?',
-                    a: 'Commissions follow what they pay, so a lower plan earns less and a cancelled one stops. What a refund does to a commission will be published before payouts open.',
+                    a: `Commissions follow what they pay, so a lower plan earns less and a canceled one stops earning. You keep what they already earned you. ${REFUND_NOTE}`,
                   },
                   {
                     q: 'Is there a minimum payout threshold?',

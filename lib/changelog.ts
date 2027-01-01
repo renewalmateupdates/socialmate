@@ -25,6 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { type: 'Improved', text: 'Setup now says before you connect X that posting there needs Pro or an X Booster pack, and points to a platform you can post to for free.' },
       { type: 'Improved', text: 'The newsletter box on the sign-up page starts empty, so you only get the newsletter if you ask for it.' },
       { type: 'Improved', text: 'A Telegram bot token still works if a space or line break sneaks in when you paste it.' },
+      { type: 'New',      text: 'Partner payouts are open. Each commission is held for 60 days, and then partners can request a payout from $25.' },
     ],
   },
   {

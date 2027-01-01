@@ -180,17 +180,24 @@ async function refreshCopies(db: SupabaseClient, who: { partnerUserId: string; p
       .eq('user_id', who.partnerUserId)
     if (error) throw new Error(`affiliates: ${error.message}`)
 
-    if (who.referralId) {
-      const rows = await selectAll<{ commission_cents: number }>('affiliate_conversions', () =>
-        oldestFirst(db.from('affiliate_conversions').select('id, commission_cents')
-          .eq('affiliate_id', who.profileId).eq('referred_user_id', who.buyerUserId).in('status', COUNTED_COMMISSIONS)))
-      const { error: refErr } = await db.from('referral_conversions')
-        .update({ total_earned: rows.reduce((sum, r) => sum + r.commission_cents, 0) / 100 })
-        .eq('id', who.referralId)
-      if (refErr) throw new Error(`referral_conversions: ${refErr.message}`)
-    }
+    if (who.referralId) await refreshEarned(db, who)
   } catch (err) {
     console.warn('[commission] recorded, but a copy on another table is behind:', err instanceof Error ? err.message : err)
+  }
+}
+
+/** What a partner earned from one customer, as the referral screens show it. No money depends on it, so a failure is only logged. */
+export async function refreshEarned(db: SupabaseClient, who: { profileId: string; buyerUserId: string }): Promise<void> {
+  try {
+    const rows = await selectAll<{ commission_cents: number }>('affiliate_conversions', () =>
+      oldestFirst(db.from('affiliate_conversions').select('id, commission_cents')
+        .eq('affiliate_id', who.profileId).eq('referred_user_id', who.buyerUserId).in('status', COUNTED_COMMISSIONS)))
+    const { error } = await db.from('referral_conversions')
+      .update({ total_earned: rows.reduce((sum, r) => sum + r.commission_cents, 0) / 100 })
+      .eq('referred_user_id', who.buyerUserId)
+    if (error) throw new Error(`referral_conversions: ${error.message}`)
+  } catch (err) {
+    console.warn('[commission] the total earned from a referral is behind:', err instanceof Error ? err.message : err)
   }
 }
 

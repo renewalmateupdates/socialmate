@@ -3029,3 +3029,16 @@ out of the people who have had that long (`lib/signup-groups.ts`, `scripts/test-
 
 - **Read from the events, not from `posts`.** A scheduled post that failed or was deleted later leaves the table.
 - **Our jobs' sends carry a source or the mode `scheduled_fire`.** That is how a batch is told from a person.
+
+## December 31, 2026 (late): partner payouts open, with the refund rule really built
+
+Joshua picked the three payout rules (refunds cancel the commission, a 60-day hold, sent by hand on request). The
+Terms said 30 days, and the partner agreement said refunds were deducted, but nothing in the code did that.
+
+- **`lib/partner-refunds.ts`** asks Stripe about each payment: daily for the last 130 days, and all of a partner's
+  when they ask and again when the payout is approved. A refund in full or in part, or a chargeback, sets the row to
+  `reversed`; a chargeback we win sets it back. After a payout, the balance goes below zero and later commissions fill it.
+- Proven against Stripe in test mode with a real refund, a part refund, a chargeback and a won chargeback.
+- Partners who skipped Stripe in setup can connect it from their dashboard.
+- Canceling a plan keeps commissions on payments already made. The Terms said they were forfeited, which the code never did.
+- **A rule in an agreement is a claim about the code.** Look for what does it before publishing it.

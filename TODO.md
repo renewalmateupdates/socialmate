@@ -42,9 +42,9 @@ replies expired long ago.)
 
 (The AI video editor was decided and built Dec 10: a $5/mo add-on, #925.)
 
-1. **Partner payouts stay closed** (`PAYOUTS_OPEN` in `lib/partner-payouts.ts`) until three things are
-   picked: what a refund takes back, a 30 or 60 day hold (section 11 of the Terms says 30, everything
-   else says 60), and by hand from Stripe (built) or automatic.
+1. **Two old partner terms that don't fit the new payout rules.** Terms section 11 says unclaimed commissions over
+   90 days old may go to SM-Give, but a small partner needs longer than that to reach $25. It also says partners need
+   a paid plan, while /affiliates says they don't. No code does either one.
 2. **What a post with a link counts as on X.** Asked in chat Dec 25, with the numbers.
 3. **Gemini's free tier or the prepaid one.** Asked in chat Dec 25, with the reasons.
 4. **SM-Give's share of merch and of support donations.** The pages and the partner agreement don't
@@ -55,6 +55,12 @@ replies expired long ago.)
 6. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
    which is ours. Nobody has one today. Either Claude finds a free way, or it comes off the pricing page.
 
+
+## Decided (Dec 31, 2026)
+
+1. **Partner payouts.** Joshua: "go with your payout rules and update the terms and pages". A refund or chargeback
+   cancels the commission, each commission is held 60 days, and payouts are sent by hand on request from $25.
+   Opened the same day, with no commissions in the ledger yet.
 
 ## Decided (Dec 4, 2026)
 

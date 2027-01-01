@@ -17,6 +17,8 @@ import { fakeDb } from './lib/fake-db.mjs'
 const quiet = { console: { ...console, log() {}, warn() {}, error() {} } }
 const { creditPartnerCommission } = loadWith('lib/partner-commission.ts', {}, quiet)
 const { partnerMoney } = loadWith('lib/affiliate-balance.ts', {}, quiet)
+const { cancelRefundedCommissions } = loadWith('lib/partner-refunds.ts', {}, quiet)
+const rules = loadWith('lib/partner-payouts.ts')
 
 const ago = days => new Date(Date.now() - days * 86_400_000).toISOString()
 const PARTNER = { id: 'partner', email: 'partner@example.com' }
@@ -29,7 +31,7 @@ function world(commissions = [], { status = 'active', open = true } = {}) {
   const db = fakeDb({
     affiliates: [{ id: 'aff-1', user_id: 'partner', status: 'active', commission_rate: 0.3, active_referral_count: 7, applied_at: ago(200), joined_at: ago(200), reviewed_at: ago(200), unpaid_earnings: 999, total_earnings: 999 }],
     affiliate_profiles: [profile, { id: 'prof-2', user_id: 'someone', email: 's@example.com', status: 'active', created_at: ago(100) }],
-    affiliate_conversions: commissions.map(([commission_cents, days], i) => ({ id: `c-${i}`, affiliate_id: 'prof-1', referred_user_id: `buyer-${i}`, amount_cents: commission_cents * 3, commission_cents, commission_rate: 0.3, status: 'holding', event_type: 'renewal', converted_at: ago(days), created_at: ago(days) })),
+    affiliate_conversions: commissions.map(([commission_cents, days], i) => ({ id: `c-${i}`, affiliate_id: 'prof-1', referred_user_id: `buyer-${i}`, amount_cents: commission_cents * 3, commission_cents, commission_rate: 0.3, status: 'holding', event_type: 'renewal', stripe_session_id: `in_${i}`, converted_at: ago(days), created_at: ago(days) })),
     affiliate_payouts: [],
     referral_conversions: commissions.map((_, i) => ({ id: `r-${i}`, affiliate_user_id: 'partner', referred_user_id: `buyer-${i}`, status: 'locked', converted_at: ago(150), created_at: ago(150) })),
   }, { fail, unique: { affiliate_conversions: ['id'], affiliate_payouts: ['id', 'stripe_transfer_id'] } })
@@ -38,6 +40,14 @@ function world(commissions = [], { status = 'active', open = true } = {}) {
   db.from = table => { if (table === 'affiliate_payouts') for (const p of db.tables.affiliate_payouts) p.affiliate_profiles = db.tables.affiliate_profiles.find(x => x.id === p.affiliate_id); return from(table) }
 
   const mail = [], transfers = {}
+  // Stripe as it is asked about refunds: a payment nobody named was simply kept.
+  const charges = {}, disputes = {}, looked = []
+  const look = id => { looked.push(id); if (fail.refunds) throw new Error('Stripe is down'); return { id: `ch_${id}`, amount_refunded: 0, disputed: false, ...charges[id] } }
+  const refundStripe = {
+    invoices: { retrieve: async id => ({ id, charge: look(id) }) },
+    checkout: { sessions: { retrieve: async id => ({ id, payment_intent: { latest_charge: look(id) } }) } },
+    disputes: { list: async ({ charge }) => ({ data: disputes[charge] ?? [] }) },
+  }
   let user = null
   const route = file => loadWith(file, {
     'next/server': { NextResponse: { json: (body, init) => ({ status: init?.status ?? 200, body }) } },
@@ -45,20 +55,21 @@ function world(commissions = [], { status = 'active', open = true } = {}) {
     '@supabase/ssr': { createServerClient: () => db },
     '@supabase/supabase-js': { createClient: () => db },
     resend: { Resend: class { emails = { send: async m => { mail.push(m); return {} } } } },
-    '@/lib/stripe': { stripe: { transfers: { retrieve: async id => {
+    '@/lib/stripe': { getStripe: () => refundStripe, stripe: { transfers: { retrieve: async id => {
       if (fail.stripe) throw new Error('Stripe is down')
       if (!transfers[id]) throw Object.assign(new Error('No such transfer'), { code: 'resource_missing' })
       return { id, currency: 'usd', destination: 'acct_1', reversed: false, amount_reversed: 0, ...transfers[id] }
     } } } },
     '@/lib/mfa': { getSignedInUser: async () => ({ data: { user } }) },
     '@/lib/mail': { REPLY_TO: 'r@example.com', logIfRejected: async (_l, p) => p },
-    // These tests are about how payouts work once they are open. They are closed today: see the end of this file.
-    '@/lib/partner-payouts': { PAYOUTS_OPEN: open, PAYOUT_NOTE: 'Not open yet.' },
+    // What a closing does is at the end of this file.
+    '@/lib/partner-payouts': { ...rules, PAYOUTS_OPEN: open, PAYOUT_NOTE: open ? rules.PAYOUT_NOTE : 'Not open yet.' },
   }, quiet)
   const payout = route('app/api/partners/payout/route.ts')
   const call = (who, handler, path, body) => { user = who; return handler({ url: `http://site${path}`, nextUrl: new URL(`http://site${path}`), json: async () => body }) }
   return {
-    db, fail, mail, profile, transfers,
+    db, fail, mail, profile, transfers, charges, disputes, looked, refundStripe,
+    refunds: (only = { sinceDays: 130 }) => cancelRefundedCommissions(db, () => refundStripe, only),
     ask: () => call(PARTNER, payout.POST, '/'),
     answer: (action, id = db.tables.affiliate_payouts.at(-1).id, who = ADMIN, reference = undefined) => call(who, payout.PATCH, '/', { id, action, reference }),
     sent: (reference, id = db.tables.affiliate_payouts.at(-1).id, who = ADMIN) => call(who, payout.PATCH, '/', { id, action: 'sent', reference }),
@@ -340,7 +351,105 @@ test("figures that can't be read are an error, never $0", async () => {
   }
 })
 
-// ── Closed, until the three payout rules are picked ─────────────────────────
+// ── Refunds and chargebacks ─────────────────────────────────────────────────
+
+test('a refunded payment cancels its commission, whole or in part, and no other', async () => {
+  const w = world([[3000, 90], [2500, 90], [1000, 90]])
+  w.charges.in_0 = { amount_refunded: 9000 }
+  w.charges.in_2 = { amount_refunded: 1 }
+  w.db.tables.referral_conversions[0].total_earned = 30
+  assert.deepEqual(await w.refunds(), { checked: 3, canceled: [{ sourceId: 'in_0', cents: 3000 }, { sourceId: 'in_2', cents: 1000 }], restored: [] })
+  const m = await w.money()
+  assert.deepEqual([m.earnedCents, m.availableCents], [2500, 2500])
+  assert.equal(w.db.tables.referral_conversions[0].total_earned, 0, 'the referral screens follow')
+  assert.deepEqual((await w.refunds()).canceled, [], 'said once')
+})
+
+test('a credit pack is looked up by its checkout', async () => {
+  const w = world([[3000, 90]])
+  w.db.tables.affiliate_conversions[0].stripe_session_id = 'cs_1'
+  w.charges.cs_1 = { amount_refunded: 999 }
+  assert.deepEqual((await w.refunds()).canceled, [{ sourceId: 'cs_1', cents: 3000 }])
+})
+
+test('a chargeback cancels it, and winning the chargeback gives it back', async () => {
+  const w = world([[3000, 90]])
+  w.charges.in_0 = { disputed: true }
+  w.disputes.ch_in_0 = [{ status: 'needs_response' }]
+  assert.equal((await w.refunds()).canceled.length, 1)
+  assert.equal((await w.money()).availableCents, 0)
+  w.disputes.ch_in_0 = [{ status: 'lost' }]
+  assert.deepEqual((await w.refunds()).restored, [])
+  w.disputes.ch_in_0 = [{ status: 'won' }]
+  assert.deepEqual((await w.refunds()).restored, [{ sourceId: 'in_0', cents: 3000 }])
+  assert.equal((await w.money()).availableCents, 3000)
+  w.disputes.ch_in_0 = []
+  assert.equal((await w.refunds()).canceled.length, 1, 'a dispute we cannot see is never a win')
+})
+
+test('a commission taken away for another reason is never given back', async () => {
+  const w = world([[3000, 90], [3000, 90]])
+  w.db.tables.affiliate_conversions[0].status = 'forfeited'
+  w.db.tables.affiliate_conversions[1].status = 'reversed'
+  assert.deepEqual(await w.refunds(), { checked: 1, canceled: [], restored: [] })
+  assert.equal((await w.money()).earnedCents, 0)
+})
+
+test('asking looks at every payment first, so a refund is never asked for', async () => {
+  const w = world([[3000, 90], [3000, 400]])
+  w.charges.in_1 = { amount_refunded: 1 }
+  assert.equal((await w.refunds()).checked, 1, 'the daily check reads the recent ones')
+  assert.equal((await w.ask()).status, 200)
+  assert.deepEqual(w.payouts(), [['requested', 3000]])
+})
+
+test('a refund after they asked stops the approval, and they can ask again for the right amount', async () => {
+  const w = world([[3000, 90], [3000, 90]])
+  await w.ask()
+  w.charges.in_0 = { amount_refunded: 9000 }
+  const res = await w.answer('approve')
+  assert.equal(res.status, 409)
+  assert.match(res.body.error, /refunded/)
+  assert.deepEqual(w.payouts(), [['requested', 6000]])
+  assert.equal((await w.answer('reject')).status, 200)
+  assert.equal((await w.ask()).status, 200)
+  assert.deepEqual(w.payouts().at(-1), ['requested', 3000])
+})
+
+test('a refund after the money was sent comes off the next commissions', async () => {
+  const w = world([[4000, 90]])
+  await w.ask(); await w.answer('approve'); await w.sent('sent by bank on Jan 2')
+  w.charges.in_0 = { amount_refunded: 1 }
+  await w.refunds()
+  assert.deepEqual([(await w.money()).balanceCents, (await w.money()).availableCents], [-4000, 0])
+  w.db.tables.affiliate_conversions.push({ ...w.db.tables.affiliate_conversions[0], id: 'later', status: 'holding', commission_cents: 7000, stripe_session_id: 'in_later' })
+  assert.equal((await w.money()).availableCents, 3000)
+})
+
+test('when Stripe or the ledger cannot answer, nothing is asked for, approved or called clean', async () => {
+  const w = world([[4000, 90]])
+  w.fail.refunds = true
+  assert.equal((await w.ask()).status, 503)
+  assert.deepEqual(w.payouts(), [])
+  delete w.fail.refunds
+  await w.ask()
+  w.fail.refunds = true
+  assert.equal((await w.answer('approve')).status, 503)
+  assert.deepEqual(w.payouts(), [['requested', 4000]])
+  await assert.rejects(w.refunds(), /Stripe is down/)
+  delete w.fail.refunds
+  w.charges.in_0 = { amount_refunded: 1 }
+  w.fail['update affiliate_conversions'] = true
+  await assert.rejects(w.refunds(), /affiliate_conversions/)
+})
+
+test('with no commissions Stripe is never asked, and the daily job runs the check', async () => {
+  const w = world([])
+  await cancelRefundedCommissions(w.db, () => { throw new Error('asked Stripe') }, { sinceDays: 130 })
+  assert.match(readFileSync(join(repoRoot, 'lib/inngest-partner-check.ts'), 'utf8'), /cancelRefundedCommissions\(getSupabaseAdmin\(\), getStripe, \{ sinceDays: DAILY_LOOK_BACK_DAYS \}\)/)
+})
+
+// ── Closing payouts again ───────────────────────────────────────────────────
 
 test('while payouts are closed, nobody can ask for one and none can be approved or sent', async () => {
   const w = world([[9000, 90]], { open: false })
@@ -371,23 +480,36 @@ test('closing payouts never stops a commission from being recorded', () => {
   }
 })
 
-test('until the rules are picked, no partner page or email promises one', () => {
-  const { PAYOUTS_OPEN, PAYOUT_NOTE } = loadWith('lib/partner-payouts.ts')
-  if (PAYOUTS_OPEN) return
-  const PROMISE = /weekly payout|\b(30|60)[- ]day (hold|window|period)|(30|60) days?\b[^.]*\b(hold|held|payout)|held (for )?(30|60)|paid (out )?via Stripe|via Stripe Connect|direct (bank )?deposit|next payout cycle|voided/i
-  for (const promise of ['Weekly payouts after 60-day hold', 'Commissions are held 60 days', 'sent after the 60-day hold, via Stripe Connect', 'released in the next payout cycle']) assert.match(promise, PROMISE)
-  for (const fine of [PAYOUT_NOTE, 'a 60-day cookie window so late converts still count', 'W-9 forms must be submitted within 60 days of the withholding notification']) assert.doesNotMatch(fine, PROMISE)
-  const screens = ['app/affiliate/page.tsx', 'app/affiliates/page.tsx', 'app/partners/page.tsx', 'app/partners/dashboard/page.tsx', 'app/partners/onboarding/page.tsx', 'lib/emails/affiliateEmails.ts', 'lib/emails/partner-welcome.ts']
-  for (const file of screens) {
-    // The tax form has a 60-day window of its own, which is not about payouts.
-    const text = readFileSync(join(repoRoot, file), 'utf8').split('\n').filter(line => !/W-9/.test(line)).join('\n')
-    assert.equal(text.match(PROMISE)?.[0], undefined, file)
+test('every page, email and language says the same three rules', () => {
+  const { PAYOUT_HOLD_DAYS: days, MIN_PAYOUT_CENTS, PAYOUT_NOTE, REFUND_NOTE } = rules
+  const minimum = `$${MIN_PAYOUT_CENTS / 100}`
+  for (const part of [`${days} days`, minimum, 'by hand']) assert.ok(PAYOUT_NOTE.includes(part), part)
+  assert.match(REFUND_NOTE, /refunded or charged back.*canceled/)
+
+  // Rules we dropped or never had.
+  const WRONG = /weekly payout|\b30[- ]day (hold|window)|held (for )?30|paid (out )?via Stripe|via Stripe Connect|direct (bank )?deposit|payout cycle|payout deadline|payouts (aren't|are not) open|once payouts open|before payouts open/i
+  for (const old of ['Weekly payouts', 'subject to a 30-day hold period', "Payouts aren't open yet", '$25 minimum once payouts open']) assert.match(old, WRONG)
+  const places = ['app/affiliate/page.tsx', 'app/affiliates/page.tsx', 'app/partners/page.tsx', 'app/partners/dashboard/page.tsx', 'app/partners/onboarding/page.tsx', 'app/terms/page.tsx', 'app/faq/page.tsx', 'app/support/page.tsx', 'lib/emails/affiliateEmails.ts', 'lib/emails/partner-welcome.ts', 'lib/blog/static-posts.ts']
+  for (const file of places) {
+    // The dashboards keep one short label for a day payouts are closed.
+    const text = readFileSync(join(repoRoot, file), 'utf8').split('\n').filter(line => !/PAYOUTS_OPEN \?|sub: "Payouts aren't open yet"/.test(line)).join('\n')
+    assert.equal(text.match(WRONG)?.[0], undefined, file)
   }
-  for (const file of readdirSync(join(repoRoot, 'messages'))) {
+  const terms = readFileSync(join(repoRoot, 'app/terms/page.tsx'), 'utf8')
+  for (const part of ['held for {PAYOUT_HOLD_DAYS} days', 'MIN_PAYOUT_CENTS / 100', 'cancels its commission', 'by hand']) assert.ok(terms.includes(part), part)
+
+  const files = readdirSync(join(repoRoot, 'messages'))
+  assert.equal(files.length, 9)
+  const answers = new Set()
+  for (const file of files) {
     const { benefit7, faq1_a } = JSON.parse(readFileSync(join(repoRoot, 'messages', file), 'utf8')).affiliates
-    assert.doesNotMatch(`${benefit7} ${faq1_a}`, /60|30|Stripe/, file)
-    assert.match(faq1_a, /\$25/, file)
+    for (const text of [benefit7, faq1_a]) {
+      assert.ok(text.includes(String(days)) && text.includes(minimum), `${file}: ${text}`)
+      assert.doesNotMatch(text, /\b30\b/, file)
+    }
+    answers.add(faq1_a)
   }
+  assert.equal(answers.size, 9, 'each in its own language')
 })
 
 test('the money is kept in one place', () => {

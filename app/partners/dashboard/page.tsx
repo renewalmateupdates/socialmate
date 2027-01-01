@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
-import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
+import { PAYOUTS_OPEN, PAYOUT_NOTE, REFUND_NOTE } from '@/lib/partner-payouts'
 
 // ── Design tokens ────────────────────────────────────────────────────────────
 
@@ -111,6 +111,7 @@ interface AffiliateProfile {
   held_cents: number
   lifetime_earnings_cents: number
   yearly_earnings_cents: number
+  stripe_account_status?: string | null
   w9_required: boolean
   w9_submitted: boolean
   w9_withholding_started_at: string | null
@@ -357,6 +358,7 @@ export default function PartnersDashboardPage() {
   const [userEmail, setUserEmail]   = useState<string | undefined>()
   const [copied, setCopied]         = useState<string | null>(null)
   const [payoutLoading, setPayoutLoading] = useState(false)
+  const [stripeLoading, setStripeLoading] = useState(false)
   const [payoutError, setPayoutError]     = useState<string | null>(null)
   const [payoutSuccess, setPayoutSuccess] = useState(false)
   const [activeTab, setActiveTab]   = useState<'conversions' | 'payouts'>('conversions')
@@ -435,6 +437,25 @@ export default function PartnersDashboardPage() {
     navigator.clipboard.writeText(text)
     setCopied(key)
     setTimeout(() => setCopied(null), 2000)
+  }
+
+  // Setup offers Stripe once, so this is the way back for a partner who skipped it or stopped halfway.
+  async function connectStripe() {
+    setStripeLoading(true)
+    setPayoutError(null)
+    try {
+      const res = await fetch('/api/partners/onboarding', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step: 'payout_setup' }),
+      })
+      const json = await res.json()
+      if (json.stripe_onboarding_url) { window.location.href = json.stripe_onboarding_url; return }
+      setPayoutError(json.error || "Stripe didn't open. Nothing was changed. Try again in a minute.")
+    } catch {
+      setPayoutError("Stripe didn't open. Nothing was changed. Try again in a minute.")
+    }
+    setStripeLoading(false)
   }
 
   async function requestPayout() {
@@ -937,7 +958,7 @@ export default function PartnersDashboardPage() {
         )}
         {PAYOUTS_OPEN && <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 260px', minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <CreditCard size={16} strokeWidth={2} />
                 <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: '#f1f1f1' }}>Request Payout</h3>
@@ -947,8 +968,21 @@ export default function PartnersDashboardPage() {
                 {' '}· Minimum $25.00
               </p>
               {!canRequestPayout && profile.available_balance_cents < 2500 && (
-                <p style={{ margin: '4px 0 0', fontSize: 12, color: '#374151' }}>
+                <p style={{ margin: '4px 0 0', fontSize: 12, color: muted }}>
                   {cents(2500 - profile.available_balance_cents)} more to reach the $25 minimum
+                </p>
+              )}
+              <p style={{ margin: '8px 0 0', fontSize: 12, color: muted, lineHeight: 1.6 }}>{PAYOUT_NOTE} {REFUND_NOTE}</p>
+              {profile.stripe_account_status !== 'active' && (
+                <p style={{ margin: '8px 0 0', fontSize: 13, color: muted, lineHeight: 1.6 }}>
+                  Connect Stripe so we have somewhere to send your money.{' '}
+                  <button
+                    onClick={connectStripe}
+                    disabled={stripeLoading}
+                    style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: gold, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline' }}
+                  >
+                    {stripeLoading ? 'Opening Stripe...' : 'Connect Stripe'}
+                  </button>
                 </p>
               )}
               {payoutError   && <p style={{ margin: '8px 0 0', fontSize: 13, color: '#f87171' }}>{payoutError}</p>}
@@ -1072,7 +1106,7 @@ export default function PartnersDashboardPage() {
               payouts.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '40px 0' }}>
                   <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'center' }}><CreditCard size={36} strokeWidth={1.5} /></div>
-                  <p style={{ fontSize: 14, color: muted, margin: 0 }}>{PAYOUTS_OPEN ? 'No payouts yet — keep building that balance!' : PAYOUT_NOTE}</p>
+                  <p style={{ fontSize: 14, color: muted, margin: 0 }}>{PAYOUTS_OPEN ? 'No payouts yet. Your requests will show here.' : PAYOUT_NOTE}</p>
                 </div>
               ) : (
                 <div style={{ overflowX: 'auto' }}>
