@@ -1300,7 +1300,7 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
 - About Dec 26: Discord `connect_succeeded` against `connect_clicked`, and
   `empty_connect_card_clicked` against first connections (#999).
 - `last_sign_in_at` and `last_active` don't move when someone returns on a saved
-  session. Read `usage_events` before saying a person hasn't been back.
+  session. Read `usage_events` before saying a person hasn't been back. The check-in emails do (`lib/comeback.ts`).
 
 *Not proven with a real run yet:* Telegram finding a channel with a real bot (Dec 23), one Gemini video answer in the AI Video Editor
 (#925), browser push on a real browser (#877), a TikTok pack purchase (#854), one

@@ -5,6 +5,7 @@ import { lifecycleEmail } from '@/lib/lifecycle-emails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { listAllAuthUsers, oldestFirst, postWentOut, selectAll } from '@/lib/admin-metrics'
 import { emailOptOutIds } from '@/lib/email-optouts'
+import { COMEBACK_DAYS } from '@/lib/comeback'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY) }
 
@@ -19,8 +20,7 @@ const NUDGE_DAY = 10
 const LAST_DAY  = 21
 
 // comebackEmails (lib/inngest.ts) fires on login recency at exactly these
-// marks. We check the same numbers so nobody gets two of my emails in one day.
-const COMEBACK_DAYS = [7, 14, 30]
+// marks (COMEBACK_DAYS). We check the same numbers so nobody gets two of my emails in one day.
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Stopped Posting — daily 3pm UTC
