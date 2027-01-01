@@ -958,7 +958,7 @@ export default function PartnersDashboardPage() {
         )}
         {PAYOUTS_OPEN && <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 260px', minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <CreditCard size={16} strokeWidth={2} />
                 <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: '#f1f1f1' }}>Request Payout</h3>
@@ -968,7 +968,7 @@ export default function PartnersDashboardPage() {
                 {' '}· Minimum $25.00
               </p>
               {!canRequestPayout && profile.available_balance_cents < 2500 && (
-                <p style={{ margin: '4px 0 0', fontSize: 12, color: '#374151' }}>
+                <p style={{ margin: '4px 0 0', fontSize: 12, color: muted }}>
                   {cents(2500 - profile.available_balance_cents)} more to reach the $25 minimum
                 </p>
               )}
