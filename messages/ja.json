@@ -403,6 +403,7 @@
     "try_free_cta": "SocialMate を無料で試す →"
   },
   "affiliates": {
+    "math": "合計の目安：Pro を続ける10人で月 ${ten}、50人で月 ${fifty} になります。",
     "badge": "パートナープログラム",
     "hero_title": "30% の継続報酬。毎月。上限なし。",
     "hero_desc": "SocialMate は Buffer が月 18 ドルで提供するものを 8 ドルから提供します。あなたがシェアすれば、紹介した人の支払い全額の 30% を永久にお支払いします。",
