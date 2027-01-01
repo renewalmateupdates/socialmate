@@ -2225,7 +2225,7 @@
     "flow_step2_label": "지원 기부로부터 50%",
     "flow_step2_detail": "누군가 스토리 페이지를 통해 SocialMate를 자발적으로 지원할 때, 해당 기여금의 50%가 직접 SM-Give로 들어갑니다.",
     "flow_step3_label": "미청구 제휴 수익",
-    "flow_step3_detail": "지급 마감일을 놓친 제휴사는 잔액을 잃습니다. 이 미청구 자금의 75%가 SM-Give로 들어갑니다.",
+    "flow_step3_detail": "필수 세금 서류의 제출 기한을 놓친 제휴사는 잔액을 잃습니다. 이 미청구 자금의 75%가 SM-Give로 들어갑니다.",
     "flow_step4_label": "패키지 조립 및 배포",
     "flow_step4_detail": "자금은 분기별로 통합됩니다. 물품을 구매하고 쉼터, 학교, 지역 사회 프로그램을 통해 배포합니다.",
     "why_75_title": "왜 75%인가요?",

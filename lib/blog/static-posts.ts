@@ -935,7 +935,7 @@ Three things happen automatically:
 
 **50% of every voluntary support donation** on the Story page goes directly to SM-Give. If someone believes in what we're building and chips in, half of that goes to something even more tangible.
 
-**75% of unclaimed affiliate commissions** fund SM-Give. Under our terms, commissions left unclaimed for more than 90 days may go there. Rather than keeping it all, we send 75% to charity.
+**75% of unclaimed affiliate commissions** fund SM-Give. Partners who miss the deadline for a required tax form forfeit their balance. Rather than keeping it all, we send 75% to charity.
 
 ## Where the Money Goes
 

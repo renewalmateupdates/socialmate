@@ -496,7 +496,9 @@ test('every page, email and language says the same three rules', () => {
     assert.equal(text.match(WRONG)?.[0], undefined, file)
   }
   const terms = readFileSync(join(repoRoot, 'app/terms/page.tsx'), 'utf8')
-  for (const part of ['held for {PAYOUT_HOLD_DAYS} days', 'MIN_PAYOUT_CENTS / 100', 'cancels its commission', 'by hand']) assert.ok(terms.includes(part), part)
+  for (const part of ['held for {PAYOUT_HOLD_DAYS} days', 'MIN_PAYOUT_CENTS / 100', 'cancels its commission', 'by hand', 'do not expire', 'plan is not required']) assert.ok(terms.includes(part), part)
+  // Two terms dropped on Jan 1, 2027: nothing ever did either one.
+  assert.doesNotMatch(terms, /older than 90 days|held more than 90 days|maintain an active paid/)
 
   const files = readdirSync(join(repoRoot, 'messages'))
   assert.equal(files.length, 9)

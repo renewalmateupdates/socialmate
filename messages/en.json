@@ -2225,7 +2225,7 @@
     "flow_step2_label": "50% from support donations",
     "flow_step2_detail": "When someone voluntarily supports SocialMate via the story page, 50% of that contribution goes directly to SM-Give.",
     "flow_step3_label": "Unclaimed affiliate proceeds",
-    "flow_step3_detail": "Affiliates who miss the payout deadline forfeit their balance. 75% of those unclaimed funds go to SM-Give.",
+    "flow_step3_detail": "Affiliates who miss the deadline for a required tax form forfeit their balance. 75% of those unclaimed funds go to SM-Give.",
     "flow_step4_label": "Packages assembled & distributed",
     "flow_step4_detail": "Funds are pooled quarterly. We purchase supplies and distribute through shelters, schools, and community programs.",
     "why_75_title": "Why 75%?",

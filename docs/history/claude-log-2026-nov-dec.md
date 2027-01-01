@@ -3042,3 +3042,6 @@ Terms said 30 days, and the partner agreement said refunds were deducted, but no
 - Partners who skipped Stripe in setup can connect it from their dashboard.
 - Canceling a plan keeps commissions on payments already made. The Terms said they were forfeited, which the code never did.
 - **A rule in an agreement is a claim about the code.** Look for what does it before publishing it.
+- **The same night:** the three unique indexes ran (probed: each refuses a repeat). Two old terms went: unclaimed
+  commissions expiring after 90 days, and partners needing a paid plan. /give said partners lose their balance at a
+  "payout deadline" that never existed, in nine languages; it is the tax form's deadline.
