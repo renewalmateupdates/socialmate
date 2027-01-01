@@ -403,6 +403,7 @@
     "try_free_cta": "Probar SocialMate gratis →"
   },
   "affiliates": {
+    "math": "Lo que suma: 10 personas que siguen en Pro te pagan ${ten} al mes. 50 te pagan ${fifty}.",
     "badge": "Programa de Socios",
     "hero_title": "Gana un 30% recurrente. Cada mes. Sin límite.",
     "hero_desc": "SocialMate le da a los creadores lo que Buffer cobra $18/mes — desde $8. Esa historia se vende sola. Lo compartes, te pagamos el 30% de todo lo que pagan tus referidos, para siempre.",

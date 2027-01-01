@@ -403,6 +403,7 @@
     "try_free_cta": "SocialMate 무료로 시작하기 →"
   },
   "affiliates": {
+    "math": "합계로 보면: Pro를 계속 쓰는 10명이면 매달 ${ten}, 50명이면 ${fifty}입니다.",
     "badge": "파트너 프로그램",
     "hero_title": "30% 반복 수익. 매월. 한도 없음.",
     "hero_desc": "SocialMate는 Buffer가 월 18달러에 제공하는 것을 8달러부터 크리에이터에게 제공합니다. 당신이 공유하면, 우리는 추천인이 지불하는 모든 금액의 30%를 영원히 지급합니다.",

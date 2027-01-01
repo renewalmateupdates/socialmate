@@ -2,6 +2,11 @@
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import { useI18n } from '@/contexts/I18nContext'
+import { monthlyFromPro } from '@/lib/partner-kit'
+import { BASE_RATE } from '@/lib/partner-rate'
+import { PLAN_PRICES } from '@/lib/plan'
+
+const earns = (people: number) => monthlyFromPro(people, PLAN_PRICES.pro.monthly, BASE_RATE)
 
 export default function AffiliatesPage() {
   const { t } = useI18n()
@@ -102,7 +107,7 @@ export default function AffiliatesPage() {
         </div>
 
         {/* Commission tiers */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
           {TIERS.map(tier => (
             <div
               key={tier.label}
@@ -123,6 +128,7 @@ export default function AffiliatesPage() {
             </div>
           ))}
         </div>
+        <p className="mb-20 text-center text-sm text-gray-700 dark:text-gray-300">{t('affiliates.math', { ten: earns(10), fifty: earns(50) })}</p>
 
         {/* How it works */}
         <div className="mb-20">

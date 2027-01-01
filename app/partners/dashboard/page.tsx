@@ -1,4 +1,5 @@
 'use client'
+import { partnerPosts } from '@/lib/partner-kit'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -870,6 +871,26 @@ export default function PartnersDashboardPage() {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+
+        {/* ── Posts to copy ── */}
+        <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
+          <h3 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800 }}>Posts you can copy</h3>
+          <p style={{ margin: '0 0 16px', fontSize: 13, color: '#9ca3af', lineHeight: 1.6 }}>
+            Your link is already in them. Change the words so they sound like you, and only say what you&apos;ve tried. Keep the partner link note: in the US and many other places you have to say when you earn from a link.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 12 }}>
+            {partnerPosts(referral_link).map(post => (
+              <div key={post.id} style={{ display: 'flex', flexDirection: 'column', gap: 10, background: '#080808', border: `1px solid ${border}`, borderRadius: 12, padding: 14 }}>
+                <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: gold }}>{post.for}</p>
+                <p style={{ margin: 0, flex: 1, fontSize: 13, lineHeight: 1.6, color: '#d1d5db', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.text}</p>
+                <button onClick={() => copy(post.text, `post-${post.id}`)}
+                  style={{ minHeight: 44, borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 700, border: '1px solid rgba(245,158,11,0.3)', background: 'rgba(245,158,11,0.08)', color: copied === `post-${post.id}` ? green : gold }}>
+                  {copied === `post-${post.id}` ? 'Copied' : 'Copy this post'}
+                </button>
+              </div>
+            ))}
           </div>
         </div>
 

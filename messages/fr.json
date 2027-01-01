@@ -403,6 +403,7 @@
     "try_free_cta": "Essayer SocialMate gratuitement →"
   },
   "affiliates": {
+    "math": "Ce que ça représente : 10 personnes qui restent sur Pro vous rapportent {ten} $ par mois. 50 vous rapportent {fifty} $.",
     "badge": "Programme Partenaire",
     "hero_title": "30% récurrents. Chaque mois. Sans plafond.",
     "hero_desc": "SocialMate donne aux créateurs ce que Buffer facture 18$/mois — à partir de 8$. Cette histoire se vend. Tu la partages, on te paie 30% de tout ce que tes filleuls paient, pour toujours.",

@@ -403,6 +403,7 @@
     "try_free_cta": "免费试用 SocialMate →"
   },
   "affiliates": {
+    "math": "算下来：10 位持续使用 Pro 的用户每月为你带来 ${ten}，50 位带来 ${fifty}。",
     "badge": "合作伙伴计划",
     "hero_title": "30% 循环佣金。每月。无上限。",
     "hero_desc": "SocialMate 为创作者提供 Buffer 收费 18 美元/月的功能——起价 8 美元。您分享，我们永远支付推荐用户所有付款的 30%。",
