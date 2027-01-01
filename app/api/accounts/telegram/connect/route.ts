@@ -7,6 +7,7 @@ import { checkAccountSlot } from '@/lib/account-limits'
 import { chatFormatProblem, normalizeTelegramChat } from '@/lib/telegram-chat'
 import { checkChat, findChats, TELEGRAM_TIMEOUT_MS } from '@/lib/telegram-chat-check'
 import { getSignedInUser } from '@/lib/mfa'
+import { dropDeadChannels } from '@/lib/telegram-ready'
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
@@ -188,6 +189,7 @@ export async function POST(request: NextRequest) {
       if (destError) console.error('[telegram connect] saving the channel failed:', destError.message)
       else channelSaved = true
     }
+    if (channelSaved) await dropDeadChannels(supabase, user.id, workspaceId ?? null, { token: botToken, id: Number(id) }, chatId)
   }
 
   return NextResponse.json({ success: true, username: account_name, channelSaved })
