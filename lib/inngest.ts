@@ -9,6 +9,7 @@ import { SOMA_MONTHLY_CREDITS } from '@/lib/soma-costs'
 import { buildIrisEmailHtml, escapeHtml } from '@/lib/iris-email'
 import { CHANGELOG_URL, NEXT_TEXT, changesSince, irisNumbers, irisPrompt, numbersText, shippedText, wordsFrom } from '@/lib/iris-dispatch'
 import { emailOptOutIds, hasOptedOut, dripRecipient, irisRecipients } from '@/lib/email-optouts'
+import { COMEBACK_DAYS, daysSince, onlyStillAway } from '@/lib/comeback'
 import { runBulkSend, sendOrThrow } from '@/lib/bulk-email'
 import { isInternalEmail } from '@/lib/internal-accounts'
 import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
@@ -2952,7 +2953,8 @@ export const monthlyCreditsResetEmail = inngest.createFunction(
 
 // ─── Comeback Re-engagement Emails — daily 2pm UTC ────────────────────────────
 // Sends targeted re-engagement emails to users at 7, 14, and 30 days of inactivity.
-// Uses last_sign_in_at window (1-day bucket) for natural deduplication.
+// Uses last_sign_in_at window (1-day bucket) for natural deduplication, and leaves out
+// anyone who has been back since on a saved session (lib/comeback.ts).
 export const comebackEmails = inngest.createFunction(
   { id: 'comeback-emails', name: 'Comeback Re-engagement Emails', retries: 1 },
   { cron: '0 14 * * *' },
@@ -2963,14 +2965,18 @@ export const comebackEmails = inngest.createFunction(
     const users = await step.run('fetch-users', async () => {
       const db = getSupabaseAdmin()
       const [authUsers, optOut] = await Promise.all([listAllAuthUsers(db), emailOptOutIds(db)])
-      return authUsers
+      const due = authUsers
         // No check-in for anyone who said no (lib/email-optouts.ts).
         .filter(u => u.email && u.last_sign_in_at && !optOut.has(u.id))
         .map(u => ({
+          id: u.id,
+          signedIn: u.last_sign_in_at!,
           email: u.email!,
           name: (u.user_metadata?.full_name as string || u.email!.split('@')[0]),
-          daysSince: Math.round((now - new Date(u.last_sign_in_at!).getTime()) / 86_400_000),
+          daysSince: daysSince(u.last_sign_in_at!, now),
         }))
+        .filter(u => COMEBACK_DAYS.includes(u.daysSince))
+      return onlyStillAway(db, due)
     })
 
     const day7  = users.filter(u => u.daysSince === 7)
