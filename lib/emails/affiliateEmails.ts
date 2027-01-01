@@ -1,5 +1,5 @@
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
-import { PAYOUT_NOTE } from '@/lib/partner-payouts'
+import { PAYOUT_NOTE, REFUND_NOTE } from '@/lib/partner-payouts'
 // ─── Shared styles ───────────────────────────────────────────────────────────
 
 const BASE = `
@@ -122,7 +122,7 @@ export function affiliateWelcomeEmail({
       <div style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;">Quick reminders</div>
       <div style="font-size: 13px; color: #9ca3af; line-height: 1.9;">
         ⏳ &nbsp;${PAYOUT_NOTE}<br/>
-        💵 &nbsp;Minimum $25 balance to request payout<br/>
+        💵 &nbsp;${REFUND_NOTE}<br/>
         📋 &nbsp;W-9 required at $600 lifetime earnings (we'll email you)<br/>
         📈 &nbsp;Hit 100 referrals to unlock <strong style="color: #F59E0B;">40% commission</strong>
       </div>

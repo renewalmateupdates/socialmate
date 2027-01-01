@@ -551,11 +551,11 @@ export default function AdminPartnersClient() {
         {/* PAYOUTS TAB */}
         {activeTab === 'payouts' && (
           <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 14, overflowX: 'auto' }}>
-            {!PAYOUTS_OPEN && (
-              <p style={{ margin: 0, padding: '14px 16px', fontSize: 13, color: muted, lineHeight: 1.6 }}>
-                Payouts are switched off. Partners can&apos;t ask for one, and nothing can be approved or marked as sent, until you pick three rules: refunds and cancellations, a 30 or 60 day hold, and sent by hand or by Stripe. Commissions are still recorded.
-              </p>
-            )}
+            <p style={{ margin: 0, padding: '14px 16px', fontSize: 13, color: muted, lineHeight: 1.6 }}>
+              {PAYOUTS_OPEN
+                ? <>Approve checks Stripe for refunds first. Then send the money yourself in Stripe, and press &ldquo;Mark as sent&rdquo; with the transfer ID. Nothing here moves money.</>
+                : <>Payouts are switched off. Partners can&apos;t ask for one, and nothing can be approved or marked as sent. Commissions are still recorded.</>}
+            </p>
             <table style={{ width: '100%', minWidth: 620, borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${border}` }}>

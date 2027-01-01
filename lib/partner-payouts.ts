@@ -1,19 +1,25 @@
 /**
- * Whether partners can ask for their money, and what they read until they can.
+ * The payout rules Joshua picked on Dec 31, 2026, and the one place they are said:
  *
- * Closed until three rules are picked: what a refund, a chargeback or a
- * cancellation does to a commission, whether new earnings are held 30 or 60 days,
- * and whether payouts are sent by hand or by Stripe on its own. Every commission is
- * recorded meanwhile, so waiting costs a partner nothing.
+ *  1. A payment that is refunded or charged back cancels its commission
+ *     (lib/partner-refunds.ts). Canceling a plan only stops the next ones.
+ *  2. A commission is held PAYOUT_HOLD_DAYS from the payment.
+ *  3. A partner asks, and the admin reviews it and sends the money by hand.
  *
- * To open:
- *  1. Write the rules where PAYOUT_NOTE is shown, in Terms section 11, and in
- *     `affiliates.benefit7` and `faq1_a` in all nine files in messages/. The Terms
- *     still say 30 days, and the ledger holds for PAYOUT_HOLD_DAYS (60).
- *  2. Give a partner who skipped Stripe a way back to it: setup is the only place
- *     that offers it, and it opens once.
- *  3. Set PAYOUTS_OPEN to true.
+ * Terms section 11, the partner agreement and `affiliates.benefit7` and `faq1_a` in
+ * all nine files in messages/ say the same; scripts/test-partner-payouts.mjs holds
+ * them to it. Setting PAYOUTS_OPEN to false stops requests, approvals and sending,
+ * and never stops a commission from being recorded.
  */
-export const PAYOUTS_OPEN: boolean = false
+export const PAYOUTS_OPEN: boolean = true
 
-export const PAYOUT_NOTE = "Payouts aren't open yet. Every commission is recorded from the first payment and stays on your dashboard. How long it's held and how it's paid will be published before payouts open."
+export const PAYOUT_HOLD_DAYS = 60
+export const MIN_PAYOUT_CENTS = 2500
+
+const MINIMUM = `$${MIN_PAYOUT_CENTS / 100}`
+
+export const REFUND_NOTE = 'If a payment is refunded or charged back, its commission is canceled. If that commission was already paid to you, it comes off your next ones.'
+const RULES = `Each commission is held for ${PAYOUT_HOLD_DAYS} days after the payment. After that, you can request a payout from your partner dashboard once you have ${MINIMUM} or more. We review every request and send it by hand.`
+const CLOSED = `Payouts are paused right now. Every commission is still recorded and stays on your dashboard.`
+
+export const PAYOUT_NOTE = PAYOUTS_OPEN ? RULES : CLOSED

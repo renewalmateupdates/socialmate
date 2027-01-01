@@ -1,3 +1,4 @@
+import { MIN_PAYOUT_CENTS, PAYOUT_HOLD_DAYS } from '@/lib/partner-payouts'
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
 import Link from 'next/link'
 import PublicNav from '@/components/PublicNav'
@@ -32,7 +33,7 @@ export default function TermsOfService() {
           <img src="/logo.png" alt="SocialMate" className="w-24 h-24 rounded-3xl" />
         </div>
         <h1 className="text-4xl font-extrabold tracking-tight mb-2 text-gray-900 dark:text-gray-100">Terms of Service</h1>
-        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 24, 2026 · Gilgamesh Enterprise LLC</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500 mb-2">Last updated: December 31, 2026 · Gilgamesh Enterprise LLC</p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mb-12">Please read these Terms carefully before using SocialMate. By accessing or using the Service, you agree to be bound by these Terms.</p>
 
         <div className="space-y-10 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
@@ -163,13 +164,15 @@ export default function TermsOfService() {
           {/* ── 11. Affiliate Program ── */}
           <section>
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">11. Affiliate &amp; Partner Program</h2>
-            <p>SocialMate operates an affiliate program through which approved partners ("Affiliates") earn commission for referring paying customers. Affiliates must complete onboarding including W-9 or equivalent tax documentation. Commissions are subject to a 30-day hold period before becoming eligible for payout. Gilgamesh Enterprise LLC reserves the right to terminate affiliate relationships, withhold commissions resulting from fraudulent referrals, and modify commission rates with 30 days' notice. Unclaimed commissions older than 90 days may be redirected to SM-Give. Affiliates are independent contractors, not employees.</p>
+            <p>SocialMate operates an affiliate program through which approved partners ("Affiliates") earn commission for referring paying customers. Affiliates must complete onboarding including W-9 or equivalent tax documentation. Each commission is held for {PAYOUT_HOLD_DAYS} days from the date of the payment before it becomes eligible for payout. Gilgamesh Enterprise LLC reserves the right to terminate affiliate relationships, withhold commissions resulting from fraudulent referrals, and modify commission rates with 30 days' notice. Unclaimed commissions older than 90 days may be redirected to SM-Give. Affiliates are independent contractors, not employees.</p>
             <p className="mt-3">Additional program details:</p>
             <ul className="list-disc pl-5 space-y-2 mt-2">
               <li>Base commission: 30% recurring on referred subscriber payments</li>
               <li>Scaled commission: 40% recurring at 100+ active referred subscribers</li>
               <li>Affiliates must maintain an active paid SocialMate subscription to be eligible</li>
-              <li>Commissions are forfeited on cancelled, refunded, or charged-back transactions</li>
+              <li>A payment that is refunded, in full or in part, or charged back cancels its commission. If that commission was already paid out, the amount is deducted from later commissions</li>
+              <li>When a referred customer cancels, commissions on payments they already made stay, and no new ones are earned</li>
+              <li>Payouts are made on request once an Affiliate has at least ${MIN_PAYOUT_CENTS / 100} past the hold. We review each request and send the money by hand</li>
             </ul>
             <p className="mt-3">Prohibited affiliate conduct includes: self-referrals, cookie stuffing, misleading advertising, spam, or any deceptive marketing practices. We reserve the right to audit affiliate activity and to withhold or reverse commissions where fraud or abuse is suspected. Commission fraud will result in immediate termination and permanent forfeiture of all pending and future commissions.</p>
           </section>

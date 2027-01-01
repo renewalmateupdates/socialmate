@@ -3,7 +3,7 @@ import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import SuspenseFallback from '@/components/SuspenseFallback'
 import { supabase } from '@/lib/supabase'
-import { PAYOUT_NOTE } from '@/lib/partner-payouts'
+import { PAYOUT_HOLD_DAYS, PAYOUT_NOTE, REFUND_NOTE } from '@/lib/partner-payouts'
 import { AlertTriangle, CheckCircle2, PartyPopper } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -25,13 +25,15 @@ The SocialMate Affiliate Program ("Program") allows approved partners ("Affiliat
 • Subscriptions: 30% recurring base commission; 40% when Affiliate maintains 100+ active referrals
 • Credit packs: 10% one-time commission on Starter and Popular packs, 15% on Pro and Max packs
 • Commission is calculated on each payment your referral makes, excluding sales tax, whether they came through your link or your code
-• SocialMate may deduct commission on payments that are later refunded or charged back
+• ${REFUND_NOTE}
 
 3. PROMO CODES
 SocialMate may issue an Affiliate one or more discount codes tied to the Affiliate's account. Affiliates may not use their own codes or referral link for personal purchases.
 
 4. PAYOUT RULES
-• Payouts are not open yet. How long new earnings are held, what a refund, chargeback or cancellation does to them, and how payouts are sent will be published before payouts open
+• Each commission is held for ${PAYOUT_HOLD_DAYS} days from the date of the payment
+• After the hold, Affiliates may request a payout from the partner dashboard. SocialMate reviews each request and sends the money by hand
+• When a referred customer cancels, commissions on payments they already made stay, and no new ones are earned
 • Minimum payout balance: $25.00
 • SocialMate reserves the right to withhold payouts pending investigation of fraudulent activity
 
@@ -324,7 +326,7 @@ function OnboardingInner() {
             <p style={{ fontSize: 13, color: muted, margin: '0 0 24px', lineHeight: 1.6 }}>
               {stripeSetupDone
                 ? 'Your affiliate portal is ready. Go to your dashboard to see your referral link, promo codes, and earnings.'
-                : `${PAYOUT_NOTE} You can connect Stripe now so it's ready, or skip this step.`}
+                : `${PAYOUT_NOTE} You can connect Stripe now so it's ready, or do it later from your dashboard.`}
             </p>
 
             {!stripeSetupDone && (

@@ -6,10 +6,11 @@ import { cookies } from 'next/headers'
 import { Resend } from 'resend'
 import { payoutConfirmationEmail, payoutApprovedEmail, payoutSentEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
-import { MIN_PAYOUT_CENTS, OPEN_PAYOUTS, partnerMoney, rowIdFor } from '@/lib/affiliate-balance'
+import { MIN_PAYOUT_CENTS, OPEN_PAYOUTS, PAYOUT_HOLD_DAYS, partnerMoney, rowIdFor } from '@/lib/affiliate-balance'
 import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
 import { getSignedInUser } from '@/lib/mfa'
-import { stripe } from '@/lib/stripe'
+import { getStripe, stripe } from '@/lib/stripe'
+import { cancelRefundedCommissions } from '@/lib/partner-refunds'
 import { isStripeTransfer, transferProblem } from '@/lib/partner-transfer'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
@@ -126,6 +127,8 @@ export async function POST(req: NextRequest) {
 
   let amount: number
   try {
+    // A payment given back since the daily check must not be asked for.
+    await cancelRefundedCommissions(db, getStripe, { profileId: profile.id })
     amount = (await partnerMoney(db, [profile.id]))(profile.id).availableCents
   } catch (err) {
     return cannotTell(err instanceof Error ? err.message : String(err))
@@ -206,7 +209,7 @@ export async function PATCH(req: NextRequest) {
   if (!id || !action) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
   // Turning a request down only gives the money back to the balance, so that stays possible.
   if (!PAYOUTS_OPEN && (action === 'approve' || action === 'sent')) {
-    return NextResponse.json({ error: 'Payouts are switched off until the three payout rules are picked (lib/partner-payouts.ts). Nothing was changed.' }, { status: 403 })
+    return NextResponse.json({ error: 'Payouts are switched off (PAYOUTS_OPEN in lib/partner-payouts.ts). Nothing was changed.' }, { status: 403 })
   }
 
   const db = getAdminSupabase()
@@ -237,13 +240,15 @@ export async function PATCH(req: NextRequest) {
   if (action === 'approve') {
     let balanceCents: number
     try {
+      // Asked again here, because this is the last look before the money is sent by hand.
+      await cancelRefundedCommissions(db, getStripe, { profileId: payout.affiliate_id })
       balanceCents = (await partnerMoney(db, [payout.affiliate_id]))(payout.affiliate_id).balanceCents
     } catch (err) {
-      console.error('[partners/payout] not approved, the balance could not be read:', err)
+      console.error('[partners/payout] not approved, the balance or the refunds could not be read:', err)
       return NextResponse.json({ error: "Couldn't check the partner's balance. Nothing was approved. Try again in a minute." }, { status: 503 })
     }
     if (balanceCents < 0 || payout.amount_cents <= 0) {
-      return NextResponse.json({ error: 'This is more than the partner has earned past the 60-day hold. Nothing was approved.' }, { status: 409 })
+      return NextResponse.json({ error: `This is more than the partner has earned past the ${PAYOUT_HOLD_DAYS}-day hold, which happens when a payment was refunded after they asked. Nothing was approved. Turn it down, and they can ask again for the right amount.` }, { status: 409 })
     }
     const refused = await answer({ status: 'approved', approved_at: new Date().toISOString(), approved_by: user.email })
     if (refused) return refused
