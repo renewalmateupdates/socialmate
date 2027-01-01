@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isProtectedPath } from '@/lib/protected-paths'
 import { hasVerifiedFactor, needsSecondFactor } from '@/lib/mfa'
 import { REFERRAL_COOKIE, REFERRAL_COOKIE_MAX_AGE_SECONDS, referralCodeFromUrl } from '@/lib/referral-code'
-import { SETUP_RETURN_COOKIE, setupReturnPath } from '@/lib/setup-state'
+import { COMPOSE_RETURN_COOKIE, SETUP_RETURN_COOKIE, setupReturnPath } from '@/lib/setup-state'
 import { customHost } from '@/lib/bio-page'
 
 // Attach the referral capture (?ref=CODE, or the /refer/CODE landing page) to
@@ -104,14 +104,17 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // A connect that setup started comes back to /accounts like every other one;
-  // send it back into setup before the accounts page is even downloaded.
-  const backToSetup = setupReturnPath(pathname, request.nextUrl.searchParams, request.cookies.get(SETUP_RETURN_COOKIE)?.value)
-  if (backToSetup) {
-    const redirect = NextResponse.redirect(new URL(backToSetup, request.url))
+  // A connect that setup or Compose started comes back to /accounts like every other
+  // one; send it back where it started before the accounts page is even downloaded.
+  const cameFrom = (cookie: string, page: '/onboarding' | '/compose') =>
+    setupReturnPath(pathname, request.nextUrl.searchParams, request.cookies.get(cookie)?.value, page)
+  const backTo = cameFrom(SETUP_RETURN_COOKIE, '/onboarding') ?? cameFrom(COMPOSE_RETURN_COOKIE, '/compose')
+  if (backTo) {
+    const redirect = NextResponse.redirect(new URL(backTo, request.url))
     // Keep any session cookies Supabase just refreshed.
     supabaseResponse.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie))
     redirect.cookies.delete(SETUP_RETURN_COOKIE)
+    redirect.cookies.delete(COMPOSE_RETURN_COOKIE)
     return redirect
   }
 

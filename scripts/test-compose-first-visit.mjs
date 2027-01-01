@@ -86,9 +86,27 @@ test('nothing joins the bottom bar after typing, and its other buttons never shr
   assert.match(bar, /aria-label="Preview"/, 'Preview is an icon on a phone, so it needs a name')
 })
 
-test('Connect saves the post first, and the next step is on the button', () => {
-  const go = page.slice(at('const goConnect = async'), at("router.push('/accounts')"))
-  assert.match(go, /saveDraft\(true\)/)
+test('leaving to connect saves the post first, a thread included, and never leaves for the Accounts page', () => {
+  const go = page.slice(at('const words = threadMode'), at('const connectHereRef'))
+  assert.match(go, /threadParts\.filter\(p => p\.trim\(\)\)\.join/)
+  assert.match(go, /saveDraft\(true, words\)/)
   assert.match(go, /keepPost\(/)
-  assert.match(page, /connectFirst && content\.trim\(\) \? \(\n\s+<button type="button" onClick=\{goConnect\}/)
+  assert.match(go, /if \(mediaStillUploading\)[^\n]*return false/)
+  assert.doesNotMatch(page, /router\.push\('\/accounts'\)/)
+  assert.match(page, /connectFirst && content\.trim\(\) \? \(\n\s+<button type="button" onClick=\{showConnectHere\}/)
+})
+
+test('every platform offered over a post takes a written post on Free, except X, which is held back', () => {
+  const { TEXT_PLATFORMS, CONNECT_ROUTES, connectsHere } = loadTs('lib/connect-here.ts')
+  const { PAID_ONLY_PLATFORM_NAMES } = loadTs('lib/site-facts.ts')
+  assert.deepEqual(TEXT_PLATFORMS.filter(p => PAID_ONLY_PLATFORM_NAMES.includes(p.name)).map(p => p.id), ['twitter'])
+  for (const video of ['tiktok', 'youtube']) assert.equal(connectsHere(video), false, video)
+  for (const route of Object.values(CONNECT_ROUTES)) assert.ok(existsSync(join(root, 'app', route, 'route.ts')), route)
+  const here = read('components/ConnectHere.tsx')
+  assert.match(here, /p\.id !== 'twitter' \|\| withX/)
+  // A platform with no route needs a form, or the press does nothing.
+  for (const p of TEXT_PLATFORMS) if (!CONNECT_ROUTES[p.id]) assert.match(here, new RegExp(`modal === '${p.id}'`), p.id)
+  const connect = here.slice(here.indexOf('const connect ='), here.indexOf('const close'))
+  assert.ok(connect.indexOf('beforeLeaving()') < connect.indexOf('window.location.assign'), 'saved before the page goes')
+  assert.ok(connect.indexOf('setComposeReturnCookie') < connect.indexOf('window.location.assign'))
 })

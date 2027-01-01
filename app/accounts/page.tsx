@@ -22,7 +22,7 @@ import { COOLING_DAYS } from '@/lib/cooling-days'
 import { connectErrorMessage } from '@/lib/connect-errors'
 import { noteConnectLeft, takeConnectLeft } from '@/lib/connect-left'
 import { readTelegramDraft } from '@/lib/telegram-setup'
-import { clearSetupReturnCookie, readSetupReturnCookie } from '@/lib/setup-state'
+import { clearComposeReturnCookie, clearSetupReturnCookie, waitingPage } from '@/lib/setup-state'
 import { X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER, canPostToX } from '@/lib/x-posting'
 import { YOUTUBE_UPLOADS_PER_DAY, YOUTUBE_UPLOADS_PER_MONTH } from '@/lib/youtube-limits'
 import { rememberConnectWorkspace } from '@/lib/pending-workspace'
@@ -457,11 +457,13 @@ function AccountsInner() {
     }
     setDestinationPlatforms(prev => new Set(prev).add('discord'))
     showToast('Posting to #' + chan.name, 'success')
-    // Setup sent them here to connect Discord; picking the channel was the last
-    // thing left, so take them back to where they were (lib/setup-state.ts).
-    if (readSetupReturnCookie(document.cookie) === 'discord') {
+    // Setup or a post in Compose sent them here to connect Discord; picking the
+    // channel was the last thing left, so take them back (lib/setup-state.ts).
+    const waiting = waitingPage('discord', document.cookie)
+    if (waiting) {
       clearSetupReturnCookie()
-      window.location.assign('/onboarding?connected=discord')
+      clearComposeReturnCookie()
+      window.location.assign(`${waiting}?connected=discord`)
     }
   }
 

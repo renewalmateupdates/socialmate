@@ -59,8 +59,8 @@ export const FUNNEL_EVENTS = [
 
   // ── The wall: 62 of 74 accounts never got past this ──────────────────────
   'connect_screen_viewed',
-  'connect_clicked',      // { platform } — intent
-  'connect_succeeded',    // { platform } — outcome
+  'connect_clicked',      // { platform, where? } — intent; where: compose = from a post
+  'connect_succeeded',    // { platform, where? } — outcome
   'connect_failed',       // { platform, reason } — the gap between the two
   // Server: the platform sent them back to our callback, whatever the page after
   // it managed to report. A connect_clicked with none of these never came back.

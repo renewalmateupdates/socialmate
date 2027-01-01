@@ -3045,3 +3045,12 @@ Terms said 30 days, and the partner agreement said refunds were deducted, but no
 - **The same night:** the three unique indexes ran (probed: each refuses a repeat). Two old terms went: unclaimed
   commissions expiring after 90 days, and partners needing a paid plan. /give said partners lose their balance at a
   "payout deadline" that never existed, in nine languages; it is the tax form's deadline.
+
+## January 1, 2027: connecting from the post, and check-ins only to people who stayed away
+
+- **Compose connects an account over the post.** Of 73 sign-ups in two weeks, 6 wrote a post with nothing connected and left, because
+  the button opened the Accounts page and started them over. The same forms setup uses now open there; a consent screen comes back to
+  `/compose` by a second cookie in `lib/setup-state.ts`, with the post saved as a draft and the platform ticked.
+- **"It's been a week" went to people who had been back.** `last_sign_in_at` doesn't move on a saved session. `lib/comeback.ts` asks for activity.
+- **The walk runs the real pages:** `dev-real.mjs` and `compose-connect-walk.mjs` in `Videos/SocialMate demo/capture/sample-account` stand in for
+  Supabase only, so the proxy's redirect is the real one. A sample page would have skipped the part most likely to break.

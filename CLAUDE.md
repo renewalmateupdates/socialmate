@@ -1265,6 +1265,9 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
    `connect_failed` by `step` (`closed` is new) and `connect_clicked` with `step: 1`
    (opened BotFather). If people still stop at step 1, the answer is one shared
    SocialMate bot, so nobody makes their own; that is a bigger change.
+   **Since Jan 1, 2027 Compose connects in place** (`components/ConnectHere.tsx`): 6 of 73 sign-ups in two weeks wrote a
+   post with nothing connected and none sent it. About Jan 15, read `connect_clicked` and `connect_succeeded` with
+   `where: compose`, then a post after it, and `compose_left` with `nothing_connected_to_post_to` (5 people before).
 2. **People who connect with nothing to post.** Of 35 ChatGPT signups in those 30 days,
    the seven whose first-hour post still stands brought their own video, text or
    sentence; none was setup's stock starter. Of the 25 who scheduled nothing, 12 never
