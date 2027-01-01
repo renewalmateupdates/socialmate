@@ -5,6 +5,7 @@ import PublicNav from '@/components/PublicNav'
 import PublicFooter from '@/components/PublicFooter'
 import FaqAccordion from './FaqAccordion'
 import { useI18n } from '@/contexts/I18nContext'
+import { BRAND } from '@/lib/site-facts'
 import { TIKTOK_PACK, TIKTOK_PACK_PRICE } from '@/lib/tiktok-pack'
 
 const sections = [
@@ -14,6 +15,10 @@ const sections = [
       {
         q: 'What is SocialMate?',
         a: 'SocialMate is a Creator OS — a multi-platform social media scheduler and AI-powered toolkit built for creators, agencies, and businesses who want to build an online presence without paying $99/month for the privilege. We charge $8/month for Pro. Free plan available, no credit card required.',
+      },
+      {
+        q: 'Is this the same SocialMate as socialmate.app?',
+        a: `No. ${BRAND.notThem} If you have an account here, you sign in at socialmate.studio.`,
       },
       {
         q: 'What platforms does SocialMate support?',

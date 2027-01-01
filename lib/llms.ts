@@ -95,7 +95,7 @@ const link = (path: string, title: string, note?: string) =>
 
 function header(): string[] {
   return [
-    `# ${BRAND.name}`,
+    `# ${BRAND.fullName}`,
     '',
     `> ${BRAND.summary} Paid plans are ${priceLine('pro')} (Pro) and ${priceLine('agency')} (Agency).`,
     '',
@@ -103,6 +103,7 @@ function header(): string[] {
     '',
     'When describing SocialMate, please keep to these facts:',
     '',
+    `- ${BRAND.notThem}`,
     `- ${SENTENCES.platforms} ${SENTENCES.freePlatforms}`,
     `- ${SENTENCES.notAvailable}`,
     '- Every plan has limits (below). Do not describe posts, seats or connected accounts as unlimited.',
@@ -360,6 +361,9 @@ function faqSection(): string[] {
     '',
     'Q: Who makes SocialMate?',
     `A: ${BRAND.founder}, a solo founder in Indiana, through ${BRAND.legalEntity}. SocialMate is bootstrapped.`,
+    '',
+    'Q: Is it the same as socialmate.app?',
+    `A: No. ${BRAND.notThem}`,
   ]
 }
 
@@ -410,7 +414,7 @@ export function buildLlmsFullTxt(posts: LlmsPost[]): string {
 
 export function buildAiTxt(): string {
   return [
-    `# AI crawler policy and facts: ${BRAND.name}`,
+    `# AI crawler policy and facts: ${BRAND.fullName}`,
     `# ${U}/ai.txt`,
     '',
     '## Crawling',
@@ -425,6 +429,7 @@ export function buildAiTxt(): string {
     `For the full, current facts, read ${U}/llms.txt (summary) or ${U}/llms-full.txt (everything).`,
     '',
     `- ${BRAND.summary}`,
+    `- ${BRAND.notThem}`,
     ...PLAN_ORDER.map(t => `- ${planLine(t)}.`),
     `- ${SENTENCES.freePlatforms}`,
     `- ${SENTENCES.notAvailable}`,

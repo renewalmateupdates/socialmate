@@ -766,7 +766,11 @@ function SidebarContent({
               // no room and the badge was cut in half.
               <span className="flex flex-col items-start gap-0.5 min-w-0">
                 <span className="font-bold text-sm leading-none tracking-tight whitespace-nowrap" style={{ color: 'var(--sidebar-fg)' }}>SocialMate</span>
-                <span className="text-[9px] leading-none font-semibold bg-pink-500 text-white px-1.5 py-0.5 rounded-full">Beta</span>
+                {/* "SocialMate Studio" on one line runs under the bell. */}
+                <span className="flex items-center gap-1.5">
+                  <span className="font-bold text-sm leading-none tracking-tight" style={{ color: 'var(--sidebar-fg)' }}>Studio</span>
+                  <span className="text-[9px] leading-none font-semibold bg-pink-500 text-white px-1.5 py-0.5 rounded-full">Beta</span>
+                </span>
               </span>
             )}
           </div>

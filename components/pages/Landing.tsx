@@ -175,7 +175,8 @@ const LOCALE_URLS: Record<string, string> = {
 export function generateLocaleMetadata(locale: string): Metadata {
   const t = createT(locale)
   return {
-    title: 'SocialMate — Free Social Media Scheduler',
+    // absolute: the layout's template would put the name on twice for /es, /de and the rest.
+    title: { absolute: 'SocialMate Studio: Free Social Media Scheduler' },
     description: t('landing.hero.sub'),
     alternates: {
       // Every locale points its canonical at the English page — these are

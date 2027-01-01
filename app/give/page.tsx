@@ -70,7 +70,7 @@ export default function GivePage() {
             fontSize: 14, fontWeight: 800, color: '#fff', flexShrink: 0,
           }}>S</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 16, fontWeight: 800, color: '#f1f1f1' }}>SocialMate</span>
+            <span style={{ fontSize: 16, fontWeight: 800, color: '#f1f1f1' }}>SocialMate Studio</span>
             <span style={{
               fontSize: 10, color: '#000', fontWeight: 800,
               background: amber, padding: '2px 7px', borderRadius: 4,
@@ -287,7 +287,7 @@ export default function GivePage() {
 
       {/* Donate directly */}
       <section style={{ maxWidth: 880, margin: '0 auto 72px', padding: '0 24px', width: '100%' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 20 }}>
 
           {/* Donate now */}
           <div style={{

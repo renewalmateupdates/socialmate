@@ -69,8 +69,8 @@ export default function VsSmarterqueue() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
             <img src="/logo.png" alt="SocialMate" className="w-8 h-8 rounded-xl" />
-            <span className="font-bold text-base tracking-tight text-ink-high">
-              SocialMate
+            <span className="font-bold text-base tracking-tight text-ink-high leading-tight">
+              SocialMate Studio
               <span className="text-[10px] font-semibold bg-raised text-ink-high px-1.5 py-0.5 rounded-full align-super ml-1">Beta</span>
             </span>
           </Link>

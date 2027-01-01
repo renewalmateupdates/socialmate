@@ -15,7 +15,7 @@ const HEADER_HTML = `
   <div style="background: linear-gradient(135deg, #F59E0B, #7C3AED); padding: 24px 32px; border-radius: 12px 12px 0 0;">
     <div style="display: flex; align-items: center; gap: 10px;">
       <div style="width: 32px; height: 32px; background: rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #fff;">S</div>
-      <span style="font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.02em;">SocialMate</span>
+      <span style="font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.02em;">SocialMate Studio</span>
       <span style="font-size: 10px; color: rgba(255,255,255,0.7); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-left: 4px;">Partners</span>
     </div>
   </div>

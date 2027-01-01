@@ -156,7 +156,7 @@ export default function PublicNav() {
           <Link href="/" className="flex items-center gap-2">
             <img src="/logo.png" alt="" className="w-10 h-10 rounded-xl" />
             <span className="font-display text-body font-medium tracking-tight text-ink-high hidden sm:inline">
-              SocialMate
+              SocialMate Studio
               <span className="ml-2 font-mono text-eyebrow uppercase text-ink-faint">{t('nav.beta')}</span>
             </span>
           </Link>

@@ -21,13 +21,13 @@ test('the post page uses the search titles', () => {
   assert.doesNotMatch(page, /— SocialMate Blog`/)
 })
 
-// app/layout.tsx adds "| SocialMate" to every page's title. 26 pages also ended theirs with it,
+// app/layout.tsx adds "| SocialMate Studio" to every page's title. 26 pages also ended theirs with it,
 // so search results read "FAQ — SocialMate | SocialMate" until Dec 31, 2026. The share titles
 // (openGraph, twitter) get nothing added, so they may still end with the name.
-const doubled = text => /^ {2}title:.*(?:—|\||-) SocialMate['"`],?\s*$/m.test(text) || /metadata: Metadata = \{ title: '[^']*(?:—|\|) SocialMate'/.test(text)
+const doubled = text => /^ {2}title:.*(?:—|\||-) SocialMate(?: Studio)?['"`],?\s*$/m.test(text) || /metadata: Metadata = \{ title: '[^']*(?:—|\|) SocialMate'/.test(text)
 
 test('no page title ends with the name the layout adds', () => {
-  assert.match(readFileSync('app/layout.tsx', 'utf8'), /template: '%s \| SocialMate'/)
+  assert.match(readFileSync('app/layout.tsx', 'utf8'), /template: `%s \| \$\{BRAND\.fullName\}`/)
   assert.ok(doubled("  title: 'FAQ — SocialMate',"))
   assert.ok(!doubled("    title: 'FAQ — SocialMate',"), 'a share title is left alone')
   const files = readdirSync('app', { recursive: true }).map(String).filter(f => /(?:page|layout)\.tsx$/.test(f))

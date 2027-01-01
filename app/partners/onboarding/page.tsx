@@ -180,7 +180,7 @@ function OnboardingInner() {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 14, fontWeight: 800, color: '#fff',
           }}>S</div>
-          <span style={{ fontSize: 15, fontWeight: 800, color: '#f1f1f1' }}>SocialMate</span>
+          <span style={{ fontSize: 15, fontWeight: 800, color: '#f1f1f1' }}>SocialMate Studio</span>
           <span style={{ fontSize: 11, color: gold, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Partner Onboarding</span>
         </div>
 

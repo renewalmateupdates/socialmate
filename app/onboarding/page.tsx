@@ -11,7 +11,7 @@ function OnboardingSkeleton() {
           <div className="w-10 h-10 rounded-2xl bg-amber-500/20 flex items-center justify-center">
             <span className="text-amber-500 font-bold text-lg">S</span>
           </div>
-          <span className="text-white font-bold text-xl tracking-tight">SocialMate</span>
+          <span className="text-white font-bold text-xl tracking-tight">SocialMate Studio</span>
         </div>
         <div className="flex gap-2">
           {[...Array(5)].map((_, i) => (

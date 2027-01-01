@@ -69,7 +69,7 @@ export default function DockPage() {
   return (
     <main className="min-h-screen bg-[#0e0e12] text-gray-100 p-3 text-sm">
       <div className="flex items-center justify-between mb-3">
-        <span className="font-black">SocialMate</span>
+        <span className="font-black">SocialMate Studio</span>
         <Link href="/dashboard" target="_blank" className="text-xs text-amber-400 hover:underline">Open app</Link>
       </div>
 

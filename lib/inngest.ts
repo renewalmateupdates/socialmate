@@ -447,7 +447,7 @@ export const weeklyDigest = inngest.createFunction(
 
     <!-- Header -->
     <div style="margin-bottom:28px;">
-      <div style="font-size:20px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">SocialMate</div>
+      <div style="font-size:20px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">SocialMate Studio</div>
       <div style="font-size:12px;color:#666;margin-top:4px;">Weekly digest · ${weekRange}</div>
     </div>
 
@@ -962,7 +962,7 @@ export const onboardingSequence = inngest.createFunction(
             <div style="margin-bottom:32px;">
               <span style="display:inline-flex;align-items:center;gap:8px;">
                 <span style="display:inline-block;width:28px;height:28px;background:#ffffff;border-radius:8px;text-align:center;line-height:28px;font-weight:900;font-size:14px;color:#000;">S</span>
-                <span style="font-weight:800;font-size:16px;color:#ffffff;letter-spacing:-0.5px;">SocialMate</span>
+                <span style="font-weight:800;font-size:16px;color:#ffffff;letter-spacing:-0.5px;">SocialMate Studio</span>
               </span>
             </div>
 
@@ -1104,7 +1104,7 @@ export const onboardingSequence = inngest.createFunction(
             <div style="margin-bottom:32px;">
               <span style="display:inline-flex;align-items:center;gap:8px;">
                 <span style="display:inline-block;width:28px;height:28px;background:#ffffff;border-radius:8px;text-align:center;line-height:28px;font-weight:900;font-size:14px;color:#000;">S</span>
-                <span style="font-weight:800;font-size:16px;color:#ffffff;">SocialMate</span>
+                <span style="font-weight:800;font-size:16px;color:#ffffff;">SocialMate Studio</span>
               </span>
             </div>
             <h1 style="font-size:26px;font-weight:800;margin:0 0 16px;color:#ffffff;letter-spacing:-0.5px;">
@@ -1176,7 +1176,7 @@ export const onboardingSequence = inngest.createFunction(
             <div style="margin-bottom:32px;">
               <span style="display:inline-flex;align-items:center;gap:8px;">
                 <span style="display:inline-block;width:28px;height:28px;background:#ffffff;border-radius:8px;text-align:center;line-height:28px;font-weight:900;font-size:14px;color:#000;">S</span>
-                <span style="font-weight:800;font-size:16px;color:#ffffff;letter-spacing:-0.5px;">SocialMate</span>
+                <span style="font-weight:800;font-size:16px;color:#ffffff;letter-spacing:-0.5px;">SocialMate Studio</span>
               </span>
             </div>
 
@@ -1307,7 +1307,7 @@ export const onboardingSequence = inngest.createFunction(
             <div style="margin-bottom:32px;">
               <span style="display:inline-flex;align-items:center;gap:8px;">
                 <span style="display:inline-block;width:28px;height:28px;background:#ffffff;border-radius:8px;text-align:center;line-height:28px;font-weight:900;font-size:14px;color:#000;">S</span>
-                <span style="font-weight:800;font-size:16px;color:#ffffff;letter-spacing:-0.5px;">SocialMate</span>
+                <span style="font-weight:800;font-size:16px;color:#ffffff;letter-spacing:-0.5px;">SocialMate Studio</span>
               </span>
             </div>
 
@@ -2891,7 +2891,7 @@ export const monthlyCreditsResetEmail = inngest.createFunction(
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
         <tr>
           <td style="background:#000000;border-radius:16px 16px 0 0;padding:32px 40px;text-align:center;">
-            <div style="font-size:32px;font-weight:900;color:#ffffff;letter-spacing:-1px;">SocialMate</div>
+            <div style="font-size:32px;font-weight:900;color:#ffffff;letter-spacing:-1px;">SocialMate Studio</div>
             <div style="font-size:13px;color:#9ca3af;margin-top:6px;">Your AI credits</div>
           </td>
         </tr>
@@ -2983,7 +2983,7 @@ export const comebackEmails = inngest.createFunction(
     const day14 = users.filter(u => u.daysSince === 14)
     const day30 = users.filter(u => u.daysSince === 30)
 
-    const emailLogo = `<div style="margin-bottom:32px;"><span style="font-weight:900;font-size:18px;color:#ffffff;letter-spacing:-0.5px;">SocialMate</span></div>`
+    const emailLogo = `<div style="margin-bottom:32px;"><span style="font-weight:900;font-size:18px;color:#ffffff;letter-spacing:-0.5px;">SocialMate Studio</span></div>`
 
     await step.run('send-7d-batch', async () => {
       const resend = getResend()

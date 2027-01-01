@@ -1,8 +1,8 @@
 {
   "id": "https://socialmate.studio/",
-  "name": "SocialMate",
+  "name": "SocialMate Studio",
   "short_name": "SocialMate",
-  "description": "Free social media scheduler — post to 16 platforms with AI tools, analytics, and a built-in content queue.",
+  "description": "Write a post once and schedule it to your social accounts, with AI writing tools, a calendar and a queue.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
@@ -68,7 +68,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "SocialMate dashboard"
+      "label": "SocialMate Studio"
     }
   ],
   "prefer_related_applications": false

@@ -257,7 +257,7 @@ export default function AccessDeniedPage() {
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <div style={{ width: 32, height: 32, borderRadius: 8, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, color: '#fff' }}>S</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 16, fontWeight: 800, color: '#f1f1f1' }}>SocialMate</span>
+            <span style={{ fontSize: 16, fontWeight: 800, color: '#f1f1f1' }}>SocialMate Studio</span>
             <span style={{ fontSize: 10, color: '#000', fontWeight: 800, background: gold, padding: '2px 7px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Partners</span>
           </div>
         </Link>

@@ -32,7 +32,7 @@ export default function PartnersHeader({ email }: { email?: string }) {
               flexShrink: 0,
             }}>S</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 800, color: '#f1f1f1', letterSpacing: '-0.02em' }}>SocialMate</span>
+              <span style={{ fontSize: 15, fontWeight: 800, color: '#f1f1f1', letterSpacing: '-0.02em' }}>SocialMate Studio</span>
               <span style={{
                 fontSize: 10, color: '#000', fontWeight: 800,
                 background: '#F59E0B', padding: '2px 7px', borderRadius: 4,

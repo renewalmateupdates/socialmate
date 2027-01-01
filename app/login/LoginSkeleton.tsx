@@ -20,7 +20,7 @@ export default function LoginSkeleton() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" />
             <span className="font-display text-body font-medium tracking-tight text-ink-high">
-              SocialMate
+              SocialMate Studio
             </span>
           </Link>
         </header>

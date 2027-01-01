@@ -132,7 +132,7 @@ export async function POST(req: NextRequest) {
         subject: '🎉 You\'re approved — welcome to the SocialMate Affiliate Program!',
         html: `
           <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 32px; color: #111;">
-            <div style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">SocialMate</div>
+            <div style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">SocialMate Studio</div>
             <hr style="border: none; border-top: 1px solid #eee; margin: 16px 0;" />
             <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">You're in! 🎉</h2>
             <p style="color: #555; font-size: 15px; line-height: 1.6;">
@@ -178,7 +178,7 @@ export async function POST(req: NextRequest) {
         subject: 'Your SocialMate Affiliate Application',
         html: `
           <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 32px; color: #111;">
-            <div style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">SocialMate</div>
+            <div style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">SocialMate Studio</div>
             <hr style="border: none; border-top: 1px solid #eee; margin: 16px 0;" />
             <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Application Update</h2>
             <p style="color: #555; font-size: 15px; line-height: 1.6;">

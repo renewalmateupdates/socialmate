@@ -161,7 +161,7 @@ export async function POST(request: NextRequest) {
           subject: `${invite.email} just joined your team`,
           html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; color: #111;">
-              <div style="font-size: 20px; font-weight: 800; margin-bottom: 16px;">SocialMate</div>
+              <div style="font-size: 20px; font-weight: 800; margin-bottom: 16px;">SocialMate Studio</div>
               <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">New team member</h2>
               <p style="color: #555; font-size: 14px; line-height: 1.6;">
                 <strong>${invite.email}</strong> accepted your invite and joined your workspace as <strong>${invite.role}</strong>.
