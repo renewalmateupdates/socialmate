@@ -72,6 +72,23 @@ test('the cookie is read back from a crowded cookie string', () => {
   assert.equal(setup.readSetupReturnCookie('a=1'), null)
 })
 
+test('a connect started from a post goes back to the post, and only one page waits', () => {
+  const back = (query, cookie) => setup.setupReturnPath('/accounts', params(query), cookie, '/compose')
+  assert.equal(back('success=linkedin_connected', 'linkedin'), '/compose?connected=linkedin')
+  assert.equal(back('error=linkedin_plan_limit&limit=1&plan=free', 'linkedin'), '/compose?connect_error=linkedin_plan_limit&limit=1&plan=free')
+  assert.equal(back('success=discord_connected', 'discord'), null, 'a channel is still to be picked on /accounts')
+  assert.equal(back('success=mastodon_connected', 'linkedin'), null)
+  assert.equal(setup.waitingPage('discord', 'sm_compose_return=discord'), '/compose')
+  assert.equal(setup.waitingPage('discord', 'sm_setup_return=discord'), '/onboarding')
+  assert.equal(setup.waitingPage('discord', 'sm_compose_return=linkedin'), null)
+  const src = read('lib/setup-state.ts')
+  assert.match(src, /setSetupReturnCookie\(platform: string\): void \{\n  clearComposeReturnCookie\(\)/)
+  assert.match(src, /setComposeReturnCookie\(platform: string\): void \{\n  clearSetupReturnCookie\(\)/)
+  const proxy = read('proxy.ts')
+  assert.match(proxy, /cameFrom\(COMPOSE_RETURN_COOKIE, '\/compose'\)/)
+  assert.match(proxy, /cookies\.delete\(COMPOSE_RETURN_COOKIE\)/)
+})
+
 const snapshot = over => JSON.stringify({
   userId: 'u1', savedAt: 1_000_000, step: 3, name: 'Sam', goal: 'grow', irisOptIn: false,
   irisTouched: true, platform: 'tiktok', connected: false, quickMode: false, post: '', date: '', time: '', ...over,
@@ -222,8 +239,8 @@ test('a "no" to the newsletter is never turned into a yes by setup', () => {
 
 test('/accounts finishes a Discord connect that setup started, and shares the messages', () => {
   const accounts = read('app/accounts/page.tsx')
-  assert.match(accounts, /readSetupReturnCookie\(document\.cookie\) === 'discord'/)
-  assert.match(accounts, /window\.location\.assign\('\/onboarding\?connected=discord'\)/)
+  assert.match(accounts, /const waiting = waitingPage\('discord', document\.cookie\)/)
+  assert.match(accounts, /window\.location\.assign\(`\$\{waiting\}\?connected=discord`\)/)
   assert.match(accounts, /showToast\(connectErrorMessage\(error, \{/)
 })
 

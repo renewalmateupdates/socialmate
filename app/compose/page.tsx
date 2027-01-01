@@ -19,6 +19,12 @@ import type { LucideIcon } from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
 import ComposeTabs from '@/components/ComposeTabs'
 import { forgetPost, keepPost, keptPost } from '@/lib/compose-keep'
+import ConnectHere, { useConnectHere } from '@/components/ConnectHere'
+import { connectsHere } from '@/lib/connect-here'
+import { connectErrorMessage } from '@/lib/connect-errors'
+import { takeConnectLeft } from '@/lib/connect-left'
+import { clearComposeReturnCookie } from '@/lib/setup-state'
+import { markActivated } from '@/lib/activation'
 import { accountPicksOf, matchPicks } from '@/lib/post-accounts'
 import { HASHTAGS_COST, REPURPOSE_COST } from '@/lib/ai-tool-costs'
 import { loadWorkspacePosts } from '@/lib/workspace-posts'
@@ -250,6 +256,9 @@ function ComposeInner() {
   // and whose they are. templateText is what a template put in the box, which is
   // not something the person wrote.
   const [restored, setRestored] = useState(false)
+  /** The platform connected from this page a moment ago. */
+  const justConnected = useRef<string | null>(null)
+  const [ownUserId, setOwnUserId] = useState<string | null>(null)
   const keepOwner = useRef<{ userId: string; workspaceId: string | null } | null>(null)
   const templateText = useRef('')
   const hadWords = useRef(false)
@@ -553,6 +562,35 @@ function ComposeInner() {
     return platformsSet
   }
 
+  // Back from a consent screen that was opened from this page (lib/setup-state.ts).
+  // Read from the address bar before the accounts load, which ticks the platform.
+  const [connectError, setConnectError] = useState<string | null>(null)
+  const returnRead = useRef(false)
+  useEffect(() => {
+    clearComposeReturnCookie()
+    const params = new URLSearchParams(window.location.search)
+    const connected = params.get('connected'), refused = params.get('connect_error')
+    const cameBack = (platform: string | null) => {
+      if (!platform) return
+      track('connect_failed', { platform, reason: 'came_back', where: 'compose' })
+      setConnectError(`${connectErrorMessage(`${platform}_came_back`)} Your post is still here. Try again, or pick another.`)
+    }
+    const left = takeConnectLeft(), first = !returnRead.current
+    returnRead.current = true
+    if (first && connected && connectsHere(connected)) {
+      justConnected.current = connected
+      track('connect_succeeded', { platform: connected, where: 'compose' })
+      void markActivated()
+    } else if (first && refused) {
+      const [platform, ...why] = refused.split('_')
+      track('connect_failed', { platform, reason: why.join('_') || refused, where: 'compose' })
+      setConnectError(connectErrorMessage(refused, { until: params.get('until'), limit: params.get('limit'), plan: params.get('plan') }))
+    } else if (!connected && !refused) cameBack(left)
+    const restored = (e: PageTransitionEvent) => { if (e.persisted) cameBack(takeConnectLeft()) }
+    window.addEventListener('pageshow', restored)
+    return () => window.removeEventListener('pageshow', restored)
+  }, [])
+
   // Reload data whenever active workspace changes
   useEffect(() => {
     if (!activeWorkspace) return
@@ -623,6 +661,9 @@ function ComposeInner() {
         // post there spends one.
         const fallback = Array.from(platformsSet).filter(p => live.has(p) && !(p === 'twitter' && scope.plan === 'free'))
         defaultSelection = usable.length > 0 ? usable : fallback
+        // Just connected from here: that is where this post is going.
+        const fresh = justConnected.current
+        if (fresh && platformsSet.has(fresh) && live.has(fresh) && !defaultSelection.includes(fresh)) defaultSelection = [...defaultSelection, fresh]
         if (!draftId) setSelectedPlatforms(defaultSelection)
       }
 
@@ -641,6 +682,10 @@ function ComposeInner() {
         setRestored(true)
       }
       keepOwner.current = owner
+      setOwnUserId(data.user.id)
+      // A reload must not count the same connection twice. With a saved draft the
+      // address has already changed.
+      if (searchParams.get('connected') || searchParams.get('connect_error')) window.history.replaceState(null, '', '/compose')
 
       // Load draft/post if editing (?draft=id or ?id=id from calendar retry)
       if (draftId && ownDraftRes) {
@@ -663,7 +708,9 @@ function ComposeInner() {
           // A draft saved before anything was connected (onboarding's starter
           // post) carries no platforms. It used to open with nothing ticked,
           // one more step between the person and sending it.
-          setSelectedPlatforms(draft.platforms?.length > 0 ? draft.platforms : defaultSelection)
+          const fresh = justConnected.current && platformsSet.has(justConnected.current) ? justConnected.current : null
+          const saved: string[] = draft.platforms?.length > 0 ? draft.platforms : defaultSelection
+          setSelectedPlatforms(fresh && !saved.includes(fresh) ? [...saved, fresh] : saved)
           if (draft.tags?.length > 0) setPostTags(draft.tags)
           // The channel and account it was written for, where they still exist.
           const savedDests = (draft.destinations ?? {}) as Record<string, string>
@@ -687,7 +734,9 @@ function ComposeInner() {
           setDraftMediaUrls(draft.media_urls?.length > 0 ? draft.media_urls : null)
           setCurrentDraftId(draftId)
           const isFailed = draft.status === 'failed'
-          setTemplateBanner(isFailed
+          setTemplateBanner(fresh
+            ? `${platformDisplayName(fresh)} is connected and your post is ready. Post it now, or pick a time.`
+            : isFailed
             ? 'Retrying failed post — edit if needed, then publish.'
             : 'Editing draft — make your changes and save or publish.')
         } else {
@@ -1721,14 +1770,14 @@ function ComposeInner() {
     }
   }
 
-  const saveDraft = async (quiet = false): Promise<string | null> => {
+  const saveDraft = async (quiet = false, text = content): Promise<string | null> => {
     setSaving(true)
     try {
       const res = await fetch('/api/posts/draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          content,
+          content: text,
           platforms: selectedPlatforms,
           postId: currentDraftId,
           workspaceId: activeWorkspace?.id,
@@ -1767,15 +1816,46 @@ function ComposeInner() {
     await saveDraft()
   }
 
-  // Off to Accounts with a post already written: save it as a draft first.
-  // Accounts offers that draft once something is connected, and coming straight
-  // back here opens it. If the save fails the words are still held in this tab.
-  const goConnect = async () => {
-    if (mediaStillUploading) { showToast('Your file is still uploading. Try again when it finishes.', 'info'); return }
-    const draftId = content.trim() && canPost ? await saveDraft(true) : null
-    if (draftId && keepOwner.current) keepPost(keepOwner.current, { text: '', draftId })
-    router.push('/accounts')
+  // Leaving for a consent screen with a post already written: save it as a draft
+  // first, and coming back opens it. If the save fails the words are still held in
+  // this tab. A thread's parts are saved as one text, so none of them is lost.
+  const words = threadMode ? threadParts.filter(p => p.trim()).join('\n\n') : content
+  const beforeLeaving = async () => {
+    if (mediaStillUploading) { showToast('Your file is still uploading. Try again when it finishes.', 'info'); return false }
+    const draftId = words.trim() && canPost ? await saveDraft(true, words) : null
+    if (keepOwner.current) keepPost(keepOwner.current, { text: words, draftId })
+    return true
   }
+  const connectHere = useConnectHere({
+    workspace: activeWorkspace,
+    userId: ownUserId,
+    beforeLeaving,
+    holdWords: () => { if (threadMode && keepOwner.current) keepPost(keepOwner.current, { text: words }) },
+    onConnected: platform => {
+      setConnectError(null)
+      void markActivated(ownUserId)
+      fetch(`/api/workspaces/accounts?workspaceId=${encodeURIComponent(activeWorkspace?.id ?? '')}`)
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(`status ${r.status}`))))
+        .then(scope => {
+          applyConnections(scope, 'merge')
+          setSelectedPlatforms(prev => (prev.includes(platform) ? prev : [...prev, platform]))
+          showToast(`${platformDisplayName(platform)} is connected. Post it now, or pick a time.`)
+        })
+        .catch(err => {
+          console.warn('[compose] accounts lookup after connecting failed', err)
+          showToast(`${platformDisplayName(platform)} is connected. Reload this page to use it.`, 'info')
+        })
+    },
+  })
+  const connectHereRef = useRef<HTMLDivElement>(null)
+  const [flashConnectHere, setFlashConnectHere] = useState(false)
+  const showConnectHere = () => {
+    connectHereRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    setFlashConnectHere(true)
+    window.setTimeout(() => setFlashConnectHere(false), 1600)
+  }
+  // A refusal is said in that card, which sits below a phone's first screen.
+  useEffect(() => { if (connectError && !loading) showConnectHere() }, [connectError, loading])
 
   const handleMediaSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
@@ -2879,55 +2959,42 @@ function ComposeInner() {
               {/* PLATFORM SELECTOR */}
               <div id="compose-platforms" className="bg-surface border border-theme rounded-2xl p-4">
                 <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">{t('app_compose.platforms')}</p>
-                {/* Nothing connected. Say so while they write, not after a post
-                    fails: five of the six external accounts that ever created a
-                    post had nothing connected when they wrote it. Connecting saves
-                    the post first (goConnect). */}
-                {!loading && connectedPlatforms.size === 0 && (
-                  <div className="mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3">
-                    <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Nothing is connected yet</p>
-                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
-                      {content.trim()
-                        ? 'Connect the account this goes to. We save your post as a draft first, so it is waiting for you.'
-                        : 'Write your post, then connect the account it goes to. We save what you wrote on the way.'}
-                    </p>
-                    <button type="button" onClick={goConnect} disabled={saving}
-                      className="inline-flex items-center gap-1.5 mt-2.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors disabled:opacity-60">
-                      {saving ? 'Saving your post...' : 'Connect an account →'}
-                    </button>
-                  </div>
-                )}
-                {!loading && connectedPlatforms.size > 0 && selectableConnected.length === 0 && (
-                  <div className="mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3">
+                {/* Nothing connected that takes a post from here. Say so while they
+                    write, and connect it right here: the button used to send people to
+                    the Accounts page, and none of the six who wrote a post with
+                    nothing connected in the two weeks to Jan 1, 2027 sent it. */}
+                {!loading && canPost && selectableConnected.length === 0 && (
+                  <div ref={connectHereRef}
+                    className={`mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 transition-shadow ${flashConnectHere ? 'ring-2 ring-amber-500' : ''}`}>
                     <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
-                      {connectedPlatforms.has('tiktok') ? 'TikTok takes video, not text' : 'X needs Pro or a Booster pack'}
+                      {connectedPlatforms.size === 0 ? 'Where should this go?'
+                        : connectedPlatforms.has('tiktok') ? 'TikTok takes video, not text' : 'X needs Pro or a Booster pack'}
                     </p>
                     <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
-                      {connectedPlatforms.has('tiktok')
-                        ? 'Post to TikTok from Video Studio. To send text posts from here, connect Bluesky, Discord, LinkedIn or Mastodon. You can still save this as a draft.'
-                        : 'X charges per post, so posting there takes Pro or an X Booster pack. Connect Bluesky, Discord, LinkedIn or Mastodon to post for free. You can still save this as a draft.'}
+                      {userRole !== 'owner'
+                        ? 'Nothing is connected in this workspace yet. Ask its owner to connect an account. You can save this as a draft.'
+                        : connectedPlatforms.size === 0
+                          ? 'Connect one account, free, and your post goes out from here. What you wrote stays with you.'
+                          : connectedPlatforms.has('tiktok')
+                            ? 'Post to TikTok from Video Studio. To send a written post, connect one of these too, free. What you wrote stays with you.'
+                            : 'X charges per post, so posting there takes Pro or an X Booster pack. These are free. What you wrote stays with you.'}
                     </p>
-                    <div className="flex flex-wrap gap-2 mt-2.5">
-                      {connectedPlatforms.has('tiktok') && (
-                        <Link href="/tiktok/studio"
-                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
-                          Open Video Studio →
-                        </Link>
+                    {connectError && <p role="alert" className="mt-2 text-xs font-bold text-red-700 dark:text-red-300">{connectError}</p>}
+                    {userRole === 'owner' && (
+                      <ConnectHere connect={connectHere.connect} leavingFor={connectHere.leavingFor} withX={xAllowed && !connectedPlatforms.has('twitter')} />
+                    )}
+                    <div className="mt-1 flex flex-wrap gap-x-4">
+                      {!connectedPlatforms.has('tiktok') && connectedPlatforms.has('twitter') && (
+                        <Link href={X_BOOSTER_HREF} className="inline-flex min-h-[44px] items-center text-xs font-bold text-amber-800 dark:text-amber-300 underline underline-offset-2">Get an X pack</Link>
                       )}
-                      {!connectedPlatforms.has('tiktok') && (
-                        <Link href={X_BOOSTER_HREF}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
-                          Get a pack →
-                        </Link>
-                      )}
-                      <button type="button" onClick={goConnect} disabled={saving}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors disabled:opacity-60">
-                        {saving ? 'Saving your post...' : 'Connect another platform →'}
-                      </button>
+                      <Link href="/tiktok/studio" className="inline-flex min-h-[44px] items-center text-xs font-bold text-amber-800 dark:text-amber-300 underline underline-offset-2">
+                        {connectedPlatforms.has('tiktok') ? 'Open Video Studio' : 'Have a video? Use Video Studio'}
+                      </Link>
                     </div>
                   </div>
                 )}
-                <div className="flex flex-wrap gap-2">
+                {/* The card above is this list while nothing can be ticked. */}
+                <div className={`flex-wrap gap-2 ${canPost && userRole === 'owner' && !loading && connectFirst ? 'hidden' : 'flex'}`}>
                   {(threadMode ? threadPlatformChoices : livePlatforms).map(p => {
                     // A locked X already ticked (a draft, saved defaults) stays
                     // a button, so it can be unticked.
@@ -3069,10 +3136,17 @@ function ComposeInner() {
                           <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
                           <span>{t('app_compose.not_connected_warning', { platform: name })}</span>
                         </span>
-                        <a href="/accounts" target="_blank" rel="noopener"
-                          className="inline-flex items-center min-h-[44px] sm:min-h-0 underline font-semibold hover:opacity-80">
-                          {t('app_compose.connect_in_accounts')}
-                        </a>
+                        {userRole === 'owner' && connectsHere(id) && (id !== 'twitter' || xAllowed) ? (
+                          <button type="button" onClick={() => connectHere.connect(id)} disabled={!!connectHere.leavingFor}
+                            className="inline-flex items-center min-h-[44px] sm:min-h-0 underline font-semibold hover:opacity-80 disabled:opacity-60">
+                            {t('app_accounts.connect')}
+                          </button>
+                        ) : (
+                          <a href="/accounts" target="_blank" rel="noopener"
+                            className="inline-flex items-center min-h-[44px] sm:min-h-0 underline font-semibold hover:opacity-80">
+                            {t('app_compose.connect_in_accounts')}
+                          </a>
+                        )}
                         <button type="button" onClick={() => togglePlatform(id)}
                           className="inline-flex items-center min-h-[44px] sm:min-h-0 font-semibold hover:opacity-80">
                           {t('app_compose.untick_platform', { platform: name })}
@@ -3842,9 +3916,9 @@ function ComposeInner() {
                     ) : (
                       <>
                         {connectFirst && content.trim() ? (
-                        <button type="button" onClick={goConnect} disabled={saving}
+                        <button type="button" onClick={showConnectHere} disabled={saving}
                           className="flex-1 min-w-0 px-2 bg-black text-white text-sm font-bold py-3 rounded-xl hover:opacity-80 transition-all disabled:opacity-40">
-                          {saving ? 'Saving your post...' : 'Connect an account'}
+                          {saving ? 'Saving your post...' : 'Pick where it goes'}
                         </button>
                         ) : (
                         <button
@@ -3894,16 +3968,16 @@ function ComposeInner() {
                   <p className="text-xs font-bold uppercase tracking-wide text-gray-400 mb-3">Quick Start</p>
                   <div className="space-y-2">
                     {[
-                      { text: 'Write your post or use an AI tool', href: null },
+                      { text: 'Write your post or use an AI tool' },
                       connectedPlatforms.size === 0
-                        ? { text: 'Connect a social account', href: '/accounts' }
-                        : { text: 'Check where it goes', href: null },
-                      { text: 'Post now or schedule it', href: null },
+                        ? { text: 'Connect a social account', connect: true }
+                        : { text: 'Check where it goes' },
+                      { text: 'Post now or schedule it' },
                     ].map((step, i) => (
-                      step.href
-                        ? <a key={i} href={step.href} className="flex items-center gap-2 text-xs text-gray-300 hover:text-white transition-colors">
+                      'connect' in step
+                        ? <button key={i} type="button" onClick={showConnectHere} className="flex items-center gap-2 text-xs text-gray-300 hover:text-white transition-colors">
                             <span className="w-4 h-4 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold flex-shrink-0">{i + 1}</span> <span className="underline underline-offset-2">{step.text}</span>
-                          </a>
+                          </button>
                         : <div key={i} className="flex items-center gap-2 text-xs text-gray-400">
                             <span className="w-4 h-4 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold flex-shrink-0">{i + 1}</span> <span>{step.text}</span>
                           </div>
@@ -4277,6 +4351,8 @@ function ComposeInner() {
           </div>
         </div>
       )}
+
+      {connectHere.forms}
     </div>
   )
 }

@@ -17,6 +17,8 @@ export const SETUP_TTL_MS = 24 * 60 * 60 * 1000
 /** Holds the platform being connected from setup. Read by proxy.ts. */
 export const SETUP_RETURN_COOKIE = 'sm_setup_return'
 export const SETUP_RETURN_MAX_AGE_SECONDS = 30 * 60
+/** The same, for a connect started from a post in Compose (components/ConnectHere.tsx). */
+export const COMPOSE_RETURN_COOKIE = 'sm_compose_return'
 
 /** Query keys setup reads on its way back in, and strips once read. */
 export const SETUP_RETURN_PARAMS = ['connected', 'connect_error', 'limit', 'plan', 'until']
@@ -40,6 +42,7 @@ export interface SetupSnapshot {
 
 /** Client only: ask the next connect callback to come back to setup. */
 export function setSetupReturnCookie(platform: string): void {
+  clearComposeReturnCookie()
   document.cookie = `${SETUP_RETURN_COOKIE}=${platform}; path=/; max-age=${SETUP_RETURN_MAX_AGE_SECONDS}; samesite=lax`
 }
 
@@ -47,9 +50,27 @@ export function clearSetupReturnCookie(): void {
   document.cookie = `${SETUP_RETURN_COOKIE}=; path=/; max-age=0; samesite=lax`
 }
 
-export function readSetupReturnCookie(cookies: string): string | null {
-  const match = new RegExp(`(?:^|;\\s*)${SETUP_RETURN_COOKIE}=([a-z]+)`).exec(cookies)
+/** Client only: bring the next connect callback back to the post in Compose. Only one page is waiting at a time. */
+export function setComposeReturnCookie(platform: string): void {
+  clearSetupReturnCookie()
+  document.cookie = `${COMPOSE_RETURN_COOKIE}=${platform}; path=/; max-age=${SETUP_RETURN_MAX_AGE_SECONDS}; samesite=lax`
+}
+
+export function clearComposeReturnCookie(): void {
+  document.cookie = `${COMPOSE_RETURN_COOKIE}=; path=/; max-age=0; samesite=lax`
+}
+
+function readReturnCookie(name: string, cookies: string): string | null {
+  const match = new RegExp(`(?:^|;\\s*)${name}=([a-z]+)`).exec(cookies)
   return match ? match[1] : null
+}
+export const readSetupReturnCookie = (cookies: string) => readReturnCookie(SETUP_RETURN_COOKIE, cookies)
+
+/** Where the page that is waiting for `platform` wants it sent once it is connected, or null. */
+export function waitingPage(platform: string, cookies: string): '/onboarding' | '/compose' | null {
+  if (readReturnCookie(SETUP_RETURN_COOKIE, cookies) === platform) return '/onboarding'
+  if (readReturnCookie(COMPOSE_RETURN_COOKIE, cookies) === platform) return '/compose'
+  return null
 }
 
 /** Client only. Private browsing can refuse storage; setup works without it. */
@@ -133,12 +154,12 @@ export function parseSetupSnapshot(raw: string | null | undefined, userId: strin
  * goes back to setup. A Discord success stays on /accounts, because the person
  * still has to pick a channel there; the page sends them back afterwards.
  */
-export function setupReturnPath(pathname: string, params: URLSearchParams, cookie: string | null | undefined): string | null {
+export function setupReturnPath(pathname: string, params: URLSearchParams, cookie: string | null | undefined, page: '/onboarding' | '/compose' = '/onboarding'): string | null {
   if (pathname !== '/accounts' || !cookie || !/^[a-z]+$/.test(cookie)) return null
 
   const success = params.get('success')
   if (success === `${cookie}_connected`) {
-    return cookie === 'discord' ? null : `/onboarding?connected=${cookie}`
+    return cookie === 'discord' ? null : `${page}?connected=${cookie}`
   }
 
   const error = params.get('error')
@@ -148,5 +169,5 @@ export function setupReturnPath(pathname: string, params: URLSearchParams, cooki
     const value = params.get(key)
     if (value) back.set(key, value)
   }
-  return `/onboarding?${back.toString()}`
+  return `${page}?${back.toString()}`
 }

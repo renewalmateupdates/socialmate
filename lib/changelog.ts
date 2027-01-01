@@ -17,6 +17,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: 'January 1, 2027',
+    version: 'Connect an account without leaving your post',
+    changes: [
+      { type: 'Improved', text: 'When you write a post with nothing connected, you can now connect an account right there. You come back to the same post, ready to send.' },
+      { type: 'Improved', text: 'The "It\'s been a week" emails now skip anyone who has used SocialMate since.' },
+    ],
+  },
+  {
     date: 'December 31, 2026',
     version: 'From saved clips to posted clips',
     changes: [
