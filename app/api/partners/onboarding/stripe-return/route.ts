@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import Stripe from 'stripe'
-import { sendPartnerWelcome } from '@/lib/emails/partner-welcome'
+import { sendPartnerWelcome, tellAdminPartnerJoined } from '@/lib/emails/partner-welcome'
 import { getSignedInUser } from '@/lib/mfa'
 import { finishPartnerOnboarding } from '@/lib/partners'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
@@ -37,7 +37,10 @@ export async function GET(req: NextRequest) {
 
   const done = await finishPartnerOnboarding(db, profile)
   if (!done.ok) return to('/partners')
-  if (done.first) await sendPartnerWelcome(user.email, done.referralCode)
+  if (done.first) {
+    await sendPartnerWelcome(user.email, done.referralCode)
+    await tellAdminPartnerJoined(user.email)
+  }
 
   if (profile.stripe_account_id) {
     try {

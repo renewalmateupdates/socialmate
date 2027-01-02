@@ -123,6 +123,23 @@ export async function ensureAffiliateRecord(
   if (insErr) console.warn('[partners] affiliate create failed:', insErr.message)
 }
 
+/** An invite sent with a code: { invite_token, coupon_id } in usage_events. */
+export const INVITE_CODE_EVENT = 'partner_invite_code'
+
+/** The code their invite came with is theirs from now on. Never one that has gone to someone else. */
+async function giveInvitedCode(db: SupabaseClient, userId: string, inviteToken: string | null | undefined): Promise<void> {
+  if (!inviteToken) return
+  const [{ data: kept, error }, { data: partner, error: partnerErr }] = await Promise.all([
+    db.from('usage_events').select('metadata').eq('event_type', INVITE_CODE_EVENT).contains('metadata', { invite_token: inviteToken }).limit(1),
+    db.from('affiliates').select('id').eq('user_id', userId).maybeSingle(),
+  ])
+  if (error || partnerErr) { console.error('[partners] invited code not read:', (error ?? partnerErr)?.message); return }
+  const couponId = (kept?.[0]?.metadata as { coupon_id?: string } | undefined)?.coupon_id
+  if (!couponId || !partner) return
+  const { error: giveErr } = await db.from('coupons').update({ affiliate_id: partner.id }).eq('id', couponId).is('affiliate_id', null)
+  if (giveErr) console.error('[partners] invited code not given:', giveErr.message)
+}
+
 /**
  * The last step of onboarding, whichever way the partner gets there: coming back
  * from Stripe's payout form, or skipping it. Both used to have their own copy,
@@ -134,7 +151,7 @@ export async function ensureAffiliateRecord(
  */
 export async function finishPartnerOnboarding(
   db: SupabaseClient,
-  profile: { id: string; user_id: string; status: string | null; full_name?: string | null; onboarding_completed?: boolean | null },
+  profile: { id: string; user_id: string; status: string | null; full_name?: string | null; onboarding_completed?: boolean | null; invite_token?: string | null },
 ): Promise<{ ok: false } | { ok: true; first: boolean; referralCode: string | null }> {
   if (profile.status === 'suspended' || profile.status === 'rejected') return { ok: false }
   const { error } = await db
@@ -143,6 +160,7 @@ export async function finishPartnerOnboarding(
     .eq('id', profile.id)
   if (error) console.warn('[partners] onboarding finish failed:', error.message)
   await ensureAffiliateRecord(db, { userId: profile.user_id, fullName: profile.full_name })
+  await giveInvitedCode(db, profile.user_id, profile.invite_token)
   return { ok: true, first: !profile.onboarding_completed, referralCode: await ensureReferralCode(db, profile.user_id) }
 }
 

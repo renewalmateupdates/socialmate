@@ -84,20 +84,22 @@ function OnboardingInner() {
   useEffect(() => {
     async function check() {
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { router.push('/partners'); return }
+      if (!user) { router.push(token ? `/partners?token=${encodeURIComponent(token)}` : '/partners'); return }
 
       const res = await fetch('/api/partners/stats')
       if (res.status === 503) { router.push('/partners/dashboard'); return }
       if (!res.ok) { router.push('/partners/access-denied'); return }
       const json = await res.json()
 
-      if (!json.profile) { router.push('/partners/access-denied'); return }
-      if (json.profile.onboarding_completed) { router.push('/partners/dashboard'); return }
+      if (json.isAdmin) { router.push('/admin'); return }
+      // With an invite, agreeing below is what makes the profile.
+      if (!json.profile && !token) { router.push('/partners/access-denied'); return }
+      if (json.profile?.onboarding_completed) { router.push('/partners/dashboard'); return }
 
       setLoading(false)
     }
     check()
-  }, [router])
+  }, [router, token])
 
   async function handleTOS() {
     if (!tosAgreed) { setError('You must agree to the Affiliate Terms to continue'); return }
@@ -146,11 +148,12 @@ function OnboardingInner() {
 
   async function handleSkipPayout() {
     setSubmitting(true)
-    await fetch('/api/partners/onboarding', {
+    const res = await fetch('/api/partners/onboarding', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ step: 'complete' }),
     })
+    if (!res.ok) { setError((await res.json().catch(() => ({}))).error || 'That did not go through. Please try again.'); setSubmitting(false); return }
     router.push('/partners/dashboard')
   }
 

@@ -166,7 +166,7 @@ test('coming back from the payout form finishes your own onboarding, once', asyn
   assert.deepEqual([db.tables.affiliate_profiles[0].status, db.tables.affiliate_profiles[0].stripe_account_status], ['active', 'active'])
   assert.equal(db.tables.affiliates[0].status, 'active', 'the row commissions are paid into')
   await r.get(link)
-  assert.equal(r.sent.length, 1, 'the welcome goes out once')
+  assert.equal(r.sent.length, 2, 'the welcome and the note to us go out once each')
   assert.equal(db.tables.affiliates.length, 1)
 })
 

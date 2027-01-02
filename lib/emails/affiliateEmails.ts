@@ -87,7 +87,7 @@ export function affiliateInviteEmail({
       <div style="font-size: 13px; color: #d1d5db; line-height: 2;">
         💰 &nbsp;30% recurring commission on subscriptions<br/>
         🚀 &nbsp;40% when you hit 100+ active referrals<br/>
-        🎟️ &nbsp;Unique promo codes for your audience (20% & 15% off)<br/>
+        🎟️ &nbsp;A discount code for your audience<br/>
         💳 &nbsp;Every commission recorded from the first payment<br/>
         📊 &nbsp;Real-time dashboard with conversion tracking
       </div>

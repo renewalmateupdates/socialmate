@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import Stripe from 'stripe'
 import { finishPartnerOnboarding } from '@/lib/partners'
-import { sendPartnerWelcome } from '@/lib/emails/partner-welcome'
+import { sendPartnerWelcome, tellAdminPartnerJoined } from '@/lib/emails/partner-welcome'
 import { getSignedInUser } from '@/lib/mfa'
 
 function getAdminSupabase() {
@@ -92,6 +92,14 @@ export async function POST(req: NextRequest) {
   }
 
   if (!profile) return NextResponse.json({ error: 'Failed to create profile' }, { status: 500 })
+  // An invite opened by someone who had a portal profile already still counts.
+  if (body.token && !profile.invite_token) {
+    const { data: invite } = await db.from('affiliate_invites').select('id').eq('token', body.token).eq('status', 'pending').gt('expires_at', new Date().toISOString()).maybeSingle()
+    if (invite) {
+      await db.from('affiliate_profiles').update({ invite_token: body.token }).eq('id', profile.id)
+      await db.from('affiliate_invites').update({ status: 'accepted', responded_at: new Date().toISOString(), affiliate_profile_id: profile.id }).eq('id', invite.id)
+    }
+  }
   if (profile.status === 'suspended' || profile.status === 'rejected') {
     return NextResponse.json({ error: 'This partner account is not active. Email us if that looks wrong.' }, { status: 403 })
   }
@@ -158,11 +166,15 @@ export async function POST(req: NextRequest) {
 
   // ── STEP: complete — mark onboarding done ─────────────────────────────
   if (step === 'complete') {
+    if (!profile.tos_agreed) return NextResponse.json({ error: 'Agree to the partner agreement first.' }, { status: 400 })
     // No auto-generated promo codes. The five this used to insert were never
     // created in Stripe, so no checkout ever accepted them. A partner's code
     // is made in /admin/coupons against their affiliates row instead.
     const done = await finishPartnerOnboarding(db, profile)
-    if (done.ok && done.first) await sendPartnerWelcome(user.email, done.referralCode)
+    if (done.ok && done.first) {
+      await sendPartnerWelcome(user.email, done.referralCode)
+      await tellAdminPartnerJoined(user.email)
+    }
     return NextResponse.json({ success: true })
   }
 

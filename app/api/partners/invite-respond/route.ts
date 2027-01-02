@@ -16,7 +16,10 @@ function getAdminSupabase() {
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'
 
-// ── GET — check token OR handle decline click ─────────────────────────────
+// ── GET: is this invite still good? POST: decline it ────────────────────
+//
+// The email's "No thanks" was a plain link that declined when it was opened, and
+// mail scanners open links. It goes to a page with a button now.
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -46,19 +49,28 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  // Handle decline
-  if (action === 'decline') {
-    if (invite.status !== 'pending') {
-      // Redirect to a "too late" page
-      return NextResponse.redirect(new URL('/partners?declined=already', req.url))
-    }
+  // Emails sent before Jan 1, 2027 still point here.
+  if (action === 'decline') return NextResponse.redirect(new URL(`/partners/declined?token=${encodeURIComponent(token)}`, appUrl))
 
-    await db
-      .from('affiliate_invites')
-      .update({ status: 'declined', responded_at: new Date().toISOString() })
-      .eq('id', invite.id)
+  return NextResponse.json({ valid: invite.status === 'pending' && !expired, email: invite.email })
+}
 
-    // Send bummer email
+export async function POST(req: NextRequest) {
+  const { token } = await req.json().catch(() => ({}))
+  if (typeof token !== 'string' || !token) return NextResponse.json({ error: 'Missing token' }, { status: 400 })
+
+  const db = getAdminSupabase()
+  // Only while it is still waiting, so one press sends one email.
+  const { data: declined, error } = await db
+    .from('affiliate_invites')
+    .update({ status: 'declined', responded_at: new Date().toISOString() })
+    .eq('token', token)
+    .eq('status', 'pending')
+    .select('email')
+  if (error) return NextResponse.json({ error: 'That did not go through. Please try again.' }, { status: 500 })
+
+  for (const invite of declined ?? []) {
+
     await logIfRejected('api/partners/invite-respond:62', getResend().emails.send({
       from: 'SocialMate Partners <hello@socialmate.studio>',
       replyTo: REPLY_TO,
@@ -67,8 +79,6 @@ export async function GET(req: NextRequest) {
       html: affiliateDeclineBummerEmail({ email: invite.email }),
     }))
 
-    return NextResponse.redirect(new URL(`${appUrl}/partners/declined`, req.url))
   }
-
-  return NextResponse.json({ valid: invite.status === 'pending' && !expired, email: invite.email })
+  return NextResponse.json({ success: true })
 }

@@ -29,7 +29,13 @@ function PartnersLoginInner() {
   const [checkingSession, setCheckingSession] = useState(true)
   const [inviteValid, setInviteValid] = useState<null | { email: string; valid: boolean }>(null)
 
+  const [sentTo, setSentTo] = useState<string | null>(null)
+
   const ADMIN_EMAIL = 'socialmatehq@gmail.com'
+  // Every way in with an invite ends on the agreement, which accepts the invite.
+  // Until Jan 1, 2027 only Google did: someone already signed in was told
+  // "access denied", and a new password account lost the invite on the way.
+  const agreement = token ? `/partners/onboarding?token=${encodeURIComponent(token)}` : '/partners/onboarding'
 
   // Check for existing session
   useEffect(() => {
@@ -41,6 +47,7 @@ function PartnersLoginInner() {
           router.push('/admin')
           return
         }
+        if (token) { router.push(agreement); return }
         // Then: check affiliate status
         const res = await fetch('/api/partners/stats')
         // Their figures couldn't be read, which says nothing about who they are. The dashboard offers a retry.
@@ -62,7 +69,7 @@ function PartnersLoginInner() {
       setCheckingSession(false)
     }
     checkSession()
-  }, [router])
+  }, [router, token, agreement])
 
   // Validate invite token
   useEffect(() => {
@@ -87,7 +94,7 @@ function PartnersLoginInner() {
     setGoogleLoading(true)
     setError('')
     const callbackUrl = token
-      ? `${window.location.origin}/partners/auth/callback?token=${token}`
+      ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(agreement)}`
       : `${window.location.origin}/partners/auth/callback`
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -103,17 +110,25 @@ function PartnersLoginInner() {
     setError('')
 
     if (mode === 'signup') {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/partners/auth/callback${token ? `?token=${token}` : ''}`,
+          // The address the email link reads (lib/new-account.ts, linkRedirect).
+          emailRedirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(agreement)}`,
           data: { source: 'partner_portal', invite_token: token ?? null },
         },
       })
       if (error) { setError(error.message); setLoading(false); return }
-      // On signup, redirect to onboarding with token
-      router.push(token ? `/partners/onboarding?token=${token}` : '/partners/onboarding')
+      setLoading(false)
+      // Supabase answers this way, with no error, when the address already has an account.
+      if (data.user && data.user.identities?.length === 0) {
+        setMode('login'); setPassword('')
+        setError('This email already has a SocialMate account. Sign in with its password, or with Google.')
+        return
+      }
+      if (data.session) router.push(agreement)
+      else setSentTo(email.trim())
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -130,6 +145,7 @@ function PartnersLoginInner() {
           router.push('/admin')
           return
         }
+        if (token) { router.push(agreement); return }
         const res = await fetch('/api/partners/stats')
         if (res.status === 503) { router.push('/partners/dashboard'); return }
         if (res.ok) {
@@ -223,8 +239,16 @@ function PartnersLoginInner() {
           {/* Card */}
           <div style={{ background: surface, border: `1px solid ${border}`, borderRadius: 16, padding: 32 }}>
 
-            {/* Mode tabs (only show if no invite) */}
-            {!inviteValid?.valid && (
+            {sentTo ? (
+              <div role="status" style={{ textAlign: 'center' }}>
+                <h2 style={{ fontSize: 18, fontWeight: 800, color: '#f1f1f1', margin: '0 0 10px' }}>Check your email</h2>
+                <p style={{ fontSize: 14, color: '#d1d5db', lineHeight: 1.6, margin: 0, overflowWrap: 'anywhere' }}>
+                  We sent a link to {sentTo}. Open it to confirm your account, and it takes you straight to the partner agreement. If it isn&apos;t there in a few minutes, check spam.
+                </p>
+              </div>
+            ) : (<>
+            {/* Shown for an invite too: they may have an account already. */}
+            {(
               <div style={{
                 display: 'flex', gap: 4, background: '#0a0a0a', borderRadius: 10,
                 padding: 4, marginBottom: 28,
@@ -350,6 +374,7 @@ function PartnersLoginInner() {
                 </Link>
               </p>
             )}
+            </>)}
           </div>
 
           {/* How the program works */}
@@ -385,7 +410,7 @@ function PartnersLoginInner() {
               <div style={{ fontSize: 13, fontWeight: 700, color: '#f1f1f1', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}><ClipboardList size={15} strokeWidth={2} /> How to apply</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {[
-                  { step: '1', text: 'Be an active Pro or Agency subscriber — we want affiliates who genuinely use the product' },
+                  { step: '1', text: 'Create a free SocialMate account. You don\'t need a paid plan' },
                   { step: '2', text: 'Submit an application with your content type, platforms, and how you plan to promote SocialMate' },
                   { step: '3', text: 'We review manually and respond within 3 business days' },
                   { step: '4', text: 'Once approved, your referral link goes live immediately from your partner dashboard' },
@@ -411,7 +436,7 @@ function PartnersLoginInner() {
                 <Crown size={16} strokeWidth={1.75} color="#a78bfa" style={{ flexShrink: 0 }} />
                 <span style={{ fontSize: 12, color: '#c4b5fd', lineHeight: 1.6 }}>
                   <strong style={{ color: '#a78bfa' }}>Invited by Joshua?</strong>{' '}
-                  Admin invitations bypass the paid plan requirement — just use the invite link you were sent to create your account and get started immediately.
+                  Your invite is the approval, so there is no application. Use the link you were sent to create your account or sign in, and you can start right away.
                 </span>
               </div>
             </div>
