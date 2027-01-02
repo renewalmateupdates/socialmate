@@ -7,6 +7,7 @@ import { stripe } from '@/lib/stripe'
 import { COUNTED_COMMISSIONS, partnerFigures, partnerMoney } from '@/lib/affiliate-balance'
 import { ensurePartnerProfile, ensureReferralCode, partnerReferralLink } from '@/lib/partners'
 import { partnerTier } from '@/lib/partner-rate'
+import { COUPON_LENGTH } from '@/lib/promos'
 import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -168,7 +169,8 @@ async function stats(req: NextRequest) {
     code:            c.code,
     discount_value:  Number(c.discount_value),
     duration_months: null,
-    description:     c.discount_type === 'percent'          ? `${Number(c.discount_value)}% off the first payment`
+    description:     COUPON_LENGTH[c.code]                  ? `${Number(c.discount_value)}% off ${COUPON_LENGTH[c.code]}`
+                   : c.discount_type === 'percent'          ? `${Number(c.discount_value)}% off the first payment`
                    : c.discount_type === 'fixed'            ? `$${Number(c.discount_value)} off the first payment`
                    :                                          `${Number(c.discount_value)} extra trial days`,
     times_used:      c.current_redemptions ?? 0,

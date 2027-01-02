@@ -394,7 +394,7 @@ export default function AccessDeniedPage() {
               </button>
 
               <p style={{ textAlign: 'center', fontSize: 12, color: '#374151', margin: 0 }}>
-                You must be an active paid subscriber to apply. Applications reviewed within 3 business days.
+                You don&apos;t need a paid plan. Applications are reviewed within 3 business days.
               </p>
             </form>
           </div>

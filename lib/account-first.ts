@@ -11,7 +11,9 @@
  */
 
 /** Pages a brand-new account may land on before setup. */
-const BEFORE_SETUP = [/^\/clips(?:[?#]|$)/, /^\/tools(?:\/[a-z0-9-]+)?(?:[?#]|$)/, /^\/guides(?:\/[a-z0-9-]+)?(?:[?#]|$)/]
+const BEFORE_SETUP = [/^\/clips(?:[?#]|$)/, /^\/tools(?:\/[a-z0-9-]+)?(?:[?#]|$)/, /^\/guides(?:\/[a-z0-9-]+)?(?:[?#]|$)/,
+  // An invited partner signs the agreement; setting up posting is for later, if ever.
+  /^\/partners\/onboarding(?:[?#]|$)/]
 
 /** The page to send a new account back to, or null when setup comes first. */
 export function beforeSetup(path: string | null): string | null {

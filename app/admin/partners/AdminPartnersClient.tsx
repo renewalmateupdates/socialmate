@@ -152,6 +152,7 @@ export default function AdminPartnersClient() {
 
   // Invite form
   const [inviteEmail, setInviteEmail]     = useState('')
+  const [inviteCode, setInviteCode]       = useState('')
   const [inviteLoading, setInviteLoading] = useState(false)
   const [inviteResult, setInviteResult]   = useState<string | null>(null)
 
@@ -247,11 +248,11 @@ export default function AdminPartnersClient() {
     const res = await fetch('/api/partners/invite', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: inviteEmail.trim() }),
+      body: JSON.stringify({ email: inviteEmail.trim(), code: inviteCode.trim() || undefined }),
     })
     const json = await res.json()
     setInviteResult(res.ok ? `✓ Invite sent to ${inviteEmail}` : `Error: ${json.error}`)
-    if (res.ok) setInviteEmail('')
+    if (res.ok) { setInviteEmail(''); setInviteCode('') }
     setInviteLoading(false)
   }
 
@@ -883,6 +884,13 @@ export default function AdminPartnersClient() {
                     background: '#070C11', border: `1px solid ${border}`,
                     color: '#f1f1f1', fontSize: 14, outline: 'none', fontFamily: 'inherit',
                   }}
+                />
+                <input
+                  aria-label="Code that becomes theirs (optional)"
+                  value={inviteCode}
+                  onChange={e => setInviteCode(e.target.value.toUpperCase())}
+                  placeholder="Their code (optional)"
+                  style={{ width: 170, padding: '10px 14px', borderRadius: 10, background: '#070C11', border: `1px solid ${border}`, color: '#f1f1f1', fontSize: 14, outline: 'none', fontFamily: 'inherit' }}
                 />
                 <button
                   onClick={sendInvite}
