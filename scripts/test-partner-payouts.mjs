@@ -491,7 +491,7 @@ test('every page, email and language says the same three rules', () => {
   // Rules we dropped or never had.
   const WRONG = /weekly payout|\b30[- ]day (hold|window)|held (for )?30|paid (out )?via Stripe|via Stripe Connect|direct (bank )?deposit|payout cycle|payout deadline|payouts (aren't|are not) open|once payouts open|before payouts open/i
   for (const old of ['Weekly payouts', 'subject to a 30-day hold period', "Payouts aren't open yet", '$25 minimum once payouts open']) assert.match(old, WRONG)
-  const places = ['app/affiliate/page.tsx', 'app/affiliates/page.tsx', 'app/partners/page.tsx', 'app/partners/dashboard/page.tsx', 'app/partners/onboarding/page.tsx', 'app/terms/page.tsx', 'app/faq/page.tsx', 'app/support/page.tsx', 'lib/emails/affiliateEmails.ts', 'lib/emails/partner-welcome.ts', 'lib/blog/static-posts.ts']
+  const places = ['app/affiliate/page.tsx', 'app/affiliates/page.tsx', 'app/partners/page.tsx', 'app/partners/dashboard/page.tsx', 'app/partners/onboarding/page.tsx', 'lib/partner-agreement.ts', 'app/terms/page.tsx', 'app/faq/page.tsx', 'app/support/page.tsx', 'lib/emails/affiliateEmails.ts', 'lib/emails/partner-welcome.ts', 'lib/blog/static-posts.ts']
   for (const file of places) {
     // The dashboards keep one short label for a day payouts are closed.
     const text = readFileSync(join(repoRoot, file), 'utf8').split('\n').filter(line => !/PAYOUTS_OPEN \?|sub: "Payouts aren't open yet"/.test(line)).join('\n')
