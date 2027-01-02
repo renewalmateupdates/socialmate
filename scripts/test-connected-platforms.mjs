@@ -38,7 +38,7 @@ const { outputText } = ts.transpileModule(read('lib/connected-platforms.ts'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 },
 })
 const mod = { exports: {} }
-new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
+new Function('module', 'exports', 'require', outputText)(mod, mod.exports, id => (id === '@/lib/reminder-platform' ? { REMINDER: 'instagram_reminder', REMINDER_NAME: 'Instagram reminder' } : require(id)))
 const {
   platformDisplayName, listPlatformNames, missingConnections, notConnectedMessage,
   connectedInScope, unconnectedForPost, streakTimeOf, streakDayMap, tiktokStudioConnected,

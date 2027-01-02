@@ -10,12 +10,13 @@ const limits = Object.fromEntries([...src.matchAll(/^\s+(\w+):\s+(\d+),$/gm)].ma
 test('limits match what each platform takes', () => {
   assert.deepEqual(limits, {
     telegram: 4096, discord: 2000, linkedin: 3000, mastodon: 500,
-    threads: 500, instagram: 2200, facebook: 63206, pinterest: 500,
+    threads: 500, instagram: 2200, facebook: 63206, pinterest: 500, instagram_reminder: 2200,
   })
 })
 
 test('every publisher that refuses long text reads its limit from lib/post-length.ts', () => {
-  for (const p of Object.keys(limits)) {
+  // The reminder has no publisher: the person posts it (lib/reminder.ts).
+  for (const p of Object.keys(limits).filter(k => k !== 'instagram_reminder')) {
     const pub = fs.readFileSync(`lib/publish/${p}.ts`, 'utf8')
     assert.match(pub, new RegExp(`PLATFORM_TEXT_LIMITS\\.${p}\\b`), `${p} publisher has its own number`)
   }

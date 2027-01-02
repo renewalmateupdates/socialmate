@@ -8,6 +8,7 @@ import { reasonLines } from '@/lib/publish/reasons'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import AppPageSkeleton from '@/components/AppPageSkeleton'
+import ReadyToPost from '@/components/ReadyToPost'
 import Link from 'next/link'
 import { useWorkspace, isOwnWorkspace } from '@/contexts/WorkspaceContext'
 import { PLAN_PRICES, PLAN_SMART_QUEUE_DAYS } from '@/lib/plan'
@@ -52,7 +53,7 @@ function tagColorQueue(tag: string): string {
 const PLATFORM_NAMES: Record<string, string> = {
   discord: 'Discord', bluesky: 'Bluesky', telegram: 'Telegram', mastodon: 'Mastodon',
   linkedin: 'LinkedIn', youtube: 'YouTube', pinterest: 'Pinterest', reddit: 'Reddit',
-  instagram: 'Instagram', twitter: 'Twitter/X', tiktok: 'TikTok', facebook: 'Facebook',
+  instagram_reminder: 'Instagram reminder', instagram: 'Instagram', twitter: 'Twitter/X', tiktok: 'TikTok', facebook: 'Facebook',
   threads: 'Threads', snapchat: 'Snapchat', lemon8: 'Lemon8', bereal: 'BeReal',
 }
 
@@ -1231,6 +1232,8 @@ function QueueInner() {
               </div>
             </div>
           )}
+
+          <ReadyToPost />
 
           {/* Auto-schedule success banner */}
           {autoScheduleResult && (

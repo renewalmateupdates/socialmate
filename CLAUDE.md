@@ -256,6 +256,11 @@ claiming otherwise. Enterprise seats are the single exception.
   and automations don't, and the page says so. `scripts/test-client-page.mjs` holds it. A team member can open every workspace its
   owner has, so never tell anyone to add a client as one.
 
+**Instagram reminders (Jan 1, 2027, every plan):** `instagram_reminder` in `posts.platforms` is posted by the person, by hand
+(`lib/reminder.ts`). When due it becomes a draft with `metadata.reminder.at`, their phone is pinged (an email only if no device
+took it), and `/remind/<id>` hands over the caption and picture. It is `published` only when they say so. Never call it
+posting to Instagram, and never count it as a live platform. `scripts/test-reminder.mjs` holds it.
+
 **YouTube uploads (our limits, not YouTube's):**
 - 3 a day and 30 a month per account owner, every plan (`lib/youtube-limits.ts`),
   counted as `youtube_upload` rows in `usage_events`. Google gives the whole app

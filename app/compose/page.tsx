@@ -41,6 +41,8 @@ import { DEFAULT_YOUTUBE_PRIVACY, tickedFor, youtubeDetailsOf, youtubePrivacyOf,
 import { postMediaUrls, withoutMediaFile } from '@/lib/publish/post-inputs'
 import { usualHour } from '@/lib/usual-hours'
 import { isVideoUrl } from '@/lib/publish/video'
+import { REMINDER, REMINDER_NAME, REMINDER_NEEDS_MEDIA } from '@/lib/reminder-platform'
+import ReminderNote from '@/components/ReminderNote'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
   if (!hasPlatformIcon(id)) return <Globe size={size} className={className} strokeWidth={1.75} />
@@ -57,6 +59,8 @@ const PLATFORMS = [
   // Instagram, Facebook Pages and Threads: live for anyone who has connected
   // one, which before Meta App Review means only the admin (REVIEW_GATED).
   { id: 'instagram', name: 'Instagram', limit: 2200,  live: true  },
+  // Posts nowhere by itself: the person posts it when we ping them (lib/reminder.ts).
+  { id: REMINDER,    name: REMINDER_NAME, limit: 2200, live: true },
   { id: 'facebook',  name: 'Facebook',  limit: 63206, live: true  },
   { id: 'threads',   name: 'Threads',   limit: 500,   live: true  },
   // YouTube: video uploads, gated like Meta until NEXT_PUBLIC_YOUTUBE_CONNECT_OPEN.
@@ -836,7 +840,7 @@ function ComposeInner() {
   const livePlatforms = PLATFORMS.filter(p =>
     p.live && (!(p.id in REVIEW_GATED) || REVIEW_GATED[p.id] || connectedPlatforms.has(p.id))
   )
-  const comingSoon = COMING_SOON_PLATFORMS.filter(p => !livePlatforms.some(l => l.id === p.id))
+  const comingSoon = COMING_SOON_PLATFORMS.filter(p => p.id !== 'instagram' && !livePlatforms.some(l => l.id === p.id))
   // Only Bluesky, Mastodon, and X have a real reply-chain concept this app can
   // use for Thread Mode -- Discord/Telegram messages aren't threaded the same
   // way and LinkedIn UGC posts can't reply to each other. Restricting the
@@ -1685,6 +1689,8 @@ function ComposeInner() {
       const data = await res.json()
       if (!res.ok) { track('post_failed', { status: res.status }); showApiError(data); return }
       publishedThisVisitRef.current = true
+      // Nothing but the Instagram reminder, and it's due now: hand it over here.
+      if (data.status === 'reminded' && data.reminderId) { clearMedia(); router.push(`/remind/${data.reminderId}`); return }
 
       if (scheduledAt || data.sentToClient) {
         showToast(data.sentToClient ? 'Waiting on your client\'s page for their okay ✓' : 'Post scheduled successfully! ✓')
@@ -1708,7 +1714,7 @@ function ComposeInner() {
           setSelectedPlatforms(prev => prev.filter(p => data.results.some((r: PublishResult) => r.platform === p && !r.success)))
           showToast('Published to some platforms. The ones that refused it are still ticked.', 'info')
         } else {
-          showToast('Published successfully! ✓')
+          showToast('reminderId' in data ? (data.reminderId ? 'Published! Your Instagram post is ready in the Queue ✓' : 'Published, but the Instagram reminder was not saved. Please add it again.') : 'Published successfully! ✓')
           setContent('')
           setCurrentDraftId(null)
           setScoreResult(null)
@@ -3002,7 +3008,7 @@ function ComposeInner() {
                 )}
                 {/* The card above is this list while nothing can be ticked. */}
                 <div className={`flex-wrap gap-2 ${canPost && userRole === 'owner' && !loading && connectFirst ? 'hidden' : 'flex'}`}>
-                  {(threadMode ? threadPlatformChoices : livePlatforms).map(p => {
+                  {(threadMode ? threadPlatformChoices : livePlatforms.filter(p => p.id !== REMINDER)).map(p => {
                     // A locked X already ticked (a draft, saved defaults) stays
                     // a button, so it can be unticked.
                     if (p.id === 'twitter' && !xAllowed && !selectedPlatforms.includes('twitter')) {
@@ -3041,6 +3047,10 @@ function ComposeInner() {
                     </Link>
                   )}
                 </div>
+                {/* Its own row: it needs no account, so it is here with nothing connected too. */}
+                {!threadMode && canPost && !loading && (
+                  <ReminderNote on={selectedPlatforms.includes(REMINDER)} onToggle={() => togglePlatform(REMINDER)} />
+                )}
                 {/* Multi-account selectors — shown when a selected platform has 2+ accounts */}
                 {selectedPlatforms.some(pid => (connectedAccounts[pid]?.length ?? 0) > 1) && (
                   <div className="mt-3 space-y-2">
@@ -3216,6 +3226,12 @@ function ComposeInner() {
                   <p className="text-xs font-semibold text-amber-700">
                     Instagram needs a photo (JPG) or a video. Add one, or the other platforms will post and Instagram will be skipped.
                   </p>
+                </div>
+              )}
+
+              {selectedPlatforms.includes(REMINDER) && attachedCount === 0 && (
+                <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+                  <p className="text-xs font-semibold text-amber-700">{REMINDER_NEEDS_MEDIA}</p>
                 </div>
               )}
 

@@ -15,17 +15,18 @@ export const PLATFORM_TEXT_LIMITS: Record<string, number> = {
   instagram: 2200,
   facebook:  63206,
   pinterest: 500,
+  instagram_reminder: 2200,
 }
 
 const NAMES: Record<string, string> = {
   telegram: 'Telegram', discord: 'Discord', linkedin: 'LinkedIn', mastodon: 'Mastodon',
   threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', pinterest: 'Pinterest',
-  twitter: 'X', bluesky: 'Bluesky',
+  twitter: 'X', bluesky: 'Bluesky', instagram_reminder: 'Instagram',
 }
 
 /** Images each publisher sends with one post (lib/publish/*). It leaves out any past that. */
 export const PLATFORM_IMAGE_LIMITS: Record<string, number> = {
-  twitter: 4, bluesky: 4, mastodon: 4, linkedin: 9, discord: 10, telegram: 10, instagram: 10, facebook: 10, threads: 20,
+  twitter: 4, bluesky: 4, mastodon: 4, linkedin: 9, discord: 10, telegram: 10, instagram: 10, instagram_reminder: 10, facebook: 10, threads: 20,
 }
 
 /** The most files Compose puts on one post. */

@@ -33,6 +33,8 @@ import { pickAccounts, staleAccountMessage, withAccountPicks } from '@/lib/post-
 import { telegramNotReady } from '@/lib/telegram-ready'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { waitsForClient, withClientReview } from '@/lib/client-link'
+import { addReminder, REMINDER, splitReminder } from '@/lib/reminder'
+import { REMINDER_NEEDS_MEDIA } from '@/lib/reminder-platform'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 
 
@@ -64,6 +66,8 @@ export async function POST(request: NextRequest) {
     if (!platforms?.length) return NextResponse.json({ error: 'Select at least one platform' }, { status: 400 })
     const tooLong = textTooLongMessage(content, platforms)
     if (tooLong) return NextResponse.json({ error: tooLong }, { status: 400 })
+
+    if (platforms.includes(REMINDER) && postMediaUrls(mediaUrls).length === 0) return NextResponse.json({ error: REMINDER_NEEDS_MEDIA }, { status: 400 })
 
     // Who can watch the YouTube upload, as picked in Compose. Saved with the
     // post so the scheduled upload, a Retry and a recurring copy all use it.
@@ -449,8 +453,18 @@ export async function POST(request: NextRequest) {
     const accountIds = accounts
       ? Object.fromEntries(Object.entries(accountPicks).map(([platform, pick]) => [platform, pick.id]))
       : (selectedAccountIds || {})
+    // An Instagram reminder becomes a post of its own, ready now (lib/reminder.ts).
+    const { rest, reminder } = splitReminder(platforms)
+    const makeReminder = (of: string) => addReminder(getSupabaseAdmin(), {
+      id: of, user_id: user.id, workspace_id: resolvedWorkspaceId, content, media_urls: mediaUrls, metadata: postMetadata,
+    })
+    if (rest.length === 0) {
+      const reminderId = await makeReminder(crypto.randomUUID())
+      if (draftId) await removeSentDraft(user, draftId)
+      return NextResponse.json({ success: true, postId: reminderId, status: 'reminded', reminderId })
+    }
     const results    = await publishToAll(
-      access.ownerId, platforms, content, destinations || {}, accountWorkspaceId, accountIds, postMediaUrls(mediaUrls),
+      access.ownerId, rest, content, destinations || {}, accountWorkspaceId, accountIds, postMediaUrls(mediaUrls),
       youtubeMetadata ? { youtubePrivacy: youtubePrivacyOf(youtubeMetadata), youtubeDetails: youtubeDetailsOf(youtubeMetadata) } : {},
     )
     const outcome   = outcomeOf(results)
@@ -463,7 +477,7 @@ export async function POST(request: NextRequest) {
         user_id:      user.id,
         workspace_id: resolvedWorkspaceId,
         content,
-        platforms,
+        platforms:    rest,
         status:       outcome.status,
         published_at: allFailed ? null : new Date().toISOString(),
         destinations: destinations || {},
@@ -489,6 +503,12 @@ export async function POST(request: NextRequest) {
 
     console.log('[publish] Inserted post', post.id, '→', outcome.status)
 
+    // The rest is out, so a reminder that can't be saved is said, not thrown.
+    let reminderId: string | null = null
+    if (reminder && !allFailed) {
+      reminderId = await makeReminder(post.id).catch(err => { console.error('[create] Instagram reminder not saved:', err?.message); return null })
+    }
+
     if (draftId && !allFailed) await removeSentDraft(user, draftId)
 
     // Outbound webhooks, as the scheduled path in /api/posts/publish sends them.
@@ -496,7 +516,7 @@ export async function POST(request: NextRequest) {
     // (found Nov 13, 2026, from a user asking why theirs was silent).
     try {
       const webhookEvent = allFailed ? 'post.failed' : 'post.published'
-      const webhookBody  = { post_id: post.id, content, platforms, published_at: new Date().toISOString() }
+      const webhookBody  = { post_id: post.id, content, platforms: rest, published_at: new Date().toISOString() }
       after(() => dispatchWebhook(user.id, webhookEvent, webhookBody).catch(() => {}))
     } catch {}
 
@@ -517,6 +537,7 @@ export async function POST(request: NextRequest) {
       postId:  post.id,
       results,
       status:  outcome.status,
+      ...(reminder && !allFailed && { reminderId }),
     })
 
   } catch (err: any) {

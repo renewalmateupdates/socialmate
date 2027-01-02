@@ -20,6 +20,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: 'January 1, 2027',
     version: 'A page for each client',
     changes: [
+      { type: 'New',      text: 'You can now plan Instagram posts with a reminder. At the time you pick, SocialMate pings you with the caption and picture ready, and you post it in Instagram yourself. Free on every plan.' },
       { type: 'New',      text: 'Each client workspace now has a private page you can send as a link. Your client connects their own accounts there, so you never need their passwords, and they don\'t sign up for anything.' },
       { type: 'New',      text: 'Clients can approve posts before they go out. Turn it on under Client page in the workspace, and they approve each post or tell you what to change.' },
       { type: 'Improved', text: 'When you write a post with nothing connected, you can now connect an account right there. You come back to the same post, ready to send.' },

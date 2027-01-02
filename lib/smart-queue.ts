@@ -3,7 +3,9 @@ import { inWindow, localMinute, minutesOf } from './clock-window'
 import { awaitingChannel, listPlatformNames, missingConnections, platformDisplayName, type ConnectionRow } from './connected-platforms'
 import { accountPicksOf, matchPicks, type AccountRow } from './post-accounts'
 import { PLATFORM_TEXT_LIMITS } from './post-length'
+import { postMediaUrls } from './publish/post-inputs'
 import { firstVideo } from './publish/video'
+import { readySince, REMINDER } from './reminder-platform'
 import { ANY_HOURS, USUAL_HOURS } from './usual-hours'
 import { youtubeDescriptionProblem, youtubeDetailsOf, youtubeTitleProblem } from './youtube'
 
@@ -50,6 +52,8 @@ export function whyNotYet(draft: SmartDraft, checks: DraftChecks): string | null
   const content   = draft.content ?? ''
   if (!content.trim())        return 'nothing written'
   if (platforms.length === 0) return 'no platform picked'
+  if (readySince({ status: 'draft', ...draft })) return 'an Instagram post waiting for you to post it'
+  if (platforms.includes(REMINDER) && !postMediaUrls(draft.media_urls).length) return 'no picture for Instagram'
   if (platforms.includes('tiktok')) return 'TikTok videos go out from Video Studio'
 
   if (checks.connected) {

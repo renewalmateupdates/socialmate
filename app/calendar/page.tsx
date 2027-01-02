@@ -110,7 +110,7 @@ const STATUS_BADGE: Record<string, string> = {
 const PLATFORM_NAMES: Record<string, string> = {
   discord: 'Discord', bluesky: 'Bluesky', telegram: 'Telegram', mastodon: 'Mastodon',
   linkedin: 'LinkedIn', youtube: 'YouTube', pinterest: 'Pinterest', reddit: 'Reddit',
-  instagram: 'Instagram', twitter: 'X', tiktok: 'TikTok', facebook: 'Facebook',
+  instagram_reminder: 'Instagram reminder', instagram: 'Instagram', twitter: 'X', tiktok: 'TikTok', facebook: 'Facebook',
   threads: 'Threads', snapchat: 'Snapchat', lemon8: 'Lemon8', bereal: 'BeReal',
 }
 

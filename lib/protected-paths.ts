@@ -14,6 +14,7 @@ export const PROTECTED_PATHS = [
   '/campaigns',
   '/live-alerts',
   '/dock',
+  '/remind',
   '/calendar',
   '/queue',
   '/drafts',

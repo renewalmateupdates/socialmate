@@ -5,6 +5,7 @@ import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import ReadyToPost from '@/components/ReadyToPost'
 import Link from 'next/link'
 import Sidebar from '@/components/Sidebar'
 import AppPageSkeleton, { AppSkeletonBody } from '@/components/AppPageSkeleton'
@@ -684,6 +685,8 @@ function DashboardInner() {
               />
             </>
           )}
+
+          <ReadyToPost />
 
           {/* ── PENDING APPROVALS ──────────────────────────────────────── */}
           {pendingApprovalCount > 0 && (plan === 'pro' || plan === 'agency') && (

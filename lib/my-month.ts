@@ -30,7 +30,7 @@ export function monthName(ym: string): string {
   return new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
-const NAMES: Record<string, string> = { twitter: 'X', bluesky: 'Bluesky', mastodon: 'Mastodon', discord: 'Discord', telegram: 'Telegram', linkedin: 'LinkedIn', tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads' }
+const NAMES: Record<string, string> = { instagram_reminder: 'Instagram', twitter: 'X', bluesky: 'Bluesky', mastodon: 'Mastodon', discord: 'Discord', telegram: 'Telegram', linkedin: 'LinkedIn', tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads' }
 export const platformLabel = (p: string) => NAMES[p] ?? p
 
 /** The text a share button prefills. Plain, no hashtags, one link. */
