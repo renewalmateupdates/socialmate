@@ -593,7 +593,7 @@ export default function PartnersDashboardPage() {
             <div style={{ flex: 1 }}>
               <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: gold }}>W-9 Required</p>
               <p style={{ margin: '4px 0 8px', fontSize: 13, color: muted }}>
-                Your earnings have reached $599. Submit a W-9 within 60 days to avoid forfeiture.
+                Your commissions have reached $600. Payouts wait until you send a W-9. Outside the US, email us instead.
                 {profile.w9_forfeiture_deadline && ` Deadline: ${new Date(profile.w9_forfeiture_deadline).toLocaleDateString()}`}
               </p>
               <a href="#w9-section" style={{ fontSize: 13, color: gold, fontWeight: 700, textDecoration: 'none' }}>Submit W-9 →</a>
@@ -659,7 +659,7 @@ export default function PartnersDashboardPage() {
               { label: 'Earned',         value: cents(profile.lifetime_earnings_cents),   sub: "Payouts aren't open yet", icon: CheckCircle2, accent: green },
             ]),
             { label: 'Paid Out',         value: cents(profile.paid_out_cents),            sub: profile.on_the_way_cents ? `${cents(profile.on_the_way_cents)} more on the way` : 'Money sent to you', icon: CreditCard,   accent: '#60a5fa' },
-            { label: `${new Date().getFullYear()} Earnings`, value: cents(profile.yearly_earnings_cents), sub: 'W-9 required at $600', icon: CalendarDays, accent: '#e879f9' },
+            { label: `${new Date().getFullYear()} Earnings`, value: cents(profile.yearly_earnings_cents), sub: 'US partners: W-9 at $600 in total', icon: CalendarDays, accent: '#e879f9' },
             { label: 'Active Referrals', value: String(profile.active_referral_count),   sub: `${commission_label}/renewal`, icon: Users, accent: purple },
           ].map(stat => (
             <div key={stat.label} className="stat-card" style={{
@@ -1047,9 +1047,9 @@ export default function PartnersDashboardPage() {
             {!profile.w9_submitted ? (
               <>
                 <p style={{ margin: '0 0 16px', fontSize: 13, color: muted, lineHeight: 1.6 }}>
-                  IRS regulations require a W-9 when lifetime earnings reach $599. Upload yours below.
+                  US partners send a W-9 once their commissions reach $600, and payouts wait until we have it. Upload yours below. Outside the US, email us instead.
                   {profile.w9_forfeiture_deadline && (
-                    <span style={{ color: '#f87171' }}> Deadline: {new Date(profile.w9_forfeiture_deadline).toLocaleDateString()}. Missing it forfeits withheld funds.</span>
+                    <span style={{ color: '#f87171' }}> Deadline: {new Date(profile.w9_forfeiture_deadline).toLocaleDateString()}. After that, the money being held may be forfeited.</span>
                   )}
                 </p>
                 <W9UploadForm affiliateId={profile.id} onSuccess={() => window.location.reload()} />

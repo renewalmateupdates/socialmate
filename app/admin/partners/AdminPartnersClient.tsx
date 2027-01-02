@@ -679,7 +679,7 @@ export default function AdminPartnersClient() {
               {[
                 { label: 'Pending Payouts (in queue)',    value: cents(stats.pending_payouts_cents), color: purple },
                 { label: 'SM-Give Allocation (forfeited)', value: cents(stats.sm_give_cents),        color: '#60a5fa' },
-                { label: 'Gilgamesh Share (forfeited)',    value: cents(stats.forfeited_cents / 2),  color: '#9ca3af' },
+                { label: 'Gilgamesh Share (forfeited)',    value: cents(stats.forfeited_cents - stats.sm_give_cents),  color: '#9ca3af' },
               ].map(row => (
                 <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: `1px solid ${border}` }}>
                   <span style={{ fontSize: 13, color: muted }}>{row.label}</span>

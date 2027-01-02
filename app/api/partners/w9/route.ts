@@ -62,15 +62,17 @@ export async function POST(req: NextRequest) {
   const zip        = formData.get('zip') as string
   const file       = formData.get('file') as File | null
 
-  if (!legalName || !taxIdLast4) {
-    return NextResponse.json({ error: 'Legal name and last 4 of tax ID required' }, { status: 400 })
+  // Without the form itself there is nothing to clear a payout with.
+  if (!legalName || !/^\d{4}$/.test(taxIdLast4 ?? '') || !file) {
+    return NextResponse.json({ error: 'Your legal name, the last 4 digits of your tax ID and the W-9 are required.' }, { status: 400 })
   }
 
   let storagePath: string | null = null
 
   if (file) {
-    const bytes  = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
+    if (file.size > 10 * 1024 * 1024) return NextResponse.json({ error: 'That file is over 10 MB. Save the form as a smaller PDF.' }, { status: 400 })
+    const buffer = Buffer.from(await file.arrayBuffer())
+    if (buffer.subarray(0, 5).toString('latin1') !== '%PDF-') return NextResponse.json({ error: 'Upload the W-9 as a PDF.' }, { status: 400 })
     const path   = `${profile.id}/w9-${Date.now()}.pdf`
 
     const { error: uploadError } = await db.storage

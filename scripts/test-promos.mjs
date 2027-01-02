@@ -194,7 +194,7 @@ test('the nonprofit price is worked out from the Pro price', () => {
 test("a partner's code is Pro Monthly only, and says what it covers", () => {
   const { PARTNER_DEALS, partnerDeal, wrongPlanForCode } = promos
   for (const [name, d] of Object.entries(PARTNER_DEALS)) {
-    assert.match(name, /^[A-Z0-9]+$/); assert.ok(d.percentOff > 0 && d.percentOff <= 50 && d.months <= 12 && d.uses > 0, name)
+    assert.match(name, /^[A-Z0-9]+$/); assert.ok(d.percentOff > 0 && d.percentOff <= 50 && d.months <= 12 && (d.uses === null || d.uses > 0), name)
     assert.equal(wrongPlanForCode(name.toLowerCase(), 'm', 'm'), null)
     assert.match(wrongPlanForCode(name, 'y', 'm'), /Pro paid monthly/)
     assert.equal(COUPON_LENGTH[name], `Pro monthly for ${d.months} months`)
@@ -203,5 +203,5 @@ test("a partner's code is Pro Monthly only, and says what it covers", () => {
   for (const c of ['WELCOME50', '', null, undefined]) assert.equal(wrongPlanForCode(c, 'y', 'm'), null)
   const checkout = code(read('app/api/stripe/checkout/route.ts')), admin = code(read('app/api/admin/coupons/route.ts'))
   assert.ok(checkout.indexOf('wrongPlanForCode(found.code') < checkout.indexOf('checkout.sessions.create'))
-  assert.match(admin, /duration = 'repeating'/); assert.match(admin, /applies_to = \{ products:/); assert.match(admin, /deal\?\.uses/)
+  assert.match(admin, /duration = 'repeating'/); assert.match(admin, /applies_to = \{ products:/); assert.match(admin, /deal \? deal\.uses/)
 })

@@ -7,7 +7,7 @@ import { Resend } from 'resend'
 import { payoutConfirmationEmail, payoutApprovedEmail, payoutSentEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
 import { MIN_PAYOUT_CENTS, OPEN_PAYOUTS, PAYOUT_HOLD_DAYS, partnerMoney, rowIdFor } from '@/lib/affiliate-balance'
-import { PAYOUTS_OPEN, PAYOUT_NOTE } from '@/lib/partner-payouts'
+import { needsTaxForm, PAYOUTS_OPEN, PAYOUT_NOTE, TAX_FORM_NOTE } from '@/lib/partner-payouts'
 import { getSignedInUser } from '@/lib/mfa'
 import { getStripe, stripe } from '@/lib/stripe'
 import { cancelRefundedCommissions } from '@/lib/partner-refunds'
@@ -129,7 +129,9 @@ export async function POST(req: NextRequest) {
   try {
     // A payment given back since the daily check must not be asked for.
     await cancelRefundedCommissions(db, getStripe, { profileId: profile.id })
-    amount = (await partnerMoney(db, [profile.id]))(profile.id).availableCents
+    const money = (await partnerMoney(db, [profile.id]))(profile.id)
+    if (needsTaxForm(money.earnedCents, profile.w9_submitted)) return NextResponse.json({ error: TAX_FORM_NOTE }, { status: 403 })
+    amount = money.availableCents
   } catch (err) {
     return cannotTell(err instanceof Error ? err.message : String(err))
   }
@@ -216,7 +218,7 @@ export async function PATCH(req: NextRequest) {
 
   const { data: payout } = await db
     .from('affiliate_payouts')
-    .select('*, affiliate_profiles!inner (user_id, email, stripe_account_id)')
+    .select('*, affiliate_profiles!inner (user_id, email, stripe_account_id, w9_submitted)')
     .eq('id', id)
     .single()
 
@@ -238,14 +240,17 @@ export async function PATCH(req: NextRequest) {
   }
 
   if (action === 'approve') {
-    let balanceCents: number
+    let balanceCents: number, earnedCents: number
     try {
       // Asked again here, because this is the last look before the money is sent by hand.
       await cancelRefundedCommissions(db, getStripe, { profileId: payout.affiliate_id })
-      balanceCents = (await partnerMoney(db, [payout.affiliate_id]))(payout.affiliate_id).balanceCents
+      ;({ balanceCents, earnedCents } = (await partnerMoney(db, [payout.affiliate_id]))(payout.affiliate_id))
     } catch (err) {
       console.error('[partners/payout] not approved, the balance or the refunds could not be read:', err)
       return NextResponse.json({ error: "Couldn't check the partner's balance. Nothing was approved. Try again in a minute." }, { status: 503 })
+    }
+    if (needsTaxForm(earnedCents, (payout.affiliate_profiles as any).w9_submitted)) {
+      return NextResponse.json({ error: 'This partner has earned $600 or more and has not sent a W-9. Nothing was approved. If they are outside the US, ask them for a W-8BEN first.' }, { status: 409 })
     }
     if (balanceCents < 0 || payout.amount_cents <= 0) {
       return NextResponse.json({ error: `This is more than the partner has earned past the ${PAYOUT_HOLD_DAYS}-day hold, which happens when a payment was refunded after they asked. Nothing was approved. Turn it down, and they can ask again for the right amount.` }, { status: 409 })

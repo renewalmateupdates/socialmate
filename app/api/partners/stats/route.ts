@@ -88,7 +88,7 @@ async function stats(req: NextRequest) {
           net_to_joshua_cents:       gross - commissions,
           pending_payouts_cents:     pending,
           forfeited_cents:           forfeited,
-          sm_give_cents:             Math.floor(forfeited / 2),
+          sm_give_cents:             Math.floor(forfeited * 0.75),
         },
       })
     }

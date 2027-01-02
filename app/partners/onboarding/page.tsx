@@ -38,10 +38,11 @@ SocialMate may issue an Affiliate one or more discount codes tied to the Affilia
 • SocialMate reserves the right to withhold payouts pending investigation of fraudulent activity
 
 5. TAX WITHHOLDING (W-9 REQUIREMENT)
-• U.S. Affiliates who earn $600 or more in a calendar year are required by IRS regulations to submit a W-9 form
+• U.S. Affiliates submit a W-9 form once their total commissions reach $600. Affiliates outside the U.S. may be asked for a W-8BEN
+• Payouts are held from that point until we have the form
 • SocialMate will notify Affiliates via email at day 1, 14, 30, 45, 55, and 59 after withholding threshold is reached
 • W-9 forms must be submitted within 60 days of the withholding notification
-• If a W-9 is not submitted within the 60-day window, withheld funds will be forfeited permanently. Forfeited funds are distributed as follows: 50% to SM-Give (SocialMate's charitable initiative) and 50% to Gilgamesh Enterprise LLC
+• If a W-9 is not submitted within the 60-day window, withheld funds may be forfeited. Forfeited funds are distributed as follows: 75% to SM-Give (SocialMate's charitable initiative) and 25% to Gilgamesh Enterprise LLC
 • This policy is non-negotiable and Affiliates agree to this by accepting the Program
 
 6. PROHIBITED CONDUCT

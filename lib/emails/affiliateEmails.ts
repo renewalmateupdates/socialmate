@@ -123,7 +123,7 @@ export function affiliateWelcomeEmail({
       <div style="font-size: 13px; color: #9ca3af; line-height: 1.9;">
         ⏳ &nbsp;${PAYOUT_NOTE}<br/>
         💵 &nbsp;${REFUND_NOTE}<br/>
-        📋 &nbsp;W-9 required at $600 lifetime earnings (we'll email you)<br/>
+        📋 &nbsp;US partners send a W-9 at $600 in commissions (we'll email you)<br/>
         📈 &nbsp;Hit 100 referrals to unlock <strong style="color: #F59E0B;">40% commission</strong>
       </div>
     `)}
@@ -171,7 +171,7 @@ export function w9AlertEmail({
 
   return wrapper(`
     ${heading(`${subjectEmoji} W-9 Required — Day ${dayNumber} of 60`)}
-    ${p(`Your lifetime earnings from the SocialMate Partner Program have exceeded $599. Per IRS regulations, we're required to collect a W-9 from U.S.-based affiliates.`)}
+    ${p(`Your lifetime earnings from the SocialMate Partner Program have reached $600, so we need a W-9 from you before the next payout. If you're outside the US, reply to this email and we'll tell you what to send instead.`)}
     ${card(`
       <div style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">Withholding Details</div>
       <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222;">
@@ -190,7 +190,7 @@ export function w9AlertEmail({
     ${isCritical ? `
       <div style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; padding: 16px 18px; margin: 16px 0;">
         <p style="font-size: 13px; color: #f87171; font-weight: 700; margin: 0 0 6px;">URGENT: ${daysLeft} days remaining</p>
-        <p style="font-size: 13px; color: #9ca3af; margin: 0; line-height: 1.6;">If your W-9 is not submitted by the deadline, your withheld funds (${amount}) will be permanently forfeited — 50% to SM-Give charity and 50% to Gilgamesh Enterprise LLC, as disclosed in the Affiliate Agreement.</p>
+        <p style="font-size: 13px; color: #9ca3af; margin: 0; line-height: 1.6;">If your W-9 is not submitted by the deadline, the money being held (${amount}) may be forfeited under the Affiliate Agreement: 75% to SM-Give and 25% to Gilgamesh Enterprise LLC. Reply to this email if you need more time.</p>
       </div>
     ` : ''}
     ${p(`Submit your W-9 in your partner dashboard to release your withheld earnings.`)}

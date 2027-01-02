@@ -1,4 +1,4 @@
-import { MIN_PAYOUT_CENTS, PAYOUT_HOLD_DAYS } from '@/lib/partner-payouts'
+import { MIN_PAYOUT_CENTS, PAYOUT_HOLD_DAYS, TAX_FORM_FROM_CENTS } from '@/lib/partner-payouts'
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/contact'
 import Link from 'next/link'
 import PublicNav from '@/components/PublicNav'
@@ -145,7 +145,7 @@ export default function TermsOfService() {
           {/* ── 9. SM-Give ── */}
           <section>
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">9. SM-Give Charitable Program</h2>
-            <p>SocialMate operates SM-Give, a voluntary charitable contribution program. 2% of all subscription revenue, 10% of all in-app donations received through the platform's story/donation page, and 75% of unclaimed affiliate commissions (forfeited when a required tax form is not submitted in time) are directed to charitable causes selected by Gilgamesh Enterprise LLC. Users who make in-app donations do so voluntarily. SM-Give proceeds are not tax-deductible by the user through SocialMate. No portion of subscription fees are individually earmarked for charity; the 2% contribution is made by Gilgamesh Enterprise LLC from its own revenue share.</p>
+            <p>SocialMate operates SM-Give, a voluntary charitable contribution program. 2% of all subscription revenue, 100% of donations made on the SM-Give page (/give), 50% of contributions made on the story page (/story), 25% of merch profit, and 75% of unclaimed affiliate commissions (forfeited when a required tax form is not submitted in time) are directed to charitable causes selected by Gilgamesh Enterprise LLC. Users who make in-app donations do so voluntarily. SM-Give proceeds are not tax-deductible by the user through SocialMate. No portion of subscription fees are individually earmarked for charity; the 2% contribution is made by Gilgamesh Enterprise LLC from its own revenue share.</p>
           </section>
 
           {/* ── 10. Connected Platforms ── */}
@@ -164,7 +164,7 @@ export default function TermsOfService() {
           {/* ── 11. Affiliate Program ── */}
           <section>
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">11. Affiliate &amp; Partner Program</h2>
-            <p>SocialMate operates an affiliate program through which approved partners ("Affiliates") earn commission for referring paying customers. Affiliates must complete onboarding including W-9 or equivalent tax documentation. Each commission is held for {PAYOUT_HOLD_DAYS} days from the date of the payment before it becomes eligible for payout. Gilgamesh Enterprise LLC reserves the right to terminate affiliate relationships, withhold commissions resulting from fraudulent referrals, and modify commission rates with 30 days' notice. Commissions do not expire while an Affiliate builds up to the minimum payout. Affiliates are independent contractors, not employees.</p>
+            <p>SocialMate operates an affiliate program through which approved partners ("Affiliates") earn commission for referring paying customers. Affiliates must complete onboarding, and send a W-9 or equivalent tax form once their commissions reach ${TAX_FORM_FROM_CENTS / 100}; payouts wait until we have it. Each commission is held for {PAYOUT_HOLD_DAYS} days from the date of the payment before it becomes eligible for payout. Gilgamesh Enterprise LLC reserves the right to terminate affiliate relationships, withhold commissions resulting from fraudulent referrals, and modify commission rates with 30 days' notice. Commissions do not expire while an Affiliate builds up to the minimum payout. Affiliates are independent contractors, not employees.</p>
             <p className="mt-3">Additional program details:</p>
             <ul className="list-disc pl-5 space-y-2 mt-2">
               <li>Base commission: 30% recurring on referred subscriber payments</li>

@@ -8,13 +8,15 @@ import { sendMailOrThrow } from '@/lib/mail'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { payingTwice, payingTwiceEmail } from '@/lib/one-plan'
 import { checkPaidCosts } from '@/lib/paid-costs'
-import { stripe } from '@/lib/stripe'
+import { checkMoney, moneyCheckEmail, type MoneyCheck } from '@/lib/money-check'
+import { getStripe, stripe } from '@/lib/stripe'
 
 /**
  * Daily, from vercel.json: emails the admin when a watched job missed its run, when
  * a free allowance passed 50, 75, 90 or 100% (lib/allowances.ts), a week before something
  * we pay for changes its price or is charged for a year (lib/paid-costs.ts), and while
- * anyone is being billed for two of the same plan (lib/one-plan.ts).
+ * anyone is being billed for two of the same plan (lib/one-plan.ts). It also compares
+ * Stripe with our own books (lib/money-check.ts).
  *
  * On Vercel's scheduler and not Inngest's on purpose, so Inngest being down
  * can't silence the warning about it. A check that can't read the heartbeats
@@ -71,6 +73,16 @@ export async function GET(req: NextRequest) {
     console.error('[job-watch] double billing check failed:', err instanceof Error ? err.message : err)
   }
 
+  let money: MoneyCheck | null = null
+  try {
+    money = await checkMoney(getSupabaseAdmin(), getStripe(), appUrl)
+    const found = moneyCheckEmail(money)
+    if (found) await sendMailOrThrow({ to: SUPPORT_EMAIL, ...found })
+  } catch (err) {
+    money = null
+    console.error('[job-watch] money check failed:', err instanceof Error ? err.message : err)
+  }
+
   const mail = problem
     ? { subject: 'Could not check the daily jobs', html: `<p>The daily check could not read when the jobs last ran, so one may have been missed. See <a href="${appUrl}/admin">the admin page</a> and the Vercel logs for /api/cron/job-watch.</p>` }
     : lateJobsEmail(late, appUrl)
@@ -82,5 +94,5 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'warning email not sent', late: late.length }, { status: 500 })
     }
   }
-  return NextResponse.json({ late: late.map(j => j.label), checked: !problem, emailed: Boolean(mail), costs, paid, twice }, { status: problem || costs === null || paid === null || twice === null ? 500 : 200 })
+  return NextResponse.json({ late: late.map(j => j.label), checked: !problem, emailed: Boolean(mail), costs, paid, twice, money }, { status: problem || costs === null || paid === null || twice === null || money === null ? 500 : 200 })
 }

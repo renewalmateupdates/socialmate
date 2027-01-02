@@ -25,6 +25,7 @@ export const CHECKS: Check[] = [
   { feature: 'Push notifications', vars: ['NEXT_PUBLIC_VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY'], breaks: 'the subscribe button silently does nothing' },
   { feature: 'Unsplash',        vars: ['UNSPLASH_ACCESS_KEY'], breaks: 'SOMA posts generate without images' },
   { feature: 'HERMES prospects', vars: ['HUNTER_API_KEY'], breaks: 'the email finder returns nothing' },
+  { feature: 'Shop orders (Shopify)', vars: ['SHOPIFY_WEBHOOK_SECRET'], breaks: 'shop orders never reach /admin/hq, so 25% of merch profit can not be worked out' },
   { feature: 'Merch (Printify)', vars: ['PRINTIFY_API_KEY', 'PRINTIFY_SHOP_ID'], breaks: 'orders are never fulfilled' },
 
   // ── per-platform publishing: each one dies alone and quietly ─────────────

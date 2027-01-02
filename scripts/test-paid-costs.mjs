@@ -85,7 +85,9 @@ function watch({ mailFails = false, fail } = {}) {
     '@/lib/supabase-admin': { getSupabaseAdmin: () => db },
     '@/lib/allowances': { checkAllowances: async () => ({ mail: null, reached: [], unread: [], remember: async () => {} }) },
     '@/lib/job-heartbeat': { lateJobs: async () => [], lateJobsEmail: () => null },
-    '@/lib/stripe': { stripe: { subscriptions: { list: async () => ({ has_more: false, data: [] }) } } },
+    // On its own in test-money-check.mjs.
+    '@/lib/money-check': { checkMoney: async () => ({}), moneyCheckEmail: () => null },
+    '@/lib/stripe': { getStripe: () => null, stripe: { subscriptions: { list: async () => ({ has_more: false, data: [] }) } } },
     '@/lib/mail': { sendMailOrThrow: async m => { if (mailFails) throw new Error('refused'); mails.push(m) } },
   }, quiet)
   return { db, mails, next, run: () => route.GET({ headers: { get: () => 'Bearer secret' } }) }
