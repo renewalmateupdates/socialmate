@@ -47,6 +47,26 @@ export function blackFridayEndLabel(bcp47: string = 'en-US'): string {
 }
 
 /**
+ * A partner's deal for their own members, one line each. /admin/coupons makes the
+ * Stripe code from this line, and the code box, checkout and its tests read the
+ * same one. Pro Monthly only: a months-long discount on a yearly plan would take
+ * its percent off the whole year. Checked on a Stripe test clock, Jan 1, 2027:
+ * $4, $4, $4, then $8, and a yearly checkout is refused.
+ */
+export const PARTNER_DEALS: Record<string, { partner: string; percentOff: number; months: number; uses: number }> = {
+  FWE50: { partner: 'Freelance with Erica', percentOff: 50, months: 3, uses: 100 },
+}
+
+export const partnerDeal = (code: string | null | undefined) => PARTNER_DEALS[(code ?? '').trim().toUpperCase()] ?? null
+
+/** Why this code can't go on the plan they picked, or null when it can. */
+export function wrongPlanForCode(code: string | null | undefined, priceId: string, proMonthly: string): string | null {
+  const deal = partnerDeal(code)
+  return !deal || priceId === proMonthly ? null
+    : `${code!.trim().toUpperCase()} is for Pro paid monthly. Switch to monthly and pick Pro, or remove the code.`
+}
+
+/**
  * How long each percent code's discount lasts, as its Stripe coupon is set
  * up. The pricing page shows it next to "applied", so "50% off" never reads
  * as forever when it is one payment. A code missing here shows no length.
@@ -55,4 +75,5 @@ export const COUPON_LENGTH: Record<string, string> = {
   [BLACK_FRIDAY.code]: `your first ${BLACK_FRIDAY.months} months`,
   BDAY31: 'your first payment',
   WELCOME50: 'your first payment',
+  ...Object.fromEntries(Object.entries(PARTNER_DEALS).map(([code, d]) => [code, `Pro monthly for ${d.months} months`])),
 }
