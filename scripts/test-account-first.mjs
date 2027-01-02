@@ -24,7 +24,7 @@ function load(rel) {
   new Function('module', 'exports', 'require', outputText)(mod, mod.exports, require)
   return mod.exports
 }
-const { beforeSetup, signUpFor, afterSignUp, hasSessionCookie, pdfGateRules } = load('lib/account-first.ts')
+const { beforeSetup, signUpFor, afterSignUp, hasSessionCookie, menuLinks, pdfGateRules } = load('lib/account-first.ts')
 const { safeRedirectPath } = load('lib/new-account.ts')
 
 const tools = readdirSync(join(root, 'app/tools'), { withFileTypes: true })
@@ -48,6 +48,16 @@ test('signing up from a tool or a guide comes back to it before setup, and nothi
   assert.equal(afterSignUp('/tools/clip-maker'), '/clips')
   for (const p of ['/guides', '/guides#downloads', '/guides/seo-for-beginners', '/clips', '/tools']) assert.equal(beforeSetup(p), p)
   for (const p of [null, '/dashboard', '/compose?from=tool', '/tiktok/studio?from=clip', '/clipsy', '/toolshed', '/guides/../admin', '/tools/a/b', '/admin']) assert.equal(beforeSetup(p), null, String(p))
+})
+
+test('the top menu on a tool page comes back to the tool, and nowhere else', () => {
+  for (const t of tools) {
+    const l = menuLinks(`/tools/${t}`), back = afterSignUp(`/tools/${t}`)
+    for (const href of [l.signup, l.login]) assert.equal(new URL(href, 'https://x.test').searchParams.get('redirect'), back)
+  }
+  for (const p of [null, '/', '/tools', '/pricing', '/guides/seo-for-beginners', '/es', '/tools/a/b']) assert.deepEqual(menuLinks(p), { signup: '/signup', login: '/login' }, String(p))
+  const nav = read('components/PublicNav.tsx')
+  assert.doesNotMatch(nav, /href="\/(?:signup|login)"/, 'every menu link asks menuLinks')
 })
 
 test('a session cookie is told apart from the sign-in leftovers', () => {

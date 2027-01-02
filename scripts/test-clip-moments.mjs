@@ -140,3 +140,13 @@ test('a clip can be trimmed, and stays a clip', () => {
   assert.ok(own.start === 0 && own.end === 20)
   assert.equal(M.bars({ level: Float32Array.from([-60, -4]), bursts: new Float32Array(2), seconds: 0.5 }, 0, 0.5, 2).map(x => Math.round(x * 10)).join(), '0,10')
 })
+
+test('a short video is one clip already, and a long one opens near its start', () => {
+  for (const seconds of [3, 24.4, 45, 60]) {
+    const m = M.firstMoment(30, seconds)
+    assert.deepEqual([m.id, m.start, m.end], [M.WHOLE_ID, 0, seconds], 'all of it, whatever length is chosen')
+  }
+  const long = M.firstMoment(30, 61)
+  assert.notEqual(long.id, M.WHOLE_ID)
+  assert.deepEqual([long.start, long.end], [0, 30])
+})

@@ -50,6 +50,10 @@ const FAQ = [
     a: 'MP4, MOV, MKV, WebM and TS recordings, so files straight from OBS work. Chrome or Edge on a computer is the smoothest. A two hour recording takes about a minute to go through on a laptop.',
   },
   {
+    q: 'Can I paste a YouTube or Twitch link?',
+    a: 'No, it needs the video file. For your own videos that is one download: on a computer, YouTube Studio has Download in the menu next to each video under Content, and Twitch has it in Video Producer on your Creator Dashboard. On a phone, pick any video from your gallery.',
+  },
+  {
     q: 'Can I clip someone else’s stream?',
     a: 'Only if they are happy for you to. There is no downloader here: you open a recording you already have. Many streamers welcome clippers, some do not, and platforms take reposts down on copyright claims.',
   },

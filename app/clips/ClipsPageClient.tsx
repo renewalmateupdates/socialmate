@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { track } from '@/lib/analytics'
 import Image from 'next/image'
 import ClipMaker from '@/components/clips/ClipMaker'
 import CatchLive from '@/components/clips/CatchLive'
@@ -45,6 +46,16 @@ function Toast({ message, type }: { message: string; type: 'success' | 'error' }
     >
       <span>{type === 'success' ? <CheckCircle2 size={16} strokeWidth={2} /> : <XCircle size={16} strokeWidth={2} />}</span>
       <span>{message}</span>
+    </div>
+  )
+}
+
+/** These two tabs make a text post with a link in it. People come here to cut clips, so say so. */
+function LinkPostNote({ onMaker }: { onMaker: () => void }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-4 py-2 text-sm" style={{ background: 'var(--surface)', border: '1px solid var(--border-mid)', color: 'var(--text-muted)' }}>
+      <span>This tab writes a post with a link to the video. To cut a video into clips, open its file in the clip maker.</span>
+      <button type="button" onClick={onMaker} className="min-h-[44px] font-bold text-amber-600 dark:text-amber-400">Open the clip maker</button>
     </div>
   )
 }
@@ -103,6 +114,8 @@ export default function ClipsPage() {
     setToast({ message, type })
     setTimeout(() => setToast(null), 4000)
   }, [])
+
+  useEffect(() => { track('clips_tab_opened', { tab: activePlatform }) }, [activePlatform])
 
   // Handle success/error query params from OAuth redirect
   useEffect(() => {
@@ -311,6 +324,8 @@ export default function ClipsPage() {
       {wordsOpened && <div className={activePlatform === 'words' ? '' : 'hidden'}><WordsVideo active={activePlatform === 'words'} /></div>}
       {liveOpened && <div className={activePlatform === 'live' ? '' : 'hidden'}><CatchLive connected={!!connection} /></div>}
 
+      {(activePlatform === 'twitch' || activePlatform === 'youtube') && <LinkPostNote onMaker={() => setActivePlatform('maker')} />}
+
       {/* TWITCH TAB */}
       {activePlatform === 'twitch' && (
         <div>
@@ -503,7 +518,7 @@ export default function ClipsPage() {
             <div className="rounded-2xl p-8 max-w-md mx-auto" style={{ background: 'var(--surface)', border: '1px solid var(--border-mid)' }}>
               <PlayCircle className="w-12 h-12 mx-auto mb-4" strokeWidth={1.5} style={{ color: '#FF0000' }} />
               <h2 className="text-lg font-extrabold mb-2 text-center" style={{ color: 'var(--text)' }}>Connect YouTube Channel</h2>
-              <p className="text-sm mb-6 text-center" style={{ color: 'var(--text-muted)' }}>Paste your channel URL to import your latest videos — no API key needed.</p>
+              <p className="text-sm mb-6 text-center" style={{ color: 'var(--text-muted)' }}>Paste your channel's address to see your latest videos and schedule a post that links to one.</p>
               <div className="space-y-3">
                 <input
                   type="url"

@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { useI18n } from '@/contexts/I18nContext'
 import { SUPPORTED_LOCALES, localeFromPath } from '@/lib/i18n'
 import { shopHomeUrl } from '@/lib/shop/merch-shop'
+import { menuLinks } from '@/lib/account-first'
 import { Check, Handshake, X as CloseIcon } from 'lucide-react'
 
 // Locale-prefixed landing pages — switching language navigates to the locale URL
@@ -55,6 +56,7 @@ type DropdownKey = 'audiences' | 'products' | 'resources'
 
 export default function PublicNav() {
   const pathname = usePathname()
+  const links    = menuLinks(pathname)
   const router   = useRouter()
   const { locale, setLocale, t } = useI18n()
 
@@ -243,10 +245,10 @@ export default function PublicNav() {
             </Link>
           ) : (
             <>
-              <Link href="/login" className="text-small text-ink-muted hover:text-ink-high transition-colors">
+              <Link href={links.login} className="text-small text-ink-muted hover:text-ink-high transition-colors">
                 {t('nav.sign_in')}
               </Link>
-              <Link href="/signup"
+              <Link href={links.signup}
                 className="bg-amber text-void text-small font-semibold px-4 py-2 rounded-xl hover:bg-amber/90 transition-colors">
                 {t('nav.get_started')} →
               </Link>
@@ -261,7 +263,7 @@ export default function PublicNav() {
               {t('nav.go_to_dashboard')}
             </Link>
           ) : (
-            <Link href="/login" className="text-small text-ink-muted hover:text-ink-high transition-colors px-2 py-1">
+            <Link href={links.login} className="text-small text-ink-muted hover:text-ink-high transition-colors px-2 py-1">
               {t('nav.sign_in')}
             </Link>
           )}
@@ -420,7 +422,7 @@ export default function PublicNav() {
                   {t('nav.go_to_dashboard')}
                 </Link>
               ) : (
-                <Link href="/signup" onClick={() => setOpen(false)}
+                <Link href={links.signup} onClick={() => setOpen(false)}
                   className="flex items-center justify-center w-full px-4 py-3 rounded-xl bg-amber text-void text-small font-semibold hover:bg-amber/90 transition-colors">
                   {t('nav.get_started')} →
                 </Link>
