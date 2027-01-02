@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { AccountScope } from '@/lib/team-workspaces'
+import { REMINDER, REMINDER_NAME } from '@/lib/reminder-platform'
 
 /**
  * Can this post actually go out? One answer for every place that asks.
@@ -37,6 +38,7 @@ const NAMES: Record<string, string> = {
   threads:   'Threads',
   youtube:   'YouTube',
   pinterest: 'Pinterest',
+  [REMINDER]: REMINDER_NAME,
 }
 
 export function platformDisplayName(id: string): string {
@@ -50,10 +52,10 @@ export function listPlatformNames(ids: string[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }
 
-/** The selected platforms that have no connection, in the order they were picked. */
+/** The selected platforms that have no connection, in the order they were picked. A reminder needs none. */
 export function missingConnections(selected: string[], connected: Set<string> | string[]): string[] {
   const has = connected instanceof Set ? connected : new Set(connected)
-  return (selected ?? []).filter(p => !has.has(p))
+  return (selected ?? []).filter(p => p !== REMINDER && !has.has(p))
 }
 
 // What to do about a platform that is set up but has no channel to post into.

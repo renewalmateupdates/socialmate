@@ -19,6 +19,7 @@ import { countPublished } from '@/lib/post-activation'
 import { repairSentPost, sentPlatformIds } from '@/lib/publish/repair-sent'
 import { notDueYet } from '@/lib/publish/due'
 import { accountScopeFor } from '@/lib/team-workspaces'
+import { addReminder, raiseReminder, splitReminder } from '@/lib/reminder'
 
 /**
  * "Settled here, nothing for you to add." The scheduled job reads a 409 that
@@ -81,7 +82,33 @@ export async function POST(request: NextRequest) {
   }
 
   const userId: string = post.user_id
-  const nextTurn = () => scheduleNextTurn(getSupabaseAdmin(), post, event => inngest.send(event))
+  // The next turn of a repeating post goes everywhere this one was meant for.
+  const wholePost = { ...post }
+  const nextTurn = () => scheduleNextTurn(getSupabaseAdmin(), wholePost, event => inngest.send(event))
+
+  // An Instagram reminder is handed to the person, never published (lib/reminder.ts).
+  // Alone, this post becomes theirs to post. With other platforms it gets a row of its
+  // own and the rest go out below. A 409 is what the job reads as settled, and keeps it
+  // from telling them the post was published.
+  const { rest, reminder } = splitReminder(post.platforms)
+  if (reminder) {
+    try {
+      if (rest.length === 0) {
+        await raiseReminder(getSupabaseAdmin(), post)
+        await nextTurn()
+        return settled({ status: 'reminded' })
+      }
+      await addReminder(getSupabaseAdmin(), post)
+      const { error } = await getSupabaseAdmin().from('posts').update({ platforms: rest }).eq('id', postId)
+      if (error) throw new Error(error.message)
+      post.platforms = rest
+    } catch (err) {
+      // Nothing has gone out. publishedOk keeps the job from calling the post failed, and it tries again.
+      console.error('[PUBLISH-REMINDER]', err instanceof Error ? err.message : err)
+      await getSupabaseAdmin().from('posts').update({ publish_claimed_at: null }).eq('id', postId)
+      return NextResponse.json({ error: 'The Instagram reminder could not be saved', publishedOk: true }, { status: 500 })
+    }
+  }
 
   // Already sent on an earlier attempt whose status write failed. Repair
   // the status and stop: publishing again would post a duplicate. The

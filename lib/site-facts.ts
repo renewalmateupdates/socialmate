@@ -405,6 +405,7 @@ export const FEATURES: FeatureFacts[] = [
   { name: 'Team seats and roles', what: 'Invite people as Admin, Editor, Viewer or Client', status: 'live', href: '/team', minPlan: 'free' },
   { name: 'Approvals', what: 'Editors and clients submit posts; an owner or admin approves them', status: 'live', href: '/approvals', minPlan: 'pro' },
   { name: 'Client workspaces', what: 'A separate workspace, accounts and queue per client', status: 'live', href: '/workspaces', minPlan: 'pro' },
+  { name: 'Instagram reminders', what: 'SocialMate does not post to Instagram for you yet, so it reminds you: plan the post next to the others, and at its time it pings your phone with the caption and the picture ready, and you post it in Instagram yourself', status: 'live', href: '/compose', minPlan: 'free' },
   { name: 'Client pages', what: 'One private link per client workspace where the client connects their own LinkedIn, X, TikTok, YouTube or Bluesky and approves posts or asks for a change, with no SocialMate account and no password shared; connected by you: Discord, Telegram and Mastodon', status: 'live', href: '/workspaces', minPlan: 'pro' },
   // Insight
   { name: 'Analytics', what: 'What you posted, where and when, with likes, reposts and replies from Bluesky and Mastodon, and a month as a spreadsheet; Agency adds a PDF report to hand a client', status: 'live', href: '/analytics', minPlan: 'free' },

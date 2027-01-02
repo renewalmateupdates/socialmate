@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { platformDisplayName } from '@/lib/connected-platforms'
+import { REMINDER } from '@/lib/reminder-platform'
 
 /**
  * Which connected account a post goes out from.
@@ -34,7 +35,7 @@ export type AccountPicks = Record<string, AccountPick>
 export type AccountRow = { id: string; platform: string; platform_user_id: string | null }
 export type AccountsOf = { ownerId: string; accountWorkspaceId: string | null }
 
-const NOT_AN_ACCOUNT = ['discord']
+const NOT_AN_ACCOUNT = ['discord', REMINDER]
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
