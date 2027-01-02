@@ -241,6 +241,16 @@ export function ownMoment(at: number, length: number, seconds: number): Moment {
   return { id: `own-${Math.round(at * 1000)}`, start, end: Math.min(seconds, start + length), peak: clamp(at, 0, seconds), score: 0, reasons: [] }
 }
 
+/** Up to this long, a video is a clip already: cutting it down is not what someone opened it for. */
+export const WHOLE_CLIP_S = 60
+export const WHOLE_ID = 'own-whole'
+
+/** What to open on when nothing was found: all of a short video, or a stretch near the start of a long one. */
+export function firstMoment(length: number, seconds: number): Moment {
+  if (seconds <= WHOLE_CLIP_S) return { id: WHOLE_ID, start: 0, end: seconds, peak: seconds / 2, score: 0, reasons: [] }
+  return ownMoment(15, length, seconds)
+}
+
 /** Moves one end of a clip, inside the recording and never shorter or longer than a clip can be. */
 export function trimClip(clip: { start: number; end: number }, edge: 'start' | 'end', to: number, seconds: number): { start: number; end: number } {
   return edge === 'start'

@@ -28,6 +28,17 @@ export const signInFor = (path: string) => `/login?redirect=${encodeURIComponent
 export const afterSignUp = (href: string) => (href === '/tools/clip-maker' ? '/clips' : href)
 
 /**
+ * The top menu's two links. On a tool's page they come back to that tool: of 13
+ * people who signed up from the clip maker by Jan 2, 2027, three used the menu,
+ * landed in setup and never saw the clip maker.
+ */
+export function menuLinks(pathname: string | null): { signup: string; login: string } {
+  if (!pathname || !/^\/tools\/[a-z0-9-]+$/.test(pathname)) return { signup: '/signup', login: '/login' }
+  const back = afterSignUp(pathname)
+  return { signup: signUpFor(back), login: signInFor(back) }
+}
+
+/**
  * Supabase's session cookie, whole or in pieces (.0, .1). It only decides what
  * is drawn first; the account is checked with Supabase right after.
  */

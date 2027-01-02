@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Captions, Check, Download, Film, ImagePlus, Loader2, Plus, RotateCcw, Scissors, Trash2, Type, Upload, X } from 'lucide-react'
 import { track } from '@/lib/analytics'
-import { CLIP_LENGTHS, REASON_TEXT, findMoments, ownMoment, type Moment, type Sound } from '@/lib/clips/moments'
+import { CLIP_LENGTHS, REASON_TEXT, WHOLE_CLIP_S, WHOLE_ID, findMoments, firstMoment, ownMoment, type Moment, type Sound } from '@/lib/clips/moments'
 import { RECORDING_TYPES, openRecording, pictures, readRecording, type Recording } from '@/lib/clips/recording'
 import { CAPTION_COLORS, CAPTION_STYLES, retext, toLines, type Line } from '@/lib/clips/captions'
 import { DEFAULT_LOOK, LAYOUTS, drawClip, readLook, type ClipLook, type ClipScene } from '@/lib/clips/look'
@@ -23,6 +23,7 @@ import ImagesPanel from '@/components/video/ImagesPanel'
 import OverlayHandles from '@/components/video/OverlayHandles'
 import AiPicks from './AiPicks'
 import CamBox from './CamBox'
+import NoFileHelp from './NoFileHelp'
 import ClipStage, { clock } from './ClipStage'
 
 interface Edit { start?: number; end?: number; title?: string; lines?: Line[]; caption?: string; hashtags?: string[]; why?: string; ai?: number }
@@ -99,9 +100,9 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
       if (isVertical(r.width, r.height)) setLook(l => (l.layout === 'split' ? { ...l, layout: 'fill' } : l))
       if (r.hasSound) void read(r)
       else {
-        const first = ownMoment(Math.min(r.seconds, 15), 30, r.seconds)
+        const first = firstMoment(30, r.seconds)
         setOwn([first]); setActive(first.id)
-        setProblem('This recording has no sound this browser can read, so there is nothing to find moments with. Mark your own below.')
+        if (first.id !== WHOLE_ID) setProblem('This recording has no sound this browser can read, so there is nothing to find moments with. Mark your own below.')
       }
     } catch (e) {
       setProblem(errorText(e, 'That file could not be opened.'))
@@ -118,12 +119,13 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
       const s = await readRecording(r, share => setReading(share), ctl.signal)
       setSound(s)
       const found = findMoments(s, { length })
-      if (found.length) setActive(found[0].id)
-      else { const first = ownMoment(Math.min(r.seconds / 2, 15), length, r.seconds); setOwn([first]); setActive(first.id) }
+      // A short video is a clip already, so all of it comes first.
+      if (found.length && r.seconds > WHOLE_CLIP_S) setActive(found[0].id)
+      else { const first = firstMoment(length, r.seconds); setOwn([first]); setActive(first.id) }
       track('clip_moments_found', { where, count: found.length, took_s: Math.round((performance.now() - began) / 1000), minutes: Math.round(s.seconds / 60) })
     } catch (e) {
       setProblem(`${errorText(e, 'The sound could not be read.')} You can still mark your own moments.`)
-      const first = ownMoment(Math.min(r.seconds, 15), length, r.seconds)
+      const first = firstMoment(length, r.seconds)
       setOwn([first]); setActive(first.id)
       track('clip_recording_failed', { where, stage: 'read', detail: errorText(e, 'unknown').slice(0, 120) })
     } finally { setReading(null) }
@@ -302,6 +304,7 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
           <input type="file" accept={RECORDING_TYPES} disabled={opening} className="sr-only" onClick={e => { e.currentTarget.value = '' }} onChange={e => void open(e.target.files?.[0])} />
         </label>
         {problem && <p role="alert" className="mt-3 text-sm text-red-400">{problem}</p>}
+        <NoFileHelp where={where} />
       </div>
     )
   }
@@ -359,7 +362,8 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
                 </select>
               </label>
             </div>
-            {sound && !found.length && <p className="mt-2 text-xs leading-relaxed text-ink-muted">Nothing stands out in this recording&apos;s sound: it is about as loud all the way through. Play it and mark your own.</p>}
+            {rec.seconds <= WHOLE_CLIP_S && <p className="mt-2 text-xs leading-relaxed text-ink-muted">This video is short enough to be one clip, so all of it is ready. Add captions, a title or your logo, then save it.</p>}
+            {sound && !found.length && rec.seconds > WHOLE_CLIP_S && <p className="mt-2 text-xs leading-relaxed text-ink-muted">Nothing stands out in this recording&apos;s sound: it is about as loud all the way through. Play it and mark your own.</p>}
             <ul className="mt-3 flex gap-2 overflow-x-auto pb-2 lg:max-h-[620px] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible lg:pr-1">
               {moments.map(m => {
                 const on = m.id === now.id, c = clipOf(m), e = edits[m.id]
@@ -377,7 +381,7 @@ export default function ClipMaker({ where }: { where: 'clips' | 'tool' }) {
                         <span className="flex items-center justify-between text-xs"><span className="font-mono text-ink-high">{clock(c.start)}</span>
                           {m.score > 0 && <span className="flex items-center gap-0.5" role="img" aria-label={`Strength ${m.score} of 99`}>{[20, 35, 50, 65].map(n => <span key={n} className={`h-2.5 w-1 rounded-sm ${m.score >= n ? 'bg-amber' : 'bg-edge-lit'}`} />)}</span>}
                         </span>
-                        <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">{e?.why || (m.reasons.length ? m.reasons.map(r => REASON_TEXT[r]).join(', ') : 'Marked by you')}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">{e?.why || (m.reasons.length ? m.reasons.map(r => REASON_TEXT[r]).join(', ') : m.id === WHOLE_ID ? 'The whole video' : 'Marked by you')}</span>
                       </span>
                     </button>
                   </li>

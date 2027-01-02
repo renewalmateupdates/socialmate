@@ -101,6 +101,9 @@ export const FUNNEL_EVENTS = [
   'video_exported',       // { where, how: frames | recorder, seconds, took_s, mb }
   'video_export_failed',  // { where, how, detail }
   // Dec 23, 2026: the clip maker (components/clips/ClipMaker.tsx). where: clips | tool
+  // Jan 2, 2027: 13 people signed up for the clip maker and 2 opened a file; nothing said what the rest saw.
+  'clips_tab_opened',      // { tab: maker | words | live | twitch | youtube } /clips opened, or another tab pressed
+  'clip_file_help',        // { where } opened "Only have a link?"
   'clip_recording_opened', // { where, minutes, mb, type }
   'clip_moments_found',    // { where, count, took_s, minutes }
   'clip_recording_failed', // { where, stage: open | read | play, detail }
