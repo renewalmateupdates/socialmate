@@ -3,7 +3,8 @@ import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import SuspenseFallback from '@/components/SuspenseFallback'
 import { supabase } from '@/lib/supabase'
-import { PAYOUT_HOLD_DAYS, PAYOUT_NOTE, REFUND_NOTE } from '@/lib/partner-payouts'
+import { PARTNER_AGREEMENT } from '@/lib/partner-agreement'
+import { PAYOUT_NOTE } from '@/lib/partner-payouts'
 import { AlertTriangle, CheckCircle2, PartyPopper } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -13,52 +14,6 @@ const dark   = '#0a0a0a'
 const surface = '#111111'
 const border  = '#222222'
 const muted   = '#6b7280'
-
-const AFFILIATE_TOS = `
-SOCIALMATE AFFILIATE PARTNER AGREEMENT
-Effective: ${new Date().getFullYear()} · Gilgamesh Enterprise LLC
-
-1. PROGRAM OVERVIEW
-The SocialMate Affiliate Program ("Program") allows approved partners ("Affiliate") to earn commissions by referring paying customers to SocialMate.
-
-2. COMMISSION RATES
-• Subscriptions: 30% recurring base commission; 40% when Affiliate maintains 100+ active referrals
-• Credit packs: 10% one-time commission on Starter and Popular packs, 15% on Pro and Max packs
-• Commission is calculated on each payment your referral makes, excluding sales tax, whether they came through your link or your code
-• ${REFUND_NOTE}
-
-3. PROMO CODES
-SocialMate may issue an Affiliate one or more discount codes tied to the Affiliate's account. Affiliates may not use their own codes or referral link for personal purchases.
-
-4. PAYOUT RULES
-• Each commission is held for ${PAYOUT_HOLD_DAYS} days from the date of the payment
-• After the hold, Affiliates may request a payout from the partner dashboard. SocialMate reviews each request and sends the money by hand
-• When a referred customer cancels, commissions on payments they already made stay, and no new ones are earned
-• Minimum payout balance: $25.00
-• SocialMate reserves the right to withhold payouts pending investigation of fraudulent activity
-
-5. TAX WITHHOLDING (W-9 REQUIREMENT)
-• U.S. Affiliates submit a W-9 form once their total commissions reach $600. Affiliates outside the U.S. may be asked for a W-8BEN
-• Payouts are held from that point until we have the form
-• SocialMate will notify Affiliates via email at day 1, 14, 30, 45, 55, and 59 after withholding threshold is reached
-• W-9 forms must be submitted within 60 days of the withholding notification
-• If a W-9 is not submitted within the 60-day window, withheld funds may be forfeited. Forfeited funds are distributed as follows: 75% to SM-Give (SocialMate's charitable initiative) and 25% to Gilgamesh Enterprise LLC
-• This policy is non-negotiable and Affiliates agree to this by accepting the Program
-
-6. PROHIBITED CONDUCT
-Affiliates may not: engage in spam, misleading advertising, cookie stuffing, trademark bidding, self-referrals, incentivized clicks, or any fraudulent activity. Violations result in immediate termination and forfeiture of all pending commissions.
-
-7. TERMINATION
-SocialMate may suspend or terminate any Affiliate account at any time for violations of this Agreement. Pending commissions for legitimate conversions will be paid after the hold period unless fraud is suspected.
-
-8. LIMITATION OF LIABILITY
-SocialMate's total liability to any Affiliate shall not exceed the commissions earned in the prior 30 days.
-
-9. GOVERNING LAW
-This Agreement is governed by the laws of the State of Wyoming. Any disputes shall be resolved by binding arbitration.
-
-By accepting this Agreement, you confirm you have read, understood, and agree to all terms above.
-`
 
 function OnboardingInner() {
   const router       = useRouter()
@@ -227,7 +182,7 @@ function OnboardingInner() {
                 fontSize: 12, color: '#9ca3af', lineHeight: 1.8, whiteSpace: 'pre-wrap',
               }}
             >
-              {AFFILIATE_TOS}
+              {PARTNER_AGREEMENT}
               {!tosRead && (
                 <div style={{ textAlign: 'center', padding: '8px 0 0', color: gold, fontSize: 11, fontWeight: 600 }}>
                   ↓ Scroll to read the full agreement
@@ -338,7 +293,7 @@ function OnboardingInner() {
                 <p style={{ fontSize: 12, color: muted, margin: '0 0 8px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Payout Info</p>
                 {([
                   { icon: CheckCircle2, text: 'Minimum $25.00 balance required' },
-                  { icon: AlertTriangle, text: 'W-9 required at $599 lifetime earnings' },
+                  { icon: AlertTriangle, text: 'W-9 required at $600 in commissions' },
                 ] as { icon: LucideIcon; text: string }[]).map((item, i) => (
                   <p key={i} style={{ fontSize: 13, color: '#9ca3af', margin: '0 0 6px', lineHeight: 1.5, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <item.icon size={14} strokeWidth={1.75} style={{ flexShrink: 0 }} /> {item.text}

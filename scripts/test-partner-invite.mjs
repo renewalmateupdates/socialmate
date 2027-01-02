@@ -96,3 +96,8 @@ test('the email link, Google and a signed-in visit all end on the agreement with
   assert.match(read('app/partners/onboarding/page.tsx'), /if \(!json\.profile && !token\)/)
   for (const f of ['app/partners/page.tsx', 'app/partners/access-denied/page.tsx']) assert.doesNotMatch(read(f), /paid plan requirement|active paid subscriber|active Pro or Agency/, f)
 })
+
+test('the agreement can be read before joining, and it is the text they agree to', () => {
+  for (const f of ['app/partners/onboarding/page.tsx', 'app/partners/agreement/page.tsx']) assert.match(read(f), /import \{ PARTNER_AGREEMENT \} from '@\/lib\/partner-agreement'/, f)
+  assert.doesNotMatch(read('app/partners/onboarding/page.tsx'), /\$599/)
+})

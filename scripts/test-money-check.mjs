@@ -89,7 +89,7 @@ test('the shares are the ones the Terms, the story page and the partner agreemen
   const terms = read('app/terms/page.tsx')
   assert.ok(terms.includes(`${GIVE_RATE.subscription * 100}% of all subscription revenue, ${GIVE_RATE.donation * 100}% of donations made on the SM-Give page (/give), ${GIVE_RATE.support * 100}% of contributions made on the story page (/story), 25% of merch profit, and 75% of unclaimed`))
   assert.ok(read('app/story/page.tsx').includes(`${GIVE_RATE.support * 100}% of every donation goes to SM-Give`))
-  for (const f of ['app/partners/onboarding/page.tsx', 'lib/emails/affiliateEmails.ts']) assert.match(read(f), /75% to SM-Give/, f)
+  for (const f of ['lib/partner-agreement.ts', 'lib/emails/affiliateEmails.ts']) assert.match(read(f), /75% to SM-Give/, f)
   assert.match(read('app/api/donations/create/route.ts'), /metadata: \{ type: 'support' \}/)
   assert.doesNotMatch(read('app/api/donations/create/route.ts'), /allow_promotion_codes/)
 })
