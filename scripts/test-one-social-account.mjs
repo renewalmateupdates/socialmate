@@ -129,7 +129,7 @@ test('YouTube and TikTok access ends at the platform, unless another connection 
 })
 
 test('every connect route asks first and records after, and disconnect has one door', () => {
-  const routes = { twitter: 'accounts/twitter/callback', bluesky: 'accounts/bluesky/connect', mastodon: 'accounts/mastodon/callback', telegram: 'accounts/telegram/connect', discord: 'accounts/discord/bot-callback', linkedin: 'accounts/linkedin/callback', youtube: 'accounts/youtube/callback', instagram: 'accounts/instagram/callback', facebook: 'accounts/facebook/callback', threads: 'accounts/threads/callback', tiktok: 'tiktok/callback' }
+  const routes = { twitter: 'accounts/twitter/callback', bluesky: 'accounts/bluesky/connect', mastodon: 'accounts/mastodon/callback', telegram: 'accounts/telegram/connect', discord: 'accounts/discord/bot-callback', linkedin: 'linkedin/callback', youtube: 'accounts/youtube/callback', instagram: 'accounts/instagram/callback', facebook: 'accounts/facebook/callback', threads: 'accounts/threads/callback', tiktok: 'tiktok/callback' }
   assert.deepEqual(Object.keys(routes).sort(), [...PLATFORMS].sort())
   for (const [p, dir] of Object.entries(routes)) {
     const src = read(`app/api/${dir}/route.ts`)

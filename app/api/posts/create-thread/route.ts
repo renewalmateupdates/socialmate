@@ -14,6 +14,7 @@ import { publishToTwitter } from '@/lib/publish/twitter'
 import { canCreatePosts, realWorkspaceId, requiresApproval, resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { awaitingChannel, connectedPlatformsFor, missingConnections, notConnectedMessage } from '@/lib/connected-platforms'
 import { getSignedInUser } from '@/lib/mfa'
+import { waitsForClient } from '@/lib/client-link'
 import { boosterBalanceOf } from '@/lib/x-booster'
 import { canPostToX, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 import { postMediaUrls } from '@/lib/publish/post-inputs'
@@ -175,6 +176,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         error: 'Your role requires posts to be submitted for approval, not published directly. Threads always publish immediately, so this role cannot post one.',
         requiresApproval: true,
+      }, { status: 403 })
+    }
+
+    // A thread goes out at once, so it can't wait for a client's yes.
+    if (plan !== 'free' && await waitsForClient(getSupabaseAdmin(), access)) {
+      return NextResponse.json({
+        error: 'Your client approves posts here before they go out, and a thread goes out at once. Send it as single posts, or turn approval off on the workspace page.',
       }, { status: 403 })
     }
 

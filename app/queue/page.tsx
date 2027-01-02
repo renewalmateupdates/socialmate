@@ -461,7 +461,7 @@ function QueueInner() {
   // Auto-schedule state
   const [draftCount, setDraftCount]               = useState<number | null>(null)
   const [autoScheduling, setAutoScheduling]       = useState(false)
-  const [autoScheduleResult, setAutoScheduleResult] = useState<{ scheduled: number; days: number; left: LeftInDrafts[] } | null>(null)
+  const [autoScheduleResult, setAutoScheduleResult] = useState<{ scheduled: number; days: number; left: LeftInDrafts[]; toClient?: boolean } | null>(null)
   const [showUpgradeCard, setShowUpgradeCard]     = useState(false)
 
   const sensors = useSensors(
@@ -861,7 +861,7 @@ function QueueInner() {
         showToast('No drafts to schedule', 'error')
         return
       }
-      setAutoScheduleResult({ scheduled: data.scheduled, days: data.days, left })
+      setAutoScheduleResult({ scheduled: data.scheduled, days: data.days, left, toClient: !!data.sentToClient })
       setDraftCount(left.reduce((n, l) => n + l.count, 0))
       // Reload queue to show newly scheduled posts
       const refreshed = await loadWorkspacePosts('queue', activeWorkspace?.id).catch(() => null)
@@ -1241,8 +1241,8 @@ function QueueInner() {
                   <p>
                     {autoScheduleResult.scheduled > 0 ? (
                       <>
-                        <span className="font-extrabold">Scheduled {autoScheduleResult.scheduled} post{autoScheduleResult.scheduled !== 1 ? 's' : ''}</span>
-                        {' '}on {autoScheduleResult.days} day{autoScheduleResult.days !== 1 ? 's' : ''}, at the usual good hours for each platform in your time zone.
+                        <span className="font-extrabold">{autoScheduleResult.toClient ? 'Picked times for' : 'Scheduled'} {autoScheduleResult.scheduled} post{autoScheduleResult.scheduled !== 1 ? 's' : ''}</span>
+                        {' '}on {autoScheduleResult.days} day{autoScheduleResult.days !== 1 ? 's' : ''}, at the usual good hours for each platform in your time zone.{autoScheduleResult.toClient && ' They wait on your client\'s page for their okay first.'}
                       </>
                     ) : (
                       <span className="font-extrabold">None of your drafts can go out yet.</span>

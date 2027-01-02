@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import PublicLayout from '@/components/PublicLayout'
 import { useI18n } from '@/contexts/I18nContext'
-import { Banknote, BarChart3, Bot, Building2, Clapperboard, Package, Puzzle, Recycle, Satellite, Sparkles, Users } from 'lucide-react'
+import { Banknote, BarChart3, Bot, Building2, Clapperboard, Package, Puzzle, Recycle, Satellite, Sparkles, UserRoundCheck, Users } from 'lucide-react'
 const PAIN_POINTS = [
   {
     before: 'Pay per seat, so every writer and client you add raises the bill.',
@@ -30,9 +30,15 @@ const PAIN_POINTS = [
 const FEATURES = [
   {
     title: 'Client Workspaces',
-    desc:  '5 isolated client workspaces on the Agency plan. Each client sees only their data — no cross-contamination, no accidental posts.',
+    desc:  '5 client workspaces on the Agency plan, each with its own accounts, queue and posts, so one client\'s post can\'t go out from another\'s account.',
     icon:  Building2,
     badge: 'Agency',
+  },
+  {
+    title: 'A Page For Each Client',
+    desc:  'Send one private link. Your client connects their own accounts there, so you never ask for a password, and approves posts before they go out. They don\'t sign up for anything. Included on Pro and Agency.',
+    icon:  UserRoundCheck,
+    badge: 'New',
   },
   {
     title: 'Monthly Client Reports',
@@ -103,11 +109,11 @@ const COMPARISON = [
 const FAQ = [
   {
     q: 'How do client workspaces work?',
-    a: 'Each client workspace is fully isolated — separate social accounts, separate post history, separate analytics. You switch between them from the workspace switcher in the sidebar. Clients never see each other\'s data.',
+    a: 'Each client workspace has its own social accounts, posts and analytics. You switch between them from the workspace switcher in the sidebar. A client\'s page shows only that client\'s accounts and posts.',
   },
   {
-    q: 'Can I give clients access to their own workspace?',
-    a: 'Yes. Add a client as a team member to their workspace. They\'ll see only their workspace, nothing else. You control what they can access.',
+    q: 'Can clients connect their own accounts and approve posts?',
+    a: 'Yes. Each client workspace has a private page you send as a link. Your client connects LinkedIn, X, TikTok, YouTube or Bluesky there and approves posts before they go out, with no SocialMate account. Team seats are for your own team, because a team member can open every workspace you own.',
   },
   {
     q: 'What platforms can I post to right now?',
@@ -119,7 +125,7 @@ const FAQ = [
   },
   {
     q: 'Do the 15 seats include client seats?',
-    a: 'The 15 seats apply to your entire workspace — that includes team members and clients you invite. Most agencies use 2–3 internal seats per workspace and fill the rest with client contacts.',
+    a: 'Clients don\'t use a seat. They get their own page by link. The 15 seats are for the people on your team.',
   },
   {
     q: 'How do AI credits work across multiple clients?',

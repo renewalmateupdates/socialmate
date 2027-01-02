@@ -18,6 +18,8 @@ type PendingPost = {
   user_id: string
   submitted_by_email: string | null
   rejection_reason: string | null
+  /** The client has it on their page (lib/client-link.ts). */
+  with_client?: boolean
 }
 
 const APPROVED_STATUS_LABEL: Record<string, string> = {
@@ -80,6 +82,11 @@ export default function ApprovalsPage() {
       const data = await res.json()
       if (!res.ok) {
         showToast(data.error || 'Failed to approve post', 'error')
+        return
+      }
+      if (data.sentToClient) {
+        setPosts(prev => prev.map(p => p.id === post.id ? { ...p, with_client: true } : p))
+        showToast('Passed on to your client ✓')
         return
       }
       setPosts(prev => prev.filter(p => p.id !== post.id))
@@ -168,7 +175,7 @@ export default function ApprovalsPage() {
               <CheckCircle2 className="w-6 h-6" strokeWidth={1.75} />
               <h1 className="text-2xl font-extrabold tracking-tight">Content Approvals</h1>
             </div>
-            <p className="text-sm text-gray-400 dark:text-gray-500">Review posts submitted by team members before they go live.</p>
+            <p className="text-sm text-gray-400 dark:text-gray-500">Posts waiting for a yes, from your team or from a client.</p>
           </div>
 
           <div className="grid grid-cols-3 gap-4 mb-8">
@@ -204,7 +211,7 @@ export default function ApprovalsPage() {
                 {tab === 'pending' ? 'No posts awaiting review' : tab === 'approved' ? 'No approved posts yet' : 'No rejected posts'}
               </p>
               <p className="text-xs text-gray-400 dark:text-gray-500">
-                {tab === 'pending' ? 'Team members with Editor or Client roles can submit posts for approval from the Compose page.' : ''}
+                {tab === 'pending' ? 'Posts show up here when a team member submits one, or when a client approves posts on their own page.' : ''}
               </p>
             </div>
           ) : (
@@ -221,7 +228,7 @@ export default function ApprovalsPage() {
                       'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-500'
                     }`}>
                       {post.approval_status === 'approved' ? '✓ Approved' :
-                       post.approval_status === 'rejected' ? '✗ Rejected' : <><Clock size={11} strokeWidth={2} className="inline align-text-bottom mr-1" />Pending</>}
+                       post.approval_status === 'rejected' ? '✗ Rejected' : <><Clock size={11} strokeWidth={2} className="inline align-text-bottom mr-1" />{post.with_client ? 'With your client' : 'Pending'}</>}
                     </span>
                   </div>
 
@@ -285,7 +292,7 @@ export default function ApprovalsPage() {
                             onClick={() => handleApprove(post)}
                             disabled={acting === post.id}
                             className="flex-1 py-2 bg-black text-white text-xs font-bold rounded-xl hover:opacity-80 transition-all disabled:opacity-40">
-                            {acting === post.id ? '...' : '✓ Approve'}
+                            {acting === post.id ? '...' : post.with_client ? '✓ Approve for them' : '✓ Approve'}
                           </button>
                           <button
                             onClick={() => { setRejectingId(post.id); setRejectReason('') }}

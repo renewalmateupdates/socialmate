@@ -5,6 +5,8 @@ import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { getSignedInUser } from '@/lib/mfa'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { connectorOfClient, tellOwnerConnected } from '@/lib/client-connect'
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
@@ -24,13 +26,18 @@ export async function POST(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await getSignedInUser(supabase)
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const body = await request.json().catch(() => ({}))
+  const { handle, appPassword } = body
 
-  const body = await request.json()
-  const { handle, appPassword, workspaceId } = body
+  // From a client's own page the account is the agency's client workspace's
+  // (lib/client-connect.ts). Anyone else is whoever is signed in.
+  const client = body.clientToken === undefined ? null : await connectorOfClient(body.clientToken)
+  const user = client ? { id: client.userId } : body.clientToken === undefined ? (await getSignedInUser(supabase)).data.user : null
+  if (!user) {
+    return NextResponse.json({ error: body.clientToken === undefined ? 'Unauthorized' : 'This link is no longer on. Ask for a new one.' }, { status: 401 })
+  }
+  const workspaceId = client ? client.workspaceId : body.workspaceId
+  const db = client ? getSupabaseAdmin() : supabase
 
   if (!handle || !appPassword) {
     return NextResponse.json({ error: 'Handle and app password are required' }, { status: 400 })
@@ -85,7 +92,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Check for existing account in THIS workspace (or personal if no workspaceId)
-  let existingQuery = supabase
+  let existingQuery = db
     .from('connected_accounts')
     .select('id')
     .eq('user_id', user.id)
@@ -106,14 +113,14 @@ export async function POST(request: NextRequest) {
     const slot = await checkAccountSlot(user.id, 'bluesky', workspaceId ?? null, did)
     if (!slot.allowed) {
       return NextResponse.json({
-        error: `Your ${slot.plan} plan allows ${slot.limit} bluesky account${slot.limit === 1 ? '' : 's'}. Disconnect one first, or upgrade.`,
+        error: client ? 'There is no room for another Bluesky account here. Ask the person who sent you this link.' : `Your ${slot.plan} plan allows ${slot.limit} bluesky account${slot.limit === 1 ? '' : 's'}. Disconnect one first, or upgrade.`,
         code:  'plan_limit',
       }, { status: 403 })
     }
   }
 
   if (existing) {
-    await supabase
+    await db
       .from('connected_accounts')
       .update({
         access_token: accessJwt,
@@ -123,7 +130,7 @@ export async function POST(request: NextRequest) {
       })
       .eq('id', existing.id)
   } else {
-    const { error: dbError } = await supabase
+    const { error: dbError } = await db
       .from('connected_accounts')
       .insert({
         user_id:          user.id,
@@ -144,6 +151,7 @@ export async function POST(request: NextRequest) {
   }
 
   await markConnected('bluesky', did, user.id)
+  if (client) await tellOwnerConnected(client, 'bluesky', account_name)
 
   return NextResponse.json({ success: true, handle: resolvedHandle, displayName: account_name })
 }

@@ -1,13 +1,13 @@
 export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import crypto from 'crypto'
+import { newOAuthState } from '@/lib/client-connect'
 
-export async function GET() {
+export async function GET(request: Request) {
   const clientKey = process.env.TIKTOK_CLIENT_KEY!
   const appUrl    = process.env.NEXT_PUBLIC_APP_URL!
 
-  const state = crypto.randomBytes(16).toString('hex')
+  const state = newOAuthState(request)
   const cookieStore = await cookies()
   cookieStore.set('tiktok_oauth_state', state, {
     httpOnly: true,

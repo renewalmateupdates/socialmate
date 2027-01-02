@@ -359,6 +359,7 @@ export default function BulkScheduler() {
     setSaving(true)
     setQuotaWall(null)
     let saved = 0
+    let toClient = false
     let wall: { error: string; upgrade?: string | null; upgradeHref?: string } | null = null
     const updatedPosts = [...posts]
 
@@ -393,6 +394,8 @@ export default function BulkScheduler() {
       } else {
         updatedPosts[idx] = { ...updatedPosts[idx], status: 'saved' }
         saved++
+        const done = await res.json().catch(() => ({}))
+        if (done.sentToClient) toClient = true
       }
     }
 
@@ -404,9 +407,9 @@ export default function BulkScheduler() {
     // sit there failed is how a partial run reads as a success.
     const failed = valid.length - saved
     if (saved > 0 && failed === 0) {
-      showToast(`${saved} post${saved !== 1 ? 's' : ''} scheduled!`, 'success')
+      showToast(toClient ? `${saved} post${saved !== 1 ? 's are' : ' is'} waiting for your client's okay` : `${saved} post${saved !== 1 ? 's' : ''} scheduled!`, 'success')
     } else if (saved > 0) {
-      showToast(`${saved} scheduled, ${failed} failed`, 'error')
+      showToast(`${saved} ${toClient ? 'waiting for your client' : 'scheduled'}, ${failed} failed`, 'error')
     } else {
       showToast('Nothing was scheduled', 'error')
     }

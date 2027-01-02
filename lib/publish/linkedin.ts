@@ -282,7 +282,6 @@ export async function publishToLinkedIn(
  *
  * Redirect URI to register (the one app/api/accounts/linkedin/connect sends):
  *   - https://socialmate.studio/api/linkedin/callback
- * (app/api/accounts/linkedin/callback is an older copy nothing sends people to.)
  *
  * ───────────────────────────────────────────────────────────────────────────
  */

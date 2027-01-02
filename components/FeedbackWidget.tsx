@@ -31,6 +31,8 @@ export default function FeedbackWidget() {
   // Compose pins its Post bar to the bottom of the screen, full width below
   // the desktop layout, where this button would cover its right-hand button.
   const onCompose = pathname === '/compose'
+  // A client's page belongs to the agency that sent it, and its address is a key.
+  const onClientPage = pathname?.startsWith('/client/') ?? false
   // A page with its own feedback link (Video Studio, once a video is in) has
   // no free corner for this button. See lib/feedback-link.ts.
   const inPage = useSyncExternalStore(subscribeFeedbackLinks, hasFeedbackLink, () => false)
@@ -183,7 +185,7 @@ export default function FeedbackWidget() {
       {/* Floating trigger button — bottom right */}
       <button
         onClick={() => setOpen(o => !o)}
-        className={`fixed right-6 z-50 w-12 h-12 bg-panel border border-edge hover:border-edge-lit text-ink-muted hover:text-ink-high rounded-full shadow-lg transition-colors items-center justify-center bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] ${onAuthPage ? 'hidden md:flex' : inPage ? 'hidden' : onCompose ? 'hidden lg:flex' : 'flex'}`}
+        className={`fixed right-6 z-50 w-12 h-12 bg-panel border border-edge hover:border-edge-lit text-ink-muted hover:text-ink-high rounded-full shadow-lg transition-colors items-center justify-center bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] ${onAuthPage ? 'hidden md:flex' : inPage ? 'hidden' : onClientPage ? 'hidden' : onCompose ? 'hidden lg:flex' : 'flex'}`}
         title="Send feedback"
         aria-label="Send feedback">
         {open ? <CloseIcon size={20} strokeWidth={2} /> : <MessageCircle size={20} strokeWidth={2} />}

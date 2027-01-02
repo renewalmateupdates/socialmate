@@ -18,8 +18,10 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: 'January 1, 2027',
-    version: 'Connect an account without leaving your post',
+    version: 'A page for each client',
     changes: [
+      { type: 'New',      text: 'Each client workspace now has a private page you can send as a link. Your client connects their own accounts there, so you never need their passwords, and they don\'t sign up for anything.' },
+      { type: 'New',      text: 'Clients can approve posts before they go out. Turn it on under Client page in the workspace, and they approve each post or tell you what to change.' },
       { type: 'Improved', text: 'When you write a post with nothing connected, you can now connect an account right there. You come back to the same post, ready to send.' },
       { type: 'New',      text: 'Your first post can go out right from setup, so you see it live before you leave. You can still pick a time instead.' },
       { type: 'Improved', text: 'If Telegram can\'t take a post, you now hear it when you schedule it and not when it was due.' },

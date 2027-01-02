@@ -49,6 +49,8 @@ export function onConsentChange(fn: () => void): () => void {
 }
 
 export function analyticsAllowedHere(): boolean {
+  // A client's page has its key in the address, and Google would be sent the address.
+  if (window.location.pathname?.startsWith('/client/')) return false
   let zone = ''
   try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '' } catch { /* no zone: treated as outside */ }
   return analyticsAllowed(readConsent(), zone)

@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import crypto from 'crypto'
+import { newOAuthState } from '@/lib/client-connect'
 
 // X (Twitter) OAuth 2.0 Authorization Code + PKCE
 // Required env vars:
@@ -13,8 +14,8 @@ function base64UrlEncode(buffer: Buffer): string {
   return buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }
 
-export async function GET() {
-  const state        = crypto.randomBytes(16).toString('hex')
+export async function GET(request: Request) {
+  const state        = newOAuthState(request)
   const codeVerifier = base64UrlEncode(crypto.randomBytes(32))
   const codeChallenge = base64UrlEncode(
     crypto.createHash('sha256').update(codeVerifier).digest()

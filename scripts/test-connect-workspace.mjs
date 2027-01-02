@@ -81,7 +81,7 @@ test('every callback that saves a connected account saves its workspace', () => 
   const missing = routes
     .filter((p) => {
       const s = readFileSync(p, 'utf8')
-      return !/workspace_id:/.test(s) || !/pendingWorkspaceFor|pending_workspace_id/.test(s)
+      return !/workspace_id:/.test(s) || !/pendingWorkspaceFor|pending_workspace_id|connectorFor\(/.test(s)
     })
     .map((p) => relative(root, p))
   assert.deepEqual(missing, [])

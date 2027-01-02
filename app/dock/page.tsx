@@ -57,7 +57,7 @@ export default function DockPage() {
       })
       const d = await res.json().catch(() => ({}))
       if (!res.ok) { setNote({ ok: false, msg: d.error || 'Could not post. Try again.' }); return }
-      setNote({ ok: true, msg: 'Sent. It goes out in a few seconds.' })
+      setNote({ ok: true, msg: d.sentToClient ? 'Waiting for your client\'s okay.' : 'Sent. It goes out in a few seconds.' })
       setText('')
     } catch {
       setNote({ ok: false, msg: 'Could not reach SocialMate. Check your connection.' })

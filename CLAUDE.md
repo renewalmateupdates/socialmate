@@ -240,6 +240,14 @@ claiming otherwise. Enterprise seats are the single exception.
   connect callback asks it before saving, and `/api/accounts/disconnect` is the
   one way to disconnect. `scripts/test-one-social-account.mjs` holds all of it.
 
+**A client's own page (Jan 1, 2027, Pro and Agency):**
+- `/client/<token>`, one per client workspace: the client connects LinkedIn, X, TikTok, YouTube or Bluesky and approves posts, with no
+  SocialMate account. `lib/client-link.ts` is the link (one `client_link` row in `usage_events`, its id is the token; off deletes it),
+  `lib/client-connect.ts` says whose a connect is (the state must start with `client-` and the cookie must be there), `lib/approvals.ts`
+  is the one way to approve or return a post. Every route that sends what someone wrote asks `waitsForClient`; Video Studio, campaigns
+  and automations don't, and the page says so. `scripts/test-client-page.mjs` holds it. A team member can open every workspace its
+  owner has, so never tell anyone to add a client as one.
+
 **YouTube uploads (our limits, not YouTube's):**
 - 3 a day and 30 a month per account owner, every plan (`lib/youtube-limits.ts`),
   counted as `youtube_upload` rows in `usage_events`. Google gives the whole app

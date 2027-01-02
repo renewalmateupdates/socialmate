@@ -953,7 +953,7 @@ export default function TikTokStudioClient({ initialConnected }: {
   const [ytConnected, setYtConnected] = useState<boolean | null>(null)
   const [ytOn, setYtOn]               = useState(true)
   const [ytDetails, setYtDetails]     = useState<YouTubeCrossPost>({ privacy: 'public', title: '', madeForKids: null })
-  const [ytResult, setYtResult]       = useState<{ state: 'sending' | 'sent' | 'scheduled' | 'failed'; message?: string } | null>(null)
+  const [ytResult, setYtResult]       = useState<{ state: 'sending' | 'sent' | 'scheduled' | 'client' | 'failed'; message?: string } | null>(null)
   // Asked again when the tab regains focus: "Connect YouTube" opens in a new tab.
   useEffect(() => {
     let live = true
@@ -1636,7 +1636,7 @@ export default function TikTokStudioClient({ initialConnected }: {
           })
           const data = await readJson(res)
           if (!res.ok) throw new Error(String(data.error || `YouTube post failed (${res.status})`))
-          setYtResult({ state: scheduledIso ? 'scheduled' : 'sent' })
+          setYtResult({ state: data.sentToClient ? 'client' : scheduledIso ? 'scheduled' : 'sent' })
           track('tiktok_youtube_crosspost', { mode, ok: true })
         } catch (e: unknown) {
           const message = e instanceof Error ? e.message : 'Something went wrong'
@@ -2236,6 +2236,7 @@ export default function TikTokStudioClient({ initialConnected }: {
                     <p className={`mb-8 text-sm leading-relaxed ${ytResult.state === 'failed' ? 'text-red-400' : 'text-ink-muted'}`}>
                       {ytResult.state === 'sending'   ? 'YouTube Shorts: sending the same video now. Keep this screen open for a moment.'
                       : ytResult.state === 'scheduled' ? 'YouTube Shorts: scheduled for the same time. It shows in your Queue.'
+                      : ytResult.state === 'client'    ? "YouTube Shorts: waiting on your client's page for their okay."
                       : ytResult.state === 'sent'      ? 'YouTube Shorts: uploaded. It shows in your Queue with its link.'
                       : `YouTube Shorts didn't go: ${(ytResult.message ?? 'unknown error').replace(/[.\s]+$/, '')}. Your TikTok is unaffected; you can post it to YouTube from Compose.`}
                     </p>

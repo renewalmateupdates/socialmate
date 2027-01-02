@@ -5,6 +5,7 @@ import { supabaseForRequest } from '@/lib/request-supabase'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { inngest } from '@/lib/inngest'
 import { getSignedInUser } from '@/lib/mfa'
+import { waitsForClient, withClientReview } from '@/lib/client-link'
 import { isValidTimeZone } from '@/lib/campaigns'
 import { PLAN_SMART_QUEUE_DAYS, resolveWorkspacePlan } from '@/lib/plan'
 import { postLimitFor, postsUsedThisMonth } from '@/lib/post-limits'
@@ -61,6 +62,15 @@ export async function POST(request: NextRequest) {
     }, { status: 403 })
   }
 
+  // The client approves posts here first: the same times, but each one waits (lib/client-link.ts).
+  let forClient = false
+  try {
+    forClient = await waitsForClient(admin, access)
+  } catch (err) {
+    console.error('[smart-queue]', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'Your schedule could not be read. Try again in a moment.' }, { status: 500 })
+  }
+
   const { data: settings, error: settingsError } = await admin
     .from('user_settings')
     .select('scheduling_window_start, scheduling_window_end, timezone')
@@ -107,7 +117,7 @@ export async function POST(request: NextRequest) {
       .or(access.isPersonal
         ? `user_id.eq.${access.ownerId},workspace_id.eq.${access.workspaceId}`
         : `workspace_id.eq.${access.workspaceId}`)
-      .eq('status', 'scheduled')
+      .in('status', ['scheduled', 'pending_approval'])
       .gte('scheduled_at', now.toISOString())
       .lte('scheduled_at', horizon.toISOString())
       .order('scheduled_at', { ascending: true })
@@ -159,7 +169,12 @@ export async function POST(request: NextRequest) {
       : draft.metadata ?? null
     const { data: rows, error } = await admin
       .from('posts')
-      .update({ status: 'scheduled', scheduled_at: slot.at.toISOString(), workspace_id: access.workspaceId, metadata })
+      .update({
+        scheduled_at: slot.at.toISOString(), workspace_id: access.workspaceId,
+        ...(forClient
+          ? { status: 'pending_approval', approval_status: 'pending', metadata: withClientReview(metadata) }
+          : { status: 'scheduled', metadata }),
+      })
       .eq('id', slot.id)
       .eq('user_id', user.id)
       .eq('status', 'draft')
@@ -183,7 +198,7 @@ export async function POST(request: NextRequest) {
     if (why) reasons.push(why)
   }
 
-  if (saved.length > 0) {
+  if (saved.length > 0 && !forClient) {
     // Without this event a scheduled post waits for the backstop sweep, which
     // runs every few hours. Awaited: a promise left behind can be dropped once
     // the answer is sent.
@@ -197,5 +212,5 @@ export async function POST(request: NextRequest) {
 
   saved.sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
   const dayCount = new Set(saved.map(p => new Date(p.scheduled_at).toLocaleDateString('en-CA', { timeZone }))).size
-  return NextResponse.json({ scheduled: saved.length, days: dayCount, posts: saved, left: groupReasons(reasons) })
+  return NextResponse.json({ scheduled: saved.length, days: dayCount, posts: saved, left: groupReasons(reasons), ...(forClient && { sentToClient: true }) })
 }

@@ -24,6 +24,8 @@ export function readBrowserAttribution(): Attribution {
 /** Record the source and landing page, once per browser, on whatever page loads first. */
 export function captureFirstTouch(): void {
   if (readConsent() === 'declined') return
+  // A client's page has its key in the address, and the landing page is kept.
+  if (window.location.pathname.startsWith('/client/')) return
   if (getCookie(ATTRIBUTION_DONE_COOKIE)) return
 
   const updates = firstTouchUpdates(readBrowserAttribution(), {

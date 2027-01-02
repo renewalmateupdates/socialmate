@@ -5,9 +5,8 @@ import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
-import { pendingWorkspaceFor } from '@/lib/pending-workspace'
+import { connectHome, connectorFor, heldElsewhere, tellOwnerConnected } from '@/lib/client-connect'
 import { checkOAuthState, connectedJustNow, connectedMoments } from '@/lib/oauth-state'
-import { getSignedInUser } from '@/lib/mfa'
 
 /**
  * What TikTok's visit ended with, written here because the page that used to be
@@ -44,16 +43,20 @@ export async function GET(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await getSignedInUser(supabase)
+  // Accounts, or the client's own page when they started this there (lib/client-connect.ts).
+  const home = connectHome(cookieStore, state)
+  const who = await connectorFor(cookieStore, supabase, state)
   // Back in a browser with no session, usually because TikTok's app opened the
   // phone's default one. /accounts would drop the reason on its way to sign-in.
-  if (!user) {
+  if (!who) {
+    if (home !== '/accounts') return NextResponse.redirect(`${appUrl}${home}`)
     console.warn('[TikTok OAuth] came back to a browser with no session')
     return NextResponse.redirect(`${appUrl}/login?redirect=/accounts&link=connect-elsewhere`)
   }
   const land = (query: string, result: string) => {
-    recordReturn(user.id, result)
-    return NextResponse.redirect(`${appUrl}/accounts?${query}`)
+    // The funnel counts people who signed up, and a client hasn't.
+    if (!who.client) recordReturn(who.userId, result)
+    return NextResponse.redirect(`${appUrl}${home}?${query}`)
   }
 
   if (error || !code) return land('error=tiktok_denied', 'denied')
@@ -63,7 +66,7 @@ export async function GET(request: NextRequest) {
     // Most of these were a second hit on this callback seconds after a connect
     // that worked (lib/oauth-state.ts). If this person's TikTok row was just
     // written, show them the success they missed. Nothing is linked here.
-    if (await connectedJustNow(getSupabaseAdmin(), user.id, 'tiktok')) return land('success=tiktok_connected', 'repeat')
+    if (await connectedJustNow(getSupabaseAdmin(), who.userId, 'tiktok')) return land('success=tiktok_connected', 'repeat')
     return land(`error=tiktok_${stateCheck.reason}`, stateCheck.reason)
   }
 
@@ -88,7 +91,7 @@ export async function GET(request: NextRequest) {
   if (!tokenRes.ok || !token?.access_token || !token?.open_id) {
     console.error('[TikTok OAuth] Token exchange failed:', tokenRes.status, token?.error, token?.error_description)
     // Two hits on this callback at once: the other one spent the code.
-    if (await connectedMoments(getSupabaseAdmin(), user.id, 'tiktok')) return land('success=tiktok_connected', 'repeat')
+    if (await connectedMoments(getSupabaseAdmin(), who.userId, 'tiktok')) return land('success=tiktok_connected', 'repeat')
     return land('error=tiktok_token_failed', 'token_failed')
   }
 
@@ -128,14 +131,13 @@ export async function GET(request: NextRequest) {
 
   const account_name = displayName
 
-  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
-  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
+  const connectWorkspaceId = who.workspaceId
 
   const platformUserId = open_id as string
 
   // One owner per TikTok account, and a wait before a different
   // SocialMate user can pick it up. Reconnecting your own is always allowed.
-  const verdict = await checkReconnect('tiktok', platformUserId, user.id)
+  const verdict = await checkReconnect('tiktok', platformUserId, who.userId)
   if (!verdict.allowed) {
     cookieStore.delete('tiktok_oauth_state')
     return verdict.reason === 'already_connected'
@@ -149,8 +151,8 @@ export async function GET(request: NextRequest) {
   // read stops here instead of adding a row.
   const { data: existingRows, error: existingErr } = await getSupabaseAdmin()
     .from('connected_accounts')
-    .select('id')
-    .eq('user_id', user.id)
+    .select('id, workspace_id')
+    .eq('user_id', who.userId)
     .eq('platform', 'tiktok')
     .eq('platform_user_id', platformUserId)
     .order('created_at', { ascending: true })
@@ -167,7 +169,7 @@ export async function GET(request: NextRequest) {
   // never saw the connection either — which is how a free workspace ended up
   // with two TikTok accounts.
   if (!existing) {
-    const slot = await checkAccountSlot(user.id, 'tiktok', connectWorkspaceId, platformUserId)
+    const slot = await checkAccountSlot(who.userId, 'tiktok', connectWorkspaceId, platformUserId)
     if (!slot.allowed) {
       cookieStore.delete('tiktok_oauth_state')
       return land(`error=tiktok_plan_limit&limit=${slot.limit}&plan=${slot.plan}`, 'plan_limit')
@@ -189,7 +191,7 @@ export async function GET(request: NextRequest) {
     const { error: dbError } = await getSupabaseAdmin()
       .from('connected_accounts')
       .insert({
-        user_id:          user.id,
+        user_id:          who.userId,
         workspace_id:     connectWorkspaceId,
         platform:         'tiktok',
         platform_user_id: platformUserId,
@@ -207,7 +209,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  await markConnected('tiktok', platformUserId, user.id)
+  await markConnected('tiktok', platformUserId, who.userId)
 
   cookieStore.delete('tiktok_oauth_state')
 
@@ -218,5 +220,7 @@ export async function GET(request: NextRequest) {
   // the funnel that exists to explain why 62 of 74 accounts never connect
   // anything. That page records the connect, then forwards TikTok on to the
   // studio by itself.
+  if (heldElsewhere(who, existing)) return land('error=tiktok_elsewhere', 'elsewhere')
+  await tellOwnerConnected(who, 'tiktok', account_name)
   return land('success=tiktok_connected', 'connected')
 }

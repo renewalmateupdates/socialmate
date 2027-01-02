@@ -251,6 +251,8 @@ function ComposeInner() {
   // From /api/workspaces/accounts, which knows the workspace's plan. Approval
   // only applies where the owner can open /approvals (a paid feature).
   const [approvalRequired, setApprovalRequired] = useState(false)
+  // The client has the last word in this workspace (lib/client-link.ts).
+  const [clientApproves, setClientApproves] = useState(false)
   const [canPost, setCanPost] = useState(true)
   // Words this tab was still holding from an earlier visit (lib/compose-keep.ts),
   // and whose they are. templateText is what a template put in the box, which is
@@ -614,6 +616,7 @@ function ComposeInner() {
         role?: string
         canPost?: boolean
         requiresApproval?: boolean
+        clientApproves?: boolean
         plan?: string
         accounts?: ConnectedAccount[]
         destinations?: Destination[]
@@ -641,6 +644,7 @@ function ComposeInner() {
       setUserRole((scope.role as typeof userRole) ?? 'owner')
       setCanPost(scope.canPost !== false)
       setApprovalRequired(!!scope.requiresApproval)
+      setClientApproves(!!scope.clientApproves)
 
       const platformsSet = applyConnections(scope, 'replace')
 
@@ -1616,7 +1620,7 @@ function ComposeInner() {
         return
       }
 
-      showToast('A/B test scheduled! Both variants queued. ✓')
+      showToast(dataA.sentToClient ? 'Both versions are waiting for your client ✓' : 'A/B test scheduled! Both variants queued. ✓')
       setContent('')
       setContentB('')
       setAbMode(false)
@@ -1682,8 +1686,8 @@ function ComposeInner() {
       if (!res.ok) { track('post_failed', { status: res.status }); showApiError(data); return }
       publishedThisVisitRef.current = true
 
-      if (scheduledAt) {
-        showToast('Post scheduled successfully! ✓')
+      if (scheduledAt || data.sentToClient) {
+        showToast(data.sentToClient ? 'Waiting on your client\'s page for their okay ✓' : 'Post scheduled successfully! ✓')
         setContent('')
         setScheduleDate('')
         setScheduleTime('')
@@ -3887,6 +3891,12 @@ function ComposeInner() {
                     </button>
                   </div>
                 ) : (
+                  <>
+                  {clientApproves && canPost && !approvalRequired && (
+                    <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
+                      {scheduleDate ? 'Your client approves it first, then it goes out at that time.' : 'Your client approves it first, then it goes out.'}
+                    </p>
+                  )}
                   <div className="flex items-center gap-3">
                     {!canPost ? (
                       <p className="flex-1 text-xs text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3">
@@ -3940,6 +3950,7 @@ function ComposeInner() {
                             ? (scheduleDate ? t('app_compose.publishing') : t('app_compose.publishing'))
                             : unconnectedSelected.length > 0
                               ? t(scheduleDate ? 'app_compose.connect_to_schedule' : 'app_compose.connect_to_post', { platforms: listPlatformNames(unconnectedSelected) })
+                              : clientApproves ? 'Send to client'
                               : (scheduleDate ? t('app_compose.schedule') : t('app_compose.schedule_now'))}
                         </button>
                         )}
@@ -3958,6 +3969,7 @@ function ComposeInner() {
                       <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" strokeWidth={2} /> <span className="hidden sm:inline">Preview</span>
                     </button>
                   </div>
+                  </>
                 )}
               </div>
 
