@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { getSignedInUser } from '@/lib/mfa'
+import { isWithClient } from '@/lib/client-link'
 
 function getSupabase() {
   return createServerClient(
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
 
   let query = admin
     .from('posts')
-    .select('id, content, platforms, created_at, status, approval_status, rejection_reason, user_id, workspace_id, submitted_by_email, scheduled_at')
+    .select('id, content, platforms, created_at, status, approval_status, rejection_reason, user_id, workspace_id, submitted_by_email, scheduled_at, metadata')
     .in('workspace_id', ownedIds)
     .order('created_at', { ascending: false })
 
@@ -69,7 +70,9 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   // Enrich with submitter email if not already stored
-  const enriched = await Promise.all((posts ?? []).map(async (post: any) => {
+  // Only whether the client has it, never the rest of a post's metadata.
+  const shown = (posts ?? []).map(({ metadata, ...post }) => ({ ...post, with_client: post.status === 'pending_approval' && isWithClient(metadata) }))
+  const enriched = await Promise.all(shown.map(async (post: any) => {
     if (post.submitted_by_email) return post
     // Look up the email from auth
     try {

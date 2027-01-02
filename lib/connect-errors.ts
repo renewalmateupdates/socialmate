@@ -52,6 +52,23 @@ export interface ConnectErrorExtras {
   plan?: string | null
 }
 
+/** The same refusals said to a client on their own page, who has no plan, workspace or account here. */
+export function clientConnectErrorMessage(error: string, from: string, extras: ConnectErrorExtras = {}): string {
+  const [platform, ...rest] = error.split('_')
+  const label = LABELS[platform]
+  if (label) {
+    switch (rest.join('_')) {
+      case 'plan_limit':
+        return `There is no room for another ${label} account here. Ask ${from} to make some.`
+      case 'elsewhere':
+        return `${from} already has this ${label} account, in another workspace. Nothing else to do here; let them know.`
+      case 'already_connected':
+        return `This ${label} account is already connected somewhere else on SocialMate Studio. It has to be disconnected there first.`
+    }
+  }
+  return connectErrorMessage(error, extras)
+}
+
 export function connectErrorMessage(error: string, extras: ConnectErrorExtras = {}): string {
   const specific = CONNECT_ERROR_COPY[error]
   if (specific) return specific
@@ -87,6 +104,8 @@ export function connectErrorMessage(error: string, extras: ConnectErrorExtras = 
       const limit = Number(extras.limit || 0)
       return `Your ${extras.plan || 'current'} plan allows ${limit} ${label} account${limit === 1 ? '' : 's'}. Disconnect one first, or upgrade for more.`
     }
+    case 'elsewhere':
+      return `This ${label} account is already in another workspace. Disconnect it there first.`
     default:
       return label ? `Could not connect ${label}. Please try again.` : 'Could not connect. Please try again.'
   }

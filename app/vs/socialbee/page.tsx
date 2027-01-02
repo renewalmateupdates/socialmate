@@ -24,7 +24,7 @@ const COMPARISON = [
   { feature: 'Hashtag manager',           socialbee: 'Paid plans',                   socialmate: '✅ Free'                 },
   { feature: 'Competitor tracking',       socialbee: 'Higher tiers',                 socialmate: '✅ Free (3 accounts)'   },
   { feature: 'RSS import',                socialbee: 'Paid plans',                   socialmate: '✅ Free'                 },
-  { feature: 'Content approval',          socialbee: 'Higher tiers',                 socialmate: '✅ Free'                 },
+  { feature: 'Content approval',          socialbee: 'Higher tiers',                 socialmate: '✅ Pro and Agency'       },
 ]
 
 const FAQ = [

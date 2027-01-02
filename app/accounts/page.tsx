@@ -646,6 +646,11 @@ function AccountsInner() {
                   ? `Showing accounts for workspace: ${activeWorkspace.name}. Switch to Personal workspace to manage personal accounts.`
                   : 'Showing your personal workspace accounts. Switch to a client workspace to manage that workspace\'s accounts.'}
               </p>
+              {activeWorkspace && !activeWorkspace.is_personal && (
+                <Link href={`/workspaces/${activeWorkspace.id}?tab=client`} className="inline-flex items-center min-h-[44px] text-sm font-bold underline underline-offset-2">
+                  Let your client connect these themselves
+                </Link>
+              )}
             </div>
             <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 bg-surface border border-theme rounded-xl px-4 py-2.5 self-start sm:self-auto">
               {loading ? '…' : accounts.length} connected · {accountsPerPlatform} per platform on {planConfig.label}

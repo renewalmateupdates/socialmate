@@ -4,10 +4,10 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkAccountSlot } from '@/lib/account-limits'
 import { checkReconnect, markConnected, refusalQuery } from '@/lib/platform-jail'
-import { pendingWorkspaceFor } from '@/lib/pending-workspace'
+import { connectHome, connectorFor, heldElsewhere, tellOwnerConnected } from '@/lib/client-connect'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { appUrl } from '@/lib/meta'
 import { YOUTUBE_SCOPES } from '@/lib/youtube'
-import { getSignedInUser } from '@/lib/mfa'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -16,15 +16,17 @@ export async function GET(request: NextRequest) {
   const error = searchParams.get('error')
   const base = appUrl()
 
+  const cookieStore = await cookies()
+  // Accounts, or the client's own page when they started this there (lib/client-connect.ts).
+  const home = connectHome(cookieStore, state)
   if (error || !code) {
-    return NextResponse.redirect(`${base}/accounts?error=youtube_denied`)
+    return NextResponse.redirect(`${base}${home}?error=youtube_denied`)
   }
 
-  const cookieStore = await cookies()
   const storedState = cookieStore.get('youtube_oauth_state')?.value
 
   if (!storedState || storedState !== state) {
-    return NextResponse.redirect(`${base}/accounts?error=youtube_invalid_state`)
+    return NextResponse.redirect(`${base}${home}?error=youtube_invalid_state`)
   }
 
   // Exchange code for tokens
@@ -42,7 +44,7 @@ export async function GET(request: NextRequest) {
 
   if (!tokenRes.ok) {
     console.error('[YouTube OAuth] token exchange failed:', tokenRes.status, await tokenRes.text().catch(() => ''))
-    return NextResponse.redirect(`${base}/accounts?error=youtube_token_failed`)
+    return NextResponse.redirect(`${base}${home}?error=youtube_token_failed`)
   }
 
   const { access_token, refresh_token, expires_in } = await tokenRes.json()
@@ -56,14 +58,14 @@ export async function GET(request: NextRequest) {
 
   if (!channelRes.ok) {
     console.error('[YouTube OAuth] channel lookup failed:', channelRes.status, await channelRes.text().catch(() => ''))
-    return NextResponse.redirect(`${base}/accounts?error=youtube_token_failed`)
+    return NextResponse.redirect(`${base}${home}?error=youtube_token_failed`)
   }
 
   const channelData = await channelRes.json()
   const channel = channelData.items?.[0]
 
   if (!channel) {
-    return NextResponse.redirect(`${base}/accounts?error=youtube_no_channel`)
+    return NextResponse.redirect(`${base}${home}?error=youtube_no_channel`)
   }
 
   const account_name = channel.snippet.title || 'YouTube Channel'
@@ -85,22 +87,23 @@ export async function GET(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await getSignedInUser(supabase)
-  if (!user) return NextResponse.redirect(`${base}/login`)
-  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
-  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
+  const who = await connectorFor(cookieStore, supabase, state)
+  if (!who) return NextResponse.redirect(home === '/accounts' ? `${base}/login?redirect=/accounts` : `${base}${home}`)
+  const connectWorkspaceId = who.workspaceId
+  // By the service key, because a client has no session here. Every read names the owner.
+  const db = getSupabaseAdmin()
 
   // One SocialMate account per channel (lib/platform-jail.ts).
-  const verdict = await checkReconnect('youtube', platform_user_id, user.id)
+  const verdict = await checkReconnect('youtube', platform_user_id, who.userId)
   if (!verdict.allowed) {
     cookieStore.delete('youtube_oauth_state')
-    return NextResponse.redirect(`${base}/accounts?${refusalQuery('youtube', verdict)}`)
+    return NextResponse.redirect(`${base}${home}?${refusalQuery('youtube', verdict)}`)
   }
 
-  const { data: existing, error: existingError } = await supabase
+  const { data: existing, error: existingError } = await db
     .from('connected_accounts')
-    .select('id, metadata')
-    .eq('user_id', user.id)
+    .select('id, metadata, workspace_id')
+    .eq('user_id', who.userId)
     .eq('platform', 'youtube')
     .eq('platform_user_id', platform_user_id)
     .maybeSingle()
@@ -109,10 +112,10 @@ export async function GET(request: NextRequest) {
   // Plan cap on connected accounts per platform. Reconnecting an account this
   // workspace already holds is a token refresh, not a new slot, so it passes.
   if (!existing) {
-    const slot = await checkAccountSlot(user.id, 'youtube', connectWorkspaceId, platform_user_id)
+    const slot = await checkAccountSlot(who.userId, 'youtube', connectWorkspaceId, platform_user_id)
     if (!slot.allowed) {
       return NextResponse.redirect(
-        `${base}/accounts?error=youtube_plan_limit&limit=${slot.limit}&plan=${slot.plan}`
+        `${base}${home}?error=youtube_plan_limit&limit=${slot.limit}&plan=${slot.plan}`
       )
     }
   }
@@ -130,19 +133,19 @@ export async function GET(request: NextRequest) {
       metadata: { ...priorMeta, channel_refreshed_at },
     }
     if (refresh_token) update.refresh_token = refresh_token
-    const { error: updateError } = await supabase
+    const { error: updateError } = await db
       .from('connected_accounts')
       .update(update)
       .eq('id', existing.id)
     if (updateError) {
       console.error('[YouTube OAuth] update failed:', updateError)
-      return NextResponse.redirect(`${base}/accounts?error=youtube_db_error`)
+      return NextResponse.redirect(`${base}${home}?error=youtube_db_error`)
     }
   } else {
-    const { error: dbError } = await supabase
+    const { error: dbError } = await db
       .from('connected_accounts')
       .insert({
-        user_id: user.id,
+        user_id: who.userId,
         workspace_id: connectWorkspaceId,
         platform: 'youtube',
         platform_user_id,
@@ -157,12 +160,14 @@ export async function GET(request: NextRequest) {
 
     if (dbError) {
       console.error('[YouTube OAuth] insert failed:', dbError)
-      return NextResponse.redirect(`${base}/accounts?error=youtube_db_error`)
+      return NextResponse.redirect(`${base}${home}?error=youtube_db_error`)
     }
   }
 
-  await markConnected('youtube', platform_user_id, user.id)
+  await markConnected('youtube', platform_user_id, who.userId)
 
   cookieStore.delete('youtube_oauth_state')
-  return NextResponse.redirect(`${base}/accounts?success=youtube_connected`)
+  if (heldElsewhere(who, existing)) return NextResponse.redirect(`${base}${home}?error=youtube_elsewhere`)
+  await tellOwnerConnected(who, 'youtube', account_name)
+  return NextResponse.redirect(`${base}${home}?success=youtube_connected`)
 }

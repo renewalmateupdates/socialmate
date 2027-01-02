@@ -67,7 +67,7 @@ export function fakeDb(tables = {}, { fail = {}, files = {}, sizes = {}, users =
       gte: (k, v) => { where.push(r => r[k] >= v); return q },
       lte: (k, v) => { where.push(r => r[k] <= v); return q },
       lt: (k, v) => { where.push(r => r[k] < v); return q },
-      contains: (k, list) => { where.push(r => list.every(v => (r[k] ?? []).includes(v))); return q },
+      contains: (k, list) => { where.push(r => Array.isArray(list) ? list.every(v => (r[k] ?? []).includes(v)) : Object.entries(list).every(([f, v]) => r[k]?.[f] === v)); return q },
       overlaps: (k, list) => { where.push(r => list.some(v => (r[k] ?? []).includes(v))); return q },
       // 'a.is.null,a.lt.2026-01-01': true when any one of them is.
       or: list => {

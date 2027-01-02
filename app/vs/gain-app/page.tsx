@@ -31,7 +31,7 @@ const FAQ = [
   },
   {
     q: "Does SocialMate have client approval workflows like Gain?",
-    a: "Yes. SocialMate has built-in team approval workflows — Editor and Client roles submit posts as pending_approval, owners see a pending count badge, and can approve or reject with a reason. Approved posts auto-schedule. This is included in SocialMate's free plan.",
+    a: "Yes, on Pro ($8 a month) and Agency ($29 a month). Each client gets a private page by link, where they connect their own accounts and approve posts or ask for a change, with no account to make. Approved posts go out at their time. Posts your team writes can wait for your own approval too.",
   },
   {
     q: "How much cheaper is SocialMate Agency than Gain?",
@@ -113,7 +113,7 @@ export default function VsGainAppPage() {
             <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Full agency platform. Less than a third of Gain&apos;s price.</p>
             <ul className="space-y-1 text-xs text-ink-high">
-              <li>✅ Client approval workflows (free)</li>
+              <li>✅ Client approval by link (Pro and Agency)</li>
               <li>✅ 8 platforms including Discord + Telegram</li>
               <li>✅ 15 AI content and writing tools</li>
               <li>✅ SOMA: autonomous weekly content generation</li>
@@ -155,8 +155,8 @@ export default function VsGainAppPage() {
               },
               {
                 n: '2',
-                title: 'SocialMate has client approvals built in — at no extra cost',
-                desc: "Editor and Client roles in SocialMate submit posts as pending_approval. Owners see a pending count badge in their sidebar and can approve, reject with feedback, or auto-schedule approved posts. The entire workflow is built into the platform — free.",
+                title: 'Clients approve posts on SocialMate without an account',
+                desc: "Send a client one private link. They see each post the way it was written, approve it or say what to change, and connect their own accounts there too. It comes with Pro and Agency.",
               },
               {
                 n: '3',

@@ -1,13 +1,13 @@
 export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import crypto from 'crypto'
+import { newOAuthState } from '@/lib/client-connect'
 import { appUrl } from '@/lib/meta'
 import { YOUTUBE_SCOPES } from '@/lib/youtube'
 import { canConnectYouTube } from '@/lib/review-access'
 
 // Starts Google sign-in to connect a YouTube channel for video uploads.
-export async function GET() {
+export async function GET(request: Request) {
   const base = appUrl()
 
   // Until Google verifies the app, only its test users can sign in, so the
@@ -22,7 +22,7 @@ export async function GET() {
     return NextResponse.redirect(`${base}/accounts?error=youtube_not_configured`)
   }
 
-  const state = crypto.randomBytes(16).toString('hex')
+  const state = newOAuthState(request)
   const cookieStore = await cookies()
   cookieStore.set('youtube_oauth_state', state, {
     httpOnly: true,

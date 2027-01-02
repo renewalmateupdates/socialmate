@@ -14,7 +14,7 @@ const COMPARISON = [
   { feature: 'Bluesky support',             kontentino: '❌',                    socialmate: '✅'                          },
   { feature: 'Discord scheduling',          kontentino: '❌',                    socialmate: '✅ Free'                     },
   { feature: 'Telegram scheduling',         kontentino: '❌',                    socialmate: '✅ Free'                     },
-  { feature: 'Client approval workflows',   kontentino: '✅ Core feature',       socialmate: '✅ Built-in free'            },
+  { feature: 'Client approval workflows',   kontentino: '✅ Core feature',       socialmate: '✅ Pro and Agency'            },
   { feature: 'AI writing tools',            kontentino: 'Basic AI assist',       socialmate: '15+ writing tools'  },
   { feature: 'Autonomous content (SOMA)',   kontentino: '❌',                    socialmate: '✅ (Autopilot/Full Send)'    },
   { feature: 'Bulk scheduling',             kontentino: '✅',                    socialmate: '✅ Free'                     },
@@ -113,7 +113,7 @@ export default function VsKontentinoPage() {
             <p className="text-xs font-bold text-ink-high uppercase tracking-wide mb-2">SocialMate</p>
             <p className="font-extrabold text-lg mb-2">Agency OS. Less than a third of the price.</p>
             <ul className="space-y-1 text-xs text-ink-high">
-              <li>✅ Full client approval workflows (free)</li>
+              <li>✅ Client approval by link (Pro and Agency)</li>
               <li>✅ 8 platforms including Discord + Telegram + Bluesky</li>
               <li>✅ 15 AI content tools</li>
               <li>✅ SOMA: autonomous weekly content generation</li>

@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: 'Planable is known for team collaboration — does SocialMate have that?',
-    a: "Planable does have strong approval workflows, which is a real differentiator for agency teams. SocialMate has team seats, workspaces, and content approval workflows on Agency today. If approval is your primary need, both are worth evaluating. If you also want more platforms and AI tools at no cost, SocialMate wins.",
+    a: "Planable does have strong approval workflows, which is a real differentiator for agency teams. SocialMate has team seats, workspaces, and content approval, by your team or by a client through a link, on Pro and Agency. If approval is your primary need, both are worth evaluating. If you also want more platforms and AI tools at no cost, SocialMate wins.",
   },
   {
     q: 'Does SocialMate support the platforms I need?',

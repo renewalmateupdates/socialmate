@@ -26,7 +26,7 @@ const ROLE_META: Record<string, { label: string; color: string; description: str
   admin:  { label: 'Admin',  color: 'bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900',                                     description: 'Can manage team and settings'                          },
   editor: { label: 'Editor', color: 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700', description: 'Can create and schedule posts to your accounts. On Pro and Agency, their posts wait for your approval' },
   viewer: { label: 'Viewer', color: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300',                                  description: 'Can view posts and analytics. Cannot create posts'     },
-  client: { label: 'Client', color: 'bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-700', description: 'Limited access to assigned workspace only' },
+  client: { label: 'Client', color: 'bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-700', description: 'Can write posts, which wait for your approval on Pro and Agency. Can open every workspace you own, so for one client use the Client page in that workspace' },
 }
 
 export default function Team() {

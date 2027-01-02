@@ -32,6 +32,7 @@ import { getSignedInUser } from '@/lib/mfa'
 import { pickAccounts, staleAccountMessage, withAccountPicks } from '@/lib/post-accounts'
 import { telegramNotReady } from '@/lib/telegram-ready'
 import { boosterBalanceOf } from '@/lib/x-booster'
+import { waitsForClient, withClientReview } from '@/lib/client-link'
 import { canPostToX, X_BOOSTER_HREF, X_NEEDS_PRO_OR_BOOSTER } from '@/lib/x-posting'
 
 
@@ -243,11 +244,50 @@ export async function POST(request: NextRequest) {
 
     const isScheduled = !!scheduledAt
 
+    // The client approves this workspace's posts on their own page before they go
+    // out (lib/client-link.ts). Not caught: a post that can't be checked isn't sent.
+    const forClient = plan !== 'free' && await waitsForClient(getSupabaseAdmin(), access)
+
     // Asked now, while they are here: a refusal at the post's time reached people
     // the next morning, and none of them came back (lib/telegram-ready.ts).
     if (isScheduled && platforms.includes('telegram')) {
       const problem = await telegramNotReady(getSupabaseAdmin(), access, accountPicks.telegram?.id, destinations?.telegram)
       if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+    }
+
+    // ── WAITING FOR THE CLIENT ─────────────────────────────────
+    // Saved with everything a scheduled post has. Their yes schedules it, or
+    // sends it at once when it has no time (lib/approvals.ts).
+    if (forClient) {
+      const { data: post, error: dbError } = await supabase
+        .from('posts')
+        .insert({
+          user_id:              user.id,
+          workspace_id:         resolvedWorkspaceId,
+          content,
+          platforms,
+          status:               'pending_approval',
+          approval_status:      'pending',
+          scheduled_at:         scheduledAt || null,
+          destinations:         destinations || {},
+          is_recurring:         !!(isScheduled && isRecurring),
+          recurrence_rule:      isScheduled && isRecurring && recurrenceRule ? recurrenceRule : null,
+          recurrence_end_date:  isScheduled && isRecurring && recurrenceEndDate ? recurrenceEndDate : null,
+          ab_test_id:           ab_test_id || null,
+          ab_variant:           ab_variant || null,
+          tags:                 Array.isArray(tags) && tags.length > 0 ? tags : null,
+          poll_data:            poll_data || null,
+          ...(mediaUrls?.length > 0 && { media_urls: mediaUrls }),
+          metadata:             withClientReview(postMetadata),
+        })
+        .select('id')
+        .single()
+      if (dbError || !post) {
+        console.error('Client review insert error:', dbError?.message)
+        return NextResponse.json({ error: 'Failed to save post', detail: dbError?.message }, { status: 500 })
+      }
+      if (draftId) await removeSentDraft(user, draftId)
+      return NextResponse.json({ success: true, postId: post.id, status: 'pending_approval', sentToClient: true })
     }
 
     // ── SCHEDULED PATH ─────────────────────────────────────────

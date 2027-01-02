@@ -25,7 +25,7 @@ const COMPARISON = [
   { feature: 'Evergreen recycling',       loomly: '❌',                          socialmate: '✅ Free'                  },
   { feature: 'Competitor tracking',       loomly: 'Higher tiers',               socialmate: '✅ Free (3 accounts)'    },
   { feature: 'RSS import',                loomly: 'Paid plans',                 socialmate: '✅ Free'                  },
-  { feature: 'Content approval workflows', loomly: '✅ Strong',                 socialmate: '✅ Free'                  },
+  { feature: 'Content approval workflows', loomly: '✅ Strong',                 socialmate: '✅ Pro and Agency'        },
 ]
 
 const FAQ = [

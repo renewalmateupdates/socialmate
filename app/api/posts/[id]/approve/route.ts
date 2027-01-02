@@ -3,8 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { inngest } from '@/lib/inngest'
-import { logActivity } from '@/lib/workspace-activity'
+import { approvePost, passToClient, REVIEW_COLUMNS, type ReviewPost } from '@/lib/approvals'
+import { isWithClient, waitsForClient } from '@/lib/client-link'
+import { resolveWorkspaceAccess } from '@/lib/team-workspaces'
 import { getSignedInUser } from '@/lib/mfa'
 
 function getSupabase() {
@@ -45,81 +46,29 @@ export async function PATCH(
 
   const admin = getSupabaseAdmin()
 
-  // Fetch the post
-  const { data: post, error: fetchError } = await admin
-    .from('posts')
-    .select('id, user_id, workspace_id, content, platforms, status, scheduled_at')
-    .eq('id', id)
-    .single()
+  const { data, error } = await admin.from('posts').select(REVIEW_COLUMNS).eq('id', id).maybeSingle()
+  if (error) return NextResponse.json({ error: 'The post could not be read. Try again.' }, { status: 500 })
+  const post = data as ReviewPost | null
+  if (!post) return NextResponse.json({ error: 'Post not found' }, { status: 404 })
+  if (post.status !== 'pending_approval') return NextResponse.json({ error: 'Post is not pending approval' }, { status: 400 })
 
-  if (fetchError || !post) {
-    return NextResponse.json({ error: 'Post not found' }, { status: 404 })
+  const access = await resolveWorkspaceAccess(admin, user, post.workspace_id)
+  if (access?.role !== 'owner') {
+    return NextResponse.json({ error: 'Only the workspace owner can approve posts' }, { status: 403 })
   }
 
-  if (post.status !== 'pending_approval') {
-    return NextResponse.json({ error: 'Post is not pending approval' }, { status: 400 })
-  }
-
-  // Verify caller is the workspace owner
-  const { data: workspace } = await admin
-    .from('workspaces')
-    .select('owner_id')
-    .eq('id', post.workspace_id)
-    .single()
-
-  if (!workspace || workspace.owner_id !== user.id) {
-    return NextResponse.json({ error: 'Forbidden — only workspace owners can approve posts' }, { status: 403 })
-  }
-
-  // A time that has already passed while the post waited for review is "now"
-  // too; the publish job sends anything due immediately.
-  const postNow     = !post.scheduled_at
-  const newStatus   = 'scheduled'
-  const scheduledAt = post.scheduled_at ?? new Date().toISOString()
-
-  const { error: updateError } = await admin
-    .from('posts')
-    .update({ status: newStatus, approval_status: 'approved', scheduled_at: scheduledAt })
-    .eq('id', id)
-    .eq('status', 'pending_approval')
-
-  if (updateError) {
-    return NextResponse.json({ error: updateError.message }, { status: 500 })
-  }
-
+  // A team member's post in a workspace whose client approves posts: the
+  // owner's yes sends it on to them. Pressing it again approves for the client.
+  let toClient = false
   try {
-    await inngest.send({ name: 'post/scheduled', data: { postId: post.id, scheduledAt } })
+    toClient = !isWithClient(post.metadata) && await waitsForClient(admin, access)
   } catch (err) {
-    console.error('[approve] Failed to send post/scheduled event:', err)
+    console.error('[approve]', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'Something went wrong. Try again in a moment.' }, { status: 500 })
   }
-
-  // Notify the submitter in-app
-  if (post.user_id !== user.id) {
-    try {
-      const preview = (post.content || '').substring(0, 80) + ((post.content || '').length > 80 ? '...' : '')
-      await admin.from('notifications').insert({
-        user_id:    post.user_id,
-        type:       'post_approved',
-        title:      'Post approved ✓',
-        message:    `Your post was approved and ${postNow ? 'is going out now' : 'scheduled'}: "${preview}"`,
-        is_read:    false,
-        data:       { href: '/queue', post_id: post.id },
-        created_at: new Date().toISOString(),
-      })
-    } catch (err) {
-      console.error('[approve] Failed to insert notification:', err)
-    }
-  }
-
-  // Log to workspace activity feed
-  await logActivity({
-    workspace_id: post.workspace_id,
-    user_id:      user.id,
-    action:       'post.approved',
-    entity_type:  'post',
-    entity_id:    post.id,
-    metadata:     { platforms: post.platforms, new_status: newStatus },
-  })
-
-  return NextResponse.json({ success: true, status: newStatus, postNow })
+  const result = toClient ? await passToClient(admin, post) : await approvePost(admin, post, { ownerId: user.id, client: null })
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status })
+  return NextResponse.json(toClient
+    ? { success: true, status: 'pending_approval', sentToClient: true }
+    : { success: true, status: 'scheduled', postNow: result.postNow })
 }

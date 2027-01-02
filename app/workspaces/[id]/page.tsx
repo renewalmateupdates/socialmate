@@ -5,8 +5,9 @@ import { useRouter, useParams } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import { useWorkspace, PLAN_CONFIG } from '@/contexts/WorkspaceContext'
 import Link from 'next/link'
-import { Building2, Check, CheckCircle2, ClipboardList, Circle, FileText, Globe, Smartphone, XCircle, Zap } from 'lucide-react'
+import { Building2, Check, CheckCircle2, ClipboardList, Circle, FileText, Globe, Smartphone, UserRoundCheck, XCircle, Zap } from 'lucide-react'
 import PlatformIcon, { hasPlatformIcon } from '@/components/landing/PlatformIcon'
+import ClientPageCard from '@/components/ClientPageCard'
 
 function PlatformGlyph({ id, size = 14, className = '' }: { id: string; size?: number; className?: string }) {
   if (!hasPlatformIcon(id)) return <Globe size={size} className={className} strokeWidth={1.75} />
@@ -37,7 +38,7 @@ type WorkspaceDetail = {
   created_at: string
 }
 
-type Tab = 'details' | 'platforms' | 'notes'
+type Tab = 'details' | 'client' | 'platforms' | 'notes'
 
 function SkeletonBox({ className }: { className?: string }) {
   return <div className={`bg-gray-100 rounded-xl animate-pulse ${className}`} />
@@ -47,7 +48,7 @@ export default function WorkspaceEdit() {
   const params   = useParams()
   const id       = params?.id as string
   const router   = useRouter()
-  const { plan, workspaces, setActiveWorkspace, activeWorkspace } = useWorkspace()
+  const { plan, loading: planLoading, setActiveWorkspace, activeWorkspace } = useWorkspace()
 
   const [ws, setWs]             = useState<WorkspaceDetail | null>(null)
   const [loading, setLoading]   = useState(true)
@@ -69,6 +70,8 @@ export default function WorkspaceEdit() {
   }
 
   useEffect(() => {
+    // The plan reads as free until it is known, which sent paying owners away on a reload.
+    if (planLoading) return
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/login'); return }
@@ -94,7 +97,13 @@ export default function WorkspaceEdit() {
       setLoading(false)
     }
     load()
-  }, [id, plan, router])
+  }, [id, plan, planLoading, router])
+
+  // Accounts and Compose link straight to the client's page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser
+    if (new URLSearchParams(window.location.search).get('tab') === 'client') setTab('client')
+  }, [])
 
   const markDirty = () => setDirty(true)
 
@@ -159,6 +168,7 @@ export default function WorkspaceEdit() {
 
   const TABS = [
     { key: 'details',   label: 'Details',   icon: ClipboardList },
+    { key: 'client',    label: 'Client page', icon: UserRoundCheck },
     { key: 'platforms', label: 'Platforms',  icon: Smartphone },
     { key: 'notes',     label: 'Notes',      icon: FileText },
   ] as const
@@ -223,11 +233,11 @@ export default function WorkspaceEdit() {
           <div className="flex gap-1 bg-gray-100 rounded-xl p-1 mb-6">
             {TABS.map(t => (
               <button key={t.key} onClick={() => setTab(t.key)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`flex-1 min-w-0 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
                   tab === t.key ? 'bg-white text-black shadow-sm' : 'text-gray-400 hover:text-gray-600'
                 }`}>
                 <t.icon size={13} strokeWidth={2} />
-                <span>{t.label}</span>
+                <span className="truncate">{t.label}</span>
               </button>
             ))}
           </div>
@@ -302,6 +312,9 @@ export default function WorkspaceEdit() {
               </div>
             </div>
           )}
+
+          {/* TAB: CLIENT PAGE */}
+          {tab === 'client' && <ClientPageCard workspaceId={id} clientName={ws.client_name || ws.name} />}
 
           {/* TAB: PLATFORMS */}
           {tab === 'platforms' && (

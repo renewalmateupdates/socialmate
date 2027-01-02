@@ -8,6 +8,7 @@ import {
   canCreatePosts, realWorkspaceId, requiresApproval, resolveWorkspaceAccess, type TeamRole,
 } from '@/lib/team-workspaces'
 import { getSignedInUser } from '@/lib/mfa'
+import { waitsForClient } from '@/lib/client-link'
 
 /**
  * GET /api/workspaces/accounts?workspaceId=<id>
@@ -50,6 +51,14 @@ export async function GET(request: NextRequest) {
     role = access.role
   }
 
+  // Compose says so before anyone presses Post (lib/client-link.ts).
+  const askClient = requested && accountWorkspaceId
+    ? waitsForClient(admin, { ownerId, workspaceId: requested, isPersonal: false }).catch(err => {
+      console.warn('[workspaces/accounts]', err instanceof Error ? err.message : err)
+      return false
+    })
+    : false
+
   let accountsQuery = admin
     .from('connected_accounts')
     .select('id, platform, account_name, platform_user_id')
@@ -70,10 +79,11 @@ export async function GET(request: NextRequest) {
     ? destQuery.eq('workspace_id', accountWorkspaceId)
     : destQuery.is('workspace_id', null)
 
-  const [accountsRes, destRes, plan] = await Promise.all([
+  const [accountsRes, destRes, plan, clientApproves] = await Promise.all([
     accountsQuery,
     destQuery,
     resolveWorkspacePlan(admin, user.id, requested),
+    askClient,
   ])
   if (accountsRes.error) console.warn('[workspaces/accounts] accounts lookup failed:', accountsRes.error.message)
   if (destRes.error) console.warn('[workspaces/accounts] destinations lookup failed:', destRes.error.message)
@@ -83,6 +93,7 @@ export async function GET(request: NextRequest) {
     isShared:         ownerId !== user.id,
     canPost:          canCreatePosts(role),
     requiresApproval: requiresApproval(role, plan),
+    clientApproves:   plan !== 'free' && clientApproves,
     plan,
     accounts:         accountsRes.data ?? [],
     destinations:     destRes.data ?? [],

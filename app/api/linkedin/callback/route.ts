@@ -4,7 +4,8 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { checkAccountSlot } from '@/lib/account-limits'
-import { pendingWorkspaceFor } from '@/lib/pending-workspace'
+import { connectHome, connectorFor, heldElsewhere, tellOwnerConnected } from '@/lib/client-connect'
+import { checkReconnect, markConnected, refusalQuery } from '@/lib/platform-jail'
 import { SLOW_REPEAT_WINDOW_MS, checkOAuthState, connectedJustNow } from '@/lib/oauth-state'
 import { getSignedInUser } from '@/lib/mfa'
 
@@ -17,11 +18,13 @@ export async function GET(request: NextRequest) {
   const clientId     = process.env.LINKEDIN_CLIENT_ID!
   const clientSecret = process.env.LINKEDIN_CLIENT_SECRET!
 
+  const cookieStore = await cookies()
+  // Accounts, or the client's own page when they started this there (lib/client-connect.ts).
+  const home = connectHome(cookieStore, state)
   if (error || !code) {
-    return NextResponse.redirect(`${appUrl}/accounts?error=linkedin_denied`)
+    return NextResponse.redirect(`${appUrl}${home}?error=linkedin_denied`)
   }
 
-  const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -42,10 +45,10 @@ export async function GET(request: NextRequest) {
     // That showed an error on a working connection: all four people who saw
     // one since Oct 1 were connected (lib/oauth-state.ts). Nothing is linked here.
     const { data: { user: maybeUser } } = await getSignedInUser(supabase)
-    if (maybeUser && await connectedJustNow(getSupabaseAdmin(), maybeUser.id, 'linkedin', SLOW_REPEAT_WINDOW_MS)) {
+    if (maybeUser && home === '/accounts' && await connectedJustNow(getSupabaseAdmin(), maybeUser.id, 'linkedin', SLOW_REPEAT_WINDOW_MS)) {
       return NextResponse.redirect(`${appUrl}/accounts?success=linkedin_connected`)
     }
-    return NextResponse.redirect(`${appUrl}/accounts?error=linkedin_${stateCheck.reason}`)
+    return NextResponse.redirect(`${appUrl}${home}?error=linkedin_${stateCheck.reason}`)
   }
 
   // Exchange code for tokens
@@ -64,7 +67,7 @@ export async function GET(request: NextRequest) {
   if (!tokenRes.ok) {
     const err = await tokenRes.json().catch(() => ({}))
     console.error('[LinkedIn OAuth] Token exchange failed:', err)
-    return NextResponse.redirect(`${appUrl}/accounts?error=linkedin_token_failed`)
+    return NextResponse.redirect(`${appUrl}${home}?error=linkedin_token_failed`)
   }
 
   const { access_token, expires_in } = await tokenRes.json()
@@ -79,7 +82,7 @@ export async function GET(request: NextRequest) {
 
   if (!userRes.ok) {
     console.error('[LinkedIn OAuth] Userinfo fetch failed:', await userRes.text())
-    return NextResponse.redirect(`${appUrl}/accounts?error=linkedin_token_failed`)
+    return NextResponse.redirect(`${appUrl}${home}?error=linkedin_token_failed`)
   }
 
   const userInfo = await userRes.json()
@@ -88,16 +91,23 @@ export async function GET(request: NextRequest) {
   const avatarUrl      = userInfo.picture || null
   const email          = userInfo.email   || null
 
-  const { data: { user } } = await getSignedInUser(supabase)
-  if (!user) return NextResponse.redirect(`${appUrl}/login?redirect=/accounts`)
-  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
-  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
+  const who = await connectorFor(cookieStore, supabase, state)
+  if (!who) return NextResponse.redirect(home === '/accounts' ? `${appUrl}/login?redirect=/accounts` : `${appUrl}${home}`)
+  const connectWorkspaceId = who.workspaceId
+
+  // One SocialMate account per LinkedIn account (lib/platform-jail.ts). Only the
+  // callback nothing called asked this until Jan 1, 2027.
+  const verdict = await checkReconnect('linkedin', platformUserId, who.userId)
+  if (!verdict.allowed) {
+    cookieStore.delete('linkedin_oauth_state')
+    return NextResponse.redirect(`${appUrl}${home}?${refusalQuery('linkedin', verdict)}`)
+  }
 
   // Upsert connected_account
   const { data: existing } = await getSupabaseAdmin()
     .from('connected_accounts')
-    .select('id')
-    .eq('user_id', user.id)
+    .select('id, workspace_id')
+    .eq('user_id', who.userId)
     .eq('platform', 'linkedin')
     .eq('platform_user_id', platformUserId)
     .maybeSingle()
@@ -105,10 +115,10 @@ export async function GET(request: NextRequest) {
   // Plan cap on connected accounts per platform. Reconnecting an account this
   // workspace already holds is a token refresh, not a new slot, so it passes.
   if (!existing) {
-    const slot = await checkAccountSlot(user.id, 'linkedin', connectWorkspaceId, platformUserId)
+    const slot = await checkAccountSlot(who.userId, 'linkedin', connectWorkspaceId, platformUserId)
     if (!slot.allowed) {
       return NextResponse.redirect(
-        `${appUrl}/accounts?error=linkedin_plan_limit&limit=${slot.limit}&plan=${slot.plan}`
+        `${appUrl}${home}?error=linkedin_plan_limit&limit=${slot.limit}&plan=${slot.plan}`
       )
     }
   }
@@ -128,13 +138,13 @@ export async function GET(request: NextRequest) {
       .eq('id', existing.id)
     if (updateError) {
       console.error('[LinkedIn OAuth] token update failed:', updateError.message)
-      return NextResponse.redirect(`${appUrl}/accounts?error=linkedin_db_error`)
+      return NextResponse.redirect(`${appUrl}${home}?error=linkedin_db_error`)
     }
   } else {
     const { error: dbError } = await getSupabaseAdmin()
       .from('connected_accounts')
       .insert({
-        user_id:           user.id,
+        user_id:           who.userId,
         workspace_id:      connectWorkspaceId,
         platform:          'linkedin',
         platform_user_id:  platformUserId,
@@ -149,10 +159,14 @@ export async function GET(request: NextRequest) {
 
     if (dbError) {
       console.error('[LinkedIn OAuth] DB insert error:', dbError)
-      return NextResponse.redirect(`${appUrl}/accounts?error=linkedin_db_error`)
+      return NextResponse.redirect(`${appUrl}${home}?error=linkedin_db_error`)
     }
   }
 
+  await markConnected('linkedin', platformUserId, who.userId)
+
   cookieStore.delete('linkedin_oauth_state')
-  return NextResponse.redirect(`${appUrl}/accounts?success=linkedin_connected`)
+  if (heldElsewhere(who, existing)) return NextResponse.redirect(`${appUrl}${home}?error=linkedin_elsewhere`)
+  await tellOwnerConnected(who, 'linkedin', displayName)
+  return NextResponse.redirect(`${appUrl}${home}?success=linkedin_connected`)
 }

@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { checkReconnect, markConnected } from '@/lib/platform-jail'
 import { checkAccountSlot } from '@/lib/account-limits'
-import { pendingWorkspaceFor } from '@/lib/pending-workspace'
+import { connectHome, connectorFor, heldElsewhere, tellOwnerConnected } from '@/lib/client-connect'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { SLOW_REPEAT_WINDOW_MS, checkOAuthState, connectedJustNow } from '@/lib/oauth-state'
 import { getSignedInUser } from '@/lib/mfa'
@@ -16,11 +16,13 @@ export async function GET(request: NextRequest) {
   const error = searchParams.get('error')
   const appUrl = process.env.NEXT_PUBLIC_APP_URL!
 
+  const cookieStore = await cookies()
+  // Accounts, or the client's own page when they started this there (lib/client-connect.ts).
+  const home = connectHome(cookieStore, state)
   if (error || !code) {
-    return NextResponse.redirect(`${appUrl}/accounts?error=twitter_denied`)
+    return NextResponse.redirect(`${appUrl}${home}?error=twitter_denied`)
   }
 
-  const cookieStore = await cookies()
   const codeVerifier   = cookieStore.get('twitter_code_verifier')?.value
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -43,10 +45,10 @@ export async function GET(request: NextRequest) {
   const stateCheck = checkOAuthState(cookieStore.get('twitter_oauth_state')?.value, state)
   if (!stateCheck.ok || !codeVerifier) {
     const { data: { user: maybeUser } } = await getSignedInUser(supabase)
-    if (maybeUser && await connectedJustNow(getSupabaseAdmin(), maybeUser.id, 'twitter', SLOW_REPEAT_WINDOW_MS)) {
+    if (maybeUser && home === '/accounts' && await connectedJustNow(getSupabaseAdmin(), maybeUser.id, 'twitter', SLOW_REPEAT_WINDOW_MS)) {
       return NextResponse.redirect(`${appUrl}/accounts?success=twitter_connected`)
     }
-    return NextResponse.redirect(`${appUrl}/accounts?error=twitter_${stateCheck.ok ? 'state_missing' : stateCheck.reason}`)
+    return NextResponse.redirect(`${appUrl}${home}?error=twitter_${stateCheck.ok ? 'state_missing' : stateCheck.reason}`)
   }
 
   // Exchange code for tokens
@@ -70,7 +72,7 @@ export async function GET(request: NextRequest) {
   if (!tokenRes.ok) {
     const err = await tokenRes.json().catch(() => ({}))
     console.error('[Twitter OAuth] Token exchange failed:', err)
-    return NextResponse.redirect(`${appUrl}/accounts?error=twitter_token_failed`)
+    return NextResponse.redirect(`${appUrl}${home}?error=twitter_token_failed`)
   }
 
   const { access_token, refresh_token, expires_in, scope } = await tokenRes.json()
@@ -85,7 +87,7 @@ export async function GET(request: NextRequest) {
 
   if (!userRes.ok) {
     console.error('[Twitter OAuth] User fetch failed:', await userRes.text())
-    return NextResponse.redirect(`${appUrl}/accounts?error=twitter_user_failed`)
+    return NextResponse.redirect(`${appUrl}${home}?error=twitter_user_failed`)
   }
 
   const { data: twitterUser } = await userRes.json()
@@ -94,29 +96,30 @@ export async function GET(request: NextRequest) {
   const profile_image_url = twitterUser.profile_image_url?.replace('_normal', '_400x400') || null
   const platform_user_id  = twitterUser.id
 
-  const { data: { user } } = await getSignedInUser(supabase)
-  if (!user) return NextResponse.redirect(`${appUrl}/login`)
-  // A connect started in a client workspace belongs to it (lib/pending-workspace.ts).
-  const connectWorkspaceId = await pendingWorkspaceFor(cookieStore, supabase, user.id)
+  const who = await connectorFor(cookieStore, supabase, state)
+  if (!who) return NextResponse.redirect(home === '/accounts' ? `${appUrl}/login?redirect=/accounts` : `${appUrl}${home}`)
+  const connectWorkspaceId = who.workspaceId
+  // By the service key, because a client has no session here. Every read names the owner.
+  const db = getSupabaseAdmin()
 
   // One owner per X account, and a wait before a different
   // SocialMate user can pick it up. Reconnecting your own is always allowed.
-  const verdict = await checkReconnect('twitter', platform_user_id, user.id)
+  const verdict = await checkReconnect('twitter', platform_user_id, who.userId)
   if (!verdict.allowed) {
     cookieStore.delete('twitter_oauth_state')
     cookieStore.delete('twitter_code_verifier')
     return NextResponse.redirect(
       verdict.reason === 'already_connected'
-        ? `${appUrl}/accounts?error=twitter_already_connected`
-        : `${appUrl}/accounts?error=twitter_in_cooldown&until=${encodeURIComponent(verdict.until)}`
+        ? `${appUrl}${home}?error=twitter_already_connected`
+        : `${appUrl}${home}?error=twitter_in_cooldown&until=${encodeURIComponent(verdict.until)}`
     )
   }
 
   // Upsert connected account
-  const { data: existing } = await supabase
+  const { data: existing } = await db
     .from('connected_accounts')
-    .select('id')
-    .eq('user_id', user.id)
+    .select('id, workspace_id')
+    .eq('user_id', who.userId)
     .eq('platform', 'twitter')
     .eq('platform_user_id', platform_user_id)
     .maybeSingle()
@@ -124,16 +127,16 @@ export async function GET(request: NextRequest) {
   // Plan cap on connected accounts per platform. Reconnecting an account this
   // workspace already holds is a token refresh, not a new slot, so it passes.
   if (!existing) {
-    const slot = await checkAccountSlot(user.id, 'twitter', connectWorkspaceId, platform_user_id)
+    const slot = await checkAccountSlot(who.userId, 'twitter', connectWorkspaceId, platform_user_id)
     if (!slot.allowed) {
       return NextResponse.redirect(
-        `${appUrl}/accounts?error=twitter_plan_limit&limit=${slot.limit}&plan=${slot.plan}`
+        `${appUrl}${home}?error=twitter_plan_limit&limit=${slot.limit}&plan=${slot.plan}`
       )
     }
   }
 
   if (existing) {
-    const { error: updateError } = await supabase
+    const { error: updateError } = await db
       .from('connected_accounts')
       // scope too: reconnecting is how an account gains a new permission
       // (media.write, Nov 2026), and the publisher reads it from this row.
@@ -142,13 +145,13 @@ export async function GET(request: NextRequest) {
       .eq('id', existing.id)
     if (updateError) {
       console.error('[Twitter OAuth] token update failed:', updateError.message)
-      return NextResponse.redirect(`${appUrl}/accounts?error=twitter_db_error`)
+      return NextResponse.redirect(`${appUrl}${home}?error=twitter_db_error`)
     }
   } else {
-    const { error: dbError } = await supabase
+    const { error: dbError } = await db
       .from('connected_accounts')
       .insert({
-        user_id: user.id,
+        user_id: who.userId,
         workspace_id: connectWorkspaceId,
         platform: 'twitter',
         platform_user_id,
@@ -162,15 +165,17 @@ export async function GET(request: NextRequest) {
 
     if (dbError) {
       console.error('[Twitter OAuth] DB insert error:', dbError)
-      return NextResponse.redirect(`${appUrl}/accounts?error=twitter_db_error`)
+      return NextResponse.redirect(`${appUrl}${home}?error=twitter_db_error`)
     }
   }
 
-  await markConnected('twitter', platform_user_id, user.id)
+  await markConnected('twitter', platform_user_id, who.userId)
 
   // Clean up cookies
   cookieStore.delete('twitter_oauth_state')
   cookieStore.delete('twitter_code_verifier')
 
-  return NextResponse.redirect(`${appUrl}/accounts?success=twitter_connected`)
+  if (heldElsewhere(who, existing)) return NextResponse.redirect(`${appUrl}${home}?error=twitter_elsewhere`)
+  await tellOwnerConnected(who, 'twitter', account_name)
+  return NextResponse.redirect(`${appUrl}${home}?success=twitter_connected`)
 }

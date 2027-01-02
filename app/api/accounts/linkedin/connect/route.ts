@@ -1,10 +1,10 @@
 export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import crypto from 'crypto'
+import { newOAuthState } from '@/lib/client-connect'
 
-export async function GET() {
-  const state = crypto.randomBytes(16).toString('hex')
+export async function GET(request: Request) {
+  const state = newOAuthState(request)
 
   const cookieStore = await cookies()
   cookieStore.set('linkedin_oauth_state', state, {
