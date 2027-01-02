@@ -32,6 +32,10 @@ replies expired long ago.)
 7. **About Jan 24: press "Downgrade to Free"** on [Railway's Plans page](https://railway.com/workspace/plans).
    The trial ends then, SocialMate stops, and that button brings it back. It shows only once the trial is over.
 8. **Sign out and back in once** on socialmate.studio, to prove a sign-in on the new host (moved Dec 30).
+9. **Two keys at Railway, under Variables:** `HUNTER_API_KEY` first (without it the HERMES email finder, which is paid,
+   returns nothing), then `UNSPLASH_ACCESS_KEY` (SOMA posts come out without images). `/api/admin/health` says when they are there.
+10. **Try one Instagram reminder on a real phone.** Turn on push under Settings, Notifications (on an iPhone, add SocialMate to
+   the home screen first), then schedule one a few minutes out. Nobody has push on yet, so the ping is unproven.
 
 ## Waiting on a decision
 
@@ -39,10 +43,7 @@ replies expired long ago.)
 
 1. **What a post with a link counts as on X.** Asked in chat Dec 25, with the numbers.
 2. **Gemini's free tier or the prepaid one.** Asked in chat Dec 25, with the reasons.
-3. **SM-Give's share of merch and of support donations.** The pages and the partner agreement don't
-   say the same number. The same goes for a balance forfeited over a missing tax form: 75% on /give and in the
-   Terms, 50% in the partner agreement.
-4. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
+3. **A custom domain for Link in Bio** comes with Pro and Agency, and Railway's free plan takes one domain,
    which is ours. Nobody has one today. Either Claude finds a free way, or it comes off the pricing page.
 
 
@@ -51,6 +52,9 @@ replies expired long ago.)
 1. **The name stays, and we say SocialMate Studio.** No lawyer. The free US trademark lookup found nothing for "socialmate" or "social mate".
 2. **The newsletter goes every two weeks, to people who ticked its box,** and only a first post gets a "live" email.
 3. **A page of our real accounts,** and every page with the footer says we never ask for a password.
+4. **Meta's review is on hold** (business verification). Instagram reminders stand in for it; don't bring the review up again until Joshua does.
+5. **The charity shares agree everywhere, at the higher number:** 2% of subscriptions, 100% of /give, 50% of /story, 25% of merch
+   profit, 75% of forfeited partner money.
 
 ## Decided (Dec 31, 2026)
 

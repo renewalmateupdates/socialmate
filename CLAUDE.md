@@ -1235,7 +1235,7 @@ costs money, later or Claude's judgment.
   money, emailing or messaging users, anything posted publicly in his name, deleting
   data, dashboard settings, and the ask-first list below.
 
-**Pick up here (updated Jan 1, 2027).** Start with the first post: of 179 sign-ups with two weeks behind them, the
+**Pick up here (updated the night of Jan 1, 2027; live version `a46adc1`, PRs 1087 to 1094).** Start with the first post: of 179 sign-ups with two weeks behind them, the
 only 5 who came back were among the 20 who published in their first week. The first posts from Railway went out on Dec 31, on all ten
 platforms. `gh pr list` shows what is open, and `/api/up` which version is live. Never write "no signup" or
 "no account" about the clip maker, the free tools or the guide PDFs, in copy, posts or videos
@@ -1313,7 +1313,12 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
    empty screen offers words, photos, a long recording or a plan (Dec 31). Read `studio_no_video` by `choice`,
    and `words_video_made`, about Jan 7. Bringing in old posts (a Reddit idea) would reach 5 people: Bluesky's.
 
+*Selling to agencies and partners (since Jan 1):* the client page, partner deals, partner invites and a public agreement
+(`/partners/agreement`, text in `lib/partner-agreement.ts`) are live. Who was written to is in the private memory, not here. Look for
+replies about Jan 5, one follow-up at most about Jan 8. A yes to a member deal is one line in `PARTNER_DEALS`, a deploy, then the code.
+
 *To read:*
+- About Jan 8: the first renewal since the move. It is the first real payment to test Stripe's webhook secret at Railway; `money-check` emails if it fails.
 - About Jan 20: whether the sign-up note "Instagram, Facebook and Threads aren't open yet" (Jan 1) cost sign-ups: `signup_viewed` against
   `funnel_signup_completed`, two weeks either side.
 - `/admin/funnel` compares each week's sign-ups at the same age (`lib/signup-groups.ts`, Dec 31): connected, scheduled and
@@ -1338,7 +1343,8 @@ prices and `/vs/highlightz`: its free plan was due to end that day.
 - `last_sign_in_at` and `last_active` don't move when someone returns on a saved
   session. Read `usage_events` before saying a person hasn't been back. The check-in emails do (`lib/comeback.ts`).
 
-*Not proven with a real run yet:* Telegram finding a channel with a real bot (Dec 23), one Gemini video answer in the AI Video Editor
+*Not proven with a real run yet:* an Instagram reminder's ping on a real phone (no device has push on), the client page with a real
+client's sign-in, Telegram finding a channel with a real bot (Dec 23), one Gemini video answer in the AI Video Editor
 (#925), browser push on a real browser (#877), a TikTok pack purchase (#854), one
 Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/google`
 (#979), and the 320 px Video Studio header on a real phone.
@@ -1352,8 +1358,8 @@ Creator Hub tip in live mode, a brand-new Google signup through `/api/auth/googl
 - Early March 2027: import the content calendar rows that were past the scheduling window.
 
 *Waiting on someone else, or dormant:*
-- **Instagram, Facebook, Threads:** built and gated; Meta App Review not submitted
-  (`META_SETUP.md`). Not a public claim.
+- **Instagram, Facebook, Threads:** built and gated; Meta App Review is on hold, not submitted
+  (`META_SETUP.md`). Not a public claim. Instagram reminders are what we offer meanwhile.
 - **Google Play closed test:** 9 of 12 testers on Dec 21, then 14 days with at least 12
   opted in. Testers join the Google Group socialmate-testers, then the opt-in page.
 - **Kick go-live alerts:** off until `KICK_CLIENT_ID` and `KICK_CLIENT_SECRET` are at
