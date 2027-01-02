@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { requireAdmin } from '@/lib/admin-auth'
 import Stripe from 'stripe'
+import { partnerDeal } from '@/lib/promos'
+import { STRIPE_PLAN_PRICE_IDS } from '@/lib/site-facts'
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-02-25.clover' })
@@ -43,7 +45,6 @@ export async function POST(req: NextRequest) {
     affiliate_id,
     discount_type,
     discount_value,
-    max_redemptions,
     expires_at,
     note,
   } = body
@@ -57,6 +58,13 @@ export async function POST(req: NextRequest) {
   if (!['percent', 'fixed', 'trial_extension'].includes(discount_type)) {
     return NextResponse.json({ error: 'Invalid discount_type' }, { status: 400 })
   }
+
+  // A partner's deal is written down in lib/promos.ts, and the code is made from that.
+  const deal = partnerDeal(upperCode)
+  if (deal && (discount_type !== 'percent' || Number(discount_value) !== deal.percentOff)) {
+    return NextResponse.json({ error: `${upperCode} is set up as ${deal.percentOff}% off in lib/promos.ts` }, { status: 400 })
+  }
+  const max_redemptions = deal?.uses ?? body.max_redemptions
 
   const db     = getSupabaseAdmin()
   const stripe = getStripe()
@@ -77,6 +85,12 @@ export async function POST(req: NextRequest) {
       if (discount_type === 'percent') {
         couponParams.percent_off = Number(discount_value)
         couponParams.duration = 'once'
+        if (deal) {
+          const { product } = await stripe.prices.retrieve(STRIPE_PLAN_PRICE_IDS.proMonthly)
+          couponParams.duration = 'repeating'
+          couponParams.duration_in_months = deal.months
+          couponParams.applies_to = { products: [typeof product === 'string' ? product : product.id] }
+        }
       } else {
         couponParams.amount_off = Math.round(Number(discount_value) * 100) // cents
         couponParams.currency = 'usd'

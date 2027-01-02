@@ -12,6 +12,7 @@ import { getSignedInUser } from '@/lib/mfa'
 import { closeOpenCheckouts, soldAs, switchPage, whatTheyHave, whyNot, type Buyer } from '@/lib/one-plan'
 import { isPassSubscription, PRO_PASS, PRO_PASS_CHECKOUT_TEXT } from '@/lib/pro-pass'
 import { normalizePlan } from '@/lib/plan'
+import { wrongPlanForCode } from '@/lib/promos'
 import { STRIPE_PLAN_PRICE_IDS, SUBSCRIPTIONS_ON_SALE } from '@/lib/site-facts'
 
 function getSupabaseAdmin() {
@@ -119,6 +120,9 @@ export async function POST(req: NextRequest) {
     if (!worksAtCheckout(found)) {
       return NextResponse.json({ error: `This code isn't set up at checkout yet. Email ${SUPPORT_EMAIL} and we'll sort it out.` }, { status: 400 })
     }
+    // Stripe refuses a partner's code on any other plan, with an error nobody can act on.
+    const wrongPlan = wrongPlanForCode(found.code, priceId, STRIPE_PLAN_PRICE_IDS.proMonthly)
+    if (wrongPlan) return NextResponse.json({ error: wrongPlan }, { status: 400 })
     // STUDENT25 needs a school email on the account. The code box checks this
     // too, but a request can skip the box, so checkout checks again.
     const school = schoolEmailProblem(found.code, user.email)
