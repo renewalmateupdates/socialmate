@@ -2759,7 +2759,7 @@ Most effective content calendars rotate through 3-5 content types rather than ma
 - **Community:** Questions, polls, engagement
 - **Promotional:** Offers, events, launches (keep this under 20% of posts)
 
-Assign these categories to days of the week. Monday might always be educational; Wednesday is behind-the-scenes; Friday is community. Now you know the type before you write the post.
+Assign these categories to days of the week. Monday might always be educational; Wednesday is behind-the-scenes; Friday is community. Now you know the type before you write the post. For more on keeping it going through busy weeks, utobo has a good guide to [building a content calendar you will follow](https://utobo.com/blog/build-a-content-calendar-you-will-follow).
 
 ## Step 3: Fill Your Calendar in Batches
 
