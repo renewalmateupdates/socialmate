@@ -208,7 +208,7 @@ export async function refreshEarned(db: SupabaseClient, who: { profileId: string
 // never moved to another. A partner can't refer themselves.
 export async function recordCodeReferral(
   db: SupabaseClient,
-  params: { buyerUserId: string; affiliateId: string; code: string },
+  params: { buyerUserId: string; affiliateId: string; code: string; at?: Date },
 ): Promise<void> {
   const { data: affiliate, error: affErr } = await db
     .from('affiliates')
@@ -229,7 +229,9 @@ export async function recordCodeReferral(
     return
   }
 
-  const lockExpiresAt = new Date(Date.now() + HOLD_DAYS * 24 * 60 * 60 * 1000).toISOString()
+  // When they used it: later than that only if it was read from Stripe afterwards.
+  const usedAt = params.at ?? new Date()
+  const lockExpiresAt = new Date(usedAt.getTime() + HOLD_DAYS * 24 * 60 * 60 * 1000).toISOString()
 
   if (!existing) {
     const { error } = await db.from('referral_conversions').insert({
@@ -237,7 +239,7 @@ export async function recordCodeReferral(
       referred_user_id:  params.buyerUserId,
       referral_code:     params.code,
       status:            'pending',
-      converted_at:      new Date().toISOString(),
+      converted_at:      usedAt.toISOString(),
       lock_expires_at:   lockExpiresAt,
     })
     if (error) console.warn('[code referral] insert failed:', error.message)
@@ -257,7 +259,7 @@ export async function recordCodeReferral(
     affiliate_user_id: affiliate.user_id,
     referral_code:     params.code,
     // This partner's from today: nothing paid before now is theirs.
-    converted_at:      new Date().toISOString(),
+    converted_at:      usedAt.toISOString(),
     lock_expires_at:   lockExpiresAt,
   }).eq('id', existing.id)
   if (error) console.warn('[code referral] reassign failed:', error.message)

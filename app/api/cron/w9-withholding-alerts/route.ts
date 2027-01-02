@@ -4,6 +4,8 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { Resend } from 'resend'
 import { w9AlertEmail } from '@/lib/emails/affiliateEmails'
 import { REPLY_TO, logIfRejected } from '@/lib/mail'
+import { partnerMoney } from '@/lib/affiliate-balance'
+import { needsTaxForm } from '@/lib/partner-payouts'
 
 function getResend() { return new Resend(process.env.RESEND_API_KEY!) }
 
@@ -19,66 +21,51 @@ export async function GET(req: NextRequest) {
   const db = getSupabaseAdmin()
   const now = new Date()
 
-  // 1. Mark affiliates who've hit $599 as w9_required
-  const { data: needsW9 } = await db
+  // What they earned, from the ledger. This read two columns nothing has written
+  // since Dec 24, 2026, so nobody was ever asked for a form.
+  const { data: partners, error: readError } = await db
     .from('affiliate_profiles')
-    .select('id')
-    .gte('lifetime_earnings_cents', 59900)
-    .eq('w9_required', false)
+    .select('id, email, w9_required, w9_withholding_started_at, w9_forfeiture_deadline')
     .eq('w9_submitted', false)
-
-  for (const a of needsW9 ?? []) {
-    const withholdingStart  = now.toISOString()
-    const forfeitureDeadline = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString()
-    await db
-      .from('affiliate_profiles')
-      .update({
-        w9_required:                 true,
-        w9_withholding_started_at:   withholdingStart,
-        w9_forfeiture_deadline:      forfeitureDeadline,
-      })
-      .eq('id', a.id)
+  if (readError) {
+    console.error('[w9] partners not read:', readError.message)
+    return NextResponse.json({ error: 'partners not read' }, { status: 500 })
+  }
+  let money: Awaited<ReturnType<typeof partnerMoney>>
+  try {
+    money = await partnerMoney(db, (partners ?? []).map(p => p.id))
+  } catch (err) {
+    console.error('[w9] earnings not read:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'earnings not read' }, { status: 500 })
   }
 
-  // 2. Send alerts for affiliates who have withholding active
-  const { data: affiliates } = await db
-    .from('affiliate_profiles')
-    .select('id, email, w9_withholding_started_at, w9_forfeiture_deadline, available_balance_cents, w9_submitted, w9_funds_forfeited')
-    .eq('w9_required', true)
-    .eq('w9_submitted', false)
-    .eq('w9_funds_forfeited', false)
-
+  let flagged = 0
   let alertsSent = 0
-  let forfeited  = 0
-
-  for (const affiliate of affiliates ?? []) {
+  for (const affiliate of partners ?? []) {
+    const m = money(affiliate.id)
+    if (!affiliate.w9_required) {
+      if (!needsTaxForm(m.earnedCents, false)) continue
+      const { error } = await db.from('affiliate_profiles').update({
+        w9_required:               true,
+        w9_withholding_started_at: now.toISOString(),
+        w9_forfeiture_deadline:    new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+      }).eq('id', affiliate.id)
+      if (error) console.error('[w9] not marked:', error.message)
+      else flagged++
+      continue
+    }
     if (!affiliate.w9_withholding_started_at) continue
 
     const startedAt  = new Date(affiliate.w9_withholding_started_at)
     const daysPassed = Math.floor((now.getTime() - startedAt.getTime()) / (1000 * 60 * 60 * 24))
     const deadline   = affiliate.w9_forfeiture_deadline ?? ''
 
-    // Check forfeiture
-    if (daysPassed >= 60) {
-      await db
-        .from('affiliate_profiles')
-        .update({ w9_funds_forfeited: true, available_balance_cents: 0 })
-        .eq('id', affiliate.id)
-
-      // Log notification
-      await db.from('affiliate_notifications').insert({
-        affiliate_id: affiliate.id,
-        type:         'w9_forfeiture',
-        subject:      'Your withheld funds have been forfeited',
-        metadata:     { amount_cents: affiliate.available_balance_cents },
-      })
-
-      forfeited++
-      continue
-    }
+    // After the last reminder the money waits. Nothing here takes it: that is a
+    // decision about someone's earnings, and a person makes it.
+    if (daysPassed >= 60) continue
 
     // Check each alert day
-    for (const alertDay of ALERT_DAYS) {
+    for (const alertDay of [...ALERT_DAYS].reverse()) {
       if (daysPassed < alertDay) continue
 
       // Check if already sent this alert
@@ -89,7 +76,8 @@ export async function GET(req: NextRequest) {
         .eq('type', `w9_day${alertDay}`)
         .maybeSingle()
 
-      if (existingAlert) continue
+      // The newest one due was sent, so the older ones no longer matter.
+      if (existingAlert) break
 
       // Send email
       try {
@@ -102,7 +90,7 @@ export async function GET(req: NextRequest) {
             email:              affiliate.email,
             dayNumber:          alertDay,
             deadlineDate:       deadline,
-            withheldAmountCents: affiliate.available_balance_cents,
+            withheldAmountCents: m.earnedCents - m.paidOutCents,
           }),
         }))
       } catch (err) {
@@ -125,9 +113,8 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     success: true,
-    newly_flagged: needsW9?.length ?? 0,
+    newly_flagged: flagged,
     alerts_sent: alertsSent,
-    forfeited,
     run_at: now.toISOString(),
   })
 }

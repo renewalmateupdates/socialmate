@@ -3,7 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { REPLY_TO, logIfRejected } from '@/lib/mail'
+import { sendMail } from '@/lib/mail'
+import { typed, typedLine } from '@/lib/open-forms'
 import { getSignedInUser } from '@/lib/mfa'
 
 function audienceSizeQualifies(size: string | null | undefined): boolean {
@@ -119,26 +120,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Failed to submit application.' }, { status: 500 })
   }
 
-  // Notify admin when applicant meets minimum requirements
-  if (meets_minimum) {
-    const { Resend } = await import('resend')
-    const resend = new Resend(process.env.RESEND_API_KEY!)
-    const adminEmail = process.env.ADMIN_EMAIL || 'socialmatehq@gmail.com'
-    await logIfRejected('api/affiliate/join:126', resend.emails.send({
-      from: 'SocialMate <hello@socialmate.studio>',
-      replyTo: REPLY_TO,
-      to: adminEmail,
-      subject: `✅ New affiliate application meets minimum requirements — ${full_name}`,
-      html: `
-        <p><strong>${full_name}</strong> just applied and meets your minimum requirements.</p>
-        <p><strong>Presence:</strong> ${website_url || social_handles || 'N/A'}</p>
-        <p><strong>Audience:</strong> ${audience_size || 'N/A'} · Reach: ${monthly_reach || 'N/A'} · Engagement: ${engagement_rate || 'N/A'}</p>
-        <p><strong>Content type:</strong> ${content_type || 'N/A'}</p>
-        <p><strong>Promotion plan:</strong> ${promotion_plan}</p>
-        <p><a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'}/admin">Review in Admin Hub →</a></p>
-      `,
-    })).catch(() => {}) // non-fatal
-  }
+  // Every application, with what it lacks said in the subject. One below the
+  // minimum used to arrive without a word, so nobody knew to look at it.
+  const say = (value: unknown, max = 300) => typed(value, max).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!) || 'N/A'
+  await sendMail({
+    to: process.env.ADMIN_EMAIL || 'socialmatehq@gmail.com',
+    subject: `New partner application: ${typedLine(full_name, 80)}${meets_minimum ? '' : ' (below the minimum)'}`,
+    html: `
+      <p><strong>${say(full_name)}</strong> applied to the partner program${meets_minimum ? '' : ', below the minimum requirements'}.</p>
+      <p><strong>Presence:</strong> ${say(website_url || social_handles)}</p>
+      <p><strong>Audience:</strong> ${say(audience_size)} · Reach: ${say(monthly_reach)} · Engagement: ${say(engagement_rate)}</p>
+      <p><strong>Content type:</strong> ${say(content_type)}</p>
+      <p><strong>Promotion plan:</strong> ${say(promotion_plan, 2000)}</p>
+      <p><strong>Why a good fit:</strong> ${say(why_good_fit, 2000)}</p>
+      <p><a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio'}/admin/affiliates">Review it</a></p>
+    `,
+  }).catch(err => console.error('[affiliate/join] application saved, admin not told:', err instanceof Error ? err.message : err))
 
   return NextResponse.json({ success: true })
 }

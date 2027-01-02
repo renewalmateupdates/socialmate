@@ -273,6 +273,8 @@ test('through 3,000 random steps, nobody is ever paid more than they earned', as
   const roll = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n) }
   for (let run = 0; run < 10; run++) {
     const w = world([])
+  // Their tax form is in, or the payouts would stop at $600.
+  w.profile.w9_submitted = true
     let sent = 0
     w.db.tables.referral_conversions = Array.from({ length: 6 }, (_, i) => ({ id: `r-${i}`, affiliate_user_id: 'partner', referred_user_id: `b-${i}`, status: 'pending', converted_at: ago(100) }))
     let invoices = 0, expected = 0
@@ -518,3 +520,36 @@ test('the money is kept in one place', () => {
   const hits = execFileSync('git', ['grep', '-nE', 'unpaid_earnings|deductAffiliateEarnings|getAffiliateAvailableBalanceCents', '--', 'app', 'lib', 'components'], { cwd: repoRoot, encoding: 'utf8' }).trim().split('\n')
   assert.deepEqual(hits.filter(h => !h.startsWith('lib/affiliate-balance.ts:')), [], 'a second copy of the balance is back')
 })
+
+test('from $600 a payout waits for the tax form, when it is asked for and when it is approved', async () => {
+  const w = world([[60_000, 90]])
+  const asked = await w.ask()
+  assert.equal(asked.status, 403); assert.match(asked.body.error, /W-9/); assert.deepEqual(w.payouts(), [])
+  w.profile.w9_submitted = true
+  assert.equal((await w.ask()).status, 200)
+  w.profile.w9_submitted = false
+  const no = await w.answer('approve')
+  assert.equal(no.status, 409); assert.deepEqual(w.payouts(), [['requested', 60_000]])
+  w.profile.w9_submitted = true
+  assert.equal((await w.answer('approve')).status, 200)
+  assert.equal((await world([[59_999, 90]]).ask()).status, 200)
+})
+
+test('the form is asked for from what was really earned, and nothing takes the money', async () => {
+  const w = world([[70_000, 90]])
+  Object.assign(w.profile, { w9_submitted: false, w9_required: false })
+  const req = { headers: { get: () => 'Bearer k' } }
+  process.env.CRON_SECRET = 'k'; w.db.tables.affiliate_notifications = []
+  const { GET } = loadWith('app/api/cron/w9-withholding-alerts/route.ts', {
+    'next/server': { NextResponse: { json: (body, init) => ({ status: init?.status ?? 200, body }) } },
+    '@/lib/supabase-admin': { getSupabaseAdmin: () => w.db }, resend: { Resend: class { emails = { send: async m => { w.mail.push(m); return {} } } } },
+    '@/lib/mail': { REPLY_TO: 'r@example.com', logIfRejected: async (_l, p) => p },
+  }, quiet)
+  assert.equal((await GET(req)).body.newly_flagged, 1); assert.equal(w.profile.w9_required, true)
+  w.profile.w9_withholding_started_at = ago(31)
+  assert.equal((await GET(req)).body.alerts_sent, 1); assert.equal((await GET(req)).body.alerts_sent, 0, 'once')
+  assert.match(w.mail.at(-1).subject, /Day 30/); assert.match(w.mail.at(-1).html, /\$700\.00/)
+  w.profile.w9_withholding_started_at = ago(200)
+  await GET(req); assert.equal((await w.money()).earnedCents, 70_000); assert.ok(!w.profile.w9_funds_forfeited)
+})
+

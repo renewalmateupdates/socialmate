@@ -64,10 +64,23 @@ export async function POST(req: NextRequest) {
   if (deal && (discount_type !== 'percent' || Number(discount_value) !== deal.percentOff)) {
     return NextResponse.json({ error: `${upperCode} is set up as ${deal.percentOff}% off in lib/promos.ts` }, { status: 400 })
   }
-  const max_redemptions = deal?.uses ?? body.max_redemptions
+  const max_redemptions = deal ? deal.uses : body.max_redemptions
 
   const db     = getSupabaseAdmin()
   const stripe = getStripe()
+
+  // Stripe can't change a code's terms, so a deal that changed in lib/promos.ts is
+  // made again under the same name. The old one stops first: two can't share it.
+  const { data: old, error: oldErr } = await db.from('coupons').select('id, stripe_promo_id').eq('code', upperCode).maybeSingle()
+  if (oldErr) return NextResponse.json({ error: oldErr.message }, { status: 500 })
+  if (old && !deal) return NextResponse.json({ error: `Code "${upperCode}" already exists` }, { status: 409 })
+  if (old?.stripe_promo_id) {
+    try {
+      await stripe.promotionCodes.update(old.stripe_promo_id, { active: false })
+    } catch (err: any) {
+      return NextResponse.json({ error: `The old ${upperCode} could not be stopped: ${err?.message ?? 'Stripe error'}` }, { status: 500 })
+    }
+  }
 
   let stripePromoId: string | null = null
   let stripeCouponId: string | null = null
@@ -116,6 +129,13 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  if (old) {
+    const { data: remade, error } = await db.from('coupons')
+      .update({ max_redemptions: max_redemptions ?? null, stripe_coupon_id: stripeCouponId, stripe_promo_id: stripePromoId, active: true, ...(note ? { note } : {}), ...(affiliate_id ? { affiliate_id } : {}) })
+      .eq('id', old.id).select().single()
+    return error ? NextResponse.json({ error: error.message }, { status: 500 }) : NextResponse.json({ success: true, coupon: remade })
+  }
+
   const { data: inserted, error: dbErr } = await db
     .from('coupons')
     .insert({
@@ -142,16 +162,23 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ success: true, coupon: inserted })
 }
 
-// ── PATCH — deactivate a coupon ───────────────────────────────────────────
+// ── PATCH — deactivate a coupon, or say whose it is ───────────────────────────────────────────
 
 export async function PATCH(req: NextRequest) {
   const admin = await requireAdmin()
   if (!admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const { id, active } = await req.json()
+  const { id, active, affiliate_id } = await req.json()
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 })
 
   const db = getSupabaseAdmin()
+
+  // Whose code it is. They earn on everyone who used it from now on, and on the last
+  // weeks too: the daily check reads who paid with it (lib/partner-commission-check.ts).
+  if (affiliate_id !== undefined) {
+    const { error } = await db.from('coupons').update({ affiliate_id: affiliate_id || null }).eq('id', id)
+    return error ? NextResponse.json({ error: error.message }, { status: 500 }) : NextResponse.json({ success: true })
+  }
 
   // Deactivate in Stripe too (for percent/fixed types)
   const { data: coupon } = await db.from('coupons').select('stripe_promo_id').eq('id', id).maybeSingle()

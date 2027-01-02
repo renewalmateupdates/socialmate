@@ -1,6 +1,6 @@
 import type Stripe from 'stripe'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { creditPartnerCommission, invoiceCommissionBase, ledgerRowId } from '@/lib/partner-commission'
+import { creditPartnerCommission, invoiceCommissionBase, ledgerRowId, recordCodeReferral } from '@/lib/partner-commission'
 import { oldestFirst, selectAll } from '@/lib/supabase-paging'
 
 /**
@@ -76,6 +76,28 @@ const inBatches = async <T>(ids: string[], read: (batch: string[]) => Promise<T[
   const rows: T[] = []
   for (let i = 0; i < ids.length; i += ID_BATCH) rows.push(...await read(ids.slice(i, i + ID_BATCH)))
   return rows
+}
+
+/**
+ * Everyone who paid with a partner's code is that partner's referral, however they
+ * typed it. Our own code box records that at checkout, but Stripe's page has a box
+ * of its own, and a code can be given to a partner after people started using it.
+ */
+export async function recordCodeUses(db: SupabaseClient, stripe: () => Pick<Stripe, 'checkout'>, now: number = Date.now()): Promise<number> {
+  const codes = await selectAll<{ code: string; affiliate_id: string; stripe_promo_id: string }>('coupons', () =>
+    oldestFirst(db.from('coupons').select('id, code, affiliate_id, stripe_promo_id').not('affiliate_id', 'is', null).not('stripe_promo_id', 'is', null)))
+  if (codes.length === 0) return 0
+  let uses = 0
+  for await (const s of stripe().checkout.sessions.list({ status: 'complete', created: { gte: Math.floor((now - LOOK_BACK_DAYS * 86_400_000) / 1000) }, limit: 100 })) {
+    const buyerUserId = s.metadata?.user_id
+    const used = (s.discounts ?? []).map(d => (typeof d.promotion_code === 'string' ? d.promotion_code : d.promotion_code?.id))
+    // A code that was made again has a new Stripe id, so the name counts as well.
+    const code = codes.find(c => used.includes(c.stripe_promo_id) || s.metadata?.coupon_code?.toUpperCase() === c.code)
+    if (!buyerUserId || !code) continue
+    uses++
+    await recordCodeReferral(db, { buyerUserId, affiliateId: code.affiliate_id, code: code.code, at: new Date(s.created * 1000) })
+  }
+  return uses
 }
 
 export interface CommissionCheck {

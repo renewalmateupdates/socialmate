@@ -228,6 +228,14 @@ claiming otherwise. Enterprise seats are the single exception.
   $25. `lib/partner-refunds.ts` asks Stripe about each payment every day, when a partner asks, and when he
   approves. Every page and language says the same rules (`scripts/test-partner-payouts.mjs`).
 
+- **Stripe is checked against our books every day** (Jan 1, 2027): `lib/money-check.ts`, run by `job-watch`, emails when Stripe's messages
+  don't reach us or someone pays without getting their plan, and puts SM-Give's share right (missing, doubled, refunded).
+  `POST /api/admin/money-check` runs it now. SM-Give gets 2% of subscriptions, 100% of /give, 50% of /story, 25% of merch profit and
+  75% of forfeited partner money; the Terms, the pages and the partner agreement must say the same.
+- A payout waits for a W-9 from $600 in commissions (`needsTaxForm`, `lib/partner-payouts.ts`). Nothing forfeits money by itself.
+- **A deal for a partner's members** is one line in `PARTNER_DEALS` (`lib/promos.ts`), then the code is made on /admin/coupons, where it is
+  also given to its partner. Pro Monthly only. A changed deal is made again under the same name.
+
 **X/Twitter quota enforcement:**
 - Free: 0 tweets/month (X charges for every post) | Pro: 150/month | Agency: 400/month. A Free account posts to X only with X Booster posts (Dec 4, 2026; `lib/x-posting.ts`)
 - X Booster add-on (one-time purchase, stacks, rolls over): Spark 50/$1.99 · Boost 120/$4.99 · Surge 250/$9.99 · Storm 500/$19.99

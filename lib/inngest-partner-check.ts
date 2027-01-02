@@ -5,7 +5,7 @@ import { sendMailOrThrow } from '@/lib/mail'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { recordJobRan } from '@/lib/job-heartbeat'
 import { cancelRefundedCommissions, DAILY_LOOK_BACK_DAYS } from '@/lib/partner-refunds'
-import { commissionCheckEmail, recordMissedCommissions } from '@/lib/partner-commission-check'
+import { commissionCheckEmail, recordCodeUses, recordMissedCommissions } from '@/lib/partner-commission-check'
 
 /**
  * Daily: a payment by a referred customer that the webhook couldn't record is
@@ -19,7 +19,11 @@ export const partnerCommissionCheck = inngest.createFunction(
   { id: 'partner-commission-check', name: 'Partner commission check', retries: 2 },
   { cron: '45 9 * * *' },
   async ({ step }) => {
-    const check = await step.run('record-missed', () => recordMissedCommissions(getSupabaseAdmin(), getStripe))
+    const check = await step.run('record-missed', async () => {
+      // First, because a payment counts only for someone's referral.
+      await recordCodeUses(getSupabaseAdmin(), getStripe)
+      return recordMissedCommissions(getSupabaseAdmin(), getStripe)
+    })
 
     const mail = commissionCheckEmail(check, process.env.NEXT_PUBLIC_APP_URL || 'https://socialmate.studio')
     if (mail) await step.run('alert-admin', () => sendMailOrThrow({ to: SUPPORT_EMAIL, ...mail }))

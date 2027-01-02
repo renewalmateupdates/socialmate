@@ -226,7 +226,9 @@ test('the morning watch emails about it by id, and a Stripe that is down is a fa
       '@/lib/allowances': { checkAllowances: async () => ({ unread: [], reached: [], mail: null }) },
       '@/lib/paid-costs': { checkPaidCosts: async () => ({ due: [], mail: null }) },
       '@/lib/mail': { sendMailOrThrow: async m => { mails.push(m) } },
-      '@/lib/stripe': { stripe: fakeStripe(world) },
+      // On its own in test-money-check.mjs.
+      '@/lib/money-check': { checkMoney: async () => ({}), moneyCheckEmail: () => null },
+      '@/lib/stripe': { getStripe: () => null, stripe: fakeStripe(world) },
     }, { console: { ...console, error: () => {} } })
     process.env.CRON_SECRET = 'secret'
     const { status, body } = await route.GET({ headers: { get: () => 'Bearer secret' } })

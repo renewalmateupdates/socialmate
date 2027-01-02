@@ -101,6 +101,14 @@ export default function AdminCouponsClient() {
     }
   }
 
+  async function giveTo(c: Coupon, affiliate_id: string) {
+    setError(null)
+    const res = await fetch('/api/admin/coupons', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: c.id, affiliate_id }) })
+    if (!res.ok) setError((await res.json().catch(() => ({}))).error || 'That was not saved.')
+    else setSuccess(affiliate_id ? `${c.code} now earns for its partner.` : `${c.code} has no partner now.`)
+    await load()
+  }
+
   async function deactivate(id: string) {
     if (!confirm('Deactivate this coupon?')) return
     await fetch('/api/admin/coupons', {
@@ -280,9 +288,12 @@ export default function AdminCouponsClient() {
                         {formatDiscount(c.discount_type, c.discount_value)}
                       </td>
                       <td className="px-4 py-3 text-gray-600 dark:text-gray-400 text-xs">
-                        {c.affiliates
-                          ? (c.affiliates.full_name || c.affiliates.email)
-                          : <span className="text-gray-400">—</span>}
+                        <select aria-label={`Partner who earns on ${c.code}`} value={c.affiliates?.id ?? ''} onChange={e => giveTo(c, e.target.value)}
+                          className="bg-transparent border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1.5 max-w-[170px]">
+                          <option value="">No partner</option>
+                          {c.affiliates && !affiliates.some(x => x.id === c.affiliates!.id) && <option value={c.affiliates.id}>{c.affiliates.full_name || 'Not active'}</option>}
+                          {affiliates.map(x => <option key={x.id} value={x.id}>{x.full_name || x.email}</option>)}
+                        </select>
                       </td>
                       <td className="px-4 py-3 text-right text-gray-700 dark:text-gray-300">
                         {c.current_redemptions}

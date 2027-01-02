@@ -1,17 +1,20 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
-import Stripe from 'stripe'
+import { getStripe } from '@/lib/stripe'
 
-function getStripe() {
-  return new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-02-25.clover' })
-}
+/** What the story page says it takes. */
+const MOST = 2500
 
+/**
+ * "Support SocialMate" on the story page. `type: support` is how half of it finds
+ * its way to SM-Give (lib/money-check.ts); it had no name until Jan 1, 2027, so
+ * none of it was ever booked.
+ */
 export async function POST(req: NextRequest) {
   try {
-    const { amount } = await req.json()
-
-    if (!amount || isNaN(amount) || amount <= 0) {
-      return NextResponse.json({ error: 'Invalid amount' }, { status: 400 })
+    const amount = Number((await req.json().catch(() => ({}))).amount)
+    if (!Number.isFinite(amount) || amount < 1 || amount > MOST) {
+      return NextResponse.json({ error: `Choose an amount from $1 to $${MOST.toLocaleString('en-US')}.` }, { status: 400 })
     }
 
     const session = await getStripe().checkout.sessions.create({
@@ -29,7 +32,7 @@ export async function POST(req: NextRequest) {
           },
         },
       ],
-      allow_promotion_codes: true,
+      metadata: { type: 'support' },
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/story?donated=true`,
       cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/story`,
     })

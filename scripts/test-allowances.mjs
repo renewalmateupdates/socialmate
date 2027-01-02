@@ -53,7 +53,9 @@ function world({ files = {}, dbMb = 50, accounts = 400, events = [], posts = [],
     'next/server': { NextResponse: { json: (body, init) => ({ body, status: init?.status ?? 200 }) } },
     '@/lib/supabase-admin': { getSupabaseAdmin: () => db },
     '@/lib/job-heartbeat': { lateJobs: async () => late, lateJobsEmail: l => (l.length ? { subject: 'A job is late', html: '' } : null) },
-    '@/lib/stripe': { stripe: { subscriptions: { list: async () => ({ has_more: false, data: [] }) } } },
+    // On its own in test-money-check.mjs.
+    '@/lib/money-check': { checkMoney: async () => ({}), moneyCheckEmail: () => null },
+    '@/lib/stripe': { getStripe: () => null, stripe: { subscriptions: { list: async () => ({ has_more: false, data: [] }) } } },
     '@/lib/mail': { sendMailOrThrow: async m => { if (mailFails) throw new Error('refused'); mails.push(m) } },
   }
   const load = file => loadWith(file, stubs, quiet)

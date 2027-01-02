@@ -51,10 +51,11 @@ export function blackFridayEndLabel(bcp47: string = 'en-US'): string {
  * Stripe code from this line, and the code box, checkout and its tests read the
  * same one. Pro Monthly only: a months-long discount on a yearly plan would take
  * its percent off the whole year. Checked on a Stripe test clock, Jan 1, 2027:
- * $4, $4, $4, then $8, and a yearly checkout is refused.
+ * $4, $4, $4, then $8, and a yearly checkout is refused. `uses: null` is no cap:
+ * each account can still use it once.
  */
-export const PARTNER_DEALS: Record<string, { partner: string; percentOff: number; months: number; uses: number }> = {
-  FWE50: { partner: 'Freelance with Erica', percentOff: 50, months: 3, uses: 100 },
+export const PARTNER_DEALS: Record<string, { partner: string; percentOff: number; months: number; uses: number | null }> = {
+  FWE50: { partner: 'Freelance with Erica', percentOff: 50, months: 3, uses: null },
 }
 
 export const partnerDeal = (code: string | null | undefined) => PARTNER_DEALS[(code ?? '').trim().toUpperCase()] ?? null
