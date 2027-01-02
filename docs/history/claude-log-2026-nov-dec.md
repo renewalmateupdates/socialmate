@@ -3063,3 +3063,18 @@ Terms said 30 days, and the partner agreement said refunds were deducted, but no
 - **"It's been a week" went to people who had been back.** `last_sign_in_at` doesn't move on a saved session. `lib/comeback.ts` asks for activity.
 - **The walk runs the real pages:** `dev-real.mjs` and `compose-connect-walk.mjs` in `Videos/SocialMate demo/capture/sample-account` stand in for
   Supabase only, so the proxy's redirect is the real one. A sample page would have skipped the part most likely to break.
+
+## January 1, 2027 (afternoon and night): selling to agencies, the money review, and Instagram by hand (PRs 1087 to 1094)
+
+- **1087, 1088:** "SocialMate Studio" on the logo, titles and share card. The newsletter goes every two weeks to ticked accounts only,
+  "your post is live" is emailed for a first post only, and /real-accounts lists our real accounts.
+- **1089, a page for each client.** Only a workspace's owner could connect accounts to it, so an agency had no way to onboard a client.
+  LinkedIn's live callback also skipped the one-account rule, and reloading a client workspace's settings sent payers away.
+- **1090, deals for a partner's members,** Pro Monthly only. A Stripe test clock showed $4, $4, $4, then $8.
+- **1091, the money review.** The W-9 was never asked for, the story page's charity half was never booked, and the percentages disagreed
+  between pages. `lib/money-check.ts` compares Stripe with our books every day; its first live run was clean.
+- **1092, partner invites** broke for anyone already signed in or using a password. Every way in ends on the agreement now.
+- **1093, Instagram reminders.** Meta's review is on hold, so the person posts by hand: a ping, then the caption and picture on `/remind/<id>`.
+- **1094, the partner agreement in public.** It could only be read inside an invite, and the first partner to ask needed it for a review.
+- **Walk a partner's path as the partner.** The invite and the agreement were both found by someone outside trying to use them.
+- **A move loses what nobody lists.** Two keys never reached Railway, and only `/api/admin/health` said so. Read it after moving hosts.
